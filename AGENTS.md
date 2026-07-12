@@ -1,9 +1,5 @@
 # Agent instructions (non-Claude tools)
 
-**If you are a Claude agent, ignore this file** — your instructions load through
-`CLAUDE.md`. This file is for Codex / Cursor / Gemini / Antigravity and any other
-tool that reads `AGENTS.md`.
-
 Before starting work, read these (each exists in this project unless noted):
 
 1. `docs/work-contract.md` — universal rules.
