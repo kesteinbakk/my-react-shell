@@ -413,7 +413,7 @@ function Breadcrumbs(props: BreadcrumbsProps): ReactNode {
       ) : null}
 
       <Link to="/" className="mrs-breadcrumbs__home" title={homeLabel}>
-        {config.renderIcon('home', ICON_GLYPH_PX.lg)}
+        {config.renderIcon('home', ICON_GLYPH_PX.sm)}
       </Link>
 
       {upRoute !== undefined ? (
@@ -423,7 +423,7 @@ function Breadcrumbs(props: BreadcrumbsProps): ReactNode {
           title={upLabel}
           aria-label={upLabel}
         >
-          {config.renderIcon('arrowUp', ICON_GLYPH_PX.lg)}
+          {config.renderIcon('arrowUp', ICON_GLYPH_PX.sm)}
         </Link>
       ) : null}
 
