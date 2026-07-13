@@ -21,8 +21,8 @@
      + a stronger shadow in light, since you can't go lighter than white), while
      `sunken` / `sunken-deep` read recessed below the card (darker than the card
      in both modes). `sunken-deep` is one step further down than `sunken`, for a
-     nested well or a hover-on-sunken state. See docs/guides/theme.md →
-     "The surface ladder". */
+     nested well or a hover-on-sunken state. See docs/guides/surface-hierarchy.md →
+     "The ladder". */
   --color-surface-primary: initial;     /* the default card / panel plane */
   --color-surface-raised: initial;      /* lifted above the card — popovers, dropdowns, dialogs, toasts */
   --color-surface-sunken: initial;      /* recessed below the card — wells, inputs, table headers, neutral notes */

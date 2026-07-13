@@ -59,5 +59,18 @@ export function Surface({ level, variant = 'filled', bordered, elevation, radius
     // Border default follows the variant: an outline box needs its border to read; a
     // filled panel reads by its fill. An explicit `bordered` overrides either.
     const resolvedBordered = bordered ?? variant === 'outline';
-    return (_jsx("div", { className: cn(surfaceVariants({ level, variant, bordered: resolvedBordered, elevation, radius }), className), ...rest, children: children }));
+    // Elevation default is conditional on level + variant — cva's `defaultVariants`
+    // can't express that. The filled `primary` rung is the default content plane, so
+    // it defaults to `card` (matching `Card`, which bakes in the same elevation); any
+    // other rung or the transparent `outline` variant stays flat. An explicit
+    // `elevation` (including `none`) always wins.
+    const effectiveLevel = level ?? 'primary';
+    const resolvedElevation = elevation ?? (effectiveLevel === 'primary' && variant === 'filled' ? 'card' : 'none');
+    return (_jsx("div", { className: cn(surfaceVariants({
+            level,
+            variant,
+            bordered: resolvedBordered,
+            elevation: resolvedElevation,
+            radius,
+        }), className), ...rest, children: children }));
 }

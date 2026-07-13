@@ -20,7 +20,12 @@ export type SurfaceLevel =
 /** Structural style: a painted `filled` panel, or a transparent `outline` box. */
 export type SurfaceVariant = 'filled' | 'outline'
 
-/** Optional cast/ambient elevation, tracking palette + mode via `--color-shadow-*`. */
+/**
+ * Optional cast/ambient elevation, tracking palette + mode via `--color-shadow-*`.
+ * Left unset, a filled `primary` surface (the default content plane) defaults to
+ * `card` so it reads as a lifted panel like `Card`; every other rung/variant stays
+ * `none`. Pass `none` explicitly to opt a filled primary surface back to flat.
+ */
 export type SurfaceElevation = 'none' | 'card' | 'popover'
 
 /** Corner rounding. `md` (0.5rem) matches `Card` / `InfoBox`. */
@@ -74,7 +79,12 @@ export interface SurfaceProps extends HTMLAttributes<HTMLDivElement> {
    * `false` for `filled` (it reads by its fill) — pass explicitly to override either.
    */
   bordered?: boolean
-  /** Cast/ambient shadow. Defaults to `none`; use `card` for panels, `popover` for floating chrome. */
+  /**
+   * Cast/ambient shadow. When unset, a filled `primary` surface defaults to `card`
+   * (the default content plane reads as a lifted panel); every other rung/variant
+   * defaults to `none`. Pass `card` for panels, `popover` for floating chrome, or
+   * `none` to force a filled primary surface flat.
+   */
   elevation?: SurfaceElevation
   /** Corner rounding. Defaults to `md`. */
   radius?: SurfaceRadius
@@ -111,10 +121,24 @@ export function Surface({
   // Border default follows the variant: an outline box needs its border to read; a
   // filled panel reads by its fill. An explicit `bordered` overrides either.
   const resolvedBordered = bordered ?? variant === 'outline'
+  // Elevation default is conditional on level + variant — cva's `defaultVariants`
+  // can't express that. The filled `primary` rung is the default content plane, so
+  // it defaults to `card` (matching `Card`, which bakes in the same elevation); any
+  // other rung or the transparent `outline` variant stays flat. An explicit
+  // `elevation` (including `none`) always wins.
+  const effectiveLevel = level ?? 'primary'
+  const resolvedElevation =
+    elevation ?? (effectiveLevel === 'primary' && variant === 'filled' ? 'card' : 'none')
   return (
     <div
       className={cn(
-        surfaceVariants({ level, variant, bordered: resolvedBordered, elevation, radius }),
+        surfaceVariants({
+          level,
+          variant,
+          bordered: resolvedBordered,
+          elevation: resolvedElevation,
+          radius,
+        }),
         className,
       )}
       {...rest}

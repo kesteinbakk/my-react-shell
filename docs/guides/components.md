@@ -141,8 +141,11 @@ panel, a banded section — reach for the **`Surface`** primitive rather than ha
 a `--color-surface-*` token onto a `<div>`: `<Surface level="sunken">` /
 `<Surface level="raised" elevation="popover">` / `<Surface variant="outline">`. It owns
 the fill, border, elevation, and paired foreground colour, and leaves layout to your
-`className`. `Card` is `Surface level="primary"` with card chrome baked in. Which rung
-maps to what: [theme guide → Which rung to reach for](theme.md#which-rung-to-reach-for--and-dont-hand-paint-it).
+`className`. `Card` is `Surface level="primary"` with card chrome baked in. A filled
+`Surface level="primary"` — the default level and variant, so a bare `<Surface>` — is
+**elevated by default** (casts the card shadow, matching `Card`); every other rung and the
+`outline` variant stay flat, and `elevation="none"` forces a filled primary surface flat.
+Which rung maps to what: [theme guide → Which rung to reach for](theme.md#which-rung-to-reach-for--and-dont-hand-paint-it).
 
 Kit components render on the semantic **surface ladder** (full definition in the
 [theme guide](theme.md#the-surface-ladder); canonical framework-neutral statement in

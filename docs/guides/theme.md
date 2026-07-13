@@ -91,6 +91,11 @@ primitive (`<Surface level="sunken">`, `<Surface level="raised" elevation="popov
 `<Surface variant="outline">`) that owns the fill, border, elevation, **and** the paired
 foreground colour, so nested text can't wash out and the depth can't invert between light
 and dark. A full card is `<Card>` (which *is* `Surface level="primary"` with card chrome).
+The default content plane is elevated by default: a filled `Surface level="primary"` (the
+default level and variant, so a bare `<Surface>`) casts the card shadow without opting in,
+matching `Card`. Every other rung and the `outline` variant stay flat; pass
+`elevation="none"` to force a filled primary surface flat (e.g. one sitting flush inside a
+`Card`).
 Hand-picking a `--color-surface-*` value onto a plain element is the drift this ladder
 exists to prevent — let `Surface` / `Card` carry the token. Kit **content** components that
 render data or bounded content self-fill to a surface rung (e.g. a framed `Table` fills to

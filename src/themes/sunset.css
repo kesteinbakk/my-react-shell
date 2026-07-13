@@ -7,21 +7,21 @@
      white `raised` plane separates. Sunken levels go darker (recessed). */
   --color-surface-primary: #fffefc;                     /* card — faint warm off-white */
   --color-surface-raised: #ffffff;                      /* popovers/dialogs — lifts above the card */
-  --color-surface-sunken: var(--color-orange-50);       /* recessed well */
-  --color-surface-sunken-deep: var(--color-orange-100); /* deeper recess */
+  --color-surface-sunken: oklch(0.946 0.016 70);        /* recessed well — Bold light-grey, below the card */
+  --color-surface-sunken-deep: oklch(0.928 0.015 70);   /* deeper recess — a step below sunken */
   --color-surface-neutral: var(--color-gray-400); /* mid-gray for color indicators */
 
   /* ===== Background Colors =====
-     Whisper canvas tint — shared light stops (L/C identical across palettes,
-     only hue varies): the canvas carries a touch of the palette hue; cards
-     stay near-white. */
-  --color-background-primary: oklch(0.975 0.012 70);
-  --color-background-secondary: oklch(0.955 0.018 70);
+     Bold canvas — shared light stops (L identical across palettes, only hue +
+     a low chroma vary): the floor and section band darken to a clear light-grey
+     so the near-white cards pop; cards stay near-white. */
+  --color-background-primary: oklch(0.92 0.015 70);
+  --color-background-secondary: oklch(0.884 0.02 70);
 
   /* ===== Border Colors ===== */
-  --color-border-primary: var(--color-amber-200);
-  --color-border-secondary: var(--color-amber-300);
-  --color-border-hover: var(--color-amber-400);
+  --color-border-primary: oklch(0.847 0.024 70);
+  --color-border-secondary: oklch(0.792 0.028 70);
+  --color-border-hover: oklch(0.711 0.033 70);
 
   /* ===== Text Hierarchy ===== */
   --color-text-primary: var(--color-zinc-900);
@@ -131,20 +131,20 @@
   /* ===== Surface Colors — the depth ladder (dark) =====
      Mode-consistent: `raised` is LIGHTER than the card, `sunken` / `sunken-deep`
      are DARKER (recessed). */
-  --color-surface-primary: oklch(0.245 0.012 52);      /* card — shared dark ladder: identical OKLCH L/C stops across palettes, only hue differs; whisper chroma — the hue is felt, not shouted */
-  --color-surface-raised: oklch(0.285 0.013 52);       /* popovers/dropdowns — lifted above the card */
-  --color-surface-sunken: oklch(0.22 0.011 52);       /* recessed well — darker than the card */
-  --color-surface-sunken-deep: oklch(0.195 0.011 52);  /* deepest recess — a clear step above the page floor */
+  --color-surface-primary: oklch(0.325 0.012 52);      /* card — shared dark ladder: identical OKLCH L/C stops across palettes, only hue differs; whisper chroma — the hue is felt, not shouted */
+  --color-surface-raised: oklch(0.375 0.013 52);       /* popovers/dropdowns — lifted above the card */
+  --color-surface-sunken: oklch(0.235 0.011 52);       /* recessed well — darker than the card */
+  --color-surface-sunken-deep: oklch(0.21 0.011 52);  /* deepest recess — a clear step above the page floor */
   --color-surface-neutral: rgb(107, 114, 128); /* gray-500 - mid-gray for color indicators */
 
   /* ===== Background Colors ===== */
-  --color-background-primary: oklch(0.15 0.015 52);    /* page floor — darkest rung */
-  --color-background-secondary: oklch(0.175 0.015 52);  /* section background — a step above the floor */
+  --color-background-primary: oklch(0.12 0.015 52);    /* page floor — darkest rung */
+  --color-background-secondary: oklch(0.19 0.015 52);  /* section background — a step above the floor */
 
   /* ===== Border Colors ===== */
-  --color-border-primary: oklch(0.43 0.015 52);   /* shared dark ladder — borders sit above surface-raised */
-  --color-border-secondary: oklch(0.49 0.015 52);
-  --color-border-hover: oklch(0.56 0.015 52);
+  --color-border-primary: oklch(0.48 0.015 52);   /* shared dark ladder — borders sit above surface-raised */
+  --color-border-secondary: oklch(0.54 0.015 52);
+  --color-border-hover: oklch(0.61 0.015 52);
 
   /* ===== Text Hierarchy =====
      One stop brighter than a naive invert, so muted body text clears even the
@@ -156,8 +156,8 @@
   --color-text-heading: #de89eb; /* fuchsia-400 desaturated ~20pp */
 
   /* ===== Interactive States ===== */
-  --color-hover: oklch(0.365 0.015 52);   /* shared dark ladder — one step above surface-raised */
-  --color-active: oklch(0.405 0.015 52);  /* one step above hover */
+  --color-hover: oklch(0.42 0.015 52);   /* shared dark ladder — one step above surface-raised */
+  --color-active: oklch(0.46 0.015 52);  /* one step above hover */
   --color-selected: oklch(0.35 0.06 330);  /* brand-hue (fuchsia) selection */
 
   /* ===== Brand Colors ===== */
@@ -216,10 +216,10 @@
   --color-overlay: rgba(0, 0, 0, 0.5);
 
   /* ===== Shadows (dark elevation — occlusion, not a glow) ===== */
-  --color-shadow-sm: rgba(0, 0, 0, 0.30);
-  --color-shadow-md: rgba(0, 0, 0, 0.40);
-  --color-shadow-lg: rgba(0, 0, 0, 0.50);
-  --color-shadow-xl: rgba(0, 0, 0, 0.60);
+  --color-shadow-sm: rgba(0, 0, 0, 0.35);
+  --color-shadow-md: rgba(0, 0, 0, 0.45);
+  --color-shadow-lg: rgba(0, 0, 0, 0.55);
+  --color-shadow-xl: rgba(0, 0, 0, 0.65);
 
   /* ===== Accent Colors (foreground desaturated ~20pp for dark mode comfort) ===== */
   --color-accent-sky: #4fb4e4;                  /* sky-400 desaturated */

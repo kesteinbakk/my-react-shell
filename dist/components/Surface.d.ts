@@ -9,7 +9,12 @@ import type { HTMLAttributes, ReactNode } from 'react';
 export type SurfaceLevel = 'raised' | 'primary' | 'sunken' | 'sunken-deep' | 'background' | 'background-secondary';
 /** Structural style: a painted `filled` panel, or a transparent `outline` box. */
 export type SurfaceVariant = 'filled' | 'outline';
-/** Optional cast/ambient elevation, tracking palette + mode via `--color-shadow-*`. */
+/**
+ * Optional cast/ambient elevation, tracking palette + mode via `--color-shadow-*`.
+ * Left unset, a filled `primary` surface (the default content plane) defaults to
+ * `card` so it reads as a lifted panel like `Card`; every other rung/variant stays
+ * `none`. Pass `none` explicitly to opt a filled primary surface back to flat.
+ */
 export type SurfaceElevation = 'none' | 'card' | 'popover';
 /** Corner rounding. `md` (0.5rem) matches `Card` / `InfoBox`. */
 export type SurfaceRadius = 'none' | 'sm' | 'md' | 'lg';
@@ -23,7 +28,12 @@ export interface SurfaceProps extends HTMLAttributes<HTMLDivElement> {
      * `false` for `filled` (it reads by its fill) — pass explicitly to override either.
      */
     bordered?: boolean;
-    /** Cast/ambient shadow. Defaults to `none`; use `card` for panels, `popover` for floating chrome. */
+    /**
+     * Cast/ambient shadow. When unset, a filled `primary` surface defaults to `card`
+     * (the default content plane reads as a lifted panel); every other rung/variant
+     * defaults to `none`. Pass `card` for panels, `popover` for floating chrome, or
+     * `none` to force a filled primary surface flat.
+     */
     elevation?: SurfaceElevation;
     /** Corner rounding. Defaults to `md`. */
     radius?: SurfaceRadius;
