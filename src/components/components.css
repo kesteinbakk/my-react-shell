@@ -4460,6 +4460,11 @@
   font-size: 0.75rem;
   color: var(--color-text-tertiary);
 }
+/* Custom (presentational) row: a padded wrapper matching the item inset. Content is
+   rendered as-is and takes no part in Radix's focus / highlight machinery. */
+.mrs-menu__custom {
+  padding: 0.375rem 0.625rem;
+}
 .mrs-menu__label-text {
   flex: 1;
   min-width: 0;

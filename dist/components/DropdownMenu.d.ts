@@ -68,6 +68,19 @@ export interface DropdownMenuSubmenuItem {
     disabled?: boolean;
 }
 /**
+ * A **presentational** custom row — the escape hatch for content the typed rows can't
+ * express (a status block, an avatar+meta panel, a mini chart). The node is rendered
+ * as-is, outside Radix's item machinery, so it is **non-interactive**: it takes no part
+ * in arrow-key navigation, typeahead, or select/close. Use it for display only —
+ * anything the user must click, toggle, or pick still goes through `item` / `checkbox`
+ * / `radio-group`, where focus and keyboard handling are guaranteed.
+ */
+export interface DropdownMenuCustomItem {
+    type: 'custom';
+    /** Arbitrary content, rendered as-is inside a padded row wrapper. */
+    node: ReactNode;
+}
+/**
  * One entry in a `DropdownMenu` — a discriminated union over `type`:
  *
  * - `item` (the default): a plain action row (`label`, optional `icon`, `onSelect`,
@@ -77,13 +90,15 @@ export interface DropdownMenuSubmenuItem {
  * - `checkbox`: an independent on/off toggle (controlled `checked` + `onCheckedChange`).
  * - `radio-group`: a one-of-a-group choice (controlled `value` + `onValueChange`).
  * - `submenu`: a nested menu (recursive `items`).
+ * - `custom`: a presentational, non-interactive node (display only — see
+ *   {@link DropdownMenuCustomItem}).
  */
 export type DropdownMenuItem = DropdownMenuActionItem | {
     type: 'separator';
 } | {
     type: 'label';
     label: ReactNode;
-} | DropdownMenuCheckboxItem | DropdownMenuRadioGroupItem | DropdownMenuSubmenuItem;
+} | DropdownMenuCheckboxItem | DropdownMenuRadioGroupItem | DropdownMenuSubmenuItem | DropdownMenuCustomItem;
 interface DropdownMenuBaseProps {
     /**
      * The clickable anchor — wrapped in the Radix trigger (`asChild`). Provide either
@@ -131,8 +146,12 @@ export type DropdownMenuProps = DropdownMenuBaseProps & DropdownIconTriggerProps
 /**
  * A data-driven dropdown menu on Radix DropdownMenu — pass an anchor as `trigger`
  * and the rows as `items` (a discriminated union of `item` · `separator` · `label` ·
- * `checkbox` · `radio-group` · `submenu`). Handles keyboard navigation, focus
+ * `checkbox` · `radio-group` · `submenu` · `custom`). Handles keyboard navigation, focus
  * management, outside-click / Esc close, and a portal. Styled with the theme tokens.
+ *
+ * A `custom` row renders an arbitrary node as-is for **presentational** content only —
+ * it takes no part in keyboard navigation or select; keep interactive content in the
+ * typed rows.
  *
  * Checkbox and radio rows are controlled (the kit renders the indicator and reports
  * the next state) and keep the menu open by default so several can be toggled in one

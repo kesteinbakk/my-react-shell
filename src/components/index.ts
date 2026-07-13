@@ -82,6 +82,7 @@ export type {
   DropdownMenuRadioGroupItem,
   DropdownMenuRadioOption,
   DropdownMenuSubmenuItem,
+  DropdownMenuCustomItem,
 } from './DropdownMenu'
 
 export { ContextMenu } from './ContextMenu'

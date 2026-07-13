@@ -12,8 +12,8 @@ interface ContextMenuBaseProps {
   /** Optional non-interactive heading rendered above the items. */
   title?: ReactNode
   /** The menu rows, in order — same union `DropdownMenu` accepts (item · separator ·
-   *  label · checkbox · radio-group · submenu), so dividers and hover/select behavior
-   *  come for free. */
+   *  label · checkbox · radio-group · submenu · custom), so dividers and hover/select
+   *  behavior come for free. */
   items: DropdownMenuItem[]
   /** Extra classes on the menu content, merged via `cn()`. */
   className?: string
@@ -61,7 +61,8 @@ function menuItems(title: ReactNode | undefined, items: DropdownMenuItem[]): Dro
 /**
  * A real cursor-anchored right-click menu, built on `DropdownMenu` — same items
  * union (action rows, separators, an optional label, checkboxes, radio groups,
- * submenus), same hover/keyboard/select behavior and theme styling. Suppresses the
+ * submenus, custom presentational rows), same hover/keyboard/select behavior and theme
+ * styling. Suppresses the
  * browser's native context menu and opens exactly at the pointer.
  *
  * Wrapping mode (the common case) — wrap the trigger element; the kit handles

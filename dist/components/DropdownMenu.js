@@ -18,6 +18,9 @@ function renderItem(item, key) {
     if (item.type === 'label') {
         return (_jsx(RadixMenu.Label, { className: "mrs-menu__label", children: item.label }, key));
     }
+    if (item.type === 'custom') {
+        return (_jsx("div", { className: "mrs-menu__custom", children: item.node }, key));
+    }
     if (item.type === 'checkbox') {
         return (_jsxs(RadixMenu.CheckboxItem, { className: "mrs-menu__item mrs-menu__item--selectable", checked: item.checked, disabled: item.disabled, onCheckedChange: item.onCheckedChange, onSelect: (e) => {
                 if (item.closeOnSelect !== true)
@@ -38,8 +41,12 @@ function renderItem(item, key) {
 /**
  * A data-driven dropdown menu on Radix DropdownMenu — pass an anchor as `trigger`
  * and the rows as `items` (a discriminated union of `item` · `separator` · `label` ·
- * `checkbox` · `radio-group` · `submenu`). Handles keyboard navigation, focus
+ * `checkbox` · `radio-group` · `submenu` · `custom`). Handles keyboard navigation, focus
  * management, outside-click / Esc close, and a portal. Styled with the theme tokens.
+ *
+ * A `custom` row renders an arbitrary node as-is for **presentational** content only —
+ * it takes no part in keyboard navigation or select; keep interactive content in the
+ * typed rows.
  *
  * Checkbox and radio rows are controlled (the kit renders the indicator and reports
  * the next state) and keep the menu open by default so several can be toggled in one

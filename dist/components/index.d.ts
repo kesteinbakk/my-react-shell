@@ -32,7 +32,7 @@ export type { FlagProps } from './Flag';
 export { Popover } from './Popover';
 export type { PopoverProps, PopoverAlign, PopoverSide } from './Popover';
 export { DropdownMenu } from './DropdownMenu';
-export type { DropdownMenuProps, DropdownMenuItem, DropdownMenuActionItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroupItem, DropdownMenuRadioOption, DropdownMenuSubmenuItem, } from './DropdownMenu';
+export type { DropdownMenuProps, DropdownMenuItem, DropdownMenuActionItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroupItem, DropdownMenuRadioOption, DropdownMenuSubmenuItem, DropdownMenuCustomItem, } from './DropdownMenu';
 export { ContextMenu } from './ContextMenu';
 export type { ContextMenuProps } from './ContextMenu';
 export { Alert } from './Alert';

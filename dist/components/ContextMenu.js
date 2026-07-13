@@ -7,7 +7,8 @@ function menuItems(title, items) {
 /**
  * A real cursor-anchored right-click menu, built on `DropdownMenu` — same items
  * union (action rows, separators, an optional label, checkboxes, radio groups,
- * submenus), same hover/keyboard/select behavior and theme styling. Suppresses the
+ * submenus, custom presentational rows), same hover/keyboard/select behavior and theme
+ * styling. Suppresses the
  * browser's native context menu and opens exactly at the pointer.
  *
  * Wrapping mode (the common case) — wrap the trigger element; the kit handles
