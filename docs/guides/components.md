@@ -149,7 +149,10 @@ Kit components render on the semantic **surface ladder** (full definition in the
 
 - **`surface-primary`** — the default card / panel fill: `PhiCard`, `StatCard`, the
   `InputField` / `Select` field, the `ColorPicker` trigger, the active `SegmentedControl`
-  item, the `Accordion` `bordered` / `separated` container.
+  item, the `Accordion` `bordered` / `separated` container, the `PageSection` `card`
+  variant (its default), and the framed `Table` (self-filled so a bare table's data cells
+  never sit on the page canvas — a `frameless` table stays transparent to blend into its
+  host surface).
 - **`surface-raised`** — floating chrome that lifts above the card: `ConfirmDialog`,
   `UserPreferences`, the `Select` menu, the `ColorPicker` popover, the `PhiCard` overflow
   menu.

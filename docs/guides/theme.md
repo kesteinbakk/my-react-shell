@@ -82,7 +82,11 @@ primitive (`<Surface level="sunken">`, `<Surface level="raised" elevation="popov
 foreground colour, so nested text can't wash out and the depth can't invert between light
 and dark. A full card is `<Card>` (which *is* `Surface level="primary"` with card chrome).
 Hand-picking a `--color-surface-*` value onto a plain element is the drift this ladder
-exists to prevent — let `Surface` / `Card` carry the token.
+exists to prevent — let `Surface` / `Card` carry the token. Kit **content** components that
+render data or bounded content self-fill to a surface rung (e.g. a framed `Table` fills to
+`surface-primary`), so their content never sits directly on the page canvas even when
+dropped onto a bare page; wrap your own loose content in a `Card` / `Surface` for the same
+guarantee.
 
 **Filled vs outline — pick per region, deliberately.** A **filled** surface reads as a
 layer by its fill (plus optional elevation) — the default, and the right call for anything
