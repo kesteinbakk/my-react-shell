@@ -31,6 +31,13 @@ class. Without it the applied classes have no backing CSS.
 
 ## The surface ladder
 
+> **Canonical, framework-neutral statement:** the ladder, the three-plane model, and the
+> Bold-separation rule live in the `themes` package —
+> [`themes/docs/guides/surface-hierarchy.md`](../../../themes/docs/guides/surface-hierarchy.md).
+> That guide owns the token contract both this shell and the SolidJS `foundation` consume.
+> This section is the React-side, kit-specific view; defer to the canonical guide for the
+> shared rules rather than duplicating them.
+
 Beyond the palette and mode, components render against a small ladder of **surface**
 tokens — semantic layers of depth, from the page canvas through the card up to floating
 chrome, and down into recessed wells. Reach for a rung by its **role**, not by how light
@@ -51,8 +58,11 @@ white, so `surface-raised` is pure white over a hair-off-white card and leans on
 stronger shadow, while the sunken rungs go to a darker grey. The same token therefore
 means the same depth in every palette and mode — no inversion between light and dark.
 
-(`--color-background-secondary` is a second, subtly distinct canvas zone — a rail or a
-banded region — alongside the primary background.) Depth is reinforced with
+(`--color-background-secondary` is the **in-between plane** — a second canvas zone for a
+rail or a structural chrome band, alongside the primary background. This is the middle rung
+of the three-plane model — `floor (background-primary) · chrome band (background-secondary) ·
+content surface (surface-primary)` — that the app-shell encodes: see [The app-shell plane
+assignment](#the-app-shell-plane-assignment) below.) Depth is reinforced with
 **elevation**: a box-shadow whose *shade* is the palette's `--color-shadow-{sm,md,lg,xl}`
 token, so the same geometry deepens automatically in dark mode. The
 `my-react-shell/components` kit applies both for you (its per-component surface roles are
@@ -69,7 +79,7 @@ punching a nested element down to the page floor with `background-primary`.
 | The thing you're building | Rung |
 |---|---|
 | The page itself (the app-shell body renders this) | `--color-background-primary` |
-| A banded page zone — a rail, a hero strip, a section band | `--color-background-secondary` |
+| A structural chrome band — a rail, the app-shell page-header / breadcrumb / tab band | `--color-background-secondary` |
 | A card / the default content panel | `--color-surface-primary` |
 | Floating chrome — popover, dropdown, dialog, toast | `--color-surface-raised` |
 | A recessed well — an input/control well, a table header, a neutral note | `--color-surface-sunken` |
@@ -96,6 +106,25 @@ and card sit within a hair of each other in lightness. An **outline** surface (t
 + border, no shadow) is the deliberate choice for a *flat* grouping box on the canvas that
 shouldn't claim elevation. Choose one rule per surface role and hold it — don't mix filled
 and outline for the same kind of region.
+
+### The app-shell plane assignment
+
+The `app-shell` module encodes the three-plane model as its default chrome, so an app author
+gets distinct structural planes without wiring anything. The regions map to rungs as:
+
+| Shell region | Plane | Token |
+|---|---|---|
+| Top header (`.mrs-app-header`) — the most prominent chrome | Card | `--color-surface-primary` |
+| Page-header / breadcrumb / page-tab band (`.mrs-page-header`) — the in-between band | Chrome band | `--color-background-secondary` |
+| Content canvas (`.mrs-shell` / `.mrs-shell__container`) — the floor | Floor | `--color-background-primary` |
+| Cards / content panels the app renders on top | Card | `<Card>` / `Surface level="primary"` + card elevation |
+
+The page-header band's fill is what separates "breadcrumbs + search + tabs + canvas all on one
+plane" from a legible three-plane layout — the app author cannot fix that from page code, so
+the shell owns it. In-page tabs and search *inputs* still land on the floor unless wrapped; put
+them on a `Card` / well explicitly. The floor→band→card lightness gap is set **Bold** in the
+`themes` palettes so adjacent planes clear a squint test in both modes — see the canonical
+[surface-hierarchy guide](../../../themes/docs/guides/surface-hierarchy.md).
 
 ### Other Base Variables
 

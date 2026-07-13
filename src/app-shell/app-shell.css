@@ -425,9 +425,15 @@
 }
 
 /* ── Page header chrome (ShellPageHeaderUI) ──────────────────────────────── */
+/* The breadcrumb / page-tab / search band is the in-between plane of the
+   three-plane model (floor · background-secondary · surface-primary): it fills
+   with `--color-background-secondary` so the structural chrome band reads as a
+   distinct plane between the floor (content canvas) and the top header
+   (`surface-primary`). See themes/docs/guides/surface-hierarchy.md §3. */
 .mrs-page-header {
   padding-top: 0.25rem;
   padding-bottom: 0.125rem;
+  background: var(--color-background-secondary);
 }
 .mrs-page-header[data-border='true'] {
   border-bottom: 1px solid var(--color-border-primary);
@@ -757,6 +763,17 @@ button.mrs-breadcrumbs__leaf {
 }
 .mrs-page-header__tabs {
   margin-top: 0.5rem;
+}
+/* The tab-row edge fades blend into the row's own background. Inside the
+   page-header band that background is the in-between plane, not the floor, so
+   scope the fade-from colour to `background-secondary` here (the unscoped rule
+   below keeps the floor colour for the PageSections strip, which sits on the
+   floor). */
+.mrs-page-header .mrs-tab-fade--left {
+  background: linear-gradient(to right, var(--color-background-secondary), transparent);
+}
+.mrs-page-header .mrs-tab-fade--right {
+  background: linear-gradient(to left, var(--color-background-secondary), transparent);
 }
 
 /* ── Tab rows (PageTabs + SectionTabsStrip) ──────────────────────────────── */

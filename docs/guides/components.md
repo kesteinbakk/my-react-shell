@@ -145,8 +145,14 @@ the fill, border, elevation, and paired foreground colour, and leaves layout to 
 maps to what: [theme guide → Which rung to reach for](theme.md#which-rung-to-reach-for--and-dont-hand-paint-it).
 
 Kit components render on the semantic **surface ladder** (full definition in the
-[theme guide](theme.md#the-surface-ladder)); each role maps to one token:
+[theme guide](theme.md#the-surface-ladder); canonical framework-neutral statement in
+[`themes/docs/guides/surface-hierarchy.md`](../../../themes/docs/guides/surface-hierarchy.md));
+each role maps to one token:
 
+- **`background-secondary`** — the in-between chrome-band plane: the `app-shell`
+  page-header / breadcrumb / page-tab band (`.mrs-page-header`) fills here, sitting between
+  the floor (content canvas) and the `surface-primary` top header. See
+  [theme guide → the app-shell plane assignment](theme.md#the-app-shell-plane-assignment).
 - **`surface-primary`** — the default card / panel fill: `PhiCard`, `StatCard`, the
   `InputField` / `Select` field, the `ColorPicker` trigger, the active `SegmentedControl`
   item, the `Accordion` `bordered` / `separated` container, the `PageSection` `card`
