@@ -2,8 +2,8 @@ import { jsx as _jsx } from "react/jsx-runtime";
 import { useState } from 'react';
 import { ConvexProvider } from 'convex/react';
 import { ThemeProvider } from '../theme/ThemeProvider';
-import { I18nProvider } from '../i18n/I18nProvider';
-import { withShellCatalog } from '../i18n/shellCatalog';
+import { I18nProvider } from 'my-react-kit/i18n';
+import { withShellCatalog } from 'my-react-kit/i18n';
 import { createConvexClient } from './convexClient';
 /**
  * The single provider wrapper a consumer mounts above its router: theme + Convex

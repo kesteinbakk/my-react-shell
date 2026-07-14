@@ -20,7 +20,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Link, useRouterState } from '@tanstack/react-router';
 import { ScrollableTabRow } from './ScrollableTabRow';
 import { useShellContextOptional } from './shellContext';
-import { TONE_COLOR } from '../components/tone';
+import { TONE_COLOR } from 'my-react-kit/components';
 /**
  * Resolve which tab is active using longest-route-wins. Without this, a
  * prefix-mode tab whose route is `/x` would also match on `/x/anything`,

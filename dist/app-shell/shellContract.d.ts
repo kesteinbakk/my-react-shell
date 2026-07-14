@@ -9,13 +9,13 @@
  * never imports i18n.
  */
 import type { MouseEventHandler, ReactNode } from 'react';
-import type { ActionType, ActionButtonTone, ActionButtonSize, ActionButtonLayout } from '../components/ActionButton';
-import type { SearchInputProps } from '../components/SearchInput';
-import type { AlertTone } from '../components/Alert';
-import type { Tone } from '../components/tone';
-import type { DropdownMenuItem } from '../components/DropdownMenu';
-import type { PopoverAlign } from '../components/Popover';
-import type { IconButtonSize } from '../components/iconButtonScale';
+import type { ActionType, ActionButtonTone, ActionButtonSize, ActionButtonLayout } from 'my-react-kit/components';
+import type { SearchInputProps } from 'my-react-kit/components';
+import type { AlertTone } from 'my-react-kit/components';
+import type { Tone } from 'my-react-kit/components';
+import type { DropdownMenuItem } from 'my-react-kit/components';
+import type { PopoverAlign } from 'my-react-kit/components';
+import type { IconButtonSize } from 'my-react-kit/components';
 /**
  * Consumer-extensible interface for strict icon typing.
  * By default it is empty, meaning the shell falls back to `string`.

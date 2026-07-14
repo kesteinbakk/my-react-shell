@@ -25,7 +25,7 @@ import { useMenuSizeOptional } from './useMenuSize';
 import { AppHeader } from './AppHeader';
 import { AppMenu } from './AppMenu';
 import { AppBottomNav } from './AppBottomNav';
-import { minWidthQuery } from '../breakpoints';
+import { minWidthQuery } from 'my-react-kit';
 const DEFAULT_APP_MODE_STORAGE_KEY = 'my-react-shell.app-mode';
 /** Best-effort read of the persisted app-mode — dropped if storage is blocked
  * (e.g. privacy mode), unset, or names a mode the config no longer ships. */

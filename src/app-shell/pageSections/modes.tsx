@@ -35,7 +35,7 @@ import { useShellContextOptional } from '../shellContext'
 import type { ShellTabsVariant } from '../shellContract'
 import type { PageSection as PageSectionConfig } from './types'
 import { PageSection } from '../PageSection'
-import { TONE_COLOR } from '../../components/tone'
+import { TONE_COLOR } from 'my-react-kit/components'
 
 // ----------------------------------------------------------------------------
 // LazyContent — render placeholder until in-view OR forceMountAll fires

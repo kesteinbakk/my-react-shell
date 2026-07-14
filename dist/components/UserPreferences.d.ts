@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import type { ThemeInfo, ThemeMode, ThemeName } from '../theme/themeContext';
-import type { IconMode } from '../icons/iconModeContext';
 import type { MenuSize } from '../app-shell/menuSizeContext';
-import type { IconButtonSize } from './iconButtonScale';
+import type { IconMode } from 'my-react-kit/icons';
+import { type IconButtonSize } from 'my-react-kit/components';
 /**
  * A section rendered as one left-nav item + right pane in the two-pane
  * (sectioned) layout. Provide the full, ordered list via

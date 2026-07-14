@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { SegmentedControl } from '../components';
+import { SegmentedControl } from 'my-react-kit/components';
 import { useShellContextOptional } from './shellContext';
 export function ShellAppModeControl({ variant }) {
     const shell = useShellContextOptional();

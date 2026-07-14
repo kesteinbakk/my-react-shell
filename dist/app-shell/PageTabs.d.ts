@@ -18,7 +18,7 @@
  */
 import type { ReactNode } from 'react';
 import type { ShellIcon } from './shellContract';
-import { type Tone } from '../components/tone';
+import { type Tone } from 'my-react-kit/components';
 export interface PageTab {
     /** Stable id (used as render key). */
     id: string;

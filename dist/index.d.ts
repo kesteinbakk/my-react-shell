@@ -1,7 +1,7 @@
-export { ICON_GLYPH_PX, TEXT_SIZE_REM } from './sizes';
-export type { IconSize, TextSize } from './sizes';
-export { BREAKPOINT_PX, minWidthQuery } from './breakpoints';
-export type { Breakpoint, MinWidthBreakpoint } from './breakpoints';
+export { ICON_GLYPH_PX, TEXT_SIZE_REM } from 'my-react-kit';
+export type { IconSize, TextSize } from 'my-react-kit';
+export { BREAKPOINT_PX, minWidthQuery } from 'my-react-kit';
+export type { Breakpoint, MinWidthBreakpoint } from 'my-react-kit';
 export { ThemeProvider } from './theme/ThemeProvider';
 export type { ThemeProviderProps } from './theme/ThemeProvider';
 export { useTheme } from './theme/useTheme';

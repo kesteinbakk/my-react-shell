@@ -17,7 +17,7 @@
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { forwardRef } from 'react'
-import { DropdownMenu, Popover, CountPill, IconButton, ICON_BUTTON_GLYPH_PX } from '../components'
+import { DropdownMenu, Popover, CountPill, IconButton, ICON_BUTTON_GLYPH_PX } from 'my-react-kit/components'
 import { useShellContextOptional } from './shellContext'
 import type {
   HeaderAction,

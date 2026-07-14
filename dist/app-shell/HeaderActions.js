@@ -1,6 +1,6 @@
 import { jsx as _jsx, Fragment as _Fragment } from "react/jsx-runtime";
 import { forwardRef } from 'react';
-import { DropdownMenu, Popover, CountPill, IconButton, ICON_BUTTON_GLYPH_PX } from '../components';
+import { DropdownMenu, Popover, CountPill, IconButton, ICON_BUTTON_GLYPH_PX } from 'my-react-kit/components';
 import { useShellContextOptional } from './shellContext';
 /**
  * The single header-action trigger chrome. Exported so the `custom` escape hatch can

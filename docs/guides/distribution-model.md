@@ -58,6 +58,24 @@ Per-module exports and contracts live in the other `docs/guides/` files.
   → *Development*. The release re-vendors from the pinned tag; a pre-commit guard keeps
   `src/themes/` in lockstep between times.
 
+### `my-react-kit` — a transitive CODE dependency (the deliberate exception)
+
+The visual + template layer lives in a sibling package, **`my-react-kit`**, that
+`my-react-shell` depends on and re-exports (see `docs/concept.md` → "Built on
+`my-react-kit`"). So unlike `themes`, the kit **is** a transitive dependency: a
+consumer of `my-react-shell` resolves `my-react-kit` too (it backs
+`my-react-shell/components`, `/icons`, `/i18n`, and the barrel's size/breakpoint
+scales via `export *` re-exports). Import paths for consumers are unchanged.
+
+This is the exact pattern the vendored-`themes` decision above avoided — a second
+tag-pinned repo, two tags bumped in lockstep. The trade-off differs because the kit
+is **code, not CSS**: `themes` is vendorable (copy the palette CSS in); the kit is
+not (vendoring it back would erase the split). So the kit stays a real dependency,
+and shipping a kit change to apps is a two-tag release: tag `my-react-kit`, bump the
+shell's `my-react-kit` git-dep to that tag, tag `my-react-shell`. On the local
+dev-loop both are `link:`-wired (`my-react-shell` → `link:../my-react-kit`), so kit
+edits hot-reload through the shell without any tag.
+
 ### Versioning / release
 - Tag-pinned (`vX.Y.Z`). To ship an update: push, then tag. Consumers bump the
   tag and reinstall, and receive only the modules they import (tree-shaken).

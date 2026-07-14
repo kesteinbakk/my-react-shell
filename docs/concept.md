@@ -40,6 +40,35 @@ doesn't have to assemble primitives from elsewhere.
 - **Semantic tokens only.** Components render against the shared `--color-*` contract,
   in light *and* dark across every palette — never a hardcoded color.
 
+## Built on `my-react-kit` (the visual kit)
+
+The **visual + template layer is a separate package, [`my-react-kit`](../../my-react-kit)**,
+that this shell depends on. The kit owns the **design language**; the shell owns the
+**app foundation** and depends on the kit:
+
+| `my-react-kit` — the pure visual + template kit | `my-react-shell` — app foundation, depends on the kit |
+|---|---|
+| **components** — the complete component surface (primitives + composites, card family, grids) | **theme** — `ThemeProvider` / `useTheme` / `BUILT_IN_THEMES` (the React provider over the shared `themes` tokens) |
+| **icons** — the icons↔emojis display-mode seam | **providers** — `AppProviders`, the Convex client provider |
+| **i18n** — the `t()` core seam + bundled `mrs.*` chrome catalog | **auth** — the auth seam + Convex-auth default |
+| **templates** — the page-template layer (initiative phase ③b) | **app-shell** — the router-coupled chrome + page-header/tab system |
+| the design **size + breakpoint scales** | the i18n **provider wiring** (`AppProviders` composes `<I18nProvider>`) |
+| the kit helpers (`cn`, tone, accent, card-icon) + `useShellText` chrome translator | **`UserPreferences`** — the settings panel that composes the kit + theme + app-shell |
+
+**Import paths are unchanged for consumers.** The shell **re-exports** every kit module
+from its own matching sub-paths, so `my-react-shell/components`, `/icons`, `/i18n`, and the
+barrel's size/breakpoint scales keep resolving exactly as before — a consumer of
+`my-react-shell` never has to know the kit exists (it arrives transitively). A visual-only
+app that wants no app foundation can depend on `my-react-kit` directly instead. The one
+component that moved *up* out of the kit is **`UserPreferences`**: it reaches into the
+shell's theme + app-shell, so it lives in the shell (re-exported from
+`my-react-shell/components`, unchanged for consumers).
+
+**Design-language ownership** now has one home: `my-react-kit` is the single source of the
+component surface, the seams, the templates, and the size/breakpoint scales; `my-react-shell`
+is the wiring (theme provider, providers, auth, app-shell) that turns the kit into a running
+app foundation. Both vendor the same `--color-*` tokens from the shared `themes` package.
+
 ## The modules
 
 Each is one capability an app can opt into:
