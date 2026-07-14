@@ -13,7 +13,9 @@
 // stable front door — consumers keep importing them from the barrel unchanged.
 export { ICON_GLYPH_PX, TEXT_SIZE_REM } from 'my-kit';
 export { BREAKPOINT_PX, minWidthQuery } from 'my-kit';
-// ── theme ───────────────────────────────────────────────────────────────────
-export { ThemeProvider } from './theme/ThemeProvider';
-export { useTheme } from './theme/useTheme';
-export { BUILT_IN_THEMES } from './theme/themeContext';
+// ── theme (re-exported from my-kit) ─────────────────────────────────────────
+// The theme module now lives in the kit — it is design-system infra, so it sits
+// with the palettes it drives. Re-exported here unchanged so the barrel stays the
+// stable front door; consumers keep importing it from `my-shell` until they are
+// retrofitted to `my-kit/theme`.
+export { ThemeProvider, useTheme, BUILT_IN_THEMES } from 'my-kit/theme';

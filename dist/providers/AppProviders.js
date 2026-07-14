@@ -1,7 +1,7 @@
 import { jsx as _jsx } from "react/jsx-runtime";
 import { useState } from 'react';
 import { ConvexProvider } from 'convex/react';
-import { ThemeProvider } from '../theme/ThemeProvider';
+import { ThemeProvider } from 'my-kit/theme';
 import { I18nProvider } from 'my-kit/i18n';
 import { withShellCatalog } from 'my-kit/i18n';
 import { createConvexClient } from './convexClient';

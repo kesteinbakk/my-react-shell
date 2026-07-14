@@ -58,23 +58,27 @@ Per-module exports and contracts live in the other `docs/guides/` files.
   → *Development*. The release re-vendors from the pinned tag; a pre-commit guard keeps
   `src/themes/` in lockstep between times.
 
-### `my-react-kit` — a transitive CODE dependency (the deliberate exception)
+### `my-kit` — a DIRECT dependency of each consumer (not transitive through the shell)
 
-The visual + template layer lives in a sibling package, **`my-react-kit`**, that
-`my-shell` depends on and re-exports (see `docs/concept.md` → "Built on
-`my-react-kit`"). So unlike `themes`, the kit **is** a transitive dependency: a
-consumer of `my-shell` resolves `my-react-kit` too (it backs
-`my-shell/components`, `/icons`, `/i18n`, and the barrel's size/breakpoint
-scales via `export *` re-exports). Import paths for consumers are unchanged.
+The design layer lives in a sibling package, **`my-kit`** (see `docs/concept.md` → "Built
+on `my-kit`"). It is **not** vendorable the way `themes` is: `themes` is CSS (copy it in);
+the kit is code, and vendoring it back would erase the split. So the kit stays a real
+tag-pinned git-dep.
 
-This is the exact pattern the vendored-`themes` decision above avoided — a second
-tag-pinned repo, two tags bumped in lockstep. The trade-off differs because the kit
-is **code, not CSS**: `themes` is vendorable (copy the palette CSS in); the kit is
-not (vendoring it back would erase the split). So the kit stays a real dependency,
-and shipping a kit change to apps is a two-tag release: tag `my-react-kit`, bump the
-shell's `my-react-kit` git-dep to that tag, tag `my-shell`. On the local
-dev-loop both are `link:`-wired (`my-shell` → `link:../my-react-kit`), so kit
-edits hot-reload through the shell without any tag.
+**It is consumed directly, not through the shell.** pnpm blocks *exotic subdependencies*,
+so a consumer → `my-shell` → `my-kit` git-dep chain **will not install for anyone**. A
+direct git-dep on `my-kit` installs fine. So:
+
+- **Consumers depend on `my-kit` directly** for the design layer (components, app-shell,
+  theme, icons, i18n, templates).
+- **`my-shell` becomes a scaffold** — a project is set up *from* it (copied), rather than
+  depending on it. It still depends on the kit for its own build and re-exports
+  `app-shell` + `theme` at their historical paths while consumers are retrofitted.
+
+On the local dev-loop the kit is `link:`-wired (`my-shell` → `link:../my-kit`,
+`my-kit-demo` → `link:../my-kit`), so kit edits hot-reload through both without any tag.
+**The shell cannot be released against a kit tag that predates a module it re-exports** —
+tag `my-kit` first, then re-pin.
 
 ### Versioning / release
 - Tag-pinned (`vX.Y.Z`). To ship an update: push, then tag. Consumers bump the

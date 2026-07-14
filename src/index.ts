@@ -17,10 +17,17 @@ export type { IconSize, TextSize } from 'my-kit'
 export { BREAKPOINT_PX, minWidthQuery } from 'my-kit'
 export type { Breakpoint, MinWidthBreakpoint } from 'my-kit'
 
-// ── theme ───────────────────────────────────────────────────────────────────
-export { ThemeProvider } from './theme/ThemeProvider'
-export type { ThemeProviderProps } from './theme/ThemeProvider'
-export { useTheme } from './theme/useTheme'
-export type { UseThemeResult } from './theme/useTheme'
-export { BUILT_IN_THEMES } from './theme/themeContext'
-export type { BuiltInThemeName, ThemeInfo, ThemeMode, ThemeName } from './theme/themeContext'
+// ── theme (re-exported from my-kit) ─────────────────────────────────────────
+// The theme module now lives in the kit — it is design-system infra, so it sits
+// with the palettes it drives. Re-exported here unchanged so the barrel stays the
+// stable front door; consumers keep importing it from `my-shell` until they are
+// retrofitted to `my-kit/theme`.
+export { ThemeProvider, useTheme, BUILT_IN_THEMES } from 'my-kit/theme'
+export type {
+  ThemeProviderProps,
+  UseThemeResult,
+  BuiltInThemeName,
+  ThemeInfo,
+  ThemeMode,
+  ThemeName,
+} from 'my-kit/theme'

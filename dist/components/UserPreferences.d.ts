@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { ThemeInfo, ThemeMode, ThemeName } from '../theme/themeContext';
-import type { MenuSize } from '../app-shell/menuSizeContext';
+import type { ThemeInfo, ThemeMode, ThemeName } from 'my-kit/theme';
+import type { MenuSize } from 'my-kit/app-shell';
 import type { IconMode } from 'my-kit/icons';
 import { type IconButtonSize } from 'my-kit/components';
 /**

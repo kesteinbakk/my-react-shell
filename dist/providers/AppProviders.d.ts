@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ConvexReactClient } from 'convex/react';
-import type { ThemeProviderProps } from '../theme/ThemeProvider';
+import type { ThemeProviderProps } from 'my-kit/theme';
 import type { I18nProviderProps } from 'my-kit/i18n';
 import type { AuthProvider } from '../auth/seam';
 export interface AppProvidersProps {

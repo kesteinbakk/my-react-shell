@@ -11,6 +11,14 @@ import type { ThemeName, ThemeMode, ThemeInfo, UseThemeResult } from 'my-shell'
 import 'my-shell/styles.css'
 ```
 
+> **The provider itself lives in `my-kit/theme`** — it is design-system infra, so it
+> sits with the design layer. This barrel re-exports it unchanged, so the imports
+> above keep working. The **palettes** stay here: `my-shell/styles.css` ships the
+> vendored `.theme-<name>-{light,dark}` classes the provider applies, and the
+> `pnpm sync:themes` pipeline that keeps them in lockstep with the shared `themes`
+> package is this repo's. A consumer taking `my-kit/theme` without `my-shell` must
+> supply those palette classes itself.
+
 ## What it does
 
 - A single `<ThemeProvider>` owns the active palette and mode, applies them to the

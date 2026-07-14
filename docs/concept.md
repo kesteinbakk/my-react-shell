@@ -42,41 +42,45 @@ doesn't have to assemble primitives from elsewhere.
 
 ## Built on `my-kit` (the visual kit)
 
-The **visual + template layer is a separate package, [`my-kit`](../../my-kit)**,
-that this shell depends on. The kit owns the **design language**; the shell owns the
-**app foundation** and depends on the kit:
+The **whole design system is a separate package, [`my-kit`](../../my-kit)**, that this
+shell depends on. The kit owns the **design layer** — components, app-shell, theme,
+seams, templates; the shell owns the **app wiring**:
 
-| `my-kit` — the pure visual + template kit | `my-shell` — app foundation, depends on the kit |
+| `my-kit` — the design system | `my-shell` — app-wiring scaffold, depends on the kit |
 |---|---|
-| **components** — the complete component surface (primitives + composites, card family, grids) | **theme** — `ThemeProvider` / `useTheme` / `BUILT_IN_THEMES` (the React provider over the shared `themes` tokens) |
-| **icons** — the icons↔emojis display-mode seam | **providers** — `AppProviders`, the Convex client provider |
-| **i18n** — the `t()` core seam + bundled `mrs.*` chrome catalog | **auth** — the auth seam + Convex-auth default |
-| **templates** — the four page-frame templates (focus · card-stack · content · media) | **app-shell** — the router-coupled chrome + page-header/tab system |
-| the design **size + breakpoint scales** | the i18n **provider wiring** (`AppProviders` composes `<I18nProvider>`) |
-| the kit helpers (`cn`, tone, accent, card-icon) + `useShellText` chrome translator | **`UserPreferences`** — the settings panel that composes the kit + theme + app-shell |
+| **components** — the complete component surface (primitives + composites, card family, grids) | **providers** — `AppProviders`, the Convex client provider |
+| **app-shell** — the router-coupled chrome + page-header/tab system | **auth** — the auth seam + Convex-auth default |
+| **theme** — `ThemeProvider` / `useTheme` / `BUILT_IN_THEMES` (the React provider over the shared `themes` tokens) | the i18n **provider wiring** (`AppProviders` composes `<I18nProvider>`) |
+| **icons** — the icons↔emojis display-mode seam | **`UserPreferences`** — the settings panel that composes the kit + theme + app-shell |
+| **i18n** — the `t()` core seam + bundled `mrs.*` chrome catalog | the vendored **palette CSS** (`my-shell/styles.css`) + the `themes` sync pipeline |
+| **templates** — the four page-frame templates (focus · card-stack · content · media) | |
+| the design **size + breakpoint scales** + the kit helpers (`cn`, tone, accent, card-icon) + `useShellText` | |
 
-**Import paths are unchanged for consumers.** The shell **re-exports** every kit module
-from its own matching sub-paths, so `my-shell/components`, `/icons`, `/i18n`, and the
-barrel's size/breakpoint scales keep resolving exactly as before — a consumer of
-`my-shell` never has to know the kit exists (it arrives transitively). A visual-only
-app that wants no app foundation can depend on `my-kit` directly instead. The one
-component that moved *up* out of the kit is **`UserPreferences`**: it reaches into the
-shell's theme + app-shell, so it lives in the shell (re-exported from
-`my-shell/components`, unchanged for consumers).
+**The graph points strictly downward** — the kit imports nothing from the shell.
 
-**Design-language ownership** now has one home: `my-kit` is the single source of the
-component surface, the seams, the templates, and the size/breakpoint scales; `my-shell`
-is the wiring (theme provider, providers, auth, app-shell) that turns the kit into a running
-app foundation. Both vendor the same `--color-*` tokens from the shared `themes` package.
+**Import paths are unchanged for consumers, for now.** The shell **re-exports** every kit
+module from its own matching sub-paths, so `my-shell/components`, `/app-shell`, `/icons`,
+`/i18n`, and the barrel's theme + size/breakpoint scales keep resolving exactly as
+before. `UserPreferences` still lives here (it composes the kit's theme + app-shell with
+the shell's own concerns).
+
+**Where this is heading.** pnpm blocks *exotic subdependencies*, so a consumer →
+`my-shell` → `my-kit` git-dep chain **cannot install**. So `my-kit` becomes the package
+consumers depend on **directly**, and `my-shell` becomes a **scaffold** used to set up a
+new project (copied, not depended on). The `app-shell` + `theme` re-exports here are
+transitional — they keep existing consumers resolving until they are retrofitted onto
+`my-kit` directly.
 
 ## The modules
 
 Each is one capability an app can opt into:
 
 - **theme** — light/dark/system, palette selection, and consumer-defined palettes, as
-  a batteries-included drop-in. The `--color-*` token contract and the palettes come
-  from the shared, framework-neutral `themes` package — one source of truth shared with
-  the SolidJS `foundation`; this module is the React provider + registry on top.
+  a batteries-included drop-in. **The provider now lives in `my-kit/theme`** (it is
+  design-system infra) and is re-exported from this barrel unchanged. The `--color-*`
+  token contract and the palettes come from the shared, framework-neutral `themes`
+  package — one source of truth shared with the SolidJS `foundation` — and are vendored
+  into this repo's `src/themes/*.css`, shipped as `my-shell/styles.css`.
 - **providers** — the Convex client provider and the single `AppProviders` wrapper that
   composes theme + Convex + (optional) auth. At the `my-shell/providers` sub-path
   so `convex` stays an *optional* peer and the barrel stays Convex-free.
@@ -103,10 +107,12 @@ Each is one capability an app can opt into:
   compile-time + dev missing-emoji guardrail and a `force` (icon-only) list — at
   `my-shell/icons`. No icon registry and no `lucide-react` dep — consumers bring
   their own glyphs.
-- **app-shell** — an optional, router-coupled shell at `my-shell/app-shell`: the
-  chrome (header-or-sidebar + mobile drawer + optional bottom nav + the single scrolling
-  body), the URL-derived breadcrumb band, the `usePageHeader` hook for page chrome, and
-  the page-tab primitives. Never mandated, never the centerpiece.
+- **app-shell** — an optional, router-coupled shell: the chrome (header-or-sidebar +
+  mobile drawer + optional bottom nav + the single scrolling body), the URL-derived
+  breadcrumb band, the `usePageHeader` hook for page chrome, and the page-tab
+  primitives. **It now lives in `my-kit/app-shell`** (it travels with the component
+  surface it consumes) and is re-exported at `my-shell/app-shell` unchanged. Never
+  mandated, never the centerpiece.
 
 ## The two module flavors
 

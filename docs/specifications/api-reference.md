@@ -37,6 +37,14 @@ contract of any module, follow the **Guide** link in its section.
 **optional** peer, installed only for the sub-path that uses it (see
 `peerDependenciesMeta` in `package.json`). The barrel needs none of them.
 
+**Where the code lives.** The design layer — **theme**, **app-shell**, **components**,
+**icons**, **i18n**, **templates**, and the size/breakpoint scales — is implemented in
+[`my-kit`](../../../my-kit) and re-exported from the `my-shell` paths above, which keep
+resolving unchanged. The shell itself implements only **providers**, **auth**, the i18n
+provider wiring, `UserPreferences`, and the vendored palette CSS. Consumers are being
+retrofitted onto `my-kit` directly (pnpm cannot install a consumer → shell → kit git-dep
+chain); until then both import paths work.
+
 **`type` vs value.** Every `…Props` / contract type below is a TypeScript type
 (erased at runtime) — import it with `import type`. Components, hooks, and functions
 are runtime values.
