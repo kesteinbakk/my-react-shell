@@ -17,8 +17,8 @@ In your reply to the user or TM, lead with the conclusion and include only what 
 
 1. **The framework's translation skill** — detect the stack and read the matching one:
    - **SolidJS / Zingularis** (foundation `useTranslation`, `src/locales/{project,synced}/`) → `translation-rules`.
-   - **React / my-react-shell** (the `my-react-shell/i18n` seam, `src/i18n/<code>.ts` catalogs) → `react-translation-rules`.
-   - Unsure? Grep for `useTranslation` import source: `foundation/core` → Solid; `@/i18n` or `my-react-shell/i18n` → React.
+   - **React / my-shell** (the `my-shell/i18n` seam, `src/i18n/<code>.ts` catalogs) → `react-translation-rules`.
+   - Unsure? Grep for `useTranslation` import source: `foundation/core` → Solid; `@/i18n` or `my-shell/i18n` → React.
 2. **The project's locale files** — find them before touching anything (the skill names the convention). Know which tier owns each namespace.
 
 Both skills already carry the mechanics (key structure, interpolation, Norwegian characters, the project-owned vs synced boundary, the parse-don't-grep verification). Don't restate them — apply them.
