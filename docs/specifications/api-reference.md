@@ -30,6 +30,7 @@ contract of any module, follow the **Guide** link in its section.
 | `my-react-shell/i18n` | **i18n** (`t()` seam) | — (zero-dep) | — |
 | `my-react-shell/components` | **component kit** (UI components on Radix + the theme tokens) | `class-variance-authority`, `clsx`, `tailwind-merge`, `@radix-ui/react-{dialog,dropdown-menu,popover,select,accordion,collapsible,checkbox,switch,radio-group,tooltip,tabs,slider,progress,toggle,toggle-group}`, `react-colorful` (only for `ColorPicker`), `react-day-picker` + `date-fns` (only for `Calendar`/`DatePicker`), `emojibase-data` (only for `EmojiPicker`) | `my-react-shell/components/styles.css` |
 | `my-react-shell/icons` | **icons↔emojis seam** | — (pure React) | — |
+| `my-react-shell/templates` | **page templates** (the four archetype page frames) | same optional peers as `/components` (templates compose kit primitives) | `my-react-shell/components/styles.css` (template styles ship inside it) |
 | `my-react-shell/app-shell` | **app-shell** (chrome, page header, tabs) | `@tanstack/react-router`, `@radix-ui/react-dialog`, `@radix-ui/react-dropdown-menu` | `my-react-shell/app-shell/styles.css` |
 
 **Required peers (always):** `react ^19`, `react-dom ^19`. Everything else is an
@@ -1166,6 +1167,39 @@ More examples (Popover integration, locale, custom sets):
 
 ---
 
+## `my-react-shell/templates` — page templates
+
+The missing **page-frame layer**: one component per confirmed page archetype, composing
+the surface ladder (floor · in-between band · elevated card · sunken well) into the signed
+design language. **Quality lives in the default** — pass only content (a title, cards,
+children) and the plane separation, spacing, and hierarchy come baked in, with no
+per-screen art direction. Templates are built from kit primitives (`Surface`/`Card`),
+never raw `bg-*`. **Guide:** [templates.md](../guides/templates.md).
+
+```ts
+import { FocusTemplate, CardStackTemplate, ContentTemplate, MediaTemplate } from 'my-react-shell/templates'
+import 'my-react-shell/components/styles.css' // template layout ships inside the component styles
+```
+
+Every template accepts the shared **chrome slots** (`PageChromeSlots`): `breadcrumbs?:
+ReactNode[]` (separators + current-crumb styling baked in), `search?: ReactNode` (drop a
+`<SearchInput>`), `tabs?: ReactNode`. Supplying any renders the in-between band on
+`background-secondary`; omit them all and the template is body-only (so an app-shell that
+already paints a page-header band isn't doubled up).
+
+| Template | Archetype | Key props (beyond chrome slots) |
+|---|---|---|
+| `FocusTemplate` | Empty / focus — one centered elevated card | `title`, `icon?`, `description?`, `actions?`, `children?` |
+| `CardStackTemplate` | Card stack — responsive grid of summary cards | `children` (the cards), `minCardWidth?` (default `15.5rem`; breakpoint-free `auto-fill` grid) |
+| `ContentTemplate` | Content / detail — reading-measure column | `title`, `eyebrow?`, `badge?`, `children`, `actions?`, `measure?` (default `44rem`) |
+| `MediaTemplate` | Media / carousel — hero stage + thumbnail strip | `stage`, `caption?`, `items?: MediaThumb[]`, `activeId?`, `onSelect?` |
+
+`PageFrame` / `PageBand` (the shared floor + band scaffold behind every template) and the
+`PageChromeSlots`, `PageFrameProps`, `FocusTemplateProps`, `CardStackTemplateProps`,
+`ContentTemplateProps`, `MediaTemplateProps`, `MediaThumb` types are exported too.
+
+---
+
 ## `my-react-shell/icons` — icons↔emojis seam
 
 A *preference* (render icons or emojis) + a thin `<Icon>` glyph↔emoji swap. **No icon
@@ -1473,7 +1507,8 @@ app-shell (`<AppShell>`) goes inside your router, at the root route's layout —
   [providers](../guides/providers.md) · [auth](../guides/auth.md) · [i18n](../guides/i18n.md) ·
   [icons](../guides/icons.md) · [app-shell](../guides/app-shell.md) ·
   [components](../guides/components.md) (shared conventions, the involved components, cross-cutting patterns) ·
-  [card-grid](../guides/card-grid.md) (the cards + the two grids).
+  [card-grid](../guides/card-grid.md) (the cards + the two grids) ·
+  [templates](../guides/templates.md) (the four page-frame archetypes).
 - [concept.md](https://github.com/kesteinbakk/my-react-shell/blob/main/docs/concept.md) — what this is and its boundary
 - [distribution-model.md](../guides/distribution-model.md) — install, tags, the local dev-loop
 - New React project from scratch: the `react-framework` skill

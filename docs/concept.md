@@ -51,7 +51,7 @@ that this shell depends on. The kit owns the **design language**; the shell owns
 | **components** — the complete component surface (primitives + composites, card family, grids) | **theme** — `ThemeProvider` / `useTheme` / `BUILT_IN_THEMES` (the React provider over the shared `themes` tokens) |
 | **icons** — the icons↔emojis display-mode seam | **providers** — `AppProviders`, the Convex client provider |
 | **i18n** — the `t()` core seam + bundled `mrs.*` chrome catalog | **auth** — the auth seam + Convex-auth default |
-| **templates** — the page-template layer (initiative phase ③b) | **app-shell** — the router-coupled chrome + page-header/tab system |
+| **templates** — the four page-frame templates (focus · card-stack · content · media) | **app-shell** — the router-coupled chrome + page-header/tab system |
 | the design **size + breakpoint scales** | the i18n **provider wiring** (`AppProviders` composes `<I18nProvider>`) |
 | the kit helpers (`cn`, tone, accent, card-icon) + `useShellText` chrome translator | **`UserPreferences`** — the settings panel that composes the kit + theme + app-shell |
 
