@@ -20,7 +20,7 @@ there.
 - **Never rewrite shared history to tidy up.** No `reset` / `rebase` / `amend` / force on
   commits you didn't just create.
 - **Never push** without explicit instruction (a `push` targets this repo only).
-- Git remote: `git@github.com:kesteinbakk/my-react-shell.git` (Bitbucket kept as the
+- Git remote: `git@github.com:kesteinbakk/my-shell.git` (Bitbucket kept as the
   `bitbucket` mirror).
 
 ## Pre-commit guards
@@ -49,12 +49,12 @@ crash-loops. Use `pnpm add` / `pnpm <script>` / `pnpm dlx`.
   (`resolve.dedupe`), or the symlinked shell's own React copy collides with the app's and
   first paint crashes with `Invalid hook call`. Same split hits **Vitest** (it
   externalises `node_modules`, bypassing `resolve.dedupe`), so component-rendering tests
-  fail identically — fix: `server.deps.inline: [/my-react-shell/]` + the Radix devDep
+  fail identically — fix: `server.deps.inline: [/my-shell/]` + the Radix devDep
   prerequisite (in [docs/guides/distribution-model.md](../../guides/distribution-model.md)
   → Local dev-loop → Vitest). `link:`-only; the git-dep path is unaffected.
 - A `link:` consumer's dev server sees shell **and** `themes` edits live — only its
   git-dep/production build lags. `themes` palette CSS is **vendored** into
-  `src/themes/*.css` (consumers depend on only `my-react-shell`, never a transitive
+  `src/themes/*.css` (consumers depend on only `my-shell`, never a transitive
   `themes` git-dep); the `rs:watch` sidecar (`scripts/dev-watch.mjs`) mirrors the
   `../themes` checkout → `src/themes/` on save, so one themes edit HMRs into every link
   consumer at once. So a *breaking* shell/`themes` change (a renamed token) hits link

@@ -1,10 +1,10 @@
-# my-react-shell — concept
+# my-shell — concept
 
 Default role: my-shell-master
 
 ## What this is
 
-**my-react-shell is a support and starting base for React + Convex apps** under
+**my-shell is a support and starting base for React + Convex apps** under
 `~/Developer/` — **the React counterpart to what the SolidJS `foundation` is for
 Solid projects.** It is the opinionated, batteries-included base a new app starts
 from: pick it up, and the theme, providers, auth seam, i18n, icons, app shell, and a
@@ -33,20 +33,20 @@ doesn't have to assemble primitives from elsewhere.
   consumer needs no shadcn** — no copy-in registry, no `components/ui/`, no
   `components.json`, no cssVar bridge. (shadcn itself is just Radix + cva + Tailwind;
   we ship that idiom directly, themed against our token contract.)
-- **One front door, one convention.** Components come from `my-react-shell/components`
+- **One front door, one convention.** Components come from `my-shell/components`
   and share one prop convention: **`tone`** for semantic color
   (`neutral`/`info`/`success`/`warning`/`danger`), **`variant`** for structural style.
   No name collisions, no per-component "which source?" decision.
 - **Semantic tokens only.** Components render against the shared `--color-*` contract,
   in light *and* dark across every palette — never a hardcoded color.
 
-## Built on `my-react-kit` (the visual kit)
+## Built on `my-kit` (the visual kit)
 
-The **visual + template layer is a separate package, [`my-react-kit`](../../my-react-kit)**,
+The **visual + template layer is a separate package, [`my-kit`](../../my-kit)**,
 that this shell depends on. The kit owns the **design language**; the shell owns the
 **app foundation** and depends on the kit:
 
-| `my-react-kit` — the pure visual + template kit | `my-react-shell` — app foundation, depends on the kit |
+| `my-kit` — the pure visual + template kit | `my-shell` — app foundation, depends on the kit |
 |---|---|
 | **components** — the complete component surface (primitives + composites, card family, grids) | **theme** — `ThemeProvider` / `useTheme` / `BUILT_IN_THEMES` (the React provider over the shared `themes` tokens) |
 | **icons** — the icons↔emojis display-mode seam | **providers** — `AppProviders`, the Convex client provider |
@@ -56,16 +56,16 @@ that this shell depends on. The kit owns the **design language**; the shell owns
 | the kit helpers (`cn`, tone, accent, card-icon) + `useShellText` chrome translator | **`UserPreferences`** — the settings panel that composes the kit + theme + app-shell |
 
 **Import paths are unchanged for consumers.** The shell **re-exports** every kit module
-from its own matching sub-paths, so `my-react-shell/components`, `/icons`, `/i18n`, and the
+from its own matching sub-paths, so `my-shell/components`, `/icons`, `/i18n`, and the
 barrel's size/breakpoint scales keep resolving exactly as before — a consumer of
-`my-react-shell` never has to know the kit exists (it arrives transitively). A visual-only
-app that wants no app foundation can depend on `my-react-kit` directly instead. The one
+`my-shell` never has to know the kit exists (it arrives transitively). A visual-only
+app that wants no app foundation can depend on `my-kit` directly instead. The one
 component that moved *up* out of the kit is **`UserPreferences`**: it reaches into the
 shell's theme + app-shell, so it lives in the shell (re-exported from
-`my-react-shell/components`, unchanged for consumers).
+`my-shell/components`, unchanged for consumers).
 
-**Design-language ownership** now has one home: `my-react-kit` is the single source of the
-component surface, the seams, the templates, and the size/breakpoint scales; `my-react-shell`
+**Design-language ownership** now has one home: `my-kit` is the single source of the
+component surface, the seams, the templates, and the size/breakpoint scales; `my-shell`
 is the wiring (theme provider, providers, auth, app-shell) that turns the kit into a running
 app foundation. Both vendor the same `--color-*` tokens from the shared `themes` package.
 
@@ -78,11 +78,11 @@ Each is one capability an app can opt into:
   from the shared, framework-neutral `themes` package — one source of truth shared with
   the SolidJS `foundation`; this module is the React provider + registry on top.
 - **providers** — the Convex client provider and the single `AppProviders` wrapper that
-  composes theme + Convex + (optional) auth. At the `my-react-shell/providers` sub-path
+  composes theme + Convex + (optional) auth. At the `my-shell/providers` sub-path
   so `convex` stays an *optional* peer and the barrel stays Convex-free.
 - **auth** — a pluggable auth **seam** (a TypeScript contract) plus the Convex Auth
   default implementation, at a sub-path so its dependency stays optional.
-- **i18n** — the `t()` seam at `my-react-shell/i18n`: `<I18nProvider>` +
+- **i18n** — the `t()` seam at `my-shell/i18n`: `<I18nProvider>` +
   `useTranslation`, a central-key catalog, `{{param}}` interpolation, opt-in
   compile-time typed keys (`createTypedI18n`, defaulting to `string` so it stays
   non-breaking), and a dev-only missing-key overlay. Convex- and router-free;
@@ -92,7 +92,7 @@ Each is one capability an app can opt into:
   flag), and a shipped `<LanguagePicker>` — so language selection is as smooth as
   theme selection.
 - **components** — the **complete, opinionated component surface** at
-  `my-react-shell/components`: un-opinionated primitives **and** opinionated composites,
+  `my-shell/components`: un-opinionated primitives **and** opinionated composites,
   all on Radix + the theme tokens. Components ship **built-in translated chrome copy**
   (Close, Cancel, …) from the i18n core, so obvious labels are optional props with
   defaults; app-specific content stays a mandatory prop. Includes **`UserPreferences`**
@@ -101,9 +101,9 @@ Each is one capability an app can opt into:
   `useIconMode`) plus a thin `<Icon>` that swaps a glyph for its emoji, and an optional
   `createIconRenderer` that wires a consumer's maps into one `renderIcon` with a
   compile-time + dev missing-emoji guardrail and a `force` (icon-only) list — at
-  `my-react-shell/icons`. No icon registry and no `lucide-react` dep — consumers bring
+  `my-shell/icons`. No icon registry and no `lucide-react` dep — consumers bring
   their own glyphs.
-- **app-shell** — an optional, router-coupled shell at `my-react-shell/app-shell`: the
+- **app-shell** — an optional, router-coupled shell at `my-shell/app-shell`: the
   chrome (header-or-sidebar + mobile drawer + optional bottom nav + the single scrolling
   body), the URL-derived breadcrumb band, the `usePageHeader` hook for page chrome, and
   the page-tab primitives. Never mandated, never the centerpiece.
@@ -121,7 +121,7 @@ The base offers both ready-made drop-ins *and* contracts to implement:
 ## Module rules
 
 1. **Independently importable** — from the barrel (`import { ThemeProvider } from
-   'my-react-shell'`) or a sub-path (`my-react-shell/providers`, `/components`,
+   'my-shell'`) or a sub-path (`my-shell/providers`, `/components`,
    `/auth/convex`, …). The barrel is the Convex-free theme core; anything pulling Convex
    lives behind a sub-path so a theme-only app never installs it.
 2. **Self-contained** — a module never hard-depends on another module's *runtime*; only
@@ -136,7 +136,7 @@ The base offers both ready-made drop-ins *and* contracts to implement:
    — a soft context read plus the shell's bundled `mrs.*` catalog. See
    `docs/maintainers/module-authoring.md`.
 3. **Optional/heavy peers behind sub-paths** — anything pulling an optional dependency
-   lives at `my-react-shell/<module>[/<impl>]`, keeping the barrel dependency-light.
+   lives at `my-shell/<module>[/<impl>]`, keeping the barrel dependency-light.
 4. **Documented** — every export is in the single API reference
    (`docs/specifications/api-reference.md`), the authority for *what* each module exports
    and how to use it. A module additionally ships a `docs/guides/<module>.md` for the
@@ -149,8 +149,8 @@ version bump.
 ## Relationship to the SolidJS `foundation`
 
 `foundation` (`~/Developer/zingularis/foundation`) is the opinionated base for SolidJS
-apps; **my-react-shell is its React-era sibling** — the same role for React + Convex
-apps. Much of my-react-shell is a faithful React re-implementation of foundation's
+apps; **my-shell is its React-era sibling** — the same role for React + Convex
+apps. Much of my-shell is a faithful React re-implementation of foundation's
 shell, kit, and primitives (the idiom changes — signals→hooks, inline utilities→`mrs-`
 CSS — the feature set does not). The two **share their theme tokens** through the
 framework-neutral `themes` package — colors are edited once and propagate to both — but
@@ -158,7 +158,7 @@ otherwise stay independent, each the source of truth for its own framework's mod
 
 ## The demo pair — a lockstep unit
 
-**my-react-shell + [my-react-shell-demo](../../my-react-shell-demo)** are one
+**my-shell + [my-shell-demo](../../my-shell-demo)** are one
 library-plus-showcase unit that ships in lockstep. This repo contains **no** showcase
 or demo files — all visual showcasing lives in the demo. A demo shows **only** what the
 shell exports out of the box (never pimped); component work is always done in the shell
@@ -181,7 +181,7 @@ Showcasing/lockstep mechanics are in the maintainer guide
 Consumed as a **tag-pinned GitHub git-dependency**, like an npm package:
 
 ```ts
-import { ThemeProvider } from 'my-react-shell'
+import { ThemeProvider } from 'my-shell'
 ```
 
 A **committed, precompiled `dist/`** (JS + types) ships with the package, so install is
