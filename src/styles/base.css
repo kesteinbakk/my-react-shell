@@ -1,4 +1,4 @@
-/* my-react-shell — themed baseline styles.
+/* my-shell — themed baseline styles.
  *
  * The semantic `--color-*` token CONTRACT now lives in the shared `themes`
  * package (`themes/contract.css`); `src/index.css` imports it alongside the
@@ -10,7 +10,7 @@
  */
 
 /* Typography. `--font-sans` is the overridable default family — a system stack
-   out of the box. Importing `my-react-shell/fonts/inter.css` or `…/geist.css`
+   out of the box. Importing `my-shell/fonts/inter.css` or `…/geist.css`
    (after `styles.css`) swaps in a bundled, self-hosted face by overriding this
    token; a consumer can also set `--font-sans` itself to bring its own. */
 :root {

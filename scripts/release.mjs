@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// release — cut a my-react-shell release. RUN BY AGENTS, every time. Never hand
+// release — cut a my-shell release. RUN BY AGENTS, every time. Never hand
 // the steps to a human. See docs/guides/release-runbook.md (the agent rulebook).
 //
 // This ONE command handles the whole upstream chain automatically:
@@ -168,13 +168,13 @@ const shellLatest = latestTag(SHELL_ROOT)
 const base = shellLatest && semverGt(shellLatest.slice(1), pkg.version) > 0 ? shellLatest.slice(1) : pkg.version
 const newVersion = nextVersion(base, verArg)
 const newTag = `v${newVersion}`
-step(`my-react-shell ${pkg.version} (latest tag ${shellLatest ?? 'none'}) → ${newVersion}`)
+step(`my-shell ${pkg.version} (latest tag ${shellLatest ?? 'none'}) → ${newVersion}`)
 if (tryGit(SHELL_ROOT, 'rev-parse', newTag)) die(`shell tag ${newTag} already exists.`)
 
 pkg.version = newVersion
 write(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
 git(SHELL_ROOT, 'add', '-A')
-git(SHELL_ROOT, 'commit', '-m', `release: my-react-shell ${newTag} (themes ${themesTag})`)
+git(SHELL_ROOT, 'commit', '-m', `release: my-shell ${newTag} (themes ${themesTag})`)
 git(SHELL_ROOT, 'tag', newTag)
 ok(`committed + tagged ${newTag}`)
 
@@ -184,7 +184,7 @@ if (push) {
   run('git', ['push'], SHELL_ROOT)
   run('git', ['push', 'origin', newTag], SHELL_ROOT)
   ok(`pushed ${newTag} to origin`)
-  console.error(`\n✅ Released my-react-shell ${newTag} (themes ${themesTag}). Bump consumers: cd ../<app> && pnpm release\n`)
+  console.error(`\n✅ Released my-shell ${newTag} (themes ${themesTag}). Bump consumers: cd ../<app> && pnpm release\n`)
 } else {
   console.error(`\n✅ Tagged ${newTag} locally (not pushed). Publish: git push && git push origin ${newTag} (or re-run with --push)\n`)
 }

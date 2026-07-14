@@ -7,7 +7,7 @@
  * module free of effects and component imports.
  */
 export type ThemeMode = 'light' | 'dark';
-/** The palettes my-react-shell ships in its `registry:base`. */
+/** The palettes my-shell ships in its `registry:base`. */
 export type BuiltInThemeName = 'ocean' | 'forest' | 'sunset' | 'soft' | 'dynamic';
 /**
  * A theme name. Built-ins get autocomplete; a consumer-defined palette is any

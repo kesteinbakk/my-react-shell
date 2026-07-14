@@ -18,7 +18,7 @@ import type { MenuSize, MenuSizeContextValue } from './menuSizeContext'
 
 export type { MenuSize } from './menuSizeContext'
 
-const DEFAULT_STORAGE_KEY = 'my-react-shell.menu-size'
+const DEFAULT_STORAGE_KEY = 'my-shell.menu-size'
 
 export interface MenuSizeProviderProps {
   children: ReactNode
@@ -31,7 +31,7 @@ export interface MenuSizeProviderProps {
   onChange?: (size: MenuSize) => void
   /** Initial size when uncontrolled and nothing is persisted. Default `'medium'`. */
   defaultSize?: MenuSize
-  /** localStorage key for uncontrolled persistence. Default `'my-react-shell.menu-size'`. */
+  /** localStorage key for uncontrolled persistence. Default `'my-shell.menu-size'`. */
   storageKey?: string
 }
 

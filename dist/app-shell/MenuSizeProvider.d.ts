@@ -24,7 +24,7 @@ export interface MenuSizeProviderProps {
     onChange?: (size: MenuSize) => void;
     /** Initial size when uncontrolled and nothing is persisted. Default `'medium'`. */
     defaultSize?: MenuSize;
-    /** localStorage key for uncontrolled persistence. Default `'my-react-shell.menu-size'`. */
+    /** localStorage key for uncontrolled persistence. Default `'my-shell.menu-size'`. */
     storageKey?: string;
 }
 export declare function MenuSizeProvider({ children, value, onChange, defaultSize, storageKey, }: MenuSizeProviderProps): import("react").JSX.Element;

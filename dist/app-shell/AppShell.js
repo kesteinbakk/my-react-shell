@@ -26,7 +26,7 @@ import { AppHeader } from './AppHeader';
 import { AppMenu } from './AppMenu';
 import { AppBottomNav } from './AppBottomNav';
 import { minWidthQuery } from 'my-kit';
-const DEFAULT_APP_MODE_STORAGE_KEY = 'my-react-shell.app-mode';
+const DEFAULT_APP_MODE_STORAGE_KEY = 'my-shell.app-mode';
 /** Best-effort read of the persisted app-mode — dropped if storage is blocked
  * (e.g. privacy mode), unset, or names a mode the config no longer ships. */
 function readPersistedAppMode(storageKey, modes) {

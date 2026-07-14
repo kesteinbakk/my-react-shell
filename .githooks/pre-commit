@@ -96,7 +96,7 @@ fi
 # (3) themes freshness guard
 #
 # The shared `themes` palette CSS is VENDORED into committed src/themes/*.css so
-# consumers depend on only my-react-shell (never the transitive themes git-dep —
+# consumers depend on only my-shell (never the transitive themes git-dep —
 # see docs/guides/distribution-model.md). When a commit stages the themes wiring
 # (src/index.css), the vendored files, or the themes pin (package.json), re-vendor
 # from the sibling ../themes checkout and stage src/themes so the committed copies

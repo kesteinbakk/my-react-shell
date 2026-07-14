@@ -23,7 +23,7 @@ import type { HeaderAction, HeaderActionTriggerProps } from './shellContract';
  * box model. `icon` is a registry key (resolved via `config.renderIcon`) or a
  * pre-resolved node.
  */
-export declare const HeaderActionButton: import("react").ForwardRefExoticComponent<HeaderActionTriggerProps & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type" | "children"> & import("react").RefAttributes<HTMLButtonElement>>;
+export declare const HeaderActionButton: import("react").ForwardRefExoticComponent<HeaderActionTriggerProps & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "type"> & import("react").RefAttributes<HTMLButtonElement>>;
 /**
  * Render the shell's action cluster. Returns the trigger elements only — the caller
  * (AppHeader / AppMenu) supplies the surrounding container so header and sidebar keep

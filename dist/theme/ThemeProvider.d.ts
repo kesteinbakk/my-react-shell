@@ -22,7 +22,7 @@ export interface ThemeProviderProps {
     defaultMode?: ThemeMode;
     /** Follow the OS color scheme until the user picks a mode. Default `true`. */
     defaultFollowSystem?: boolean;
-    /** localStorage key for persistence. Default `'my-react-shell.theme'`. */
+    /** localStorage key for persistence. Default `'my-shell.theme'`. */
     storageKey?: string;
     /**
      * Called whenever the user changes theme / mode / system-follow (not on initial

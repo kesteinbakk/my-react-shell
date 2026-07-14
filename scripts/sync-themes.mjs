@@ -3,7 +3,7 @@
 // shipped source (`src/themes/*.css`).
 //
 // WHY this exists (distribution model): the consumer must depend on ONLY
-// `my-react-shell`, never the transitive `themes` git-dep. So `themes` is a
+// `my-shell`, never the transitive `themes` git-dep. So `themes` is a
 // *devDependency* here, and its CSS is copied ("vendored") into the shell's
 // committed `src/themes/` at release time — `src/index.css` imports those copies
 // relatively, and they ship via the `src/**/*.css` files glob. See
@@ -38,7 +38,7 @@ export const VENDORED = [
 const GENERATED_README = `# src/themes — VENDORED, do not edit by hand
 
 These files are **copies** of the shared \`themes\` package, vendored into the
-shell so consumers depend on only \`my-react-shell\` (never the transitive
+shell so consumers depend on only \`my-shell\` (never the transitive
 \`themes\` git-dep). Edit colours in \`~/Developer/themes\`; they flow here via
 \`pnpm sync:themes\` (the dev watcher does it automatically — see
 docs/maintainers/release-runbook.md). A pre-commit guard keeps these in lockstep with

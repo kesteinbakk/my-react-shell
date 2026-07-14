@@ -216,7 +216,7 @@ export interface ShellAppModeConfig {
    * localStorage key the selected mode persists under, so a reload restores the
    * user's choice (same best-effort try/catch as the theme/i18n/menu-size
    * persistence — a blocked store just falls back to `defaultMode`). Default
-   * `'my-react-shell.app-mode'`.
+   * `'my-shell.app-mode'`.
    */
   storageKey?: string
 }

@@ -8,11 +8,11 @@ import { ConvexReactClient } from 'convex/react';
  */
 export function createConvexClient(url = import.meta.env.VITE_CONVEX_URL) {
     if (url === undefined || url === '') {
-        throw new Error('my-react-shell: VITE_CONVEX_URL is required but is not set. Set it in .env.local ' +
-            '(written by `convex dev`) or your host environment — my-react-shell does not default it.');
+        throw new Error('my-shell: VITE_CONVEX_URL is required but is not set. Set it in .env.local ' +
+            '(written by `convex dev`) or your host environment — my-shell does not default it.');
     }
     if (url.endsWith('/')) {
-        throw new Error(`my-react-shell: VITE_CONVEX_URL must not end with a trailing slash (got "${url}") — ` +
+        throw new Error(`my-shell: VITE_CONVEX_URL must not end with a trailing slash (got "${url}") — ` +
             'a trailing slash breaks the Convex sync websocket (close code 1006).');
     }
     // Disable the built-in unsaved-changes dialog unconditionally. Convex registers

@@ -9,7 +9,7 @@ export const Route = createFileRoute('/')({
 // live useTheme() controls — palette select, light/dark, follow-system, cycle —
 // and eyeball one elevated surface to catch FOUC, system-follow, persistence, and
 // palette resolution that typecheck can't. The full per-token palette reference is
-// the demo's job (my-react-shell-demo → PaletteReference), not the harness.
+// the demo's job (my-shell-demo → PaletteReference), not the harness.
 function ThemeSmokeTest() {
   const { theme, mode, isDark, isSystemMode, themes, setTheme, toggleMode, setSystemMode, cycleTheme } =
     useTheme()
@@ -17,7 +17,7 @@ function ThemeSmokeTest() {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-8 p-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">my-react-shell · theme smoke-test</h1>
+        <h1 className="text-2xl font-semibold">my-shell · theme smoke-test</h1>
         <p className="text-sm" style={{ color: 'var(--color-text-tertiary)' }}>
           Active: <strong>{theme}</strong> · <strong>{mode}</strong>
           {isSystemMode ? ' (following system)' : ''}

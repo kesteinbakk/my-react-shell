@@ -1,7 +1,7 @@
 /*
  * app-shell.css — the app-shell module's own stylesheet.
  *
- * my-react-shell ships precompiled JS; a consumer's Tailwind never scans
+ * my-shell ships precompiled JS; a consumer's Tailwind never scans
  * node_modules, so no utility classes survive the build. Every shell style lives
  * here as stable `mrs-`-prefixed semantic classes on the theme tokens (the CSS
  * custom properties from styles/base.css), plus the media queries inline styles

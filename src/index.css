@@ -1,10 +1,10 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* my-react-shell semantic-token base. The `--color-*` token contract and the
+/* my-shell semantic-token base. The `--color-*` token contract and the
    palettes are AUTHORED in the shared, framework-neutral `themes` package (one
    source of truth shared with zingularis/foundation — see strategy D13), and
-   VENDORED into ./themes/*.css here so a consumer depends on only `my-react-shell`
+   VENDORED into ./themes/*.css here so a consumer depends on only `my-shell`
    (never the transitive `themes` git-dep — see docs/guides/distribution-model.md).
    This file wires them in: the contract, the local themed baseline, then each
    palette as a `.theme-<name>-{light,dark}` class. <ThemeProvider> applies the

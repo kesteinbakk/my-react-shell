@@ -12,7 +12,7 @@ import { jsx as _jsx } from "react/jsx-runtime";
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BUILT_IN_THEMES, ThemeContext } from './themeContext';
-const DEFAULT_STORAGE_KEY = 'my-react-shell.theme';
+const DEFAULT_STORAGE_KEY = 'my-shell.theme';
 function getSystemMode() {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }

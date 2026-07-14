@@ -1,4 +1,4 @@
-// my-react-shell/app-shell — the app-shell module (sub-path `my-react-shell/app-shell`).
+// my-shell/app-shell — the app-shell module (sub-path `my-shell/app-shell`).
 //
 // A React (SPA) port of the SolidJS foundation app shell: header-or-sidebar chrome
 // with a responsive mobile drawer + optional bottom nav and a single scrolling body

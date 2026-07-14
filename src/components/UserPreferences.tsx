@@ -60,7 +60,7 @@ export interface UserPreferencesProps {
   /**
    * Active menu-size preference — the app-shell header-chrome size
    * (`'small'` · `'medium'` = normal · `'large'`). Wire it to `useMenuSize()`
-   * (my-react-shell/app-shell). Omit (with `onMenuSizeChange`) to hide the control.
+   * (my-shell/app-shell). Omit (with `onMenuSizeChange`) to hide the control.
    */
   menuSize?: MenuSize
   /** Called when a menu size is chosen. Omit to hide the control. */

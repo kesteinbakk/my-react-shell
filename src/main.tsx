@@ -7,7 +7,7 @@ import './index.css'
 import './components/components.css'
 
 // Dev-harness entry (D7). Consumers create their own router and wrap it in
-// my-react-shell's providers — this file only boots the harness app.
+// my-shell's providers — this file only boots the harness app.
 //
 // `defaultNotFoundComponent` is the router-level 404 catch for an unmatched URL.
 // It is the consumer's to wire — no shipped module owns the router — so the harness
@@ -39,7 +39,7 @@ declare module '@tanstack/react-router' {
 
 // No silent default: a missing mount point is a hard error, not a no-op.
 const rootEl = document.getElementById('root')
-if (!rootEl) throw new Error('my-react-shell harness: #root element not found')
+if (!rootEl) throw new Error('my-shell harness: #root element not found')
 
 createRoot(rootEl).render(
   <StrictMode>

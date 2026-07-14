@@ -13,7 +13,7 @@ import { jsx as _jsx } from "react/jsx-runtime";
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { MenuSizeContext } from './menuSizeContext';
-const DEFAULT_STORAGE_KEY = 'my-react-shell.menu-size';
+const DEFAULT_STORAGE_KEY = 'my-shell.menu-size';
 function readPersisted(storageKey) {
     let raw;
     try {
