@@ -10,8 +10,8 @@ docs/
 ├── 4-reports/        # reviews/ research/ status/
 ├── specifications/   # present-tense specs of what EXISTS (+ README index); api-reference ships in the package
 ├── guides/           # one consumer guide per module (ships in the package)
-├── maintainers/      # agent/contributor docs, NOT shipped: release-runbook, module-authoring, my-react-shell-master role guides
-├── roles/            # role method bodies (my-react-shell-master)
+├── maintainers/      # agent/contributor docs, NOT shipped: release-runbook, module-authoring, my-shell-master role guides
+├── roles/            # role method bodies (my-shell-master)
 └── concept.md        # what this is + Default role
 ```
 

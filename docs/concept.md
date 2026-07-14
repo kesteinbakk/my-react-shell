@@ -1,6 +1,6 @@
 # my-react-shell — concept
 
-Default role: my-react-shell-master
+Default role: my-shell-master
 
 ## What this is
 
@@ -174,7 +174,7 @@ bug). The carve-out is scoped to **this one repo pair only** — every other sib
 per-edit approval.
 
 Showcasing/lockstep mechanics are in the maintainer guide
-[docs/maintainers/my-react-shell-master/showcasing.md](maintainers/my-react-shell-master/showcasing.md).
+[docs/maintainers/my-shell-master/showcasing.md](maintainers/my-shell-master/showcasing.md).
 
 ## Distribution
 
