@@ -10,7 +10,7 @@ page, marketing landing) belongs in **`my-shell-demo`**, not here. Any showcase
 material that lands here is to be **moved** to the demo.
 
 **Never pimp a demo.** Everything a demo renders (`my-shell-demo` and
-`my-react-shell-theme-demo`) must be **exactly what the library exports out of the box**,
+`my-shell-theme-demo`) must be **exactly what the library exports out of the box**,
 with its real, shipped appearance. Never add demo-local CSS, style overrides, bespoke
 components, or hand-tuned values that make a module *look* better than it ships — a
 flattered demo misrepresents the library. If something looks wrong in a demo, the fix
