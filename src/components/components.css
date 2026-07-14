@@ -6,4 +6,4 @@
  * unchanged. Every rule tracks the active theme + mode through the `--color-*` tokens
  * that the shell's theme module provides.
  */
-@import 'my-react-kit/components/styles.css';
+@import 'my-kit/components/styles.css';

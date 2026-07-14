@@ -12,10 +12,10 @@
 // ── design size + breakpoint scales (re-exported from my-react-kit) ──────────
 // These scales live in the kit now; re-exported here so `my-react-shell` stays the
 // stable front door — consumers keep importing them from the barrel unchanged.
-export { ICON_GLYPH_PX, TEXT_SIZE_REM } from 'my-react-kit'
-export type { IconSize, TextSize } from 'my-react-kit'
-export { BREAKPOINT_PX, minWidthQuery } from 'my-react-kit'
-export type { Breakpoint, MinWidthBreakpoint } from 'my-react-kit'
+export { ICON_GLYPH_PX, TEXT_SIZE_REM } from 'my-kit'
+export type { IconSize, TextSize } from 'my-kit'
+export { BREAKPOINT_PX, minWidthQuery } from 'my-kit'
+export type { Breakpoint, MinWidthBreakpoint } from 'my-kit'
 
 // ── theme ───────────────────────────────────────────────────────────────────
 export { ThemeProvider } from './theme/ThemeProvider'

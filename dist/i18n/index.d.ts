@@ -1,1 +1,1 @@
-export * from 'my-react-kit/i18n';
+export * from 'my-kit/i18n';

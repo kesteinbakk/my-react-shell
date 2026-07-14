@@ -22,7 +22,7 @@ import type { ReactNode } from 'react'
 import { ScrollableTabRow } from './ScrollableTabRow'
 import { useShellContextOptional } from './shellContext'
 import type { ShellTabsVariant, ShellIcon } from './shellContract'
-import { type Tone, TONE_COLOR } from 'my-react-kit/components'
+import { type Tone, TONE_COLOR } from 'my-kit/components'
 
 export interface PageTab {
   /** Stable id (used as render key). */

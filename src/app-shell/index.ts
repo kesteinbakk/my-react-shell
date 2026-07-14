@@ -7,7 +7,7 @@
 // page-tab primitives (PageSections in-page + route-based PageTabs). Router-coupled
 // (TanStack Router) and Radix-using — both optional peers behind this sub-path, so
 // the package barrel stays the theme core. Ship the stylesheet too:
-//   import 'my-react-shell/app-shell/styles.css'
+//   import 'my-shell/app-shell/styles.css'
 // Strings come via config/props — the module never imports i18n. See
 // docs/guides/app-shell.md.
 

@@ -1,1 +1,1 @@
-export * from 'my-react-kit/icons';
+export * from 'my-kit/icons';

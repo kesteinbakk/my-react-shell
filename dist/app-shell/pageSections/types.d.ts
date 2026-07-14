@@ -7,7 +7,7 @@
  */
 import type { ReactNode } from 'react';
 import type { ShellIcon } from '../shellContract';
-import type { Tone } from 'my-react-kit/components';
+import type { Tone } from 'my-kit/components';
 export interface PageSection {
     /** Unique identifier. */
     id: string;

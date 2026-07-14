@@ -2,8 +2,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { SearchInput as SearchInputComponent, ActionButton } from 'my-react-kit/components';
-import { ICON_GLYPH_PX } from 'my-react-kit';
+import { SearchInput as SearchInputComponent, ActionButton } from 'my-kit/components';
+import { ICON_GLYPH_PX } from 'my-kit';
 /**
  * How long the "no registered page" DEV warning waits before firing. Long enough
  * to outlast a backing query + its `useDynamicPages` registration commit on a

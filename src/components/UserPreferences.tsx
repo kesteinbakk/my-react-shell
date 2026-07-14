@@ -3,9 +3,9 @@ import type { ReactNode } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import type { ThemeInfo, ThemeMode, ThemeName } from '../theme/themeContext'
 import type { MenuSize } from '../app-shell/menuSizeContext'
-import type { IconMode } from 'my-react-kit/icons'
-import { useI18nContextOptional } from 'my-react-kit/i18n'
-import { Button, IconButton, cn, Flag, useShellText, type IconButtonSize } from 'my-react-kit/components'
+import type { IconMode } from 'my-kit/icons'
+import { useI18nContextOptional } from 'my-kit/i18n'
+import { Button, IconButton, cn, Flag, useShellText, type IconButtonSize } from 'my-kit/components'
 
 /**
  * A section rendered as one left-nav item + right pane in the two-pane

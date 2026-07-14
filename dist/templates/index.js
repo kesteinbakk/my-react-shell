@@ -8,6 +8,6 @@
 // (docs/guides/templates.md) for the archetype set + prop API.
 //
 // Template layout styles ship inside the component stylesheet — the existing
-// `import 'my-react-shell/components/styles.css'` carries them; there is no separate
+// `import 'my-shell/components/styles.css'` carries them; there is no separate
 // templates stylesheet to import.
-export * from 'my-react-kit/templates';
+export * from 'my-kit/templates';

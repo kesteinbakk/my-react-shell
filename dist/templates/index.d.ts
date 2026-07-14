@@ -1,1 +1,1 @@
-export * from 'my-react-kit/templates';
+export * from 'my-kit/templates';

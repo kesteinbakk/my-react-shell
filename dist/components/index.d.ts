@@ -1,3 +1,3 @@
-export * from 'my-react-kit/components';
+export * from 'my-kit/components';
 export { UserPreferences } from './UserPreferences';
 export type { UserPreferencesProps } from './UserPreferences';

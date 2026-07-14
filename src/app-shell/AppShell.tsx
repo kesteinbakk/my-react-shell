@@ -34,7 +34,7 @@ import { useMenuSizeOptional } from './useMenuSize'
 import { AppHeader } from './AppHeader'
 import { AppMenu } from './AppMenu'
 import { AppBottomNav } from './AppBottomNav'
-import { minWidthQuery } from 'my-react-kit'
+import { minWidthQuery } from 'my-kit'
 
 const DEFAULT_APP_MODE_STORAGE_KEY = 'my-react-shell.app-mode'
 

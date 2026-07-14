@@ -33,8 +33,8 @@ import type {
   PageHeaderIconAction,
 } from './shellContract'
 import type { ShellContextValue } from './shellContext'
-import { SearchInput as SearchInputComponent, ActionButton } from 'my-react-kit/components'
-import { ICON_GLYPH_PX } from 'my-react-kit'
+import { SearchInput as SearchInputComponent, ActionButton } from 'my-kit/components'
+import { ICON_GLYPH_PX } from 'my-kit'
 
 /**
  * How long the "no registered page" DEV warning waits before firing. Long enough

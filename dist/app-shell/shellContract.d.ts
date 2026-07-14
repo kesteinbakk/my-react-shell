@@ -9,19 +9,19 @@
  * never imports i18n.
  */
 import type { MouseEventHandler, ReactNode } from 'react';
-import type { ActionType, ActionButtonTone, ActionButtonSize, ActionButtonLayout } from 'my-react-kit/components';
-import type { SearchInputProps } from 'my-react-kit/components';
-import type { AlertTone } from 'my-react-kit/components';
-import type { Tone } from 'my-react-kit/components';
-import type { DropdownMenuItem } from 'my-react-kit/components';
-import type { PopoverAlign } from 'my-react-kit/components';
-import type { IconButtonSize } from 'my-react-kit/components';
+import type { ActionType, ActionButtonTone, ActionButtonSize, ActionButtonLayout } from 'my-kit/components';
+import type { SearchInputProps } from 'my-kit/components';
+import type { AlertTone } from 'my-kit/components';
+import type { Tone } from 'my-kit/components';
+import type { DropdownMenuItem } from 'my-kit/components';
+import type { PopoverAlign } from 'my-kit/components';
+import type { IconButtonSize } from 'my-kit/components';
 /**
  * Consumer-extensible interface for strict icon typing.
  * By default it is empty, meaning the shell falls back to `string`.
  * Consumers can augment this in their own `.d.ts` file:
  * ```ts
- * declare module 'my-react-shell/app-shell' {
+ * declare module 'my-shell/app-shell' {
  *   interface AppShellIcons extends Record<MyIconName, true> {}
  * }
  * ```

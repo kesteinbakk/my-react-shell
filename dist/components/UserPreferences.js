@@ -1,8 +1,8 @@
 import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 import { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { useI18nContextOptional } from 'my-react-kit/i18n';
-import { Button, IconButton, cn, Flag, useShellText } from 'my-react-kit/components';
+import { useI18nContextOptional } from 'my-kit/i18n';
+import { Button, IconButton, cn, Flag, useShellText } from 'my-kit/components';
 const svg = {
     viewBox: '0 0 24 24',
     fill: 'none',

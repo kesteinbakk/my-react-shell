@@ -7,9 +7,9 @@
 // shell's theme + app-shell foundation, so it lives here, not in the pure kit.
 //
 // Ship the kit stylesheet too (`my-react-shell/components/styles.css` re-exports it):
-//   import 'my-react-shell/components/styles.css'
+//   import 'my-shell/components/styles.css'
 
-export * from 'my-react-kit/components'
+export * from 'my-kit/components'
 
 // ── app-foundation panel that composes the kit + the shell's theme/app-shell ──
 export { UserPreferences } from './UserPreferences'

@@ -32,7 +32,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollableTabRow } from '../ScrollableTabRow';
 import { useShellContextOptional } from '../shellContext';
 import { PageSection } from '../PageSection';
-import { TONE_COLOR } from 'my-react-kit/components';
+import { TONE_COLOR } from 'my-kit/components';
 export function LazyContent(props) {
     if (!props.lazy)
         return props.children;

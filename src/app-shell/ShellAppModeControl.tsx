@@ -22,7 +22,7 @@
 
 import type { ReactNode } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { SegmentedControl } from 'my-react-kit/components'
+import { SegmentedControl } from 'my-kit/components'
 import { useShellContextOptional } from './shellContext'
 
 export interface ShellAppModeControlProps {

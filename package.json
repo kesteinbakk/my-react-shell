@@ -1,5 +1,5 @@
 {
-  "name": "my-react-shell",
+  "name": "my-shell",
   "version": "1.0.1",
   "private": true,
   "type": "module",
@@ -74,7 +74,7 @@
     "@fontsource-variable/geist": "^5.2.9",
     "@fontsource-variable/inter": "^5.2.8",
     "isomorphic-dompurify": "^3.18.0",
-    "my-react-kit": "link:../my-react-kit"
+    "my-kit": "link:../my-react-kit"
   },
   "peerDependencies": {
     "@auth/core": "^0.41.1",

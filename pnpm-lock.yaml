@@ -17,7 +17,7 @@ importers:
       isomorphic-dompurify:
         specifier: ^3.18.0
         version: 3.18.0(canvas@3.2.3)
-      my-react-kit:
+      my-kit:
         specifier: link:../my-react-kit
         version: link:../my-react-kit
     devDependencies:
