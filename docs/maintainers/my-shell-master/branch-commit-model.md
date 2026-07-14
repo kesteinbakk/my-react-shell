@@ -54,11 +54,11 @@ crash-loops. Use `pnpm add` / `pnpm <script>` / `pnpm dlx`.
   → Local dev-loop → Vitest). `link:`-only; the git-dep path is unaffected.
 - A `link:` consumer's dev server sees shell **and** `themes` edits live — only its
   git-dep/production build lags. `themes` palette CSS is **vendored** into
-  `src/themes/*.css` (consumers depend on only `my-shell`, never a transitive
-  `themes` git-dep); the `rs:watch` sidecar (`scripts/dev-watch.mjs`) mirrors the
-  `../themes` checkout → `src/themes/` on save, so one themes edit HMRs into every link
-  consumer at once. So a *breaking* shell/`themes` change (a renamed token) hits link
-  consumers' dev immediately — migrate them in the same change. Full mechanics + release
+  **`my-kit`**'s `src/themes/*.css` (consumers depend on only `my-kit`, never a transitive
+  `themes` git-dep); the kit's `rk:watch` sidecar (`my-kit/scripts/dev-watch.mjs`) mirrors
+  the `../themes` checkout → `my-kit/src/themes/` on save, so one themes edit HMRs into
+  every link consumer at once. So a *breaking* shell/`themes` change (a renamed token) hits
+  link consumers' dev immediately — migrate them in the same change. Full mechanics + release
   chain: [docs/guides/distribution-model.md](../../guides/distribution-model.md) +
   [release-runbook.md](release-runbook.md).
 - **Never call a shell change "done" until you've checked the consumer projects — their

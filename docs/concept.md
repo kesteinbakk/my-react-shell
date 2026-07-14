@@ -52,7 +52,8 @@ seams, templates; the shell owns the **app wiring**:
 | **app-shell** — the router-coupled chrome + page-header/tab system | **auth** — the auth seam + Convex-auth default |
 | **theme** — `ThemeProvider` / `useTheme` / `BUILT_IN_THEMES` (the React provider over the shared `themes` tokens) | the i18n **provider wiring** (`AppProviders` composes `<I18nProvider>`) |
 | **icons** — the icons↔emojis display-mode seam | **`UserPreferences`** — the settings panel that composes the kit + theme + app-shell |
-| **i18n** — the `t()` core seam + bundled `mrs.*` chrome catalog | the vendored **palette CSS** (`my-shell/styles.css`) + the `themes` sync pipeline |
+| **i18n** — the `t()` core seam + bundled `mrs.*` chrome catalog | |
+| the vendored **palette CSS** (`my-kit/styles.css`) + the `themes` sync pipeline | |
 | **templates** — the four page-frame templates (focus · card-stack · content · media) | |
 | the design **size + breakpoint scales** + the kit helpers (`cn`, tone, accent, card-icon) + `useShellText` | |
 
@@ -76,11 +77,15 @@ transitional — they keep existing consumers resolving until they are retrofitt
 Each is one capability an app can opt into:
 
 - **theme** — light/dark/system, palette selection, and consumer-defined palettes, as
-  a batteries-included drop-in. **The provider now lives in `my-kit/theme`** (it is
-  design-system infra) and is re-exported from this barrel unchanged. The `--color-*`
-  token contract and the palettes come from the shared, framework-neutral `themes`
-  package — one source of truth shared with the SolidJS `foundation` — and are vendored
-  into this repo's `src/themes/*.css`, shipped as `my-shell/styles.css`.
+  a batteries-included drop-in. **The provider and the palettes now both live in the
+  kit** (`my-kit/theme` + `my-kit/styles.css`) — they are design-system infra, and the
+  kit is what consumers depend on directly, so the palettes must ship where the provider
+  does. The `--color-*` token contract and the palettes are authored in the shared,
+  framework-neutral `themes` package — one source of truth shared with the SolidJS
+  `foundation` — and are vendored into **`my-kit`**, which owns the `sync:themes`
+  pipeline. This repo re-exports the provider from its barrel and re-exports the
+  stylesheet at `my-shell/styles.css` (a one-line `@import 'my-kit/styles.css'`), both
+  unchanged for consumers. There is no second vendored copy here.
 - **providers** — the Convex client provider and the single `AppProviders` wrapper that
   composes theme + Convex + (optional) auth. At the `my-shell/providers` sub-path
   so `convex` stays an *optional* peer and the barrel stays Convex-free.

@@ -11,13 +11,19 @@ import type { ThemeName, ThemeMode, ThemeInfo, UseThemeResult } from 'my-shell'
 import 'my-shell/styles.css'
 ```
 
-> **The provider itself lives in `my-kit/theme`** — it is design-system infra, so it
-> sits with the design layer. This barrel re-exports it unchanged, so the imports
-> above keep working. The **palettes** stay here: `my-shell/styles.css` ships the
-> vendored `.theme-<name>-{light,dark}` classes the provider applies, and the
-> `pnpm sync:themes` pipeline that keeps them in lockstep with the shared `themes`
-> package is this repo's. A consumer taking `my-kit/theme` without `my-shell` must
-> supply those palette classes itself.
+> **The whole theme module lives in `my-kit` now** — both the provider (`my-kit/theme`)
+> and the palettes (`my-kit/styles.css`). It is design-system infra, and the kit is the
+> package consumers depend on directly, so the palettes ship where the provider does.
+> The `pnpm sync:themes` pipeline that vendors them from the shared `themes` package is
+> the kit's too.
+>
+> This repo re-exports both unchanged — the barrel re-exports the provider, and
+> `my-shell/styles.css` is a one-line `@import 'my-kit/styles.css'` — so the imports
+> above keep working. There is no second vendored copy here.
+>
+> **A kit-only consumer needs nothing else:** `import 'my-kit/styles.css'` +
+> `import { ThemeProvider } from 'my-kit/theme'` is the complete theme, with **no
+> `themes` dependency** and no `my-shell`.
 
 ## What it does
 
@@ -161,7 +167,7 @@ Along with the surface ladder, the base contract provides strictly named tokens 
 ## Anti-patterns & Hallucinated Tokens
 
 > [!WARNING]
-> **For AI Agents:** Do **NOT** invent, assume, or hallucinate CSS variable names based on generic patterns. The shell's tokens are strictly defined in `src/themes/contract.css`.
+> **For AI Agents:** Do **NOT** invent, assume, or hallucinate CSS variable names based on generic patterns. The tokens are strictly defined in the kit's vendored contract, `my-kit/src/themes/contract.css` (authored in `themes/contract.css`).
 
 **Common mistakes to avoid:**
 - ❌ `--color-base-root` / `--color-base-surface` / `--color-base-dim` (Hallucinated. Use `--color-surface-raised`, `--color-surface`, `--color-overlay` etc. instead.)
@@ -263,8 +269,8 @@ returns:
 
 To add your own palette, ship a `.theme-<name>-light` / `.theme-<name>-dark` class
 pair that fills the same token contract as the built-ins (the contract and every
-built-in palette ship inside the package under `src/themes/` — see
-`src/themes/contract.css` for the contract and e.g. `src/themes/ocean.css` for a
+built-in palette ship inside **`my-kit`** under `my-kit/src/themes/` — see
+`my-kit/src/themes/contract.css` for the contract and e.g. `.../ocean.css` for a
 worked palette), import that CSS, then list the palette in the provider:
 
 ```tsx

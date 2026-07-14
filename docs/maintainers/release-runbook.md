@@ -11,11 +11,14 @@ make sense to an agent that has none of this conversation's context.
 
 ## Model in one paragraph
 
-A consumer depends on **only `my-shell`**. The shared `themes` palette CSS is
-**vendored into the shell's shipped `src/themes/`** at release time, so there is no
-transitive `themes` git-dep for a consumer to resolve or authenticate to. The
-shell↔themes pair is contract-coupled, so the shell release **owns** the themes
-release: `pnpm release` in the shell auto-cascades into themes. See
+A consumer depends on **only `my-kit`**. The shared `themes` palette CSS is
+**vendored into the kit's shipped `src/themes/`**, so there is no transitive `themes`
+git-dep for a consumer to resolve or authenticate to.
+
+**The shell no longer owns the themes release.** The palettes moved to `my-kit` (it owns
+the `themes` pin + `sync:themes`), so a themes change reaches consumers through a **kit**
+tag: release `themes`, then `my-kit`, then anything pinned to the kit. `pnpm release` here
+only builds, typechecks, bumps, commits, and tags the shell — no themes cascade. See
 [distribution-model.md](../guides/distribution-model.md).
 
 ## The chain
@@ -39,8 +42,7 @@ cd ~/Developer/my-shell && pnpm release minor --push    # [major|minor|patch|X.Y
    release defaults to `patch`; override with `--themes minor`.
 2. **Pins** the shell's `devDependencies.themes` to the resolved themes tag and
    reconciles the lockfile.
-3. **Vendors** themes → `src/themes/`, rebuilds `dist/`, runs typecheck (and a full
-   build before pushing).
+3. Rebuilds `dist/`, runs typecheck (and a full build before pushing).
 4. **Bumps** the shell version (based on the latest shell **tag**), commits, tags,
    and — with `--push` — pushes branch + tag.
 
@@ -96,6 +98,7 @@ dev, **promote the preview to production**. This is how parity is *seen*, not tr
 
 ## Development (no releases, no tags)
 
-The `link:` loop shows every shell and themes edit live with **no tagging**: the
-`rs:watch` sidecar rebuilds `dist/` and mirrors `../themes` → `src/themes/` on save,
-so colour edits HMR into link consumers. Tags exist only for releases.
+The `link:` loop shows every shell edit live with **no tagging**: the `rs:watch`
+sidecar rebuilds `dist/` on save. Colour edits live in the **kit's** loop — its
+`rk:watch` sidecar mirrors `../themes` → `my-kit/src/themes/`, which HMRs through to link
+consumers of the kit. Tags exist only for releases.

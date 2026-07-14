@@ -1,6 +1,6 @@
 # Distribution Model
 
-last updated: 2026-06-21
+last updated: 2026-07-15
 
 `my-shell` (React) and `foundation` (SolidJS) are distributed by **one
 shared model**: each is a standalone repo (`my-shell` on GitHub, `foundation` on
@@ -28,35 +28,52 @@ Per-module exports and contracts live in the other `docs/guides/` files.
   deployment, and its own Vercel project. Distribution adds a dependency edge —
   it never couples deploys or backends.
 
-### Vendored `themes` (a consumer depends on ONLY my-shell)
+### Vendored `themes` (a consumer depends on ONLY my-kit)
+
+> **The vendoring lives in `my-kit`, not here.** The kit is the package consumers depend
+> on directly (next section), so the palettes must ship from the kit — otherwise a
+> kit-only consumer gets a `<ThemeProvider>` with no palettes behind it. `my-kit` owns
+> the vendored `src/themes/*.css`, the `themes` devDep pin, `pnpm sync:themes`, and the
+> themes mirror in its `rk:watch` sidecar. **This repo keeps no second copy and no second
+> pipeline** — `src/index.css` is a one-line `@import 'my-kit/styles.css'`, re-exported at
+> `my-shell/styles.css` for consumers still on that path. The rules below describe the
+> kit's pipeline and are stated here because this doc is the shared authority for the
+> distribution model.
+
 - The `--color-*` token contract + palettes are **authored** in the shared **`themes`**
   package (one framework-neutral source of truth, shared with the SolidJS `foundation`)
-  but are **vendored into the shell's shipped CSS** at release
-  time — copied into committed `src/themes/*.css` by `pnpm sync:themes`, and imported
-  **relatively** from `src/index.css` (`@import './themes/ocean.css'`). So a consumer
-  receives the palettes **inside** `my-shell`; `themes` is **not** a transitive
-  dependency. A consumer adds nothing and authenticates to nothing extra.
-- **Why vendored, not transitive.** A transitive `themes` git-dep made CI authenticate
-  to a *second* Bitbucket repo, forced *two* tags to be bumped in lockstep, and let the
-  shell and themes drift into an **incompatible pair** (shell consuming newer surface
+  but are **vendored into the kit's shipped CSS** — copied into committed
+  `my-kit/src/themes/*.css` by `pnpm sync:themes`, and imported **relatively** from
+  `my-kit/src/index.css` (`@import './themes/ocean.css'`). So a consumer receives the
+  palettes **inside** `my-kit`; `themes` is **not** a transitive dependency. A consumer
+  adds nothing and authenticates to nothing extra.
+- **Why vendored, not transitive.** pnpm blocks *exotic subdependencies*, so a consumer →
+  `my-kit` → `themes` git-dep chain **will not install** — the same constraint that makes
+  the kit a direct dependency. A transitive `themes` git-dep also made CI authenticate to
+  a *second* Bitbucket repo, forced *two* tags to be bumped in lockstep, and let the
+  consumer and themes drift into an **incompatible pair** (code consuming newer surface
   tokens while pinning an older `themes` that lacks them → every surface renders
-  transparent in a real install, masked by the dev symlink). Vendoring makes shell+themes
-  **one versioned unit**
-  at the shell's tag, so that drift is structurally impossible. It adds **no** propagation
-  latency — consumers only ever got themes changes via a shell tag bump anyway (the shell
-  pins themes).
-- `themes` is now a **`devDependency`** of the shell (the pin records *which* themes the
+  transparent in a real install, masked by the dev symlink). Vendoring makes kit+themes
+  **one versioned unit** at the kit's tag, so that drift is structurally impossible. It
+  adds **no** propagation latency — consumers only ever got themes changes via a tag bump
+  anyway.
+- `themes` is a **`devDependency`** of the kit (the pin records *which* themes the
   release vendors). The vendor pipeline reads the **sibling `../themes` checkout**, never
   `node_modules/themes` — the latter is re-materialized to the pinned tag by every `pnpm
   install`, so sourcing it would silently revert the vendored CSS to an older themes.
+- **Vendored copies are generated — never hand-edit them.** Nothing syncs a copy that has
+  no pipeline pointing at it, so an unsynced vendored palette silently rots against the
+  source (this is exactly how the kit's harness-only copy drifted to a stale ocean surface
+  chroma). One vendored copy, one pipeline, one source of truth.
 - `themes` is **pure CSS** — not a `resolve.dedupe` concern. The dedupe step below stays
   React/Radix/router-only.
-- **`link:` loop:** the relative `@import './themes/…'` resolves into the shell's own
-  `src/themes/`, kept live by the `rs:watch` sidecar (`scripts/dev-watch.mjs`), which
-  mirrors `../themes` → `src/themes/` on every save. So a themes edit HMRs into link
-  consumers with **no tag and no install** — see [release-runbook.md](../maintainers/release-runbook.md)
-  → *Development*. The release re-vendors from the pinned tag; a pre-commit guard keeps
+- **`link:` loop:** the relative `@import './themes/…'` resolves into the kit's own
+  `src/themes/`, kept live by the `rk:watch` sidecar (`my-kit/scripts/dev-watch.mjs`),
+  which mirrors `../themes` → `my-kit/src/themes/` on every save. So a themes edit HMRs
+  into link consumers with **no tag and no install**. A pre-commit guard in the kit keeps
   `src/themes/` in lockstep between times.
+- **A themes release reaches consumers through a KIT tag**, not a shell tag: release
+  `themes`, then the kit, then anything pinned to the kit.
 
 ### `my-kit` — a DIRECT dependency of each consumer (not transitive through the shell)
 
@@ -367,10 +384,11 @@ compile differently:
   never `dist/` — Vite empties its `outDir` on every run, so sharing `dist/` would wipe
   the shipped module entry points.
   - **CSS ships uncompiled, straight from `src/` — never `dist/`.** The flagship CSS
-    export `./styles.css` → `src/index.css` is a **Tailwind v4 source entry**
-    (`@import 'tailwindcss'` + the vendored `./themes/*` palettes), expanded by the *consumer's*
-    build against *their* content scan — it has no precompiled form, so it **must** ship
-    as source. The finished kit/app-shell stylesheets (`./components/styles.css` →
+    export `./styles.css` → `src/index.css` is a **Tailwind v4 source entry**, expanded by
+    the *consumer's* build against *their* content scan — it has no precompiled form, so
+    it **must** ship as source. In `my-kit` that entry is `@import 'tailwindcss'` + the
+    vendored `./themes/*` palettes + the themed baseline; in **this** repo it is a
+    one-line `@import 'my-kit/styles.css'` re-export of the kit's. The finished kit/app-shell stylesheets (`./components/styles.css` →
     `src/components/components.css`, `./app-shell/styles.css` → `src/app-shell/app-shell.css`)
     are static `mrs-`-prefixed token CSS; they ship from `src/` too, so the rule is
     uniform — **authored CSS in `src/`, compiled JS + `.d.ts` in `dist/`**. Two
@@ -449,8 +467,9 @@ These are **dependency changes** and need explicit approval before they land:
 - Install the committed-link guard in the consumer — a pre-commit hook that blocks
   committing the dev-loop `link:`/`file:` redirect, then `git config core.hooksPath
   .githooks`. Use the **link-check logic only**: the shell's own `.githooks/pre-commit`
-  also runs dist/ + themes guards (`pnpm build:lib`, `sync-themes`) that a consumer
-  lacks and that would block its commits — copy just the link guard, not the whole file.
+  also runs a dist/ guard (`pnpm build:lib`) — and the kit's adds a themes guard
+  (`sync-themes`) — that a consumer lacks and that would block its commits; copy just the
+  link guard, not the whole file.
 - **When developing against the `link:` loop, dedupe React in the consumer's Vite
   config** so the symlinked shell's own React copy doesn't collide with the app's and
   crash first paint with `Invalid hook call` — see the dedupe step under "Local
