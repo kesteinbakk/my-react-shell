@@ -2,13 +2,13 @@
 
 last updated: 2026-06-21
 
-`my-react-shell` (React) and `foundation` (SolidJS) are distributed by **one
-shared model**: each is a standalone repo (`my-react-shell` on GitHub, `foundation` on
-Bitbucket) consumed as a **tag-pinned git-dependency** with a simple package import (`import { … } from 'my-react-shell'`,
+`my-shell` (React) and `foundation` (SolidJS) are distributed by **one
+shared model**: each is a standalone repo (`my-shell` on GitHub, `foundation` on
+Bitbucket) consumed as a **tag-pinned git-dependency** with a simple package import (`import { … } from 'my-shell'`,
 `import { kit } from 'foundation'`). No file-copy sync, no npm / Verdaccio
 registry, no pnpm workspace.
 
-> `my-react-shell` already implements this model; `foundation` is being **migrated
+> `my-shell` already implements this model; `foundation` is being **migrated
 > onto it** (off file-copy sync) — see foundation's copy of this doc for the
 > required changes.
 
@@ -18,23 +18,23 @@ Per-module exports and contracts live in the other `docs/guides/` files.
 ## The model (shared by both repos)
 
 ### Consumption contract
-- A consumer adds a tag-pinned git dependency. `my-react-shell` is **public**, so one
+- A consumer adds a tag-pinned git dependency. `my-shell` is **public**, so one
   tokenless HTTPS spec works everywhere (dev machines and Vercel/CI):
-  `"my-react-shell": "git+https://github.com/kesteinbakk/my-react-shell.git#vX.Y.Z"`
-- The consumer imports by **bare specifier**: `import { … } from 'my-react-shell'`
+  `"my-shell": "git+https://github.com/kesteinbakk/my-shell.git#vX.Y.Z"`
+- The consumer imports by **bare specifier**: `import { … } from 'my-shell'`
   (plus the documented sub-paths). Never a relative path, never a `~/`-aliased
   copy in the consumer's own `src/`.
 - Each consumer stays an independent repo with its own lockfile, its own Convex
   deployment, and its own Vercel project. Distribution adds a dependency edge —
   it never couples deploys or backends.
 
-### Vendored `themes` (a consumer depends on ONLY my-react-shell)
+### Vendored `themes` (a consumer depends on ONLY my-shell)
 - The `--color-*` token contract + palettes are **authored** in the shared **`themes`**
   package (one framework-neutral source of truth, shared with the SolidJS `foundation`)
   but are **vendored into the shell's shipped CSS** at release
   time — copied into committed `src/themes/*.css` by `pnpm sync:themes`, and imported
   **relatively** from `src/index.css` (`@import './themes/ocean.css'`). So a consumer
-  receives the palettes **inside** `my-react-shell`; `themes` is **not** a transitive
+  receives the palettes **inside** `my-shell`; `themes` is **not** a transitive
   dependency. A consumer adds nothing and authenticates to nothing extra.
 - **Why vendored, not transitive.** A transitive `themes` git-dep made CI authenticate
   to a *second* Bitbucket repo, forced *two* tags to be bumped in lockstep, and let the
@@ -61,10 +61,10 @@ Per-module exports and contracts live in the other `docs/guides/` files.
 ### `my-react-kit` — a transitive CODE dependency (the deliberate exception)
 
 The visual + template layer lives in a sibling package, **`my-react-kit`**, that
-`my-react-shell` depends on and re-exports (see `docs/concept.md` → "Built on
+`my-shell` depends on and re-exports (see `docs/concept.md` → "Built on
 `my-react-kit`"). So unlike `themes`, the kit **is** a transitive dependency: a
-consumer of `my-react-shell` resolves `my-react-kit` too (it backs
-`my-react-shell/components`, `/icons`, `/i18n`, and the barrel's size/breakpoint
+consumer of `my-shell` resolves `my-react-kit` too (it backs
+`my-shell/components`, `/icons`, `/i18n`, and the barrel's size/breakpoint
 scales via `export *` re-exports). Import paths for consumers are unchanged.
 
 This is the exact pattern the vendored-`themes` decision above avoided — a second
@@ -72,8 +72,8 @@ tag-pinned repo, two tags bumped in lockstep. The trade-off differs because the 
 is **code, not CSS**: `themes` is vendorable (copy the palette CSS in); the kit is
 not (vendoring it back would erase the split). So the kit stays a real dependency,
 and shipping a kit change to apps is a two-tag release: tag `my-react-kit`, bump the
-shell's `my-react-kit` git-dep to that tag, tag `my-react-shell`. On the local
-dev-loop both are `link:`-wired (`my-react-shell` → `link:../my-react-kit`), so kit
+shell's `my-react-kit` git-dep to that tag, tag `my-shell`. On the local
+dev-loop both are `link:`-wired (`my-shell` → `link:../my-react-kit`), so kit
 edits hot-reload through the shell without any tag.
 
 ### Versioning / release
@@ -86,10 +86,10 @@ edits hot-reload through the shell without any tag.
 The release loop is for *releases*. To iterate locally, point the consumer at the
 local checkout — this is a **dev-only** redirect:
 - In the consumer, set the dependency to a local link:
-  `"my-react-shell": "link:../my-react-shell"` (or `pnpm link --dir ../my-react-shell`), then `pnpm install`.
+  `"my-shell": "link:../my-shell"` (or `pnpm link --dir ../my-shell`), then `pnpm install`.
 - **Allow Vite to serve fonts from the shell's `node_modules` (`server.fs.allow`).**
-  The optional font CSS exports (`my-react-shell/fonts/geist.css`,
-  `my-react-shell/fonts/inter.css`) import from `@fontsource-variable/*` packages
+  The optional font CSS exports (`my-shell/fonts/geist.css`,
+  `my-shell/fonts/inter.css`) import from `@fontsource-variable/*` packages
   installed in the shell's own `node_modules`. On the `link:` loop, Vite resolves
   the `.woff2` url references to paths inside the shell's `node_modules` — outside
   the consumer's project root — and blocks them with **403 Forbidden** because they
@@ -98,10 +98,10 @@ local checkout — this is a **dev-only** redirect:
   ```ts
   // vite.config.ts in the consumer
   server: {
-    fs: { allow: ['.', '../my-react-shell'] },
+    fs: { allow: ['.', '../my-shell'] },
   },
   ```
-  `'.'` must be included alongside `'../my-react-shell'`: setting `fs.allow` explicitly
+  `'.'` must be included alongside `'../my-shell'`: setting `fs.allow` explicitly
   replaces Vite's auto-detected roots (which normally include the project root), so
   omitting it blocks the consumer's own `index.html` with the same 403.
   This only affects the `link:` dev-loop. The tag-pinned git-dep install is
@@ -110,7 +110,7 @@ local checkout — this is a **dev-only** redirect:
   project root.
 - **Keep `dist/` fresh while iterating.** A `link:` consumer reads the shell's
   committed `dist/`, never its `src/` — so a `src/` edit is invisible until `dist/`
-  rebuilds. `dev start` handles this automatically: my-react-shell carries `watch = true`
+  rebuilds. `dev start` handles this automatically: my-shell carries `watch = true`
   in the dev registry (`~/Developer/scripts/projects.toml`), so a `tsc --watch` sidecar
   (`rs:watch`) rebuilds `dist/` on every save and the demo's Vite hot-reloads. Outside a
   `dev start` session, run `pnpm build:lib:watch` in the shell checkout yourself. The
@@ -134,7 +134,7 @@ local checkout — this is a **dev-only** redirect:
   `node_modules/react` (React is a devDependency here for the dev-harness, build, and
   tests). The consumer's Vite dev pre-bundler then resolves **two physically distinct
   React copies** — the app's own, and the linked package's reached through the
-  symlink. Two Reacts share no hook dispatcher, so the **first my-react-shell
+  symlink. Two Reacts share no hook dispatcher, so the **first my-shell
   component to call a hook** throws `Invalid hook call` /
   `Cannot read properties of null (reading 'useContext')` at first paint and the whole
   tree falls to the error boundary. Collapse to one copy in the consumer's
@@ -143,12 +143,12 @@ local checkout — this is a **dev-only** redirect:
   resolve: {
     // theme-only consumer (the barrel): the React triple is enough
     dedupe: ['react', 'react-dom', 'react/jsx-runtime'],
-    // consumer that uses `my-react-shell/providers`: also dedupe the shared
+    // consumer that uses `my-shell/providers`: also dedupe the shared
     // Convex-React layer; add `@convex-dev/auth` when using `/auth/convex` —
     // dedupe: ['react', 'react-dom', 'react/jsx-runtime',
     //          'convex', 'convex/react',
     //          '@convex-dev/auth'],  // only for /auth/convex
-    // consumer that uses `my-react-shell/app-shell`: also dedupe the router
+    // consumer that uses `my-shell/app-shell`: also dedupe the router
     // (a split @tanstack/react-router context breaks the shell's breadcrumbs /
     // active-nav) and the two Radix primitives the shell renders —
     // dedupe: ['react', 'react-dom', 'react/jsx-runtime',
@@ -159,9 +159,9 @@ local checkout — this is a **dev-only** redirect:
   The exact list is **what the consumer shares with the shell across the symlink**:
   always the React triple (every compiled module imports `react/jsx-runtime`); plus
   `convex` / `convex/react` / `@convex-dev/auth` when the consumer imports
-  `my-react-shell/providers` or `my-react-shell/auth/convex`, and
+  `my-shell/providers` or `my-shell/auth/convex`, and
   `@tanstack/react-router` / `@radix-ui/react-dialog` / `@radix-ui/react-dropdown-menu`
-  when it imports `my-react-shell/app-shell` (those are the bare specifiers the
+  when it imports `my-shell/app-shell` (those are the bare specifiers the
   compiled `dist/` externalizes). The router is **correctness-critical** for the
   same reason React is — a second copy means a second context, so the shell's
   `useRouterState` can't see the consumer's `RouterProvider`. The tag-pinned
@@ -215,7 +215,7 @@ local checkout — this is a **dev-only** redirect:
       name: 'fix-shell-react-requires',
       enforce: 'pre',
       transform(code, id) {
-        if (!id.includes('/my-react-shell/')) return null
+        if (!id.includes('/my-shell/')) return null
         let out = code
         for (const [re, replacement] of map) out = out.replace(re, replacement)
         if (out === code) return null
@@ -237,7 +237,7 @@ local checkout — this is a **dev-only** redirect:
       server: {
         deps: {
           inline: [
-            /my-react-shell/,
+            /my-shell/,
             /@radix-ui\//,
             /react-remove-scroll/,
             /use-callback-ref/,
@@ -268,7 +268,7 @@ local checkout — this is a **dev-only** redirect:
     'react/jsx-runtime': consumerRequire.resolve('react/jsx-runtime'),
     'react/jsx-dev-runtime': consumerRequire.resolve('react/jsx-dev-runtime'),
   }
-  const shellMarker = '/my-react-shell/node_modules/'
+  const shellMarker = '/my-shell/node_modules/'
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const origResolve = (Module as any)._resolveFilename.bind(Module)
@@ -302,8 +302,8 @@ local checkout — this is a **dev-only** redirect:
     @radix-ui/react-tooltip
   ```
 
-  A consumer that imports only `my-react-shell` (theme), `my-react-shell/i18n`,
-  or `my-react-shell/icons` — and renders no Radix-backed components in tests —
+  A consumer that imports only `my-shell` (theme), `my-shell/i18n`,
+  or `my-shell/icons` — and renders no Radix-backed components in tests —
   needs neither the explicit Radix devDeps nor this override.
 
 - **Strip the link before committing.** A committed `link:`/`file:` specifier
@@ -314,20 +314,20 @@ local checkout — this is a **dev-only** redirect:
 ### Worktrees on the `link:` dev-loop
 Iterating from a git worktree (`.claude/worktrees/<slug>/`) is fine on the `link:`
 loop — but a fresh worktree has **no `node_modules`** (it's gitignored), so
-`my-react-shell`, React, and everything else are unresolvable until you link them.
-The standard worktree step is the *whole* fix; there is nothing my-react-shell-specific
+`my-shell`, React, and everything else are unresolvable until you link them.
+The standard worktree step is the *whole* fix; there is nothing my-shell-specific
 to add to it beyond knowing *why* it matters:
 ```bash
 ln -s ../../../node_modules .claude/worktrees/<slug>/node_modules
 ```
 That one symlink also carries the `link:` redirect **and** the dedupe across intact:
-`node_modules/my-react-shell` is an absolute symlink to the shell checkout, so it still
+`node_modules/my-shell` is an absolute symlink to the shell checkout, so it still
 resolves through the worktree → root → checkout chain, and `resolve.dedupe` lives in the
 **tracked** `vite.config.ts`, so the single-React / single-Radix guarantee is already
 present in the worktree. No extra config, no second dedupe list.
 
 > **But a `link:` consumer reads the *primary* checkout, not your worktree.**
-> `link:../my-react-shell` resolves to the primary working tree's path, so any edit you
+> `link:../my-shell` resolves to the primary working tree's path, so any edit you
 > make **inside** a `.claude/worktrees/<slug>/` worktree — JS *or* CSS — is invisible to
 > the demo until it lands on the branch the primary tree has checked out (`main`).
 > Rebuilding `dist/` in the worktree doesn't help: the demo isn't reading the worktree at
@@ -352,7 +352,7 @@ present in the worktree. No extra config, no second dedupe list.
 ### Build sub-model (differs by language — by necessity)
 The *distribution* model is shared; the *build* step differs because the two
 compile differently:
-- **React (`my-react-shell`):** ships a **precompiled, committed `dist/`**. `build:lib`
+- **React (`my-shell`):** ships a **precompiled, committed `dist/`**. `build:lib`
   (`tsc -p tsconfig.lib.json`) emits JS + `.d.ts` (no source maps — `src/` isn't
   shipped, so maps would dangle), and that `dist/` is committed, so a git-dep install
   runs **no build**: no `prepare`, no devDependency tree, none of pnpm's build-script
@@ -392,7 +392,7 @@ compile differently:
 
 ## This repo: status
 
-`my-react-shell` is the reference implementation of the shared model (git-dep,
+`my-shell` is the reference implementation of the shared model (git-dep,
 committed `dist/`, full `exports` / `peerDependencies`), and
 distribution is in place: it ships a **committed, precompiled `dist/`** (built by
 `build:lib`, no source maps), the dev-harness builds separately to `dist-harness/`,
@@ -402,7 +402,7 @@ globbed so it self-maintains — see the CSS note above), and two pre-commit gua
 
 ### Router peer — optional, app-shell only
 
-Only `my-react-shell/app-shell` imports a router (`@tanstack/react-router`, externalized
+Only `my-shell/app-shell` imports a router (`@tanstack/react-router`, externalized
 in its compiled `dist/`); every other shipped module — the barrel, providers, auth,
 i18n, components, icons — is router-free. So `@tanstack/react-router` is declared an
 **optional** peer (also a `devDependency` here, for the dev-harness and the app-shell
@@ -434,13 +434,13 @@ prune, so after deleting or renaming a src module, do a one-time clean rebuild:
 
 These are **dependency changes** and need explicit approval before they land:
 - Satisfy peer floors **only for the modules used** — all of Convex is optional:
-  `convex ≥1.41` for `my-react-shell/providers`; `@convex-dev/auth ≥0.0.94` +
-  `@auth/core ≥0.41.1` for the Convex Auth default at `my-react-shell/auth/convex`. A
+  `convex ≥1.41` for `my-shell/providers`; `@convex-dev/auth ≥0.0.94` +
+  `@auth/core ≥0.41.1` for the Convex Auth default at `my-shell/auth/convex`. A
   theme-only consumer (the barrel) needs none of them. The router
-  (`@tanstack/react-router`) is an optional peer too — only for `my-react-shell/app-shell`.
+  (`@tanstack/react-router`) is an optional peer too — only for `my-shell/app-shell`.
 - One package manager only — **pnpm**. Settle any repo that still has an `npm`
   `package-lock.json` onto `pnpm` before adopting.
-- No Vercel/CI token — `my-react-shell` is public, so the `git+https` specifier clones
+- No Vercel/CI token — `my-shell` is public, so the `git+https` specifier clones
   without auth. (A private shell fork would need a `GITHUB_TOKEN` + SSH→HTTPS install rewrite.)
 - Install the committed-link guard in the consumer — a pre-commit hook that blocks
   committing the dev-loop `link:`/`file:` redirect, then `git config core.hooksPath

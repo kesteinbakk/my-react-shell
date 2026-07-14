@@ -1,15 +1,15 @@
 # icons module
 
-The **icons↔emojis display-mode seam**. my-react-shell ships **no icon registry** —
+The **icons↔emojis display-mode seam**. my-shell ships **no icon registry** —
 consumers render their own glyphs (lucide, etc.). This module adds only the *preference*
 ("render icons or emojis") and a thin `<Icon>` that swaps a glyph for its emoji per that
 preference. It's the React-era take on the SolidJS `foundation` `useEmojis` switch —
 **without** pulling a `lucide-react` dependency into the library. Shipped at the sub-path
-**`my-react-shell/icons`**.
+**`my-shell/icons`**.
 
 ```ts
-import { IconModeProvider, useIconMode, Icon } from 'my-react-shell/icons'
-import type { IconMode, IconProps } from 'my-react-shell/icons'
+import { IconModeProvider, useIconMode, Icon } from 'my-shell/icons'
+import type { IconMode, IconProps } from 'my-shell/icons'
 ```
 
 Pure React: no heavy peers, and **no stylesheet to import** (the `<Icon>` emoji styling
@@ -29,7 +29,7 @@ leaves the actual glyphs to you. Pair it with `<UserPreferences>` (see the
 **1 — wrap the app** in `IconModeProvider` (uncontrolled; persists to localStorage):
 
 ```tsx
-import { IconModeProvider } from 'my-react-shell/icons'
+import { IconModeProvider } from 'my-shell/icons'
 
 <ThemeProvider>
   <IconModeProvider>
@@ -42,7 +42,7 @@ import { IconModeProvider } from 'my-react-shell/icons'
 or the other based on the active mode (defaults to `icon` with no provider):
 
 ```tsx
-import { Icon } from 'my-react-shell/icons'
+import { Icon } from 'my-shell/icons'
 import { Palette } from 'lucide-react'
 
 <Icon icon={<Palette size={18} />} emoji="🎨" size={18} label="Theme" />
@@ -55,7 +55,7 @@ let `createIconRenderer` build the `renderIcon` from a key→glyph map and a key
 — it adds the two guardrails a bare `<Icon>` can't (see *Guardrails* below):
 
 ```tsx
-import { createIconRenderer, type IconGlyph } from 'my-react-shell/icons'
+import { createIconRenderer, type IconGlyph } from 'my-shell/icons'
 import type { LucideIcon } from 'lucide-react'
 import { Home, Palette } from 'lucide-react'
 
@@ -106,7 +106,7 @@ from `icons`).
 | `value` | — | Controlled mode. Pass with `onChange` to own state + persistence yourself. |
 | `onChange` | — | Fires on change. In controlled mode it's the only writer; uncontrolled, it fires alongside the internal update. |
 | `defaultMode` | `'icon'` | Initial mode when uncontrolled and nothing is persisted. |
-| `storageKey` | `'my-react-shell.icon-mode'` | localStorage key for uncontrolled persistence. |
+| `storageKey` | `'my-shell.icon-mode'` | localStorage key for uncontrolled persistence. |
 
 **Uncontrolled vs controlled — you choose where the preference lives:**
 
@@ -160,7 +160,7 @@ consumer `<AppIcon>`). The wrapper span (className / aria / sizing) is identical
 path; only the inner content changes.
 
 ```tsx
-import { EmojiRenderProvider } from 'my-react-shell/icons'
+import { EmojiRenderProvider } from 'my-shell/icons'
 
 // e.g. serve a bundled per-codepoint SVG on non-Apple devices, native char on Apple,
 // native char if the asset is missing — the policy is yours; the shell ships none.
@@ -187,7 +187,7 @@ shares one render policy with the icon system.
 
 ## Pair with `<UserPreferences>`
 
-`<UserPreferences>` (from `my-react-shell/components`) is the ready-made panel that
+`<UserPreferences>` (from `my-shell/components`) is the ready-made panel that
 surfaces the toggle alongside the theme picker. Wire it with `useIconMode()`:
 
 ```tsx

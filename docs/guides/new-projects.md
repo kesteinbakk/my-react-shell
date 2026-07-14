@@ -1,28 +1,28 @@
 # New Projects Setup Guide
 
-When creating a new consumer application (or test harness) that consumes `my-react-shell`, follow these essential setup steps to ensure everything functions properly, especially on the local `link:` dev-loop.
+When creating a new consumer application (or test harness) that consumes `my-shell`, follow these essential setup steps to ensure everything functions properly, especially on the local `link:` dev-loop.
 
 ## Dependency Management
 - **Package Manager**: Use `pnpm`. Make sure your new project runs on pnpm to stay consistent with the ecosystem.
-- **Git Dependency**: The shell is installed as a git dependency pointing to the pinned release tag. For local development, this is often redirected via `pnpm link --dir ../my-react-shell` (or `"my-react-shell": "link:../my-react-shell"` in `package.json`).
-- **`tw-animate-css`**: Must be installed as a direct dependency. `my-react-shell/styles.css` is raw Tailwind v4 source that `@import`s `tw-animate-css`; without it the consumer's Tailwind pipeline fails at build time.
+- **Git Dependency**: The shell is installed as a git dependency pointing to the pinned release tag. For local development, this is often redirected via `pnpm link --dir ../my-shell` (or `"my-shell": "link:../my-shell"` in `package.json`).
+- **`tw-animate-css`**: Must be installed as a direct dependency. `my-shell/styles.css` is raw Tailwind v4 source that `@import`s `tw-animate-css`; without it the consumer's Tailwind pipeline fails at build time.
 
 ## CSS Setup
 
 Import the shell stylesheets in a single CSS entry file (e.g. `src/index.css`) that your Tailwind pipeline processes, rather than spreading them across JS files:
 
 ```css
-@import 'my-react-shell/styles.css';           /* Tailwind v4 source — token contract + palettes + tw-animate-css */
-@import 'my-react-shell/app-shell/styles.css'; /* Prebuilt — app-shell chrome */
+@import 'my-shell/styles.css';           /* Tailwind v4 source — token contract + palettes + tw-animate-css */
+@import 'my-shell/app-shell/styles.css'; /* Prebuilt — app-shell chrome */
 ```
 
 Then in your app entry (e.g. `src/main.tsx`) import the prebuilt component stylesheet separately, since it is plain CSS and does not go through Tailwind:
 
 ```ts
-import 'my-react-shell/components/styles.css'
+import 'my-shell/components/styles.css'
 ```
 
-`my-react-shell/styles.css` is the only file that requires Tailwind v4 and `tw-animate-css` — the `components/styles.css` and `app-shell/styles.css` files are already compiled and have no build-time dependencies.
+`my-shell/styles.css` is the only file that requires Tailwind v4 and `tw-animate-css` — the `components/styles.css` and `app-shell/styles.css` files are already compiled and have no build-time dependencies.
 
 ## Vite Configuration (`vite.config.ts`)
 
@@ -30,16 +30,16 @@ When developing against the local `link:` loop, two specific Vite configurations
 
 ### 1. Fonts failing to load with `403 (Forbidden)`
 When running locally with the `link:` loop, you might see errors like this in the console or network tab:
-`GET http://localhost:2000/@fs/.../my-react-shell/node_modules/.../geist-latin-wght-normal.woff2 net::ERR_ABORTED 403 (Forbidden)`
+`GET http://localhost:2000/@fs/.../my-shell/node_modules/.../geist-latin-wght-normal.woff2 net::ERR_ABORTED 403 (Forbidden)`
 
-**Why this happens:** The consumer app uses the font CSS exported from `my-react-shell`, which references font files in the shell's `node_modules` (e.g. `@fontsource-variable/geist`). Vite's default security policy restricts serving files outside the consumer's workspace root, causing the 403 error.
+**Why this happens:** The consumer app uses the font CSS exported from `my-shell`, which references font files in the shell's `node_modules` (e.g. `@fontsource-variable/geist`). Vite's default security policy restricts serving files outside the consumer's workspace root, causing the 403 error.
 
 **The Fix:** You must explicitly allow Vite to serve files from the shell's directory by updating the consumer's `vite.config.ts`:
 ```ts
 server: {
   fs: {
-    // Both '.' and the relative path to my-react-shell are required
-    allow: ['.', '../my-react-shell'],
+    // Both '.' and the relative path to my-shell are required
+    allow: ['.', '../my-shell'],
   },
 },
 ```

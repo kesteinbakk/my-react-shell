@@ -1,6 +1,6 @@
 # Module-authoring contract
 
-How to add a new drop-in module to my-react-shell. A module is one optional,
+How to add a new drop-in module to my-shell. A module is one optional,
 self-contained capability an app imports à la carte — theme, providers, the auth
 seam, i18n. This guide is the authority for the shape every new module upholds:
 where it lives, how it stays self-contained, the two flavors it can take, and the
@@ -13,8 +13,8 @@ is the authority for each module's exact exports; the per-module guides
 Every module satisfies three rules:
 
 - **Independently importable.** A module is reachable either from the package
-  **barrel** (`import { ThemeProvider } from 'my-react-shell'`) or from a sub-path
-  (`my-react-shell/providers`, `my-react-shell/auth/convex`, `my-react-shell/i18n`).
+  **barrel** (`import { ThemeProvider } from 'my-shell'`) or from a sub-path
+  (`my-shell/providers`, `my-shell/auth/convex`, `my-shell/i18n`).
   The barrel is the **Convex-free theme core** — `theme` is the only module exported
   there. Everything else lives at a sub-path.
 - **Self-contained.** A module never hard-depends on another module's **runtime**.
@@ -64,7 +64,7 @@ anything.
   fills, a shipped default, and a BYO path. `auth` is the template:
   `src/auth/seam.ts` exports the `AuthProvider` contract (a `ComponentType`, erased
   at runtime), `src/auth/convex-auth.tsx` ships the Convex Auth default behind the
-  `my-react-shell/auth/convex` sub-path, and a consumer needing Better Auth / SSO /
+  `my-shell/auth/convex` sub-path, and a consumer needing Better Auth / SSO /
   MFA implements the seam itself and passes it to `<AppProviders authProvider={…}>`.
   `i18n` follows the same shape: pass `messages` for the default, or
   `<I18nProvider resolve={…}>` / satisfy the exported contract to bring your own.
@@ -85,16 +85,16 @@ populated on demand, never pre-seeded.
 
 Until then, a type that only one module uses stays in that module (as the
 `AuthProvider` seam lives in `src/auth/seam.ts`, re-exported from
-`my-react-shell/providers` for the consumer that composes it).
+`my-shell/providers` for the consumer that composes it).
 
 ## Optional and heavy peers behind sub-paths
 
 Anything that pulls an **optional or heavy** dependency lives behind a sub-path, so
 the main barrel stays dependency-light. Precedents:
 
-- `convex` → the Convex client providers at `my-react-shell/providers`.
+- `convex` → the Convex client providers at `my-shell/providers`.
 - `@convex-dev/auth` (and `@auth/core`) → the Convex Auth default at
-  `my-react-shell/auth/convex`.
+  `my-shell/auth/convex`.
 
 A theme-only consumer importing the barrel installs none of these. To declare a peer
 optional, add it to **`peerDependencies`** and mark it optional in
@@ -140,7 +140,7 @@ and the library build (`tsc -p tsconfig.lib.json`) compile:
    section with every export, signatures, and minimal usage. This is **mandatory** and
    kept in lockstep with the code. It is the single copy and **ships inside the package**
    (`package.json` → `files`), so consumer agents read it from
-   `node_modules/my-react-shell/…` via the `my-react-shell` skill — no mirror to maintain.
+   `node_modules/my-shell/…` via the `my-shell` skill — no mirror to maintain.
    **Ship a `docs/guides/<module>.md` too** only when there's a *why* / contract /
    bring-your-own story beyond the reference (as `auth`, `i18n`, `theme`, `app-shell`
    have); skip it when a guide would only restate the reference (as `components` does).
@@ -164,7 +164,7 @@ SolidJS foundation* — read it before porting.
 A consumer **may** centralize its own configuration — constants, active language,
 shell config, storage keys — under a `~/config` folder and pass those values into the
 modules' providers (inversion of control: the app owns the config, the modules
-receive it). my-react-shell does **not** require this. It is a consumer-side
+receive it). my-shell does **not** require this. It is a consumer-side
 convenience for keeping config in one place, **not a contract** any module depends on
 or checks for. A module always takes its config through its provider's props
 (`messages`, `authProvider`, the theme palette), never by reaching for a `~/config`

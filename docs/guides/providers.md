@@ -2,7 +2,7 @@
 
 The Convex client provider and the single `AppProviders` wrapper that composes
 theme + Convex + (optional) auth above your router. Shipped at the sub-path
-**`my-react-shell/providers`** so `convex` stays an *optional* peer and the package
+**`my-shell/providers`** so `convex` stays an *optional* peer and the package
 barrel stays Convex-free — a theme-only app never imports this and never installs
 Convex.
 
@@ -11,12 +11,12 @@ import {
   AppProviders,
   ConvexClientProvider,
   createConvexClient,
-} from 'my-react-shell/providers'
+} from 'my-shell/providers'
 import type {
   AppProvidersProps,
   ConvexClientProviderProps,
   AuthProvider,
-} from 'my-react-shell/providers'
+} from 'my-shell/providers'
 ```
 
 ## What it does
@@ -43,9 +43,9 @@ advanced setups) instead of letting the module read the env var.
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
-import { AppProviders } from 'my-react-shell/providers'
-import { ConvexAuthDefaultProvider } from 'my-react-shell/auth/convex'
-import 'my-react-shell/styles.css'
+import { AppProviders } from 'my-shell/providers'
+import { ConvexAuthDefaultProvider } from 'my-shell/auth/convex'
+import 'my-shell/styles.css'
 import { routeTree } from './routeTree.gen'
 
 const router = createRouter({ routeTree })
@@ -84,7 +84,7 @@ When absent, it renders the plain `<ConvexProvider>`.
 The `AuthProvider` / `AuthProviderProps` **types** are re-exported from this module
 for convenience (they are types — erased at runtime, so importing them pulls in no
 Convex Auth code). The shipped default implementation lives at
-`my-react-shell/auth/convex`; a bring-your-own provider implements the
+`my-shell/auth/convex`; a bring-your-own provider implements the
 `AuthProvider` contract. See the [auth guide](auth.md) for the seam, the default,
 and the BYO path.
 

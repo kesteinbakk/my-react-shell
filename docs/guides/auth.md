@@ -4,12 +4,12 @@ A pluggable auth **seam** — the `AuthProvider` TypeScript contract — plus th
 shipped Convex Auth default and a bring-your-own path. This is the template
 "contract + default + bring-your-own" module: the seam type erases at runtime and
 ships with the providers module, while the default implementation lives behind the
-sub-path **`my-react-shell/auth/convex`** so `@convex-dev/auth` stays an *optional*
+sub-path **`my-shell/auth/convex`** so `@convex-dev/auth` stays an *optional*
 peer.
 
 ```ts
-import { ConvexAuthDefaultProvider } from 'my-react-shell/auth/convex'
-import type { AuthProvider, AuthProviderProps } from 'my-react-shell/providers'
+import { ConvexAuthDefaultProvider } from 'my-shell/auth/convex'
+import type { AuthProvider, AuthProviderProps } from 'my-shell/providers'
 ```
 
 ## What it does
@@ -19,7 +19,7 @@ import type { AuthProvider, AuthProviderProps } from 'my-react-shell/providers'
   same `AuthProviderProps` — `{ client, children }`.
 - The **default** is `ConvexAuthDefaultProvider` — Convex Auth (`@convex-dev/auth`)
   running entirely in Convex, with no auth server and no cross-domain cookies. It
-  is the only place my-react-shell imports `@convex-dev/auth`, which is what keeps
+  is the only place my-shell imports `@convex-dev/auth`, which is what keeps
   that package an optional peer.
 - An auth provider is passed to `<AppProviders authProvider={…}>`; `AppProviders`
   then renders it around the children, and the provider supplies the Convex context
@@ -49,8 +49,8 @@ client and children, attaches its authentication context, and renders the childr
 ## Wire it (the Convex Auth default)
 
 ```tsx
-import { AppProviders } from 'my-react-shell/providers'
-import { ConvexAuthDefaultProvider } from 'my-react-shell/auth/convex'
+import { AppProviders } from 'my-shell/providers'
+import { ConvexAuthDefaultProvider } from 'my-shell/auth/convex'
 
 function Root({ children }: { children: React.ReactNode }) {
   return (
@@ -74,8 +74,8 @@ A consumer needing Better Auth (`@convex-dev/better-auth`, crossDomain, Convex �
 never installed:
 
 ```tsx
-import type { AuthProviderProps } from 'my-react-shell/providers'
-import { AppProviders } from 'my-react-shell/providers'
+import type { AuthProviderProps } from 'my-shell/providers'
+import { AppProviders } from 'my-shell/providers'
 import { MyAuthProvider as BackingProvider } from './my-auth'
 
 function MyAuth({ client, children }: AuthProviderProps) {

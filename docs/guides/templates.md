@@ -1,7 +1,7 @@
 # Page Templates Guide
 
 This is the **read-first** guide for the **page-template layer** — the four archetype
-page frames imported from `my-react-shell/templates` (re-exported from the visual kit
+page frames imported from `my-shell/templates` (re-exported from the visual kit
 `my-react-kit/templates`). They exist to close the gap that produced flat, samey routes:
 agents improvise each page's layout, so give them **designed frames to fill** instead.
 
@@ -17,8 +17,8 @@ Import the layout styles via the component stylesheet (they ship inside it — a
 always needs the `Card`/`Surface` styles it composes, so there is no separate sheet):
 
 ```ts
-import { FocusTemplate } from 'my-react-shell/templates'
-import 'my-react-shell/components/styles.css'
+import { FocusTemplate } from 'my-shell/templates'
+import 'my-shell/components/styles.css'
 ```
 
 ## Which template?

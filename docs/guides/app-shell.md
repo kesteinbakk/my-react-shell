@@ -4,7 +4,7 @@ A React (SPA) re-implementation of the SolidJS `foundation` app shell: header-or
 sidebar chrome with a responsive mobile drawer + optional bottom nav and a single
 scrolling body cell, a URL-derived page header (breadcrumbs + actions + search +
 `subPages` dropdown), the shell-config contract (the three navigation layers), and
-the page-tab primitives. Shipped at the sub-path **`my-react-shell/app-shell`** so the
+the page-tab primitives. Shipped at the sub-path **`my-shell/app-shell`** so the
 package barrel stays the theme core.
 
 ```ts
@@ -15,8 +15,8 @@ import {
   PageSections,
   useDynamicPages,
   defineShellConfig,
-} from 'my-react-shell/app-shell'
-import 'my-react-shell/app-shell/styles.css'
+} from 'my-shell/app-shell'
+import 'my-shell/app-shell/styles.css'
 ```
 
 It is **router-coupled** (TanStack Router) and uses **Radix** headless primitives —
@@ -39,7 +39,7 @@ A theme-only consumer installs none of these.
 at runtime. The icon library is yours: pass one `renderIcon(key, size)`.
 
 ```tsx
-import { defineShellConfig } from 'my-react-shell/app-shell'
+import { defineShellConfig } from 'my-shell/app-shell'
 import { Home, Database, Shield } from 'lucide-react'
 
 // The shell internally requests keys: 'menu', 'home', 'arrowUp', 'chevronRight', 'chevronDown', 'search', 'alert'
@@ -136,8 +136,8 @@ optional `active`/`badge`), **menu** (`items`), **panel** (`panel` popover body)
 builder for the same uniform trigger. Prefer a declarative shape; reach for `custom` last.
 
 ```tsx
-import { AppShell } from 'my-react-shell/app-shell'
-import type { HeaderAction } from 'my-react-shell/app-shell'
+import { AppShell } from 'my-shell/app-shell'
+import type { HeaderAction } from 'my-shell/app-shell'
 
 const actions: HeaderAction[] = [
   { icon: 'bell', label: t('nav.alerts'), badge: unread, panel: () => <Alerts /> },
@@ -180,7 +180,7 @@ control by feeding `useMenuSize()` into `<UserPreferences>`'s `menuSize` /
 `onMenuSizeChange` (the built-in **Display** section).
 
 ```tsx
-import { MenuSizeProvider, useMenuSize } from 'my-react-shell/app-shell'
+import { MenuSizeProvider, useMenuSize } from 'my-shell/app-shell'
 
 // above the router / shell:
 <MenuSizeProvider>{/* … <AppShell> … */}</MenuSizeProvider>
@@ -314,7 +314,7 @@ router, rendering the kit's `EmptyState` as the body:
 
 ```tsx
 import { createRouter, Link } from '@tanstack/react-router'
-import { EmptyState } from 'my-react-shell/components'
+import { EmptyState } from 'my-shell/components'
 
 const router = createRouter({
   routeTree,
@@ -533,7 +533,7 @@ useDynamicPages({
 })
 ```
 
-> **Demonstrated end-to-end** in the `my-react-shell-demo` nested-pages route
+> **Demonstrated end-to-end** in the `my-shell-demo` nested-pages route
 > (`src/pages/nested/`): a four-level breadcrumb chain — `pages` → `subPages`
 > (regions) → `subPages` (countries) → `useDynamicPages` (cities), with a
 > sibling-switcher dropdown at each level.
@@ -562,7 +562,7 @@ useDynamicPages({
 
 - **Strings via config/props, no i18n dependency.** The shell never imports the i18n
   module. Feed it translated thunks (`label: () => t('…')`); when you use
-  `my-react-shell/i18n`, wire `t` at the call site.
+  `my-shell/i18n`, wire `t` at the call site.
 - **Excluded by design** (app-glue, not shell): the notification system, feedback
   modal, and command-bar/action registry. Wire your own into the `actions` slot.
 - **Scroll-aware code** must read the shell's scroll container (`useShellContext().

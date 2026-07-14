@@ -1,8 +1,8 @@
 # Card & Card-Grid Guide
 
-This is the **read-first** guide for every card in `my-react-shell/components` — the card
+This is the **read-first** guide for every card in `my-shell/components` — the card
 components themselves *and* the two grids that lay them out. All cards are imported from
-`my-react-shell/components`.
+`my-shell/components`.
 
 ## Which card component?
 
@@ -25,7 +25,7 @@ Pick the card by what it holds; pick the grid by whether the card has a fixed si
 
 ## Which grid?
 
-my-react-shell ships **two** card-grid layouts. They are not interchangeable — pick by
+my-shell ships **two** card-grid layouts. They are not interchangeable — pick by
 whether the cards you are placing have an intrinsic, fixed size.
 
 | Layout | Cards | Behaviour |
@@ -47,7 +47,7 @@ the cards out left-to-right with a fixed gap and wraps when a row is full. Cards
 stretched, so the trailing space on a partial row simply stays empty.
 
 ```tsx
-import { CardGrid, StatCard, ContentCard } from 'my-react-shell/components'
+import { CardGrid, StatCard, ContentCard } from 'my-shell/components'
 
 <CardGrid>
   <StatCard title="Active" stats={[{ value: 27, label: 'LIVE' }, { value: 18, label: 'Open' }]} />
@@ -106,7 +106,7 @@ every column uniform across all rows; the cap keeps a lone card on a sparse row 
 stretching grotesquely.
 
 ```tsx
-import { DynamicCards, DynamicCard } from 'my-react-shell/components'
+import { DynamicCards, DynamicCard } from 'my-shell/components'
 
 // getCard — the ergonomic default: map each item to DynamicCard props, the grid builds it.
 <DynamicCards
@@ -254,7 +254,7 @@ never changes the cursor (a 200ms hold threshold gates it). It can coexist with 
 Both drag mechanisms can safely **coexist with navigation links** (`renderLink` or `onClick`). Since DND library sensors (like `@dnd-kit`'s Mouse/Touch sensors) enforce distance activation thresholds (e.g. dragging at least 5px to start a drag), a quick click/tap on the card triggers normal navigation, while dragging past the threshold initiates a drag.
 
 ```tsx
-import { DynamicCard } from 'my-react-shell/components'
+import { DynamicCard } from 'my-shell/components'
 import { useSortable } from '@dnd-kit/sortable'
 
 function SortableCard({ item }: { item: Item }) {
@@ -293,7 +293,7 @@ that grid through the same `DynamicCards`, so it inherits the fluid `1fr` column
   drag `Sortable` (the tiles ride the same grid, so sortable folder grids work here too).
 
 ```tsx
-import { DynamicNavCards } from 'my-react-shell/components'
+import { DynamicNavCards } from 'my-shell/components'
 import { Link } from '@tanstack/react-router'
 
 <DynamicNavCards
@@ -391,7 +391,7 @@ lays itself out at watermark scale and shouldn't be force-scaled. It's a no-op f
 > platform's policy renders the native char (common on Apple) or a bundled image (common elsewhere).
 
 ```tsx
-import { DynamicCard, DrawerMark } from 'my-react-shell/components'
+import { DynamicCard, DrawerMark } from 'my-shell/components'
 
 <DynamicCard title="Files" subtitle="Project documents"
   footer={{ lines: [{ text: '8 items' }] }} hoverable
@@ -569,7 +569,7 @@ card automatically adds right-side padding to the title block so the corner neve
 heading text.
 
 ```tsx
-import { PaperCard, CardGrid } from 'my-react-shell/components'
+import { PaperCard, CardGrid } from 'my-shell/components'
 
 // Plain thumbnail — title + meta only:
 <PaperCard title="Errand list" subtitle="Personal" />

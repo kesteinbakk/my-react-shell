@@ -1,22 +1,22 @@
 ---
 title: API reference
 summary: >
-  The complete public API of my-react-shell — every export, per import path,
+  The complete public API of my-shell — every export, per import path,
   with signatures and minimal usage. The fast index the per-module guides aren't.
 status: current
 area: all modules
 last_updated: 2026-06-28
 ---
 
-# my-react-shell — API reference
+# my-shell — API reference
 
 The complete public surface, organised by import path. This is the **fast index**:
 every export, what it is, and the minimum to use it. For the *why* and the deeper
 contract of any module, follow the **Guide** link in its section.
 
-> **Mental model.** my-react-shell is a *support and starting base for React projects* —
+> **Mental model.** my-shell is a *support and starting base for React projects* —
 > the React counterpart to the SolidJS `foundation` — shipped as self-contained modules.
-> The barrel `my-react-shell` is the **Convex-free theme core**; anything heavier lives
+> The barrel `my-shell` is the **Convex-free theme core**; anything heavier lives
 > behind a sub-path so a theme-only app installs nothing it doesn't use. Import only the
 > modules you want. See [concept.md](../concept.md).
 
@@ -24,14 +24,14 @@ contract of any module, follow the **Guide** link in its section.
 
 | Import path | Module | Needs (optional peers) | CSS to import |
 |---|---|---|---|
-| `my-react-shell` | **theme** (core) | — (just `react`) | `my-react-shell/styles.css` |
-| `my-react-shell/providers` | **providers** (Convex client + `AppProviders`) | `convex` | — |
-| `my-react-shell/auth/convex` | **auth** Convex Auth default | `convex`, `@convex-dev/auth`, `@auth/core` | — |
-| `my-react-shell/i18n` | **i18n** (`t()` seam) | — (zero-dep) | — |
-| `my-react-shell/components` | **component kit** (UI components on Radix + the theme tokens) | `class-variance-authority`, `clsx`, `tailwind-merge`, `@radix-ui/react-{dialog,dropdown-menu,popover,select,accordion,collapsible,checkbox,switch,radio-group,tooltip,tabs,slider,progress,toggle,toggle-group}`, `react-colorful` (only for `ColorPicker`), `react-day-picker` + `date-fns` (only for `Calendar`/`DatePicker`), `emojibase-data` (only for `EmojiPicker`) | `my-react-shell/components/styles.css` |
-| `my-react-shell/icons` | **icons↔emojis seam** | — (pure React) | — |
-| `my-react-shell/templates` | **page templates** (the four archetype page frames) | same optional peers as `/components` (templates compose kit primitives) | `my-react-shell/components/styles.css` (template styles ship inside it) |
-| `my-react-shell/app-shell` | **app-shell** (chrome, page header, tabs) | `@tanstack/react-router`, `@radix-ui/react-dialog`, `@radix-ui/react-dropdown-menu` | `my-react-shell/app-shell/styles.css` |
+| `my-shell` | **theme** (core) | — (just `react`) | `my-shell/styles.css` |
+| `my-shell/providers` | **providers** (Convex client + `AppProviders`) | `convex` | — |
+| `my-shell/auth/convex` | **auth** Convex Auth default | `convex`, `@convex-dev/auth`, `@auth/core` | — |
+| `my-shell/i18n` | **i18n** (`t()` seam) | — (zero-dep) | — |
+| `my-shell/components` | **component kit** (UI components on Radix + the theme tokens) | `class-variance-authority`, `clsx`, `tailwind-merge`, `@radix-ui/react-{dialog,dropdown-menu,popover,select,accordion,collapsible,checkbox,switch,radio-group,tooltip,tabs,slider,progress,toggle,toggle-group}`, `react-colorful` (only for `ColorPicker`), `react-day-picker` + `date-fns` (only for `Calendar`/`DatePicker`), `emojibase-data` (only for `EmojiPicker`) | `my-shell/components/styles.css` |
+| `my-shell/icons` | **icons↔emojis seam** | — (pure React) | — |
+| `my-shell/templates` | **page templates** (the four archetype page frames) | same optional peers as `/components` (templates compose kit primitives) | `my-shell/components/styles.css` (template styles ship inside it) |
+| `my-shell/app-shell` | **app-shell** (chrome, page header, tabs) | `@tanstack/react-router`, `@radix-ui/react-dialog`, `@radix-ui/react-dropdown-menu` | `my-shell/app-shell/styles.css` |
 
 **Required peers (always):** `react ^19`, `react-dom ^19`. Everything else is an
 **optional** peer, installed only for the sub-path that uses it (see
@@ -43,15 +43,15 @@ are runtime values.
 
 ---
 
-## `my-react-shell` — theme (the Convex-free core)
+## `my-shell` — theme (the Convex-free core)
 
 Light/dark/system + palette selection, batteries-included. **Guide:**
 [theme.md](../guides/theme.md).
 
 ```ts
-import { ThemeProvider, useTheme, BUILT_IN_THEMES } from 'my-react-shell'
-import type { ThemeName, ThemeMode, ThemeInfo, BuiltInThemeName, UseThemeResult, ThemeProviderProps } from 'my-react-shell'
-import 'my-react-shell/styles.css' // REQUIRED — token contract + palettes (raw Tailwind v4 source; see CSS section)
+import { ThemeProvider, useTheme, BUILT_IN_THEMES } from 'my-shell'
+import type { ThemeName, ThemeMode, ThemeInfo, BuiltInThemeName, UseThemeResult, ThemeProviderProps } from 'my-shell'
+import 'my-shell/styles.css' // REQUIRED — token contract + palettes (raw Tailwind v4 source; see CSS section)
 ```
 
 | Export | Kind | Summary |
@@ -68,7 +68,7 @@ import 'my-react-shell/styles.css' // REQUIRED — token contract + palettes (ra
 
 **`<ThemeProvider>` props:** `themes` (default `BUILT_IN_THEMES`), `defaultTheme`
 (`'soft'`), `defaultMode` (`'light'`), `defaultFollowSystem` (`true`), `storageKey`
-(`'my-react-shell.theme'`), `children`.
+(`'my-shell.theme'`), `children`.
 
 **`useTheme()` returns:** `theme`, `mode`, `isDark`, `isSystemMode`, `themes`,
 `setTheme(name)`, `setMode(mode)`, `setSystemMode(follow)`, `toggleMode()`,
@@ -86,14 +86,14 @@ const { theme, isDark, themes, setTheme, toggleMode } = useTheme()
 > `themes` (see the guide).
 
 **Typography (fonts).** The shell applies overridable typography tokens (a system stack by default):
-- `--font-sans`: Applied to `body`. Import **one** bundled, self-hosted face **after** `my-react-shell/styles.css` to switch — or neither, and set `--font-sans` yourself.
+- `--font-sans`: Applied to `body`. Import **one** bundled, self-hosted face **after** `my-shell/styles.css` to switch — or neither, and set `--font-sans` yourself.
 - `--font-mono`: A clean system monospace stack for code, stats, and metadata.
 - `--font-footer`: Controls the font family of structured card footers. Defaults to `inherit` (inheriting from the card's font size/family which derives from `--font-sans`).
 
 | CSS import | Face |
 |---|---|
-| `my-react-shell/fonts/geist.css` | Geist Variable (recommended default) |
-| `my-react-shell/fonts/inter.css` | Inter Variable |
+| `my-shell/fonts/geist.css` | Geist Variable (recommended default) |
+| `my-shell/fonts/inter.css` | Inter Variable |
 
 Self-hosted via `@fontsource` (no CDN). See [theme.md](../guides/theme.md) →
 *Typography*.
@@ -105,8 +105,8 @@ under `/components`). Each pairs a TS constant with a CSS-token family (defined 
 yet wired into the component kit (components keep their own per-component `size` maps).
 
 ```ts
-import { ICON_GLYPH_PX, TEXT_SIZE_REM } from 'my-react-shell'
-import type { IconSize, TextSize } from 'my-react-shell'
+import { ICON_GLYPH_PX, TEXT_SIZE_REM } from 'my-shell'
+import type { IconSize, TextSize } from 'my-shell'
 ```
 
 | Export | Kind | Summary |
@@ -116,7 +116,7 @@ import type { IconSize, TextSize } from 'my-react-shell'
 | `IconSize` | type | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`. |
 | `TextSize` | type | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`. |
 
-CSS-token mirrors (from `my-react-shell/styles.css`): `--mrs-icon-{xs,sm,md,lg,xl}`
+CSS-token mirrors (from `my-shell/styles.css`): `--mrs-icon-{xs,sm,md,lg,xl}`
 (px) and `--mrs-text-{xs,sm,md,lg,xl}` (rem).
 
 **Breakpoint scale.** The shell's single source of truth for responsive decisions —
@@ -126,8 +126,8 @@ decision the shell makes (the app-shell's sidebar/drawer switch, `Sheet`'s `perm
 mode, the container-padding steps) is keyed off these numbers, so they never disagree.
 
 ```ts
-import { BREAKPOINT_PX, minWidthQuery } from 'my-react-shell'
-import type { Breakpoint, MinWidthBreakpoint } from 'my-react-shell'
+import { BREAKPOINT_PX, minWidthQuery } from 'my-shell'
+import type { Breakpoint, MinWidthBreakpoint } from 'my-shell'
 ```
 
 | Export | Kind | Summary |
@@ -137,7 +137,7 @@ import type { Breakpoint, MinWidthBreakpoint } from 'my-react-shell'
 | `Breakpoint` | type | `'mobile' \| 'pad' \| 'screen' \| 'wide'`. |
 | `MinWidthBreakpoint` | type | `'pad' \| 'screen' \| 'wide'` — the tiers above base `mobile`. |
 
-CSS-token mirrors (from `my-react-shell/styles.css`): `--mrs-breakpoint-{pad,screen,wide}`
+CSS-token mirrors (from `my-shell/styles.css`): `--mrs-breakpoint-{pad,screen,wide}`
 (px). **CSS forbids custom properties inside an `@media` condition**, so the shell's own
 `@media` rules carry the literal px and JS reads `BREAKPOINT_PX` — both mirror the same
 numbers by hand. These vars are the canonical declaration a consumer references.
@@ -157,14 +157,14 @@ chrome. Delete Tailwind's defaults and redeclare the four names:
 
 ---
 
-## `my-react-shell/providers` — Convex client + `AppProviders`
+## `my-shell/providers` — Convex client + `AppProviders`
 
 The single wrapper that composes theme + Convex + (optional) auth above your router.
 Needs the optional `convex` peer. **Guide:** [providers.md](../guides/providers.md).
 
 ```ts
-import { AppProviders, ConvexClientProvider, createConvexClient } from 'my-react-shell/providers'
-import type { AppProvidersProps, ConvexClientProviderProps, AuthProvider, AuthProviderProps } from 'my-react-shell/providers'
+import { AppProviders, ConvexClientProvider, createConvexClient } from 'my-shell/providers'
+import type { AppProvidersProps, ConvexClientProviderProps, AuthProvider, AuthProviderProps } from 'my-shell/providers'
 ```
 
 | Export | Kind | Summary |
@@ -199,13 +199,13 @@ fall back to bundled English chrome), `children`.
 
 ---
 
-## `my-react-shell/auth/convex` — Convex Auth default
+## `my-shell/auth/convex` — Convex Auth default
 
 The shipped default implementation of the auth seam. The **only** place the library
 imports `@convex-dev/auth` (keeping it optional). **Guide:** [auth.md](../guides/auth.md).
 
 ```ts
-import { ConvexAuthDefaultProvider } from 'my-react-shell/auth/convex'
+import { ConvexAuthDefaultProvider } from 'my-shell/auth/convex'
 ```
 
 | Export | Kind | Summary |
@@ -213,13 +213,13 @@ import { ConvexAuthDefaultProvider } from 'my-react-shell/auth/convex'
 | `ConvexAuthDefaultProvider` | component | An `AuthProvider`: wraps the Convex client in `@convex-dev/auth`'s `ConvexAuthProvider`. Pass to `<AppProviders authProvider={…}>`. |
 
 **The seam (contract):** an auth provider is any `ComponentType<{ client, children }>`.
-The `AuthProvider` / `AuthProviderProps` *types* live at `my-react-shell/providers`.
+The `AuthProvider` / `AuthProviderProps` *types* live at `my-shell/providers`.
 **Bring-your-own** (Better Auth, SSO, MFA): implement `AuthProvider` and pass it to
 `<AppProviders>` — never import this sub-path, so `@convex-dev/auth` stays uninstalled.
 
 ```tsx
 // BYO:
-import type { AuthProviderProps } from 'my-react-shell/providers'
+import type { AuthProviderProps } from 'my-shell/providers'
 function MyAuth({ client, children }: AuthProviderProps) {
   return <BackingProvider client={client}>{children}</BackingProvider>
 }
@@ -232,7 +232,7 @@ function MyAuth({ client, children }: AuthProviderProps) {
 
 ---
 
-## `my-react-shell/i18n` — the `t()` seam
+## `my-shell/i18n` — the `t()` seam
 
 Zero-dependency translation: provider + hook, central catalog, `{{param}}`
 interpolation, **opt-in compile-time typed keys**, dev missing-key surface.
@@ -241,9 +241,9 @@ Convex- and router-free. **Guide:** [i18n.md](../guides/i18n.md).
 ```ts
 import { I18nProvider, useTranslation, useI18n, translateNow, createTypedI18n,
          createProjectI18n, mergeMessages, MissingTranslationsOverlay, missingKeyStore,
-         LOCALE_META, localeMetaFor, SHELL_CATALOG, DEFAULT_SHELL_LOCALE, withShellCatalog } from 'my-react-shell/i18n'
+         LOCALE_META, localeMetaFor, SHELL_CATALOG, DEFAULT_SHELL_LOCALE, withShellCatalog } from 'my-shell/i18n'
 import type { TFunction, I18nContextValue, Locale, LocaleInfo, LocaleMeta, Messages, DotPaths,
-              TranslateParams, UseTranslationResult, TypedI18n } from 'my-react-shell/i18n'
+              TranslateParams, UseTranslationResult, TypedI18n } from 'my-shell/i18n'
 ```
 
 > **i18n is a core module.** It ships the shell's own **`mrs.*` chrome catalog** (per
@@ -318,7 +318,7 @@ export const { useTranslation, useT, translateNow } = createTypedI18n<Key>()
 
 ---
 
-## `my-react-shell/components` — component kit
+## `my-shell/components` — component kit
 
 Components built on Radix + the theme tokens (rendered with `mrs-`-prefixed plain CSS),
 so a consumer needs **no shadcn**. This section is the lean **API reference** for the kit —
@@ -328,8 +328,8 @@ conventions, the more involved components, and cross-cutting patterns — see th
 [card guide](../guides/card-grid.md).
 
 ```ts
-import { Alert, cn /* … */ } from 'my-react-shell/components'
-import 'my-react-shell/components/styles.css' // REQUIRED (plain prebuilt CSS; also import the theme tokens via my-react-shell/styles.css)
+import { Alert, cn /* … */ } from 'my-shell/components'
+import 'my-shell/components/styles.css' // REQUIRED (plain prebuilt CSS; also import the theme tokens via my-shell/styles.css)
 ```
 
 > **Built-in chrome copy.** Components ship translated defaults for their own chrome from
@@ -498,7 +498,7 @@ An opinionated icon/emoji + label action button. **Presets** (each carries the c
 hand-rolled SVG **and** an emoji + a semantic color — **no text**):
 `add` · `edit` · `delete` · `copy` · `share` · `download` · `upload` · `save` ·
 `search` · `refresh` · `settings` · `star` · `close` · `more`. For anything without a
-preset, pass a custom `icon` node (a lucide icon or an `<Icon>` from `my-react-shell/icons`).
+preset, pass a custom `icon` node (a lucide icon or an `<Icon>` from `my-shell/icons`).
 The kit never renders a hardcoded language: pass a translated `label` (visible) and/or
 `aria-label`/`hint` (accessible name). With none, the button is icon-only and **unnamed**.
 
@@ -789,7 +789,7 @@ don't mix them. Full rationale + the stretch mechanics:
 | `children` | — | The cards. Each keeps its own intrinsic size. |
 
 ```tsx
-import { CardGrid, StatCard, ContentCard } from 'my-react-shell/components'
+import { CardGrid, StatCard, ContentCard } from 'my-shell/components'
 
 <CardGrid>
   <StatCard title="Active" stats={[{ value: 27, label: 'LIVE' }, { value: 18, label: 'Open' }]} />
@@ -821,7 +821,7 @@ grid). Data-driven: pass `items` + `getKey`, then **one** card seam.
 | `loading` / `emptyState` / `noResultsMessage` / `noResultsDescription` | — | Loading spinner, empty-data slot, and no-search-results copy. |
 
 ```tsx
-import { DynamicCards, DynamicCard } from 'my-react-shell/components'
+import { DynamicCards, DynamicCard } from 'my-shell/components'
 
 // getCard — the ergonomic default (the grid builds each DynamicCard):
 <DynamicCards
@@ -929,7 +929,7 @@ Each `DynamicNavCard` (the value `getCard` returns) is a **lean** tile — no `i
 Tiles have no `size` of their own — typography scale follows the enclosing `cardSize` (or `'md'`).
 
 ```tsx
-import { DynamicNavCards } from 'my-react-shell/components'
+import { DynamicNavCards } from 'my-shell/components'
 import { Link } from '@tanstack/react-router'
 
 <DynamicNavCards
@@ -961,7 +961,7 @@ active route. Both are decorative (`aria-hidden`).
 | `DrawerMark` · `open` | `false` | Force the open drawer (e.g. the active route). |
 
 ```tsx
-import { DynamicCard, DrawerMark } from 'my-react-shell/components'
+import { DynamicCard, DrawerMark } from 'my-shell/components'
 
 // Drawer watermark that opens on hover; force-open on the active route.
 // `lift` defaults to `false`, so the card's own hover feedback is just the background
@@ -1080,15 +1080,15 @@ and `'language'` (the built-in language switcher — inline flag + native-name b
 off the mounted `<I18nProvider>` read softly; renders empty if no provider). Place them
 anywhere, or omit to drop that section. Omit `sections` and it renders the single-column
 panel, with both the theme and display groups stacked. Wire the menu-size control to
-`useMenuSize()` (`my-react-shell/app-shell`). Notes: [components guide → UserPreferences](../guides/components.md#userpreferences).
+`useMenuSize()` (`my-shell/app-shell`). Notes: [components guide → UserPreferences](../guides/components.md#userpreferences).
 
 | Prop | Default | Meaning |
 |---|---|---|
 | `theme` / `themes` / `onThemeChange` | — | Active palette, the list to offer (`useTheme().themes`), and the change handler. **Required.** |
 | `mode` / `onModeChange` | — | Active color mode and its handler. **Required.** |
 | `followSystem` / `onFollowSystemChange` | — | Pass both to show a **System** option that follows the OS. |
-| `iconMode` / `onIconModeChange` | — | Pass both to show the **icons↔emojis** switch (from `my-react-shell/icons`), in the display group. |
-| `menuSize` / `onMenuSizeChange` | — | Pass both to show the **menu-size** control (`small`·`medium`·`large` header chrome) in the display group. Wire to `useMenuSize()` (`my-react-shell/app-shell`). |
+| `iconMode` / `onIconModeChange` | — | Pass both to show the **icons↔emojis** switch (from `my-shell/icons`), in the display group. |
+| `menuSize` / `onMenuSizeChange` | — | Pass both to show the **menu-size** control (`small`·`medium`·`large` header chrome) in the display group. Wire to `useMenuSize()` (`my-shell/app-shell`). |
 | `accountActions` | — | Rows below a divider — e.g. a sign-out button. Keeps the kit auth-free. |
 | `trigger` | icon button | Override the dialog trigger. |
 | `open` / `onOpenChange` | self-managed | Control the open state if you need to. |
@@ -1153,7 +1153,7 @@ Use wherever you display a selected emoji value and need to represent the unset 
 without a language string or a character that could be mistaken for real emoji content.
 
 **`EMOJI_FREQUENT`** — the 12-emoji default set (👍 ❤️ 😂 😮 😢 😡 🎉 👏 🔥 💯 ✨ 🙏).
-Exported from `my-react-shell/components` for use as an initial value or to build a subset.
+Exported from `my-shell/components` for use as an initial value or to build a subset.
 
 ```tsx
 <EmojiPicker onSelect={(emoji) => setReaction(emoji)} />   // inline
@@ -1168,7 +1168,7 @@ More examples (Popover integration, locale, custom sets):
 
 ---
 
-## `my-react-shell/templates` — page templates
+## `my-shell/templates` — page templates
 
 The missing **page-frame layer**: one component per confirmed page archetype, composing
 the surface ladder (floor · in-between band · elevated card · sunken well) into the signed
@@ -1178,8 +1178,8 @@ per-screen art direction. Templates are built from kit primitives (`Surface`/`Ca
 never raw `bg-*`. **Guide:** [templates.md](../guides/templates.md).
 
 ```ts
-import { FocusTemplate, CardStackTemplate, ContentTemplate, MediaTemplate } from 'my-react-shell/templates'
-import 'my-react-shell/components/styles.css' // template layout ships inside the component styles
+import { FocusTemplate, CardStackTemplate, ContentTemplate, MediaTemplate } from 'my-shell/templates'
+import 'my-shell/components/styles.css' // template layout ships inside the component styles
 ```
 
 Every template accepts the shared **chrome slots** (`PageChromeSlots`): `breadcrumbs?:
@@ -1201,17 +1201,17 @@ already paints a page-header band isn't doubled up).
 
 ---
 
-## `my-react-shell/icons` — icons↔emojis seam
+## `my-shell/icons` — icons↔emojis seam
 
 A *preference* (render icons or emojis) + a thin `<Icon>` glyph↔emoji swap. **No icon
 registry, no `lucide-react` dep** — you bring the glyphs. **Guide:** [icons.md](../guides/icons.md).
 
 ```ts
 import { IconModeProvider, useIconMode, Icon, createIconRenderer,
-  EmojiRenderProvider, useEmojiRender } from 'my-react-shell/icons'
+  EmojiRenderProvider, useEmojiRender } from 'my-shell/icons'
 import type { IconMode, IconProps, UseIconModeResult, IconModeProviderProps,
   IconModeContextValue, IconGlyph, IconRenderer, CreateIconRendererOptions,
-  EmojiRenderProviderProps, EmojiRenderer } from 'my-react-shell/icons'
+  EmojiRenderProviderProps, EmojiRenderer } from 'my-shell/icons'
 ```
 
 | Export | Kind | Summary |
@@ -1242,7 +1242,7 @@ export const renderIcon = createIconRenderer(ICONS, EMOJIS)
 
 ---
 
-## `my-react-shell/app-shell` — app shell (optional, router-coupled)
+## `my-shell/app-shell` — app shell (optional, router-coupled)
 
 Header-or-sidebar chrome + mobile drawer/bottom-nav + single scrolling body,
 URL-derived page header (breadcrumbs + actions + search + `subPages` dropdown), the
@@ -1252,9 +1252,9 @@ Radix — both optional peers. **Guide:** [app-shell.md](../guides/app-shell.md)
 ```ts
 import { AppShell, usePageHeader, usePageAlert, PageTabs, PageSections, useDynamicPages,
          defineShellConfig, ShellConfigError, useShellContext, useAppMode,
-         MenuSizeProvider, useMenuSize } from 'my-react-shell/app-shell'
-import type { ShellConfig, ShellConfigInput, PageEntry, PageHeaderOptions, PageHeaderAlertSpec /* … */ } from 'my-react-shell/app-shell'
-import 'my-react-shell/app-shell/styles.css'
+         MenuSizeProvider, useMenuSize } from 'my-shell/app-shell'
+import type { ShellConfig, ShellConfigInput, PageEntry, PageHeaderOptions, PageHeaderAlertSpec /* … */ } from 'my-shell/app-shell'
+import 'my-shell/app-shell/styles.css'
 ```
 
 | Export | Kind | Summary |
@@ -1325,7 +1325,7 @@ values), `label: (mode) => string` (**content**, consumer-translated), and optio
 `iconPosition` (`'leading'`·`'trailing'`, default leading), `tone: (mode) => Tone | null`
 (per-mode semantic colour — e.g. a `warning`-toned "Finalize"), `defaultMode`, `ariaLabel`
 (a thunk; the module never imports i18n), `visible` (default `true`), `selectable` (default
-`true`), `storageKey` (default `'my-react-shell.app-mode'`). The **live** value + flags are
+`true`), `storageKey` (default `'my-shell.app-mode'`). The **live** value + flags are
 runtime state driven
 anywhere via `useAppMode()`: `setAppMode` (end-user *or* data-driven), `setVisible`,
 `setSelectable` (`false` → a read-only indicator), and `setModes` (narrow by role at
@@ -1429,7 +1429,7 @@ export const shellConfig = defineShellConfig({
 >
 > **Breadcrumb overflow — single-line always.** Every crumb is width-capped and ellipsizes (so a long dynamic record name at *any* level can't blow out the band); home icon + chevrons never compress; the trail never wraps. Cap the label width per app with the `--mrs-breadcrumb-label-max` CSS var (default `14rem`). A deep chain also **collapses its middle**: with more than `leading + trailing` levels, the first `leading` crumbs show, then a `…` overflow dropdown of the hidden ancestors, then the last `trailing`. Configure via `shellPageHeader.breadcrumbCollapse?: { leading?: number; trailing?: number } | false` — default `{ leading: 1, trailing: 2 }`; `trailing` clamps to ≥ 1 (leaf always shown), `leading` to ≥ 0; `false` disables collapse (truncation still applies). The `…` dropdown reuses the `labels.more` aria-label. On mobile (<1024px) the trail further collapses to home + up-arrow + the current leaf only — pure CSS, not configurable.
 >
-> **Multi-level usage demonstrated** in the `my-react-shell-demo` nested-pages route (`src/pages/nested/`): a four-level chain — `pages` → `subPages` (regions) → `subPages` (countries) → `useDynamicPages` (cities).
+> **Multi-level usage demonstrated** in the `my-shell-demo` nested-pages route (`src/pages/nested/`): a four-level chain — `pages` → `subPages` (regions) → `subPages` (countries) → `useDynamicPages` (cities).
 
 ---
 
@@ -1437,9 +1437,9 @@ export const shellConfig = defineShellConfig({
 
 | Import | What it is | How to use |
 |---|---|---|
-| `my-react-shell/styles.css` | **Raw Tailwind v4 source** — the `--color-*` token contract + the 5 palettes. **Not precompiled.** | Your build **must run Tailwind v4** (PostCSS or `@tailwindcss/vite`). **`tw-animate-css`** is a declared optional peer — install it in your consumer project. Don't `@import 'tailwindcss'` again — this file does. |
-| `my-react-shell/components/styles.css` | Plain prebuilt CSS (`mrs-`-prefixed classes on the theme tokens). | Import once. No Tailwind config needed. Requires the theme tokens (above) to be present for theming. |
-| `my-react-shell/app-shell/styles.css` | Plain prebuilt CSS for the shell chrome. | Import once when you use the app-shell. |
+| `my-shell/styles.css` | **Raw Tailwind v4 source** — the `--color-*` token contract + the 5 palettes. **Not precompiled.** | Your build **must run Tailwind v4** (PostCSS or `@tailwindcss/vite`). **`tw-animate-css`** is a declared optional peer — install it in your consumer project. Don't `@import 'tailwindcss'` again — this file does. |
+| `my-shell/components/styles.css` | Plain prebuilt CSS (`mrs-`-prefixed classes on the theme tokens). | Import once. No Tailwind config needed. Requires the theme tokens (above) to be present for theming. |
+| `my-shell/app-shell/styles.css` | Plain prebuilt CSS for the shell chrome. | Import once when you use the app-shell. |
 
 ---
 
@@ -1448,12 +1448,12 @@ export const shellConfig = defineShellConfig({
 ```tsx
 import { createRoot } from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
-import { AppProviders } from 'my-react-shell/providers'
-import { ConvexAuthDefaultProvider } from 'my-react-shell/auth/convex'
-import { IconModeProvider } from 'my-react-shell/icons'
-import { ToastProvider } from 'my-react-shell/components'
-import 'my-react-shell/styles.css'
-import 'my-react-shell/components/styles.css'
+import { AppProviders } from 'my-shell/providers'
+import { ConvexAuthDefaultProvider } from 'my-shell/auth/convex'
+import { IconModeProvider } from 'my-shell/icons'
+import { ToastProvider } from 'my-shell/components'
+import 'my-shell/styles.css'
+import 'my-shell/components/styles.css'
 import { routeTree } from './routeTree.gen'
 
 const router = createRouter({ routeTree })
@@ -1510,6 +1510,6 @@ app-shell (`<AppShell>`) goes inside your router, at the root route's layout —
   [components](../guides/components.md) (shared conventions, the involved components, cross-cutting patterns) ·
   [card-grid](../guides/card-grid.md) (the cards + the two grids) ·
   [templates](../guides/templates.md) (the four page-frame archetypes).
-- [concept.md](https://github.com/kesteinbakk/my-react-shell/blob/main/docs/concept.md) — what this is and its boundary
+- [concept.md](https://github.com/kesteinbakk/my-shell/blob/main/docs/concept.md) — what this is and its boundary
 - [distribution-model.md](../guides/distribution-model.md) — install, tags, the local dev-loop
 - New React project from scratch: the `react-framework` skill

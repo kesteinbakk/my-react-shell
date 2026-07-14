@@ -3,12 +3,12 @@
 The semantic-token contract, five built-in palettes, and light/dark/system mode —
 a batteries-included drop-in: import the provider, import the stylesheet, done.
 The theme module is the **Convex-free core**, so it ships from the package barrel
-**`my-react-shell`** rather than a sub-path.
+**`my-shell`** rather than a sub-path.
 
 ```ts
-import { ThemeProvider, useTheme, BUILT_IN_THEMES } from 'my-react-shell'
-import type { ThemeName, ThemeMode, ThemeInfo, UseThemeResult } from 'my-react-shell'
-import 'my-react-shell/styles.css'
+import { ThemeProvider, useTheme, BUILT_IN_THEMES } from 'my-shell'
+import type { ThemeName, ThemeMode, ThemeInfo, UseThemeResult } from 'my-shell'
+import 'my-shell/styles.css'
 ```
 
 ## What it does
@@ -25,7 +25,7 @@ import 'my-react-shell/styles.css'
   `dynamic` (`golden` is intentionally absent) — exported as `BUILT_IN_THEMES`.
 
 There is **no contract to fill and no bring-your-own** — this is a drop-in. The one
-required step beyond mounting the provider is importing `my-react-shell/styles.css`,
+required step beyond mounting the provider is importing `my-shell/styles.css`,
 which carries the token contract and every palette's `.theme-<name>-{light,dark}`
 class. Without it the applied classes have no backing CSS.
 
@@ -65,7 +65,7 @@ content surface (surface-primary)` — that the app-shell encodes: see [The app-
 assignment](#the-app-shell-plane-assignment) below.) Depth is reinforced with
 **elevation**: a box-shadow whose *shade* is the palette's `--color-shadow-{sm,md,lg,xl}`
 token, so the same geometry deepens automatically in dark mode. The
-`my-react-shell/components` kit applies both for you (its per-component surface roles are
+`my-shell/components` kit applies both for you (its per-component surface roles are
 listed in the [API reference](../specifications/api-reference.md#surfaces--elevation)); a
 consumer composing its own surfaces should follow the same role mapping so cards, menus,
 and wells read consistently across every palette.
@@ -165,13 +165,13 @@ Along with the surface ladder, the base contract provides strictly named tokens 
 
 The shell ships an opinionated default **sans face** behind an overridable token,
 `--font-sans`, applied to `body` (everything inherits). Out of the box — with only
-`my-react-shell/styles.css` — it's a system stack. To switch in a bundled,
+`my-shell/styles.css` — it's a system stack. To switch in a bundled,
 self-hosted face, import **one** of the two font stylesheets **after** `styles.css`:
 
 ```ts
-import 'my-react-shell/styles.css'
-import 'my-react-shell/fonts/geist.css' // Geist — the recommended default, or:
-// import 'my-react-shell/fonts/inter.css' // Inter
+import 'my-shell/styles.css'
+import 'my-shell/fonts/geist.css' // Geist — the recommended default, or:
+// import 'my-shell/fonts/inter.css' // Inter
 ```
 
 Each stylesheet registers its `@font-face` (self-hosted via `@fontsource` — no CDN,
@@ -192,8 +192,8 @@ set the token yourself:
 ## Wire it
 
 ```tsx
-import { ThemeProvider, useTheme } from 'my-react-shell'
-import 'my-react-shell/styles.css'
+import { ThemeProvider, useTheme } from 'my-shell'
+import 'my-shell/styles.css'
 
 function App() {
   return (
@@ -216,7 +216,7 @@ function Page() {
 }
 ```
 
-When you use `<AppProviders>` from `my-react-shell/providers`, the theme provider is
+When you use `<AppProviders>` from `my-shell/providers`, the theme provider is
 already mounted for you — pass theme options through its `theme` prop instead of
 mounting `<ThemeProvider>` yourself.
 
@@ -228,7 +228,7 @@ mounting `<ThemeProvider>` yourself.
 | `defaultTheme` | `'ocean'` | Palette used when nothing is persisted. |
 | `defaultMode` | `'light'` | Mode used when nothing is persisted and not following the system. |
 | `defaultFollowSystem` | `true` | Follow the OS color scheme until the user picks a mode. |
-| `storageKey` | `'my-react-shell.theme'` | localStorage key for persistence. |
+| `storageKey` | `'my-shell.theme'` | localStorage key for persistence. |
 
 Persistence is best-effort: blocked storage (privacy mode) and a corrupt or
 unknown persisted value fall back to the defaults rather than throwing. A persisted

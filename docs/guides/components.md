@@ -8,8 +8,8 @@ involved components, and the cross-cutting patterns. For the **card** components
 two grids, read the dedicated [card guide](card-grid.md) instead.
 
 ```ts
-import { Alert, cn /* … */ } from 'my-react-shell/components'
-import 'my-react-shell/components/styles.css' // plus the theme tokens via my-react-shell/styles.css
+import { Alert, cn /* … */ } from 'my-shell/components'
+import 'my-shell/components/styles.css' // plus the theme tokens via my-shell/styles.css
 ```
 
 The kit is the **complete** UI surface — the un-opinionated primitives (Button, Input,
@@ -340,7 +340,7 @@ chrome — `small`·`medium`·`large`). It **persists nothing** — reads each v
 The kit **never imports i18n or the icons/app-shell modules' state**: pass translated label
 text via props (the theme/mode/icons labels are required; the menu-size labels default to
 the shell's `mrs.*` chrome catalog), and wire the controls yourself — icons↔emojis via
-`useIconMode()`, the menu size via `useMenuSize()` (`my-react-shell/app-shell`).
+`useIconMode()`, the menu size via `useMenuSize()` (`my-shell/app-shell`).
 
 **Sectioned (two-pane) mode.** Pass a `sections` array and the panel grows into a wider
 two-pane dialog: a left icon+label nav and a swappable right pane. **The nav is exactly the

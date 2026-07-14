@@ -1,9 +1,9 @@
-# my-react-shell — demo & verification surface
+# my-shell — demo & verification surface
 
-`my-react-shell` ships **no showcase** of its own: this
+`my-shell` ships **no showcase** of its own: this
 repo is the library plus a dev-only harness. The place to **see** the modules and to
-**test** a change end-to-end is the sister project **`my-react-shell-demo`**
-(`~/Developer/my-react-shell-demo`) — a real consumer app that installs this library
+**test** a change end-to-end is the sister project **`my-shell-demo`**
+(`~/Developer/my-shell-demo`) — a real consumer app that installs this library
 over the local `link:` loop and renders every shipped module through its public
 import paths.
 
@@ -21,8 +21,8 @@ Two verification surfaces, two jobs:
   that exercise provider internals typecheck can't catch: FOUC-free theme application,
   system-follow, provider composition. Excluded from the library emit; consumers never
   receive it. Use it for provider/composition internals.
-- **`my-react-shell-demo`** — the **full consumer-facing surface**. Every module is
-  imported the way a real app imports it (`my-react-shell`, `/app-shell`,
+- **`my-shell-demo`** — the **full consumer-facing surface**. Every module is
+  imported the way a real app imports it (`my-shell`, `/app-shell`,
   `/components`, `/icons`, `/i18n`), over the `link:` dev-loop against the committed
   `dist/`. Use it to verify what a consumer actually sees, and to reproduce bugs filed
   against a module's rendered behavior.
@@ -80,12 +80,12 @@ reaches the demo is unfinished. The operational lockstep rules live in this repo
 [AGENTS.md](../AGENTS.md) (*Demos & visual showcasing*); in short:
 
 - **A new or changed kit component** → add or update its `PageSection` in the relevant
-  kit page's `sections` array (see `my-react-shell-demo/src/pages/` — one page per kit
+  kit page's `sections` array (see `my-shell-demo/src/pages/` — one page per kit
   area; the route table above maps routes to file names), and register the section's
   `icon` key in **both** the `ICONS` and `EMOJIS` maps in
-  `my-react-shell-demo/src/shell-config.tsx`, or its scroll-spy tab falls back to a
+  `my-shell-demo/src/shell-config.tsx`, or its scroll-spy tab falls back to a
   generic glyph.
 - **A new or renamed `--color-*` token** → add it to `PALETTE_GROUPS` in
-  `my-react-shell-demo/src/sections/PaletteReference.tsx`, or it won't appear on the
+  `my-shell-demo/src/sections/PaletteReference.tsx`, or it won't appear on the
   palette page.
 
