@@ -74,7 +74,7 @@
     "@fontsource-variable/geist": "^5.2.9",
     "@fontsource-variable/inter": "^5.2.8",
     "isomorphic-dompurify": "^3.18.0",
-    "my-kit": "link:../my-react-kit"
+    "my-kit": "link:../my-kit"
   },
   "peerDependencies": {
     "@auth/core": "^0.41.1",

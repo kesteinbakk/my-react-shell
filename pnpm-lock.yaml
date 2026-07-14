@@ -18,8 +18,8 @@ importers:
         specifier: ^3.18.0
         version: 3.18.0(canvas@3.2.3)
       my-kit:
-        specifier: link:../my-react-kit
-        version: link:../my-react-kit
+        specifier: link:../my-kit
+        version: link:../my-kit
     devDependencies:
       '@auth/core':
         specifier: 0.41.1
