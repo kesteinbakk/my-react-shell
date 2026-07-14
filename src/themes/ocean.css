@@ -8,21 +8,21 @@
      darker than the card (recessed). */
   --color-surface-primary: #fbfcfe;                  /* card — faint off-white */
   --color-surface-raised: #ffffff;                   /* popovers/dialogs — pure white, lifts above the card */
-  --color-surface-sunken: oklch(0.946 0.016 237);    /* recessed well — Bold light-grey, below the card */
-  --color-surface-sunken-deep: oklch(0.928 0.015 237); /* deeper recess — a step below sunken */
+  --color-surface-sunken: oklch(0.946 0.024 237);    /* recessed well — Bold light-grey, below the card */
+  --color-surface-sunken-deep: oklch(0.928 0.022 237); /* deeper recess — a step below sunken */
   --color-surface-neutral: var(--color-gray-400); /* mid-gray for color indicators */
 
   /* ===== Background Colors =====
      Bold canvas — shared light stops (L identical across palettes, only hue +
      a low chroma vary): the floor and section band darken to a clear light-grey
      so the near-white cards pop; cards stay near-white. */
-  --color-background-primary: oklch(0.92 0.015 237);
-  --color-background-secondary: oklch(0.884 0.02 237);
+  --color-background-primary: oklch(0.92 0.024 237);
+  --color-background-secondary: oklch(0.884 0.030 237);
 
   /* ===== Border Colors ===== */
-  --color-border-primary: oklch(0.847 0.024 237);
-  --color-border-secondary: oklch(0.792 0.028 237);
-  --color-border-hover: oklch(0.711 0.033 237);
+  --color-border-primary: oklch(0.847 0.032 237);
+  --color-border-secondary: oklch(0.792 0.036 237);
+  --color-border-hover: oklch(0.711 0.041 237);
 
   /* ===== Text Hierarchy ===== */
   --color-text-primary: var(--color-slate-900);
@@ -130,26 +130,27 @@
 /* Ocean Dark Mode */
 .theme-ocean-dark {
   /* ===== Surface Colors — the depth ladder (dark) =====
-     Tuned to the deep blue-black of the kons-ev reference app. The direction is
-     mode-consistent with light: `raised` is LIGHTER than the card (a popover
-     lifts), while `sunken` / `sunken-deep` are DARKER than the card (a well
-     recedes toward the page floor). Each stop is a distinct step so borders and
-     hover applied on any surface stay visible. */
-  --color-surface-primary: oklch(0.325 0.012 237);      /* card — shared dark ladder: identical OKLCH L/C stops across palettes, only hue differs; whisper chroma — the hue is felt, not shouted */
-  --color-surface-raised: oklch(0.375 0.013 237);       /* popovers/dropdowns — lifted above the card */
-  --color-surface-sunken: oklch(0.235 0.011 237);       /* recessed well — darker than the card */
-  --color-surface-sunken-deep: oklch(0.21 0.011 237);  /* deepest recess — a clear step above the page floor */
+     The direction is mode-consistent with light: `raised` is LIGHTER than the
+     card (a popover lifts), while `sunken` / `sunken-deep` are DARKER than the
+     card (a well recedes toward the page floor). Each stop is a distinct step so
+     borders and hover applied on any surface stay visible. Surfaces carry a
+     clear blue chroma (0.055) — noticeably more than a deep blue-black — so
+     ocean reads as blue on the surfaces themselves, not just the accent. */
+  --color-surface-primary: oklch(0.325 0.055 237);      /* card — shares the L stops of the dark ladder, but surface chroma is raised to 0.055 so ocean's blue is felt on the surfaces themselves, not just the accent — this is what separates it from soft's neutral ladder */
+  --color-surface-raised: oklch(0.375 0.055 237);       /* popovers/dropdowns — lifted above the card */
+  --color-surface-sunken: oklch(0.235 0.055 237);       /* recessed well — darker than the card */
+  --color-surface-sunken-deep: oklch(0.21 0.055 237);  /* deepest recess — a clear step above the page floor */
   --color-surface-neutral: rgb(107, 114, 128); /* gray-500 — mid-gray for color indicators (shared across palettes) */
 
   /* ===== Background Colors ===== */
-  --color-background-primary: oklch(0.12 0.015 237);    /* page floor — darkest rung */
-  --color-background-secondary: oklch(0.19 0.015 237);  /* section background — a step above the floor */
+  --color-background-primary: oklch(0.12 0.055 237);    /* page floor — darkest rung */
+  --color-background-secondary: oklch(0.19 0.055 237);  /* section background — a step above the floor */
 
   /* ===== Border Colors =====
      Border must contrast with surface-primary AND surface-raised. */
-  --color-border-primary: oklch(0.48 0.015 237);   /* shared dark ladder — borders sit above surface-raised */
-  --color-border-secondary: oklch(0.54 0.015 237);
-  --color-border-hover: oklch(0.61 0.015 237);
+  --color-border-primary: oklch(0.48 0.055 237);   /* shared dark ladder — borders sit above surface-raised */
+  --color-border-secondary: oklch(0.54 0.055 237);
+  --color-border-hover: oklch(0.61 0.055 237);
 
   /* ===== Text Hierarchy =====
      Dark ramp runs one stop brighter than the light ramp inverts to: the
@@ -164,8 +165,8 @@
 
   /* ===== Interactive States =====
      Hover must contrast with both surface-primary and surface-raised. */
-  --color-hover: oklch(0.42 0.015 237);   /* shared dark ladder — one step above surface-raised */
-  --color-active: oklch(0.46 0.015 237);  /* one step above hover */
+  --color-hover: oklch(0.42 0.055 237);   /* shared dark ladder — one step above surface-raised */
+  --color-active: oklch(0.46 0.055 237);  /* one step above hover */
   --color-selected: oklch(0.35 0.06 200);  /* brand-hue selection */
 
   /* ===== Brand Colors ===== */

@@ -8,15 +8,16 @@
      white `raised` plane separates. Sunken levels go darker (recessed). */
   --color-surface-primary: #fdfdfe;                   /* card — faint off-white */
   --color-surface-raised: #ffffff;                    /* popovers/dialogs — lifts above the card */
-  --color-surface-sunken: oklch(0.946 0.004 265);     /* recessed well — Bold light-grey, below the card */
-  --color-surface-sunken-deep: oklch(0.928 0.004 265); /* deeper recess — a step below sunken */
+  --color-surface-sunken: oklch(0.958 0.004 265);     /* recessed well — Bold light-grey, below the card */
+  --color-surface-sunken-deep: oklch(0.945 0.004 265); /* deeper recess — a step below sunken */
   --color-surface-neutral: var(--color-gray-400); /* mid-gray for color indicators */
 
   /* ===== Background Colors =====
-     Bold floor — a clear neutral light-grey (near-zero chroma keeps dynamic
-     neutral) so the near-white cards pop; section band a step below. */
-  --color-background-primary: oklch(0.92 0.004 265);
-  --color-background-secondary: oklch(0.884 0.005 265);
+     Deliberately flattened (raised toward the near-white card) so the card pops
+     LESS — matching dynamic dark's low-highlight, contrast-first direction.
+     Near-zero chroma keeps dynamic neutral. */
+  --color-background-primary: oklch(0.95 0.004 265);
+  --color-background-secondary: oklch(0.915 0.005 265);
 
   /* ===== Border Colors ===== */
   --color-border-primary: oklch(0.847 0.006 265);
@@ -151,19 +152,23 @@
 .theme-dynamic-dark {
   /* ===== Surface Colors — the depth ladder (dark) =====
      Mode-consistent: `raised` is LIGHTER than the card, `sunken` / `sunken-deep`
-     are DARKER (recessed). Lifted off pure black (the page sits at rgb(9,9,11),
-     not #000) so there's headroom to recess a well and no OLED smear/halation. */
-  --color-surface-primary: oklch(0.325 0.006 265);      /* card — shared dark ladder: identical OKLCH L stops across palettes; dynamic stays neutral (near-zero chroma) */
-  --color-surface-raised: oklch(0.375 0.006 265);       /* popovers/dropdowns — lifted above the card */
-  --color-surface-sunken: oklch(0.235 0.006 265);       /* recessed well — darker than the card */
-  --color-surface-sunken-deep: oklch(0.21 0.006 265);  /* deepest recess — a clear step above the page floor */
+     are DARKER (recessed). Lifted off pure black (the page sits near-black, not
+     #000) so there's headroom to recess a well and no OLED smear/halation.
+     Dynamic is the high-contrast palette and deliberately does NOT follow the
+     shared Bold L-ladder the hue palettes share — its surfaces sit darker and
+     flatter (compressed floor→card gap) so pure-white text carries the contrast;
+     borders (kept bright) define the planes. */
+  --color-surface-primary: oklch(0.205 0.006 265);      /* card — breaks the shared L-ladder: darker + flatter so pure-white text carries the contrast, not a bright card fill; dynamic stays neutral (near-zero chroma) */
+  --color-surface-raised: oklch(0.255 0.006 265);       /* popovers/dropdowns — lifted above the card */
+  --color-surface-sunken: oklch(0.175 0.006 265);       /* recessed well — darker than the card */
+  --color-surface-sunken-deep: oklch(0.155 0.006 265);  /* deepest recess — a clear step above the page floor */
   --color-surface-neutral: rgb(107, 114, 128); /* gray-500 - mid-gray for color indicators */
 
   /* ===== Background Colors =====
      Off pure black: a near-black page keeps the high-contrast feel without OLED
      smear/halation, and leaves room for a well to recess below the card. */
-  --color-background-primary: oklch(0.12 0.006 265);    /* page floor — darkest rung */
-  --color-background-secondary: oklch(0.19 0.006 265);  /* section background — a step above the floor */
+  --color-background-primary: oklch(0.10 0.006 265);    /* page floor — darkest rung */
+  --color-background-secondary: oklch(0.145 0.006 265);  /* section background — a step above the floor */
 
   /* ===== Border Colors ===== */
   --color-border-primary: oklch(0.48 0.006 265);   /* shared dark ladder — borders sit above surface-raised (dynamic: neutral) */
@@ -178,8 +183,8 @@
   --color-text-heading: var(--color-blue-400); /* bright blue for headings */
 
   /* ===== Interactive States ===== */
-  --color-hover: oklch(0.42 0.006 265);   /* shared dark ladder — one step above surface-raised */
-  --color-active: oklch(0.46 0.006 265);  /* one step above hover */
+  --color-hover: oklch(0.30 0.006 265);   /* one step above surface-raised */
+  --color-active: oklch(0.34 0.006 265);  /* one step above hover */
   --color-selected: oklch(0.35 0.06 258);  /* brand-hue selection */
 
   /* ===== Brand Colors ===== */
