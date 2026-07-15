@@ -51,7 +51,8 @@ seams, templates; the shell owns the **app wiring**:
 | **components** — the complete component surface (primitives + composites, card family, grids) | **providers** — `AppProviders`, the Convex client provider |
 | **app-shell** — the router-coupled chrome + page-header/tab system | **auth** — the auth seam + Convex-auth default |
 | **theme** — `ThemeProvider` / `useTheme` / `BUILT_IN_THEMES` (the React provider over the shared `themes` tokens) | the i18n **provider wiring** (`AppProviders` composes `<I18nProvider>`) |
-| **icons** — the icons↔emojis display-mode seam | **`UserPreferences`** — the settings panel that composes the kit + theme + app-shell |
+| **icons** — the icons↔emojis display-mode seam | |
+| **`UserPreferences`** — the settings panel (theme + language + display) | |
 | **i18n** — the `t()` core seam + bundled `mrs.*` chrome catalog | |
 | the vendored **palette CSS** (`my-kit/styles.css`) + the `themes` sync pipeline | |
 | **templates** — the four page-frame templates (focus · card-stack · content · media) | |
@@ -62,8 +63,9 @@ seams, templates; the shell owns the **app wiring**:
 **Import paths are unchanged for consumers, for now.** The shell **re-exports** every kit
 module from its own matching sub-paths, so `my-shell/components`, `/app-shell`, `/icons`,
 `/i18n`, and the barrel's theme + size/breakpoint scales keep resolving exactly as
-before. `UserPreferences` still lives here (it composes the kit's theme + app-shell with
-the shell's own concerns).
+before. `UserPreferences` now lives in the kit too — it was held back only because it
+reached up into the shell's theme + app-shell, and R1 moved both of those into the kit,
+which dissolved that reason.
 
 **Where this is heading.** pnpm blocks *exotic subdependencies*, so a consumer →
 `my-shell` → `my-kit` git-dep chain **cannot install**. So `my-kit` becomes the package

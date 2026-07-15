@@ -18,7 +18,7 @@
    still on the historical `my-shell/styles.css` path keep resolving unchanged.
    There is deliberately NO second vendored copy and no second sync pipeline here.
 
-   The optional font faces are still the shell's: import `my-shell/fonts/inter.css`
+   The optional font faces live in the kit: import `my-kit/fonts/inter.css`
    or `…/geist.css` AFTER this file to override the baseline's `--font-sans`.
 
    The shadcn token bridge (mapping these tokens onto shadcn's `--background` /
