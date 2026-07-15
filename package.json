@@ -1,9 +1,9 @@
 {
   "name": "my-shell",
-  "version": "1.1.0",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Modular React foundation — optional, versioned drop-in modules (theme, providers, auth seam, i18n) for Vite + Convex SPAs. Consumed as a GitHub git-dependency.",
+  "description": "Scaffold for React + Convex apps — a project is set up by copying from this repo, never by installing it. The design layer is the `my-kit` dependency.",
   "author": "Karl Erik Steinbakk <post@kesteinbakk.no>",
   "license": "ISC",
   "engines": {
@@ -12,59 +12,11 @@
   "sideEffects": [
     "**/*.css"
   ],
-  "types": "./dist/index.d.ts",
-  "module": "./dist/index.js",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./providers": {
-      "types": "./dist/providers/index.d.ts",
-      "import": "./dist/providers/index.js"
-    },
-    "./auth/convex": {
-      "types": "./dist/auth/convex-auth.d.ts",
-      "import": "./dist/auth/convex-auth.js"
-    },
-    "./i18n": {
-      "types": "./dist/i18n/index.d.ts",
-      "import": "./dist/i18n/index.js"
-    },
-    "./app-shell": {
-      "types": "./dist/app-shell/index.d.ts",
-      "import": "./dist/app-shell/index.js"
-    },
-    "./app-shell/styles.css": "./src/app-shell/app-shell.css",
-    "./components": {
-      "types": "./dist/components/index.d.ts",
-      "import": "./dist/components/index.js"
-    },
-    "./components/styles.css": "./src/components/components.css",
-    "./templates": {
-      "types": "./dist/templates/index.d.ts",
-      "import": "./dist/templates/index.js"
-    },
-    "./icons": {
-      "types": "./dist/icons/index.d.ts",
-      "import": "./dist/icons/index.js"
-    },
-    "./styles.css": "./src/index.css"
-  },
-  "files": [
-    "dist",
-    "src/**/*.css",
-    "docs/specifications/api-reference.md",
-    "docs/guides"
-  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:lib": "tsc -p tsconfig.lib.json",
-    "build:lib:watch": "node scripts/dev-watch.mjs",
     "typecheck": "tsc -b",
     "preview": "vite preview",
-    "release": "node scripts/release.mjs",
     "setup:hooks": "git config core.hooksPath .githooks"
   },
   "dependencies": {
