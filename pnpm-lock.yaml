@@ -12,8 +12,8 @@ importers:
         specifier: ^3.18.0
         version: 3.18.0(canvas@3.2.3)
       my-kit:
-        specifier: git+ssh://git@bitbucket.org/kesteinbakk/my-kit.git#v0.2.0
-        version: git+ssh://git@bitbucket.org/kesteinbakk/my-kit.git#fa8fad77aa6d8350ad4e50396390d31ed1aa96fa(075d39d5cf98de05712a622bbe43b23e)
+        specifier: git+ssh://git@bitbucket.org/kesteinbakk/my-kit.git#v0.2.1
+        version: git+ssh://git@bitbucket.org/kesteinbakk/my-kit.git#0e4328ae0725da82d40d754948032180512f826d(075d39d5cf98de05712a622bbe43b23e)
     devDependencies:
       '@auth/core':
         specifier: 0.41.1
@@ -1665,9 +1665,9 @@ packages:
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
 
-  my-kit@git+ssh://git@bitbucket.org/kesteinbakk/my-kit.git#fa8fad77aa6d8350ad4e50396390d31ed1aa96fa:
-    resolution: {commit: fa8fad77aa6d8350ad4e50396390d31ed1aa96fa, repo: git@bitbucket.org:kesteinbakk/my-kit.git, type: git}
-    version: 0.2.0
+  my-kit@git+ssh://git@bitbucket.org/kesteinbakk/my-kit.git#0e4328ae0725da82d40d754948032180512f826d:
+    resolution: {commit: 0e4328ae0725da82d40d754948032180512f826d, repo: git@bitbucket.org:kesteinbakk/my-kit.git, type: git}
+    version: 0.2.1
     engines: {node: 24.x}
     peerDependencies:
       '@radix-ui/react-accordion': ^1.2.14
@@ -3554,7 +3554,7 @@ snapshots:
 
   ms@2.1.3: {}
 
-  my-kit@git+ssh://git@bitbucket.org/kesteinbakk/my-kit.git#fa8fad77aa6d8350ad4e50396390d31ed1aa96fa(075d39d5cf98de05712a622bbe43b23e):
+  my-kit@git+ssh://git@bitbucket.org/kesteinbakk/my-kit.git#0e4328ae0725da82d40d754948032180512f826d(075d39d5cf98de05712a622bbe43b23e):
     dependencies:
       '@fontsource-variable/geist': 5.2.9
       '@fontsource-variable/inter': 5.2.8
