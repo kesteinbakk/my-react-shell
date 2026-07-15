@@ -1,16 +1,15 @@
 #!/bin/sh
-# pre-commit — two guards for the git-dep distribution model:
-#   (1) committed-link guard — reject a local link:/file: dependency specifier.
-#   (2) dist/ freshness guard — keep the committed dist/ in lockstep with src/.
+# pre-commit — committed-link guard: reject a local link:/file: dependency specifier.
 # See docs/guides/distribution-model.md.
 #
-# Both guards fail CLOSED: if a guard cannot verify what it protects, it blocks the
-# commit rather than warning and passing. Guard 2 protects the SHIPPED artifact
-# (git-dep consumers run no build on install), and guard 1 protects every other
-# clone's install. Only `--no-verify` skips them.
+# This repo is a SCAFFOLD — a project is set up by copying from it, never by
+# installing it — but its package.json still carries a real `my-kit` git-dep, and the
+# local dev-loop redirects that to `link:../my-kit` while iterating on the kit. So the
+# guard still has a job, and a doubled one: a committed link: breaks every clone of
+# this repo AND propagates into every project copied out of it.
 #
-# There is no themes guard here: the palette CSS is vendored in my-kit (which owns
-# `sync:themes`), and this repo consumes it via `@import 'my-kit/styles.css'`.
+# The guard fails CLOSED: if it cannot verify what it protects, it blocks the commit
+# rather than warning and passing. Only `--no-verify` skips it.
 #
 # Enable once per clone:  pnpm setup:hooks   (sets core.hooksPath to .githooks)
 # Bypass intentionally:   git commit --no-verify
@@ -20,7 +19,7 @@
 indent() { while IFS= read -r l; do [ -n "$l" ] && echo "    $l"; done; }
 
 # ---------------------------------------------------------------------------
-# (1) committed-link guard — FAILS CLOSED
+# committed-link guard — FAILS CLOSED
 #
 # A link:/file: specifier is for the LOCAL dev-loop only (point a consumer at a
 # local checkout while iterating); committing it breaks every other clone and all
@@ -79,131 +78,6 @@ if [ -n "$staged_pkgs" ]; then
     echo "clones and all Vercel/CI installs. Restore the git/version specifier before" >&2
     echo "committing (intentional bypass: git commit --no-verify)." >&2
     exit 1
-  fi
-fi
-
-# ---------------------------------------------------------------------------
-# (2) dist/ freshness guard — FAILS CLOSED
-#
-# dist/ is committed and shipped to git-dep consumers, who run NO build on install
-# (tsconfig.lib.json; `files: ["dist", …]`, no prepare/prepack). The committed dist/
-# IS the shipped package, so it must match src/. When a commit touches library
-# source (src/, excluding the dev-harness main.tsx + routes/ + routeTree.gen.ts —
-# the same set tsconfig.lib.json excludes), this guard rebuilds dist/, verifies the
-# OUTCOME, and stages it — so every commit, and thus every release tag, carries
-# output that matches its source.
-#
-# It NEVER degrades to a warning. If the guard cannot verify dist/ for any reason —
-# pnpm absent, build failure, unstaged source, missing output, orphaned output — it
-# blocks the commit. A guard over the shipped artifact that silently no-ops is worse
-# than no guard: it buys false confidence. That exact hole shipped my-kit v0.2.0 with
-# a components barrel that did not export UserPreferences, because pnpm was off the
-# hook's PATH and the guard skipped itself with a warning nobody read.
-#
-# Deliberate bypass (you own the consequences):  git commit --no-verify
-# ---------------------------------------------------------------------------
-
-# Any library-source change triggers the guard, deletions included — a deleted or
-# renamed module leaves stale output behind (tsc never prunes), which keeps shipping.
-lib_touch=$(git diff --cached --name-only --diff-filter=ACMRD \
-  | grep -E '^src/.*\.(ts|tsx)$' \
-  | grep -vE '^src/main\.tsx$|^src/routes/|^src/routeTree\.gen\.ts$|\.test-d\.ts$')
-
-if [ -n "$lib_touch" ]; then
-  # Every path out of this guard that is not "verified fresh" ends here.
-  block_dist() {
-    echo "" >&2
-    echo "  dist/ is the shipped package — git-dep consumers run no build on install," >&2
-    echo "  so a dist/ that does not match src/ ships broken to every consumer." >&2
-    echo "" >&2
-    echo "  To proceed:" >&2
-    echo "    • fix the cause above, then let this guard rebuild dist/ for you; or" >&2
-    echo "    • rebuild by hand:                          pnpm build:lib && git add dist" >&2
-    echo "    • after a delete/rename, clean rebuild:     rm -rf dist && pnpm build:lib && git add dist" >&2
-    echo "    • deliberate bypass (you own the release):  git commit --no-verify" >&2
-    exit 1
-  }
-
-  # (2a) The rebuild path must exist. No pnpm → no verification → no commit.
-  #      (This is the fail-open hole that shipped my-kit v0.2.0. It now blocks.)
-  if ! command -v pnpm >/dev/null 2>&1; then
-    echo "✖ dist/ freshness guard: pnpm not found on PATH — cannot rebuild or verify dist/." >&2
-    echo "  Staged library source:" >&2
-    echo "$lib_touch" | indent >&2
-    echo "" >&2
-    echo "  A GUI git client often has a PATH without your shell's node/pnpm — commit from" >&2
-    echo "  a terminal, or put pnpm on the hook's PATH." >&2
-    block_dist
-  fi
-
-  # (2b) The rebuild compiles the WORKING tree, not the index. Library source that is
-  #      modified-but-unstaged (or untracked) would be compiled into the dist/ this
-  #      commit ships — shipping behavior whose source is not in the commit. Refuse
-  #      rather than bake it in. (Previously only a prose caveat: "stage wholesale".)
-  lib_dirty=$(git diff --name-only --diff-filter=ACMRD \
-    | grep -E '^src/.*\.(ts|tsx)$' \
-    | grep -vE '^src/main\.tsx$|^src/routes/|^src/routeTree\.gen\.ts$|\.test-d\.ts$')
-  lib_untracked=$(git ls-files --others --exclude-standard -- src \
-    | grep -E '^src/.*\.(ts|tsx)$' \
-    | grep -vE '^src/main\.tsx$|^src/routes/|^src/routeTree\.gen\.ts$|\.test-d\.ts$')
-  if [ -n "$lib_dirty" ] || [ -n "$lib_untracked" ]; then
-    echo "✖ dist/ freshness guard: library source is changed but not staged:" >&2
-    printf '%s\n%s\n' "$lib_dirty" "$lib_untracked" | indent >&2
-    echo "" >&2
-    echo "  The rebuild compiles the working tree, so these would be compiled into the" >&2
-    echo "  dist/ this commit ships, while their source stays out of it. Stage them" >&2
-    echo "  (git add) or stash them, then commit." >&2
-    block_dist
-  fi
-
-  echo "pre-commit: library source changed — rebuilding dist/ (pnpm build:lib)…" >&2
-  if ! out=$(pnpm build:lib 2>&1); then
-    echo "✖ dist/ freshness guard: pnpm build:lib failed — refusing to commit a stale dist/:" >&2
-    echo "$out" >&2
-    block_dist
-  fi
-
-  if ! git add dist; then
-    echo "✖ dist/ freshness guard: could not stage the rebuilt dist/." >&2
-    block_dist
-  fi
-
-  # (2c) Verify the OUTCOME, not merely that a build ran: every staged library source
-  #      must have its compiled counterpart staged in dist/. This is the check that
-  #      catches the v0.2.0 failure head-on — a new src module (UserPreferences.tsx)
-  #      whose dist/ output never reached the commit. (.d.ts sources emit no .js.)
-  missing=$(git diff --cached --name-only --diff-filter=ACMR \
-    | grep -E '^src/.*\.(ts|tsx)$' \
-    | grep -vE '^src/main\.tsx$|^src/routes/|^src/routeTree\.gen\.ts$|\.test-d\.ts$|\.d\.ts$' \
-    | while read -r f; do
-        js="dist/${f#src/}"
-        js="${js%.tsx}"
-        js="${js%.ts}.js"
-        git ls-files --cached --error-unmatch "$js" >/dev/null 2>&1 || echo "$f -> $js"
-      done)
-  if [ -n "$missing" ]; then
-    echo "✖ dist/ freshness guard: staged library source has no compiled output in dist/:" >&2
-    echo "$missing" | indent >&2
-    echo "" >&2
-    echo "  The rebuild reported success but did not emit these — dist/ would ship without" >&2
-    echo "  them (this is exactly how my-kit v0.2.0 shipped without UserPreferences)." >&2
-    block_dist
-  fi
-
-  # (2d) tsc never prunes: a deleted or renamed src module leaves its old output in
-  #      dist/, which keeps shipping to consumers long after the source is gone.
-  orphans=$(git ls-files dist | grep '\.js$' | while read -r js; do
-    base="src/${js#dist/}"
-    base="${base%.js}"
-    [ -f "$base.ts" ] || [ -f "$base.tsx" ] || echo "$js"
-  done)
-  if [ -n "$orphans" ]; then
-    echo "✖ dist/ freshness guard: dist/ contains output with no src/ counterpart:" >&2
-    echo "$orphans" | indent >&2
-    echo "" >&2
-    echo "  tsc does not prune, so a deleted or renamed module keeps shipping. This needs" >&2
-    echo "  a clean rebuild." >&2
-    block_dist
   fi
 fi
 
