@@ -1,14 +1,14 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
-import { ThemeProvider } from '../index'
+import { ThemeProvider } from 'my-kit/theme'
 
 export const Route = createRootRoute({
   component: RootLayout,
 })
 
-// The harness wraps its routes in my-shell's providers the way a consumer
-// would. ThemeProvider is imported from the package barrel to exercise the
-// public export surface.
+// The scaffold wraps its routes in <ThemeProvider> the way a project built from
+// it does — imported from `my-kit/theme` directly, which is the import a copied
+// project keeps.
 function RootLayout() {
   return (
     <ThemeProvider>

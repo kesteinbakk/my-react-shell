@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useTheme } from '../index'
+import { useTheme } from 'my-kit/theme'
 
 export const Route = createFileRoute('/')({
   component: ThemeSmokeTest,

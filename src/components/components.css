@@ -1,9 +1,0 @@
-/*
- * components.css — the component surface's stylesheet.
- *
- * The kit's `mrs-`-prefixed component styles now live in `my-react-kit`; this file
- * re-exports them so consumers keep importing `my-shell/components/styles.css`
- * unchanged. Every rule tracks the active theme + mode through the `--color-*` tokens
- * that the shell's theme module provides.
- */
-@import 'my-kit/components/styles.css';
