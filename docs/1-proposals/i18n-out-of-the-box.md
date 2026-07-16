@@ -9,18 +9,18 @@ Currently, whenever a React app within the Zingularis ecosystem subscribes to th
 4. Manually combine types using `type CombinedDictKey = DictKey | DotPaths<typeof syncedNb>`.
 5. Manually write a `resolve` function override to support single-brace `{name}` interpolation (since the shell's native resolver expects `{{name}}`).
 
-This violates the goal of having `my-react-shell` support shared infrastructure out of the box.
+This violates the goal of having `my-kit` support shared infrastructure out of the box.
 
 ## Proposed Solution: `createProjectI18n` Factory
 
-`my-react-shell/i18n` should expose a new high-level factory, `createProjectI18n`, that completely abstracts away merging, type inference, and custom interpolation logic.
+`my-kit/i18n` should expose a new high-level factory, `createProjectI18n`, that completely abstracts away merging, type inference, and custom interpolation logic.
 
 ### 1. Consumer Usage (in `offansk/src/i18n/index.tsx`)
 
 The entire `index.tsx` file in consumers can be reduced to this:
 
 ```tsx
-import { createProjectI18n } from 'my-react-shell/i18n'
+import { createProjectI18n } from 'my-kit/i18n'
 import { nb } from './nb'
 import { en } from './en'
 import syncedNb from '../locales/synced/no.json'
@@ -39,7 +39,7 @@ export const {
 })
 ```
 
-### 2. Implementation in `my-react-shell/i18n`
+### 2. Implementation in `my-kit/i18n`
 
 The factory will handle all the heavy lifting internally:
 

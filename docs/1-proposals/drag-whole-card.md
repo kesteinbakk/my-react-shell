@@ -23,5 +23,5 @@ Currently, cards like `StatCard`, `ContentCard`, and `DynamicGridCard` support d
 
 ## References
 
-- [api-reference.md](file:///Users/kesteinbakk/Developer/my-react-shell/docs/specifications/api-reference.md)
-- [card-grid.md](file:///Users/kesteinbakk/Developer/my-react-shell/docs/guides/card-grid.md)
+- [api-reference.md](file:///Users/kesteinbakk/Developer/my-shell/docs/specifications/api-reference.md)
+- [card-grid.md](file:///Users/kesteinbakk/Developer/my-shell/docs/guides/card-grid.md)
