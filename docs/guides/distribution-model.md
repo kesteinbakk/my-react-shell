@@ -1,27 +1,25 @@
 # Distribution Model
 
-last updated: 2026-07-15
+`my-kit` (React) and `foundation` (SolidJS) are distributed by **one shared model**:
+each is a standalone repo on Bitbucket, consumed as a **tag-pinned git-dependency**
+with a simple package import (`import { … } from 'my-kit'`, `import { kit } from
+'foundation'`). No file-copy sync, no npm / Verdaccio registry, no pnpm workspace.
 
-`my-shell` (React) and `foundation` (SolidJS) are distributed by **one
-shared model**: each is a standalone repo (`my-shell` on GitHub, `foundation` on
-Bitbucket) consumed as a **tag-pinned git-dependency** with a simple package import (`import { … } from 'my-shell'`,
-`import { kit } from 'foundation'`). No file-copy sync, no npm / Verdaccio
-registry, no pnpm workspace.
+> **`my-shell` is not part of this model — it is not distributed at all.** It is a
+> **scaffold**: a project is set up by copying this repo, never by installing it.
+> Nothing depends on it, there is no tag to pin, and there is no `dist/` to ship. Its
+> only role below is as a **link: consumer of `my-kit`** — the same role any app has.
+> See [concept.md](../concept.md).
 
-> `my-shell` already implements this model; `foundation` is being **migrated
-> onto it** (off file-copy sync) — see foundation's copy of this doc for the
-> required changes.
+This doc is the authority for *how the packages this scaffold sits on are shipped and
+consumed*. Per-module exports and contracts live in the other `docs/guides/` files.
 
-This doc is the authority for *how this package is shipped and consumed*.
-Per-module exports and contracts live in the other `docs/guides/` files.
-
-## The model (shared by both repos)
+## The model (shared by `my-kit` and `foundation`)
 
 ### Consumption contract
-- A consumer adds a tag-pinned git dependency. `my-shell` is **public**, so one
-  tokenless HTTPS spec works everywhere (dev machines and Vercel/CI):
-  `"my-shell": "git+https://github.com/kesteinbakk/my-shell.git#vX.Y.Z"`
-- The consumer imports by **bare specifier**: `import { … } from 'my-shell'`
+- A consumer adds a tag-pinned git dependency on the **private** Bitbucket repo over
+  SSH: `"my-kit": "git+ssh://git@bitbucket.org/kesteinbakk/my-kit.git#vX.Y.Z"`
+- The consumer imports by **bare specifier**: `import { … } from 'my-kit'`
   (plus the documented sub-paths). Never a relative path, never a `~/`-aliased
   copy in the consumer's own `src/`.
 - Each consumer stays an independent repo with its own lockfile, its own Convex
@@ -34,11 +32,10 @@ Per-module exports and contracts live in the other `docs/guides/` files.
 > on directly (next section), so the palettes must ship from the kit — otherwise a
 > kit-only consumer gets a `<ThemeProvider>` with no palettes behind it. `my-kit` owns
 > the vendored `src/themes/*.css`, the `themes` devDep pin, `pnpm sync:themes`, and the
-> themes mirror in its `rk:watch` sidecar. **This repo keeps no second copy and no second
-> pipeline** — `src/index.css` is a one-line `@import 'my-kit/styles.css'`, re-exported at
-> `my-shell/styles.css` for consumers still on that path. The rules below describe the
-> kit's pipeline and are stated here because this doc is the shared authority for the
-> distribution model.
+> themes mirror in its `rk:watch` sidecar. **This repo keeps no copy and no pipeline** —
+> `src/index.css` is a one-line `@import 'my-kit/styles.css'`. The rules below describe
+> the kit's pipeline and are stated here because this doc is the shared authority for
+> the distribution model.
 
 - The `--color-*` token contract + palettes are **authored** in the shared **`themes`**
   package (one framework-neutral source of truth, shared with the SolidJS `foundation`)
@@ -72,8 +69,9 @@ Per-module exports and contracts live in the other `docs/guides/` files.
   which mirrors `../themes` → `my-kit/src/themes/` on every save. So a themes edit HMRs
   into link consumers with **no tag and no install**. A pre-commit guard in the kit keeps
   `src/themes/` in lockstep between times.
-- **A themes release reaches consumers through a KIT tag**, not a shell tag: release
-  `themes`, then the kit, then anything pinned to the kit.
+- **A themes release reaches consumers through a KIT tag**: release `themes`, then the
+  kit, then anything pinned to the kit. There is no shell tag in this chain — the shell
+  is not released.
 
 ### `my-kit` — a DIRECT dependency of each consumer (not transitive through the shell)
 
@@ -82,20 +80,18 @@ on `my-kit`"). It is **not** vendorable the way `themes` is: `themes` is CSS (co
 the kit is code, and vendoring it back would erase the split. So the kit stays a real
 tag-pinned git-dep.
 
-**It is consumed directly, not through the shell.** pnpm blocks *exotic subdependencies*,
-so a consumer → `my-shell` → `my-kit` git-dep chain **will not install for anyone**. A
-direct git-dep on `my-kit` installs fine. So:
+**It is consumed directly, never through the shell.** pnpm blocks *exotic
+subdependencies*, so a consumer → `my-shell` → `my-kit` git-dep chain **will not install
+for anyone**. A direct git-dep on `my-kit` installs fine. So:
 
-- **Consumers depend on `my-kit` directly** for the design layer (components, app-shell,
-  theme, icons, i18n, templates).
-- **`my-shell` becomes a scaffold** — a project is set up *from* it (copied), rather than
-  depending on it. It still depends on the kit for its own build and re-exports
-  `app-shell` + `theme` at their historical paths while consumers are retrofitted.
+- **Every project depends on `my-kit` directly** for the design layer (components,
+  app-shell, theme, icons, i18n, templates).
+- **`my-shell` is a scaffold** — a project is set up *from* it (copied), never by
+  depending on it. It depends on the kit for its own build, exactly as a copied project
+  does, and re-exports nothing.
 
 On the local dev-loop the kit is `link:`-wired (`my-shell` → `link:../my-kit`,
 `my-kit-demo` → `link:../my-kit`), so kit edits hot-reload through both without any tag.
-**The shell cannot be released against a kit tag that predates a module it re-exports** —
-tag `my-kit` first, then re-pin.
 
 ### Versioning / release
 - Tag-pinned (`vX.Y.Z`). To ship an update: push, then tag. Consumers bump the

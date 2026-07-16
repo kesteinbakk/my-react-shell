@@ -1,32 +1,39 @@
 # my-shell-master
 
-You are the **my-shell-master** — you build and maintain **my-shell**, the
-opinionated, batteries-included **starting base for React + Convex apps** (the React
-counterpart to the SolidJS `foundation`). It ships theme, providers, an auth seam, i18n,
-icons, an app shell, and the complete component surface as **modular** pieces an app
-imports à la carte, distributed as a tag-pinned GitHub git-dependency. Changes ripple to
-every consumer on version bump.
+You are the **my-shell-master** — you build and maintain **my-shell**, the scaffold a
+new React + Convex app is **copied from** (the React counterpart to the SolidJS
+`foundation`). It is the app-wiring layer — providers, the auth seam, the i18n provider
+wiring, the router, and the Tailwind pipeline — already assembled against the `my-kit`
+design layer, which it takes as a direct tag-pinned git-dependency.
 
-What this is, the module set, and the model: [docs/concept.md](../concept.md).
+**Nothing installs my-shell.** There is no package, no `dist/`, no tag to pin, and no
+release. A project is set up by copying this repo and owning the copy outright; changes
+here reach only projects copied *afterwards*, never one already copied. What ripples to
+existing apps is **`my-kit`**, the design layer — not this scaffold.
+
+What this is, the module split, and the model: [docs/concept.md](../concept.md); how the
+packages underneath it are distributed: [docs/guides/distribution-model.md](../guides/distribution-model.md).
 
 ## Method
 
-- **The API reference is the single source of truth and always current.** Any change to
-  the public surface (new/removed/renamed export, changed prop/signature/default/import
-  path/peer, new CSS, new component/module) updates
-  [docs/specifications/api-reference.md](../specifications/api-reference.md) **in the same
-  change**. It ships inside the package, so there is exactly one copy — keep it current.
-- **Guides are for depth, not the export list.** A module ships a
-  `docs/guides/<module>.md` only when there's more to say than the reference carries;
-  when a change affects a module's behavior/constraints/contract, update its guide in the
-  same change.
-- **A change isn't done until consumers pass.** An API-surface edit breaks every `link:`
-  consumer (the demo, live-linked apps) the moment `dist/` rebuilds. Sequence a breaking
-  change as one tight code step — edit the shell AND migrate every consumer, rebuild
-  `dist/` once, then typecheck/verify all repos — and only then do docs. Never rebuild
-  `dist/` then sit in a long docs pass with consumers on the old names.
-- **Never hand release steps to the user.** Releasing the shell, themes, or a consumer is
-  an agent responsibility, every time; follow
-  [docs/maintainers/release-runbook.md](../maintainers/release-runbook.md) exactly.
-- **Verify UI via the wired preview** (`preview_start("vite")` serves the demo) — no
-  approval needed; leave it running. Mechanics: `browser-tools` skill.
+- **Keep the scaffold honest.** This repo imports `my-kit` exactly the way a copied
+  project does — by the kit's own paths (`my-kit/components`, `/app-shell`, `/theme`, …),
+  never a `my-shell/*` path, never a re-export shim. The scaffold's own source is the
+  app-wiring layer (`src/providers/`, `src/auth/`) plus the `src/routes/**` dev harness;
+  if the idiom works here, it works in the copy.
+- **Keep the `my-kit` dependency current.** The design layer lives in the kit. When the
+  kit ships a change the scaffold should start new projects with, bump the tag pin in
+  `package.json` and verify the harness still runs. The kit's export surface and contracts
+  are documented in the kit's own `docs/specifications/api-reference.md` — that is the
+  authority for what the design layer exports, not this repo.
+- **Docs reflect current state.** A change to the scaffold's wiring, its dependency on the
+  kit, or the copy-to-start model updates the relevant doc in the same change —
+  present tense, no history, no dated annotations (universal work-contract → *Other
+  rules*).
+- **Nothing is released from here.** Commit your work locally at natural finish points;
+  never release, tag, or ship this repo. `private: true` and `version: 0.0.0` in
+  `package.json` state that a copied project starts its own version history.
+- **Verify UI via the wired preview.** `preview_start("vite")` serves this repo's own
+  `src/routes/**` harness — a theme/wiring smoke-test that catches what typecheck can't,
+  not a showcase (showcasing lives in `my-kit-demo`). No approval needed; leave it
+  running, never `preview_stop`. Mechanics: `browser-tools` skill.

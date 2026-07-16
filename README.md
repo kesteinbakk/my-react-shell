@@ -1,170 +1,88 @@
 # my-shell
 
-A **support and starting base for React + Convex apps** — the React counterpart to what
-the SolidJS `foundation` is for Solid. Opinionated, batteries-included, and **modular**:
-an app imports only the pieces it wants — **theme** (semantic-token contract + palettes +
-light/dark/system), **providers** (Convex client + the single `AppProviders` wrapper), an
-**auth seam** (a TypeScript contract plus a Convex Auth default and a bring-your-own
-path), **i18n** (the `t()` seam — central catalog, `{{param}}` interpolation, opt-in
-compile-time typed keys, dev missing-key overlay), and the **complete component surface**
-(`my-shell/components` — primitives *and* composites: Button, Input, Alert, dialogs,
-structured cards, form fields, … built on Radix + the theme tokens). It ships the whole
-component surface so a consumer needs **no shadcn**. It is consumed like a standard npm
-package, as a **tag-pinned GitHub git-dependency**.
+**A scaffold for React + Convex apps.** A project is set up by **copying from this
+repo** — never by installing it. Nothing depends on my-shell; it is the starting point
+you copy, then own outright.
 
-**The fast path for "what's exported and how do I use it":**
-[`docs/specifications/api-reference.md`](docs/specifications/api-reference.md) — every
-export, per import path, with signatures and minimal usage. See
-[`docs/concept.md`](docs/concept.md) for what this is and its boundary. The distribution
-model is documented in [`docs/guides/distribution-model.md`](docs/guides/distribution-model.md).
+The **design layer is not here** — it is [`my-kit`](../my-kit), a real tag-pinned
+git-dependency that this scaffold (and every project copied from it) depends on
+directly. The kit owns components, app-shell, theme, palettes, templates, icons, i18n,
+and `UserPreferences`. What lives *here* is the **app wiring** the kit deliberately
+doesn't own:
 
-## Install
+- **providers** — `AppProviders` (composes theme + Convex + optional auth + i18n) and
+  the Convex client provider.
+- **auth** — a pluggable auth **seam** (a TypeScript contract) plus the Convex Auth
+  default implementation, with a bring-your-own path.
+- a working **Vite + TanStack Router + Tailwind v4** app skeleton, already wired to the
+  kit's stylesheet and theme provider.
 
-Add it as a tag-pinned git dependency (`#vX.Y.Z`). **pnpm only** — never `npm
-install` (it desyncs the lockfile and Convex dev then crash-loops).
+See [`docs/concept.md`](docs/concept.md) for what this is and its boundary, and
+[`docs/guides/distribution-model.md`](docs/guides/distribution-model.md) for how the
+packages underneath it (`my-kit`, `foundation`) are distributed and consumed.
 
-**Public repo — one spec everywhere, no token:**
+## Starting a project from it
 
-```jsonc
-"my-shell": "git+https://github.com/kesteinbakk/my-shell.git#vX.Y.Z"
-```
+Copy the repo, then make it yours: rename the package, point it at your own remote and
+Convex deployment, and delete the parts you don't want. The `my-kit` dependency is the
+one thing to keep — it is what makes the design layer show up.
 
-It clones over HTTPS with no credentials, on dev machines and on Vercel/CI alike. (Only
-if you fork the shell *private* do you need an SSH spec on dev + a `GITHUB_TOKEN`
-install-command rewrite on CI.)
+`version` is `0.0.0` and `private: true` by design: nothing is released from here, and a
+copied project starts its own version history rather than inheriting one.
 
-The package ships a **committed, precompiled `dist/`** (JS + `.d.ts`), so the install
-is zero-config — pnpm checks out pre-built files and runs no build step; you receive
-compiled JS + types with no bundler config. To take an update, bump the tag and
-reinstall; you receive only the modules you import (tree-shaken).
-
-## Usage
+## What's wired already
 
 ```ts
-import { ThemeProvider } from 'my-shell'                       // theme — the Convex-free core
-import { AppProviders, createConvexClient } from 'my-shell/providers' // needs `convex`
-import { ConvexAuthDefaultProvider } from 'my-shell/auth/convex'      // needs `@convex-dev/auth`
-import 'my-shell/styles.css'
+import { AppProviders, createConvexClient } from './providers'      // needs `convex`
+import { ConvexAuthDefaultProvider } from './auth/convex-auth'      // needs `@convex-dev/auth`
 ```
 
-The barrel (`my-shell`) is the **Convex-free core** — only the theme module — so
-a theme-only app never pulls Convex. Anything that imports Convex lives behind a
-sub-path:
-- **`my-shell/providers`** — the Convex client context (`AppProviders`,
-  `ConvexClientProvider`, `createConvexClient`) and the `AuthProvider` seam type. Needs
-  the optional `convex` peer.
-- **`my-shell/auth/convex`** — the Convex Auth default. Needs the optional
-  `@convex-dev/auth` peer; a consumer bringing its own auth (Better Auth, SSO, …) never
-  imports it.
-
-Wrap your own router in `AppProviders` and pass an auth provider:
+Wrap your router in `AppProviders` and pass an auth provider:
 
 ```tsx
 <AppProviders authProvider={ConvexAuthDefaultProvider}>{/* … */}</AppProviders>
 ```
 
-## CSS requirement — `my-shell/styles.css` is NOT zero-config
+The design layer is imported from the kit directly — that is the idiom to keep:
 
-Unlike the compiled JS, the stylesheet ships **raw Tailwind v4 source**, not a
-precompiled CSS file. `my-shell/styles.css` is `src/index.css`, which begins
-with:
-
-```css
-@import 'tailwindcss';
-@import 'tw-animate-css';
+```ts
+import { ThemeProvider, useTheme } from 'my-kit/theme'
+import { Button, EmptyState } from 'my-kit/components'
+import 'my-kit/components/styles.css'
 ```
 
-…followed by the semantic-token contract and the palettes. For this import to
-**resolve and process**, the consumer must:
+## CSS
 
-1. **Run Tailwind v4** in its own build — via PostCSS or the `@tailwindcss/vite`
-   plugin. my-shell does not pre-bundle Tailwind output; the consumer's
-   Tailwind pipeline is what processes these `@import`s.
-2. **Have `tw-animate-css` installed** as a dependency, so `@import 'tw-animate-css'`
-   resolves.
+`src/index.css` is the app's single CSS entry (loaded by `src/main.tsx`). It is one line
+— `@import 'my-kit/styles.css'` — which brings in Tailwind v4, `tw-animate-css`, the
+`--color-*` token contract, the themed baseline, and the palette classes. Add your app's
+own CSS below that import.
 
-Without a Tailwind v4 pipeline and `tw-animate-css` present, importing
-`my-shell/styles.css` will fail to resolve or process. (The theme module's full
-CSS / token contract — palettes, the `.theme-<name>-{light,dark}` classes, and how to
-define your own palette — is documented in
-[`docs/guides/theme.md`](docs/guides/theme.md).)
+This entry is **raw Tailwind v4 source**, so the project must run Tailwind v4 in its own
+build and have `tw-animate-css` installed. Both are already wired here
+(`@tailwindcss/vite` + the devDependency), so a copy inherits a working pipeline.
 
-## Peer requirements
+The theme module's full CSS / token contract — palettes, the
+`.theme-<name>-{light,dark}` classes, and how to define your own palette — is
+documented in [`docs/guides/theme.md`](docs/guides/theme.md).
 
-From `package.json` `peerDependencies`:
+## Local dev-loop — iterating on `my-kit`
 
-| Peer | Range | Needed for |
-|------|-------|------------|
-| `react` | `^19.0.0` | **required** (every module) |
-| `react-dom` | `^19.0.0` | **required** (every module) |
-| `convex` | `^1.41.0` | `my-shell/providers`, `my-shell/auth/convex` |
-| `@convex-dev/auth` | `^0.0.94` | `my-shell/auth/convex` (Convex Auth default) |
-| `@auth/core` | `^0.41.1` | `my-shell/auth/convex` (Convex Auth default) |
-| `@tanstack/react-router` | `^1.170.0` | `my-shell/app-shell` |
-| `@radix-ui/react-dialog` | `^1.1.17` | `my-shell/app-shell`, `my-shell/components` |
-| `@radix-ui/react-dropdown-menu` | `^2.1.18` | `my-shell/app-shell`, `my-shell/components` |
-| `@radix-ui/react-popover` | `^1.1.17` | `my-shell/components` |
-| `@radix-ui/react-select` | `^2.3.1` | `my-shell/components` |
-| `@radix-ui/react-accordion` | `^1.2.14` | `my-shell/components` |
-| `@radix-ui/react-collapsible` | `^1.1.14` | `my-shell/components` |
-| `@radix-ui/react-checkbox` | `^1.3.5` | `my-shell/components` |
-| `@radix-ui/react-switch` | `^1.3.1` | `my-shell/components` |
-| `@radix-ui/react-radio-group` | `^1.4.1` | `my-shell/components` |
-| `@radix-ui/react-tooltip` | `^1.2.10` | `my-shell/components` |
-| `@radix-ui/react-tabs` | `^1.1.15` | `my-shell/components` |
-| `class-variance-authority` | `^0.7.1` | `my-shell/components` |
-| `clsx` | `^2.1.1` | `my-shell/components` |
-| `tailwind-merge` | `^3.6.0` | `my-shell/components` |
-| `react-colorful` | `^5.7.0` | `my-shell/components` (only `ColorPicker`) |
-| `react-pdf` | `^9.1.1` | `my-shell/components` (only `Preview`) |
+To change the kit and see it here without the push → tag → bump → reinstall cycle, point
+the dependency at the local checkout:
 
-Only `react` / `react-dom` are required. **Everything else is declared `optional` in
-`peerDependenciesMeta`** — a **theme-only** consumer (importing just the barrel) needs
-none of them. Add a peer only when you import the module that needs it (right-hand
-column); your package manager's warnings about the unused ones are safe to ignore.
+```jsonc
+"my-kit": "link:../my-kit"
+```
 
-> **Router is an optional peer — and only for `app-shell`.** The barrel, providers,
-> auth, i18n, components, and icons import no router, so a theme-only or kit-only
-> consumer brings none. `@tanstack/react-router` is declared as an **optional** peer for
-> the one module that imports it — `my-shell/app-shell` — so install it only when
-> you use the app-shell. TanStack Router is also the *recommended* router for a consumer
-> app overall (see the `react-framework` guide), but everywhere except app-shell that is
-> the consumer's own choice, not one this package imposes.
-
-## Local dev-loop
-
-To iterate on a module against a real consumer without the push → tag → bump →
-reinstall cycle:
-
-1. In this repo, build once: `pnpm build:lib`.
-2. Keep it rebuilding on change: `pnpm build:lib:watch`.
-3. In the consumer, point the dependency at this checkout —
-   `"my-shell": "link:../my-shell"` (or `pnpm link --dir
-   ../my-shell`) — then `pnpm install`.
-4. **Dedupe React in the consumer's `vite.config.ts`** — `link:`-only step:
-   ```ts
-   resolve: {
-     dedupe: ['react', 'react-dom', 'react/jsx-runtime'],
-     // + 'convex', 'convex/react', '@convex-dev/auth' if you use
-     //   my-shell/providers or my-shell/auth/convex
-   },
-   ```
-
-> The package exports `dist/` (not `src/`). A fresh clone already ships a committed
-> `dist/`, but a `link:` consumer sees your live edits only after `dist/` is rebuilt —
-> hence the `build:lib` + `build:lib:watch` steps. (On commit, the pre-commit guard
-> rebuilds `dist/`, so the committed copy always matches `src/`.)
-
-> **Why step 4 — the `Invalid hook call` footgun.** On the `link:` loop the symlinked
-> shell carries its own React copy, which collides with the app's; the first shell
-> component to call a hook throws `Invalid hook call` at first paint, and `resolve.dedupe`
-> is what collapses them to one copy. Full mechanics (why it bites `link:` only, and the
-> matching Vitest fix): see
-> [`docs/guides/distribution-model.md`](docs/guides/distribution-model.md).
+…then `pnpm install`. On that loop the kit's own `rk:watch` sidecar rebuilds its `dist/`
+on save and Vite hot-reloads. The mechanics, and the `resolve.dedupe` React fix a `link:`
+loop requires, are in
+[`docs/guides/distribution-model.md`](docs/guides/distribution-model.md).
 
 **Strip the link before committing.** A committed `link:` / `file:` specifier breaks
-every other clone and all Vercel/CI installs, because the path won't exist there.
-This is enforced by a **pre-commit guard**, not by memory.
+every other clone — and propagates into every project copied out of this scaffold. This
+is enforced by a **pre-commit guard**, not by memory.
 
 ## Repo setup (contributors)
 
@@ -174,12 +92,10 @@ After cloning, enable the git hooks once:
 pnpm setup:hooks   # sets core.hooksPath to .githooks
 ```
 
-This installs a **pre-commit committed-link guard** (`.githooks/pre-commit`) that
-rejects any staged `package.json` carrying a `link:` / `file:` dependency specifier —
-the local dev-loop redirect above must never be committed. Bypass intentionally with
-`git commit --no-verify`. A consumer of my-shell gets the same protection with
-the **committed-link guard only** — the shell's `.githooks/pre-commit` *also* carries
-a dist/ guard specific to this repo (it runs `pnpm build:lib`, which a consumer does not
-have and which would block its commits), so a consumer
-installs a **trimmed hook containing just the link check**, not the whole file, then
-runs the same `core.hooksPath` setup.
+This installs the **committed-link guard** (`.githooks/pre-commit`), which rejects any
+staged `package.json` carrying a `link:` / `file:` dependency specifier. Bypass
+intentionally with `git commit --no-verify`.
+
+**pnpm only** — never `npm install` (it desyncs the lockfile and Convex dev then
+crash-loops).
+</content>
