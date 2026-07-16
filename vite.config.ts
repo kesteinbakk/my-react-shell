@@ -4,15 +4,12 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 
-// Dev-harness build config (D7). This config builds ONLY my-shell's own
-// dev-harness app (showcase + test routes) — it does not build the published
-// library. The importable library ships precompiled `dist/` (JS + `.d.ts`)
-// emitted by the `prepare` build via `tsc -p tsconfig.lib.json` — not raw TS.
+// Build config for this repo's own dev harness — the `src/routes/**` theme and
+// wiring smoke-test app. my-shell is a scaffold, not a package: nothing is
+// installed from here, so there is no library build and no shipped `dist/`.
 //
-// The harness emits to `dist-harness/`, NOT `dist/`: Vite empties its outDir on
-// every build, so sharing `dist/` with the library emit would wipe the shipped
-// module entry points (`dist/index.js`, `dist/i18n/…`, …) and break consumers
-// that resolve them. Keeping the two outputs apart makes the collision impossible.
+// The harness emits to `dist-harness/` (Vite empties its outDir on every build);
+// the name simply keeps the harness output clearly labelled as the app build.
 export default defineConfig({
   plugins: [
     // tanstackRouter() MUST come before react().
