@@ -2,7 +2,7 @@
 //
 // The `t()` core seam — provider + hook, pure translator core, the central-key
 // contract, the bundled `mrs.*` chrome catalog, locale metadata, typed-key helpers,
-// and the dev missing-key surface — lives in the visual kit `my-react-kit` (components
+// and the dev missing-key surface — lives in the visual kit `my-kit` (components
 // there read it for their built-in chrome copy). The shell **re-exports** it here so
 // consumers keep importing from `my-shell/i18n` unchanged. The app-level
 // provider *wiring* (composing `<I18nProvider>` into `AppProviders`) stays in the
