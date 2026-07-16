@@ -12,9 +12,9 @@
 
    So the one import above is all a project needs: it brings in tailwindcss +
    tw-animate-css + the token contract + the themed baseline + the five
-   `.theme-<name>-{light,dark}` palette classes (`golden` is intentionally omitted —
-   foundation-only brand palette). There is deliberately NO vendored palette copy and
-   no sync pipeline in this repo; add your app's own CSS below the import.
+   `.theme-<name>-{light,dark}` palette classes. There is deliberately NO vendored
+   palette copy and no sync pipeline in this repo; add your app's own CSS below the
+   import.
 
    The optional font faces live in the kit: import `my-kit/fonts/inter.css`
    or `…/geist.css` AFTER this file to override the baseline's `--font-sans`.
