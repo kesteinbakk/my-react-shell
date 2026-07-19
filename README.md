@@ -19,7 +19,7 @@ doesn't own:
 
 See [`docs/concept.md`](docs/concept.md) for what this is and its boundary, and
 [`docs/guides/distribution-model.md`](docs/guides/distribution-model.md) for how the
-packages underneath it (`my-kit`, `foundation`) are distributed and consumed.
+packages underneath it (`my-kit`, and the SolidJS `my-kit-solid`) are distributed and consumed.
 
 ## Starting a project from it
 

@@ -1,6 +1,6 @@
 # Distribution Model
 
-`my-kit` (React) and `foundation` (SolidJS) are distributed by **one shared model**:
+`my-kit` (React) and `my-kit-solid` (SolidJS, formerly `foundation`) are distributed by **one shared model**:
 each is a standalone repo on Bitbucket, consumed as a **tag-pinned git-dependency**
 with a simple package import (`import { … } from 'my-kit'`, `import { kit } from
 'foundation'`). No file-copy sync, no npm / Verdaccio registry, no pnpm workspace.
@@ -14,7 +14,7 @@ with a simple package import (`import { … } from 'my-kit'`, `import { kit } fr
 This doc is the authority for *how the packages this scaffold sits on are shipped and
 consumed*. Per-module exports and contracts live in the other `docs/guides/` files.
 
-## The model (shared by `my-kit` and `foundation`)
+## The model (shared by `my-kit` and `my-kit-solid`)
 
 ### Consumption contract
 - A consumer adds a tag-pinned git dependency on the **private** Bitbucket repo over
@@ -38,7 +38,7 @@ consumed*. Per-module exports and contracts live in the other `docs/guides/` fil
 > the distribution model.
 
 - The `--color-*` token contract + palettes are **authored** in the shared **`themes`**
-  package (one framework-neutral source of truth, shared with the SolidJS `foundation`)
+  package (one framework-neutral source of truth, shared with the SolidJS `my-kit-solid`)
   but are **vendored into the kit's shipped CSS** — copied into committed
   `my-kit/src/themes/*.css` by `pnpm sync:themes`, and imported **relatively** from
   `my-kit/src/index.css` (`@import './themes/ocean.css'`). So a consumer receives the
@@ -401,10 +401,10 @@ compile differently:
     packed automatically, so adding a CSS export is a **one-list** change (the `exports`
     map), not two. Verify a packing change with `npm pack --dry-run` (read-only — no
     install, no lockfile touch).
-- **Solid (`foundation`):** ships **source under the Solid `"solid"` export
+- **Solid (`my-kit-solid`):** ships **source under the Solid `"solid"` export
   condition** (JSX preserved), compiled by each consumer's `vite-plugin-solid`.
   A precompiled framework-agnostic dist is not viable for Solid (SSR + SPA
-  hydration). See foundation's copy of this doc.
+  hydration). See my-kit-solid's copy of this doc.
 
 ---
 
