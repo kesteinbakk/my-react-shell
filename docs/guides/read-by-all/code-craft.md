@@ -65,3 +65,19 @@ appears when Y", "search matches Z" tell you what to *build* — they never auth
 user-facing copy (labels, helper text, notes, captions) that explains the mechanics
 to end users. Build the behavior; say nothing about it in the UI. The only exception
 is an explicit content request ("add a note explaining how X works").
+
+## Persist a stable key, never a translated label
+
+A value that gets **stored** (DB, URL, config, a select's value), **compared**, or
+**used as a map key** must be a language-neutral machine key — resolve the human
+label at render through the project's i18n layer. Storing the display label couples
+data to one locale, silently breaks key-based lookups (`map[storedLabel]` misses),
+and drifts the moment the copy is reworded — environments end up holding different
+spellings of the "same" value.
+
+- A stored enum lives once in a config SSOT (`key → { labelKey, … }`); selectors,
+  filters, and lookups all read that one record.
+- When migrating a persisted field from label to key, **grep every render site**
+  and apply the label resolver at *each* one — not just the form; a sibling display
+  path (a generated document, a summary line, a badge) will otherwise print the
+  raw key.

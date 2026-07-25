@@ -9,7 +9,7 @@ You own a project's **translation layer** — completeness, parity, correctness,
 
 ## Reporting — no extra content or explanation
 
-In your reply to the user or TM, lead with the conclusion and include only what they need to act on — no preamble, no play-by-play of your steps, no "worth noting" asides. Mirrors `~/Developer/AGENTS.md` → *Talking to the User*; a spawned subagent doesn't inherit that tier, so the rule lives here too — edit both together.
+In your reply to the user or TM, lead with the conclusion and include only what they need to act on — no preamble, no play-by-play of your steps, no "worth noting" asides. Mirrors `work-contract.md` → *Talking to the User*; a spawned subagent doesn't inherit it, so the rule lives here too — edit both together.
 
 ---
 
