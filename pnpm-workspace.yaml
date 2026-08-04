@@ -9,5 +9,7 @@
 allowBuilds:
   canvas: true
   esbuild: true
+minimumReleaseAgeExclude:
+  - '@kesteinbakk/my-kit@0.3.0'
 onlyBuiltDependencies:
   - esbuild

@@ -7,10 +7,10 @@ scrolling body cell, a URL-derived page header (breadcrumbs + actions + search +
 the page-tab primitives. Shipped at the sub-path **`my-shell/app-shell`** so the
 package barrel stays the theme core.
 
-> **The module itself lives in `my-kit/app-shell`** — it travels with the component
+> **The module itself lives in `@kesteinbakk/my-kit/app-shell`** — it travels with the component
 > surface it composes. `my-shell/app-shell` (and `my-shell/app-shell/styles.css`)
 > re-export it unchanged, so everything below keeps working; new code should import
-> from `my-kit/app-shell` directly.
+> from `@kesteinbakk/my-kit/app-shell` directly.
 
 ```ts
 import {

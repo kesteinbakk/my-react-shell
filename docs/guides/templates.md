@@ -2,7 +2,7 @@
 
 This is the **read-first** guide for the **page-template layer** — the four archetype
 page frames imported from `my-shell/templates` (re-exported from the visual kit
-`my-kit/templates`). They exist to close the gap that produced flat, samey routes:
+`@kesteinbakk/my-kit/templates`). They exist to close the gap that produced flat, samey routes:
 agents improvise each page's layout, so give them **designed frames to fill** instead.
 
 ## The one idea: quality lives in the default

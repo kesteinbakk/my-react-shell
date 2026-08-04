@@ -36,7 +36,7 @@ have to assemble primitives from elsewhere.
   consumer needs no shadcn** — no copy-in registry, no `components/ui/`, no
   `components.json`, no cssVar bridge. (shadcn itself is just Radix + cva + Tailwind;
   we ship that idiom directly, themed against our token contract.)
-- **One front door, one convention.** Components come from `my-kit/components`
+- **One front door, one convention.** Components come from `@kesteinbakk/my-kit/components`
   and share one prop convention: **`tone`** for semantic color
   (`neutral`/`info`/`success`/`warning`/`danger`), **`variant`** for structural style.
   No name collisions, no per-component "which source?" decision.
@@ -58,13 +58,13 @@ scaffold owns the **app wiring**:
 | **icons** — the icons↔emojis display-mode seam | |
 | **`UserPreferences`** — the settings panel (theme + language + display) | |
 | **i18n** — the `t()` core seam + bundled `mrs.*` chrome catalog | |
-| the vendored **palette CSS** (`my-kit/styles.css`) + the `themes` sync pipeline | |
+| the vendored **palette CSS** (`@kesteinbakk/my-kit/styles.css`) + the `themes` sync pipeline | |
 | **templates** — the four page-frame templates (focus · card-stack · content · media) | |
 | the design **size + breakpoint scales** + the kit helpers (`cn`, tone, accent, card-icon) + `useShellText` | |
 
 **The graph points strictly downward** — the kit imports nothing from the shell.
 
-**Every kit module is imported from the kit, by its own path.** `my-kit/components`,
+**Every kit module is imported from the kit, by its own path.** `@kesteinbakk/my-kit/components`,
 `/app-shell`, `/theme`, `/icons`, `/i18n`, `/templates` — there are no re-exports here
 and no `my-shell/*` import paths. This repo's own source imports the kit exactly the way
 a copied project does, which is what keeps the scaffold honest: if the idiom works here,
@@ -82,19 +82,19 @@ Each is one capability an app can opt into:
 
 - **theme** — light/dark/system, palette selection, and app-defined palettes, as
   a batteries-included drop-in. **The provider and the palettes both live in the
-  kit** (`my-kit/theme` + `my-kit/styles.css`) — they are design-system infra, and the
-  kit is what projects depend on directly, so the palettes ship where the provider
-  does. The `--color-*` token contract and the palettes are authored in the shared,
-  framework-neutral `themes` package — one source of truth shared with the SolidJS
-  `foundation` — and are vendored into **`my-kit`**, which owns the `sync:themes`
-  pipeline. This repo holds no palette copy and no sync pipeline: `src/index.css` is a
-  one-line `@import 'my-kit/styles.css'`.
+  kit** (`@kesteinbakk/my-kit/theme` + `@kesteinbakk/my-kit/styles.css`) — they are
+  design-system infra, and the kit is what projects depend on directly, so the palettes
+  ship where the provider does. The `--color-*` token contract and the palettes are
+  authored in the shared, framework-neutral `themes` package — one source of truth
+  shared with the SolidJS `foundation` — and are vendored into **`my-kit`**, which owns
+  the `sync:themes` pipeline. This repo holds no palette copy and no sync pipeline:
+  `src/index.css` is a one-line `@import '@kesteinbakk/my-kit/styles.css'`.
 - **providers** — the Convex client provider and the single `AppProviders` wrapper that
   composes theme + Convex + (optional) auth + (optional) i18n. Lives in `src/providers/`
   — this is scaffold source a project copies and owns, not an imported module.
 - **auth** — a pluggable auth **seam** (a TypeScript contract) plus the Convex Auth
   default implementation, in `src/auth/`. Same deal: copied source, not a dependency.
-- **i18n** — the `t()` seam at `my-kit/i18n`: `<I18nProvider>` +
+- **i18n** — the `t()` seam at `@kesteinbakk/my-kit/i18n`: `<I18nProvider>` +
   `useTranslation`, a central-key catalog, `{{param}}` interpolation, opt-in
   compile-time typed keys (`createTypedI18n`, defaulting to `string` so it stays
   non-breaking), and a dev-only missing-key overlay. Convex- and router-free;
@@ -105,7 +105,7 @@ Each is one capability an app can opt into:
   theme selection. The scaffold's `AppProviders` composes `<I18nProvider>`; the seam
   itself is the kit's.
 - **components** — the **complete, opinionated component surface** at
-  `my-kit/components`: un-opinionated primitives **and** opinionated composites,
+  `@kesteinbakk/my-kit/components`: un-opinionated primitives **and** opinionated composites,
   all on Radix + the theme tokens. Components ship **built-in translated chrome copy**
   (Close, Cancel, …) from the i18n core, so obvious labels are optional props with
   defaults; app-specific content stays a mandatory prop. Includes **`UserPreferences`**
@@ -114,12 +114,12 @@ Each is one capability an app can opt into:
   `useIconMode`) plus a thin `<Icon>` that swaps a glyph for its emoji, and an optional
   `createIconRenderer` that wires an app's maps into one `renderIcon` with a
   compile-time + dev missing-emoji guardrail and a `force` (icon-only) list — at
-  `my-kit/icons`. No icon registry and no `lucide-react` dep — apps bring
+  `@kesteinbakk/my-kit/icons`. No icon registry and no `lucide-react` dep — apps bring
   their own glyphs.
 - **app-shell** — an optional, router-coupled shell: the chrome (header-or-sidebar +
   mobile drawer + optional bottom nav + the single scrolling body), the URL-derived
   breadcrumb band, the `usePageHeader` hook for page chrome, and the page-tab
-  primitives, at **`my-kit/app-shell`** (it travels with the component surface it
+  primitives, at **`@kesteinbakk/my-kit/app-shell`** (it travels with the component surface it
   consumes). Never mandated, never the centerpiece.
 
 ## The two module flavors
@@ -139,8 +139,8 @@ scaffold is authored against them. The kit's own
 [concept](../../my-kit/docs/concept.md) is the authority.
 
 1. **Independently importable** — from the kit barrel (`import { ICON_GLYPH_PX } from
-   'my-kit'`) or a sub-path (`my-kit/theme`, `/components`, `/app-shell`, `/i18n`,
-   `/icons`, `/templates`).
+   '@kesteinbakk/my-kit'`) or a sub-path (`@kesteinbakk/my-kit/theme`, `/components`,
+   `/app-shell`, `/i18n`, `/icons`, `/templates`).
 2. **Self-contained** — a module never hard-depends on another module's *runtime*; only
    small pure types are shared. `theme` works without `i18n`. The one
    sanctioned exception is **soft optional integration**: a module may read a sibling's
@@ -152,7 +152,7 @@ scaffold is authored against them. The kit's own
    — a soft context read plus the kit's bundled `mrs.*` catalog. See
    `docs/maintainers/module-authoring.md`.
 3. **Optional/heavy peers behind sub-paths** — anything pulling an optional dependency
-   lives at `my-kit/<module>[/<impl>]`, keeping the barrel dependency-light.
+   lives at `@kesteinbakk/my-kit/<module>[/<impl>]`, keeping the barrel dependency-light.
 4. **Documented** — every export is in the single API reference
    (`docs/specifications/api-reference.md`), the authority for *what* each module exports
    and how to use it. A module additionally ships a `docs/guides/<module>.md` for the
@@ -192,9 +192,12 @@ shown off.
 install, no `dist/` to ship, and no release. `private: true` and `version: 0.0.0` say so
 in `package.json`.
 
-What *is* distributed is **`my-kit`** — a tag-pinned git-dependency this scaffold, and
-every project copied from it, depends on directly. That model (and `foundation`'s) is
-documented in [guides/distribution-model.md](guides/distribution-model.md).
+What *is* distributed is **`@kesteinbakk/my-kit`** — a published npm package that every
+project copied from this scaffold depends on directly. This repo carries the same
+registry spec a copied project starts from; `link:../my-kit` is only ever a temporary
+local dev redirect, blocked from commit by the pre-commit guard. That model (and
+`foundation`'s) is documented in
+[guides/distribution-model.md](guides/distribution-model.md).
 
 ## Stack
 

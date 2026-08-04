@@ -2,9 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createRouter, Link, RouterProvider } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
-import { EmptyState } from 'my-kit/components'
+import { EmptyState } from '@kesteinbakk/my-kit/components'
 import './index.css'
-import 'my-kit/components/styles.css'
+import '@kesteinbakk/my-kit/components/styles.css'
 
 // Dev-harness entry (D7). Consumers create their own router and wrap it in
 // my-shell's providers — this file only boots the harness app.

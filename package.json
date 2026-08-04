@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Scaffold for React + Convex apps — a project is set up by copying from this repo, never by installing it. The design layer is the `my-kit` dependency.",
+  "description": "Scaffold for React + Convex apps — a project is set up by copying from this repo, never by installing it. The design layer is the `@kesteinbakk/my-kit` dependency.",
   "author": "Karl Erik Steinbakk <post@kesteinbakk.no>",
   "license": "ISC",
   "engines": {
@@ -20,8 +20,8 @@
     "setup:hooks": "git config core.hooksPath .githooks"
   },
   "dependencies": {
-    "isomorphic-dompurify": "^3.18.0",
-    "my-kit": "git+ssh://git@bitbucket.org/kesteinbakk/my-kit.git#v0.2.1"
+    "@kesteinbakk/my-kit": "^0.3.0",
+    "isomorphic-dompurify": "^3.18.0"
   },
   "peerDependencies": {
     "@auth/core": "^0.41.1",

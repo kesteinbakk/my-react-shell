@@ -3,10 +3,13 @@
 # See docs/guides/distribution-model.md.
 #
 # This repo is a SCAFFOLD — a project is set up by copying from it, never by
-# installing it — but its package.json still carries a real `my-kit` git-dep, and the
-# local dev-loop redirects that to `link:../my-kit` while iterating on the kit. So the
-# guard still has a job, and a doubled one: a committed link: breaks every clone of
-# this repo AND propagates into every project copied out of it.
+# installing it — so the guard has a doubled job here: a committed link: breaks every
+# clone of this repo AND propagates into every project copied out of it.
+#
+# The committed spec here is the registry one (`"@kesteinbakk/my-kit": "^0.3.0"`) —
+# the same spec a copied project starts from. `link:../my-kit` is only ever a
+# temporary local dev redirect, and this guard blocks it from being committed, here
+# and in every project copied out of this repo. The hook is copy-safe as-is.
 #
 # The guard fails CLOSED: if it cannot verify what it protects, it blocks the commit
 # rather than warning and passing. Only `--no-verify` skips it.
@@ -57,9 +60,8 @@ if [ -n "$staged_pkgs" ]; then
         for (const field of fields) {
           const deps = pkg[field] || {}
           for (const [name, spec] of Object.entries(deps)) {
-            if (typeof spec === "string" && /^(link|file):/.test(spec)) {
-              bad.push(`  ${field}.${name} = "${spec}"`)
-            }
+            if (typeof spec !== "string" || !/^(link|file):/.test(spec)) continue
+            bad.push(`  ${field}.${name} = "${spec}"`)
           }
         }
         if (bad.length) { console.log(bad.join("\n")); process.exit(1) }
@@ -75,8 +77,8 @@ if [ -n "$staged_pkgs" ]; then
   if [ "$fail" -ne 0 ]; then
     echo "" >&2
     echo "A link:/file: specifier is for the local dev-loop only — it breaks other" >&2
-    echo "clones and all Vercel/CI installs. Restore the git/version specifier before" >&2
-    echo "committing (intentional bypass: git commit --no-verify)." >&2
+    echo "clones and all Vercel/CI installs. Restore the registry/version specifier" >&2
+    echo "before committing (intentional bypass: git commit --no-verify)." >&2
     exit 1
   fi
 fi

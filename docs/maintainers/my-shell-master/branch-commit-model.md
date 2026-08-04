@@ -54,7 +54,7 @@ crash-loops. Use `pnpm add` / `pnpm <script>` / `pnpm dlx`.
   → Local dev-loop → Vitest). `link:`-only; the git-dep path is unaffected.
 - A `link:` consumer's dev server sees shell **and** `themes` edits live — only its
   git-dep/production build lags. `themes` palette CSS is **vendored** into
-  **`my-kit`**'s `src/themes/*.css` (consumers depend on only `my-kit`, never a transitive
+  **`my-kit`**'s `src/themes/*.css` (consumers depend on only `@kesteinbakk/my-kit`, never a transitive
   `themes` git-dep); the kit's `rk:watch` sidecar (`my-kit/scripts/dev-watch.mjs`) mirrors
   the `../themes` checkout → `my-kit/src/themes/` on save, so one themes edit HMRs into
   every link consumer at once. So a *breaking* shell/`themes` change (a renamed token) hits

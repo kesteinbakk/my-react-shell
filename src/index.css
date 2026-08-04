@@ -1,4 +1,4 @@
-@import 'my-kit/styles.css';
+@import '@kesteinbakk/my-kit/styles.css';
 
 /* The app's CSS entry — the single stylesheet `src/main.tsx` loads, and the file a
    project copied from this scaffold keeps and grows into its own.
@@ -6,8 +6,8 @@
    The palettes and the themed baseline live in the KIT. The `--color-*` token
    contract and the palettes are AUTHORED in the shared, framework-neutral `themes`
    package (one source of truth shared with zingularis/foundation), VENDORED into
-   `my-kit`, and shipped there as `my-kit/styles.css` alongside the <ThemeProvider>
-   that applies them. The kit owns that vendoring and its `pnpm sync:themes`
+   `my-kit`, and shipped there as `@kesteinbakk/my-kit/styles.css` alongside the
+   <ThemeProvider> that applies them. The kit owns that vendoring and its `pnpm sync:themes`
    pipeline — see docs/guides/distribution-model.md.
 
    So the one import above is all a project needs: it brings in tailwindcss +
@@ -16,7 +16,7 @@
    palette copy and no sync pipeline in this repo; add your app's own CSS below the
    import.
 
-   The optional font faces live in the kit: import `my-kit/fonts/inter.css`
+   The optional font faces live in the kit: import `@kesteinbakk/my-kit/fonts/inter.css`
    or `…/geist.css` AFTER this file to override the baseline's `--font-sans`.
 
    The shadcn token bridge (mapping these tokens onto shadcn's `--background` /

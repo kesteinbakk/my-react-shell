@@ -101,9 +101,11 @@ there is nothing to depend on there. So:
   depending on it. It depends on the kit for its own build, exactly as a copied project
   does, and re-exports nothing.
 
-On the local dev-loop the kit is `link:`-wired (`my-shell` and `my-kit-demo` both set
-`"@kesteinbakk/my-kit": "link:../my-kit"`), so kit edits hot-reload through both without
-any release.
+On the local dev-loop, `my-kit-demo` — the kit's live harness — is permanently
+`link:`-wired (`"@kesteinbakk/my-kit": "link:../my-kit"`, committed; it has no guard and
+never deploys), so kit edits hot-reload through it without any release. Every other
+consumer, `my-shell` included, commits the registry spec and swaps to `link:` only as a
+temporary, uncommittable local redirect.
 
 ### Versioning / release
 - **`my-kit`:** semver on the registry. To ship an update: bump the version,
@@ -432,8 +434,13 @@ The *build* step differs because the two compile differently:
 
 `my-shell` is **not distributed** (see the note at the top): it is a scaffold that
 projects copy, it ships no `dist/`, and nothing installs it. Its only distribution
-wiring is the committed-`link:` pre-commit guard, which protects its own dev-loop
-dependency on `my-kit` from being committed as a `link:`.
+wiring is the committed-`link:` pre-commit guard.
+
+Its committed kit spec is the **registry range** (`"@kesteinbakk/my-kit": "^0.3.0"`) —
+deliberately the same spec a project copied from this scaffold starts with.
+`link:../my-kit` is only ever a temporary local dev redirect, and the guard blocks it
+from being committed — here and, copied along unchanged, in every project set up from
+this repo.
 
 ### Router peer — optional, app-shell only
 

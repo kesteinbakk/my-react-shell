@@ -11,18 +11,18 @@ import type { ThemeName, ThemeMode, ThemeInfo, UseThemeResult } from 'my-shell'
 import 'my-shell/styles.css'
 ```
 
-> **The whole theme module lives in `my-kit` now** — both the provider (`my-kit/theme`)
-> and the palettes (`my-kit/styles.css`). It is design-system infra, and the kit is the
+> **The whole theme module lives in `my-kit` now** — both the provider (`@kesteinbakk/my-kit/theme`)
+> and the palettes (`@kesteinbakk/my-kit/styles.css`). It is design-system infra, and the kit is the
 > package consumers depend on directly, so the palettes ship where the provider does.
 > The `pnpm sync:themes` pipeline that vendors them from the shared `themes` package is
 > the kit's too.
 >
 > This repo re-exports both unchanged — the barrel re-exports the provider, and
-> `my-shell/styles.css` is a one-line `@import 'my-kit/styles.css'` — so the imports
+> `my-shell/styles.css` is a one-line `@import '@kesteinbakk/my-kit/styles.css'` — so the imports
 > above keep working. There is no second vendored copy here.
 >
-> **A kit-only consumer needs nothing else:** `import 'my-kit/styles.css'` +
-> `import { ThemeProvider } from 'my-kit/theme'` is the complete theme, with **no
+> **A kit-only consumer needs nothing else:** `import '@kesteinbakk/my-kit/styles.css'` +
+> `import { ThemeProvider } from '@kesteinbakk/my-kit/theme'` is the complete theme, with **no
 > `themes` dependency** and no `my-shell`.
 
 ## What it does
