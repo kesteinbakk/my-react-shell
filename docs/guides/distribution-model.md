@@ -1,9 +1,16 @@
 # Distribution Model
 
-`my-kit` (React) and `my-kit-solid` (SolidJS, formerly `foundation`) are distributed by **one shared model**:
-each is a standalone repo on Bitbucket, consumed as a **tag-pinned git-dependency**
-with a simple package import (`import { … } from 'my-kit'`, `import { kit } from
-'foundation'`). No file-copy sync, no npm / Verdaccio registry, no pnpm workspace.
+`my-kit` (React) and `my-kit-solid` (SolidJS, formerly `foundation`) are each a
+standalone repo on Bitbucket, consumed with a simple package import and no file-copy
+sync, no pnpm workspace. **The two are distributed differently:**
+
+- **`my-kit` — a published npm package.** It lives on the **public npm registry** as
+  `@kesteinbakk/my-kit`; consumers take a semver range and import
+  `@kesteinbakk/my-kit` (plus its sub-paths).
+- **`my-kit-solid` — a tag-pinned git-dependency.** Unchanged: a consumer pins
+  `#vX.Y.Z` on the repo and imports `foundation`.
+
+Everything below states which of the two a rule applies to whenever they diverge.
 
 > **`my-shell` is not part of this model — it is not distributed at all.** It is a
 > **scaffold**: a project is set up by copying this repo, never by installing it.
@@ -14,14 +21,19 @@ with a simple package import (`import { … } from 'my-kit'`, `import { kit } fr
 This doc is the authority for *how the packages this scaffold sits on are shipped and
 consumed*. Per-module exports and contracts live in the other `docs/guides/` files.
 
-## The model (shared by `my-kit` and `my-kit-solid`)
+## The model
 
 ### Consumption contract
-- A consumer adds a tag-pinned git dependency on the **private** Bitbucket repo over
-  SSH: `"my-kit": "git+ssh://git@bitbucket.org/kesteinbakk/my-kit.git#vX.Y.Z"`
-- The consumer imports by **bare specifier**: `import { … } from 'my-kit'`
-  (plus the documented sub-paths). Never a relative path, never a `~/`-aliased
-  copy in the consumer's own `src/`.
+- **`my-kit`:** a consumer adds an ordinary registry dependency with a semver range —
+  `"@kesteinbakk/my-kit": "^0.3.0"` — and the lockfile pins the exact resolution. One
+  spec on every branch: no per-consumer branch-flip machinery, no credentials, no SSH
+  in CI, and installs on Vercel exactly as they do locally.
+- **`my-kit-solid`:** a consumer adds a tag-pinned git dependency on the Bitbucket
+  repo over SSH:
+  `"foundation": "git+ssh://git@bitbucket.org/kesteinbakk/my-kit-solid.git#vX.Y.Z"`
+- The consumer imports by **bare specifier**: `import { … } from '@kesteinbakk/my-kit'`
+  / `import { kit } from 'foundation'` (plus the documented sub-paths). Never a
+  relative path, never a `~/`-aliased copy in the consumer's own `src/`.
 - Each consumer stays an independent repo with its own lockfile, its own Convex
   deployment, and its own Vercel project. Distribution adds a dependency edge —
   it never couples deploys or backends.
@@ -33,7 +45,7 @@ consumed*. Per-module exports and contracts live in the other `docs/guides/` fil
 > kit-only consumer gets a `<ThemeProvider>` with no palettes behind it. `my-kit` owns
 > the vendored `src/themes/*.css`, the `themes` devDep pin, `pnpm sync:themes`, and the
 > themes mirror in its `rk:watch` sidecar. **This repo keeps no copy and no pipeline** —
-> `src/index.css` is a one-line `@import 'my-kit/styles.css'`. The rules below describe
+> `src/index.css` is a one-line `@import '@kesteinbakk/my-kit/styles.css'`. The rules below describe
 > the kit's pipeline and are stated here because this doc is the shared authority for
 > the distribution model.
 
@@ -42,18 +54,18 @@ consumed*. Per-module exports and contracts live in the other `docs/guides/` fil
   but are **vendored into the kit's shipped CSS** — copied into committed
   `my-kit/src/themes/*.css` by `pnpm sync:themes`, and imported **relatively** from
   `my-kit/src/index.css` (`@import './themes/ocean.css'`). So a consumer receives the
-  palettes **inside** `my-kit`; `themes` is **not** a transitive dependency. A consumer
-  adds nothing and authenticates to nothing extra.
-- **Why vendored, not transitive.** pnpm blocks *exotic subdependencies*, so a consumer →
-  `my-kit` → `themes` git-dep chain **will not install** — the same constraint that makes
-  the kit a direct dependency. A transitive `themes` git-dep also made CI authenticate to
-  a *second* Bitbucket repo, forced *two* tags to be bumped in lockstep, and let the
+  palettes **inside** the published package; `themes` is **not** a transitive dependency.
+  A consumer adds nothing and authenticates to nothing extra.
+- **Why vendored, not transitive.** A transitive `themes` git-dep would drag a **git**
+  specifier into an otherwise pure-registry install — every consumer's CI would have to
+  authenticate to a Bitbucket repo over SSH, exactly the credential dependency publishing
+  the kit removed. It also forced *two* versions to be bumped in lockstep, and let the
   consumer and themes drift into an **incompatible pair** (code consuming newer surface
   tokens while pinning an older `themes` that lacks them → every surface renders
   transparent in a real install, masked by the dev symlink). Vendoring makes kit+themes
-  **one versioned unit** at the kit's tag, so that drift is structurally impossible. It
-  adds **no** propagation latency — consumers only ever got themes changes via a tag bump
-  anyway.
+  **one versioned unit** at the kit's published version, so that drift is structurally
+  impossible. It adds **no** propagation latency — consumers only ever got themes changes
+  via a kit release anyway.
 - `themes` is a **`devDependency`** of the kit (the pin records *which* themes the
   release vendors). The vendor pipeline reads the **sibling `../themes` checkout**, never
   `node_modules/themes` — the latter is re-materialized to the pinned tag by every `pnpm
@@ -67,37 +79,45 @@ consumed*. Per-module exports and contracts live in the other `docs/guides/` fil
 - **`link:` loop:** the relative `@import './themes/…'` resolves into the kit's own
   `src/themes/`, kept live by the `rk:watch` sidecar (`my-kit/scripts/dev-watch.mjs`),
   which mirrors `../themes` → `my-kit/src/themes/` on every save. So a themes edit HMRs
-  into link consumers with **no tag and no install**. A pre-commit guard in the kit keeps
-  `src/themes/` in lockstep between times.
-- **A themes release reaches consumers through a KIT tag**: release `themes`, then the
-  kit, then anything pinned to the kit. There is no shell tag in this chain — the shell
-  is not released.
+  into link consumers with **no release and no install**. A pre-commit guard in the kit
+  keeps `src/themes/` in lockstep between times.
+- **A themes release reaches consumers through a KIT release**: release `themes`, then
+  publish the kit, then bump anything that depends on the kit. There is no shell release
+  in this chain — the shell is not distributed.
 
 ### `my-kit` — a DIRECT dependency of each consumer (not transitive through the shell)
 
-The design layer lives in a sibling package, **`my-kit`** (see `docs/concept.md` → "Built
-on `my-kit`"). It is **not** vendorable the way `themes` is: `themes` is CSS (copy it in);
-the kit is code, and vendoring it back would erase the split. So the kit stays a real
-tag-pinned git-dep.
+The design layer lives in a sibling package, **`@kesteinbakk/my-kit`** (see
+`docs/concept.md` → "Built on `my-kit`"). It is **not** vendorable the way `themes` is:
+`themes` is CSS (copy it in); the kit is code, and vendoring it back would erase the
+split. So the kit stays a real dependency — a published registry package.
 
-**It is consumed directly, never through the shell.** pnpm blocks *exotic
-subdependencies*, so a consumer → `my-shell` → `my-kit` git-dep chain **will not install
-for anyone**. A direct git-dep on `my-kit` installs fine. So:
+**It is consumed directly, never through the shell** — the shell is not published, so
+there is nothing to depend on there. So:
 
-- **Every project depends on `my-kit` directly** for the design layer (components,
-  app-shell, theme, icons, i18n, templates).
+- **Every project depends on `@kesteinbakk/my-kit` directly** for the design layer
+  (components, app-shell, theme, icons, i18n, templates).
 - **`my-shell` is a scaffold** — a project is set up *from* it (copied), never by
   depending on it. It depends on the kit for its own build, exactly as a copied project
   does, and re-exports nothing.
 
-On the local dev-loop the kit is `link:`-wired (`my-shell` → `link:../my-kit`,
-`my-kit-demo` → `link:../my-kit`), so kit edits hot-reload through both without any tag.
+On the local dev-loop the kit is `link:`-wired (`my-shell` and `my-kit-demo` both set
+`"@kesteinbakk/my-kit": "link:../my-kit"`), so kit edits hot-reload through both without
+any release.
 
 ### Versioning / release
-- Tag-pinned (`vX.Y.Z`). To ship an update: push, then tag. Consumers bump the
-  tag and reinstall, and receive only the modules they import (tree-shaken).
-- Pre-1.0 alpha policy: break cleanly, no back-compat shims; callers are updated
-  in the same change that changes the API.
+- **`my-kit`:** semver on the registry. To ship an update: bump the version,
+  `pnpm publish` (its `prepublishOnly` builds `dist/` into the tarball), then push +
+  tag `vX.Y.Z` so the git history carries the same marker. Consumers pick it up on
+  reinstall within their `^` range — or widen the range for a new minor — and receive
+  only the modules they import (tree-shaken). The **lockfile** is what pins a consumer
+  to an exact version; the range is what lets a bump through.
+- **`my-kit-solid`:** tag-pinned (`vX.Y.Z`). To ship an update: push, then tag.
+  Consumers bump the tag and reinstall.
+- Pre-1.0 alpha policy (**both**): break cleanly, no back-compat shims; callers are
+  updated in the same change that changes the API. A pre-1.0 `^0.x` range does **not**
+  cross a minor, so a breaking `0.x` bump reaches a consumer only when its range is
+  widened deliberately.
 
 ### Local dev-loop (no push → tag → bump → reinstall)
 The release loop is for *releases*. To iterate locally, point the consumer at the
@@ -121,7 +141,7 @@ local checkout — this is a **dev-only** redirect:
   `'.'` must be included alongside `'../my-shell'`: setting `fs.allow` explicitly
   replaces Vite's auto-detected roots (which normally include the project root), so
   omitting it blocks the consumer's own `index.html` with the same 403.
-  This only affects the `link:` dev-loop. The tag-pinned git-dep install is
+  This only affects the `link:` dev-loop. A real (non-symlinked) install is
   unaffected: Vite resolves `.woff2` files from the consumer's own `node_modules`
   (the fontsource package is hoisted there on install) and serves them within the
   project root.
@@ -146,7 +166,7 @@ local checkout — this is a **dev-only** redirect:
   still reference the old names: their dev servers sit broken for that entire detour. Code
   (shell + consumers, migrated together) → rebuild → verify → **then** docs.
 - **Dedupe React (and the shared Convex-React layer) in the consumer's bundler.**
-  This step applies **only to the `link:` loop** — not the tag-pinned git-dep path.
+  This step applies **only to the `link:` loop** — not to a real, non-symlinked install.
   A `link:` symlinks the shell's checkout, which carries its **own**
   `node_modules/react` (React is a devDependency here for the dev-harness, build, and
   tests). The consumer's Vite dev pre-bundler then resolves **two physically distinct
@@ -181,8 +201,8 @@ local checkout — this is a **dev-only** redirect:
   when it imports `my-shell/app-shell` (those are the bare specifiers the
   compiled `dist/` externalizes). The router is **correctness-critical** for the
   same reason React is — a second copy means a second context, so the shell's
-  `useRouterState` can't see the consumer's `RouterProvider`. The tag-pinned
-  **git-dep path does not need any of this** — a real (non-symlinked) install resolves
+  `useRouterState` can't see the consumer's `RouterProvider`. A **real, non-symlinked
+  install does not need any of this** — it resolves
   each bare specifier to the consumer's single copy through normal node resolution;
   the duplication is a symlink-only artifact.
 
@@ -367,24 +387,24 @@ present in the worktree. No extra config, no second dedupe list.
 > exercise this — only a live dev-server boot *from the worktree* does.
 
 ### Build sub-model (differs by language — by necessity)
-The *distribution* model is shared; the *build* step differs because the two
-compile differently:
-- **React (`my-shell`):** ships a **precompiled, committed `dist/`**. `build:lib`
-  (`tsc -p tsconfig.lib.json`) emits JS + `.d.ts` (no source maps — `src/` isn't
-  shipped, so maps would dangle), and that `dist/` is committed, so a git-dep install
-  runs **no build**: no `prepare`, no devDependency tree, none of pnpm's build-script
-  gates (bundlers don't transpile `node_modules`, so raw TS can't ship anyway). A
-  pre-commit guard rebuilds `dist/` whenever library source is staged, keeping it in
-  lockstep with `src/`. The **dev-harness build** (`pnpm build` = `tsc -b && vite
-  build`) emits to a **separate `dist-harness/`** (`build.outDir` in `vite.config.ts`),
-  never `dist/` — Vite empties its `outDir` on every run, so sharing `dist/` would wipe
-  the shipped module entry points.
+The *build* step differs because the two compile differently:
+- **React (`my-kit`):** ships a **precompiled `dist/`, built at publish time**.
+  `prepublishOnly` (`rm -rf dist && pnpm build:lib`) runs `tsc -p tsconfig.lib.json`,
+  which emits JS + `.d.ts` (no source maps — `src/` isn't shipped in full, so maps would
+  dangle), and that `dist/` goes into the npm tarball. It is **gitignored, never
+  committed**: the registry holds the built artifact, so there is no build output in git,
+  no freshness guard to keep it in lockstep with `src/`, and a consumer install still
+  runs **no build** (bundlers don't transpile `node_modules`, so raw TS can't ship
+  anyway). The **dev-harness build** (`pnpm build` = `tsc -b && vite build`) emits to a
+  **separate `dist-harness/`** (`build.outDir` in `vite.config.ts`), never `dist/` — Vite
+  empties its `outDir` on every run, so sharing `dist/` would wipe the shipped module
+  entry points.
   - **CSS ships uncompiled, straight from `src/` — never `dist/`.** The flagship CSS
     export `./styles.css` → `src/index.css` is a **Tailwind v4 source entry**, expanded by
     the *consumer's* build against *their* content scan — it has no precompiled form, so
     it **must** ship as source. In `my-kit` that entry is `@import 'tailwindcss'` + the
     vendored `./themes/*` palettes + the themed baseline; in **this** repo it is a
-    one-line `@import 'my-kit/styles.css'` re-export of the kit's. The finished kit/app-shell stylesheets (`./components/styles.css` →
+    one-line `@import '@kesteinbakk/my-kit/styles.css'` re-export of the kit's. The finished kit/app-shell stylesheets (`./components/styles.css` →
     `src/components/components.css`, `./app-shell/styles.css` → `src/app-shell/app-shell.css`)
     are static `mrs-`-prefixed token CSS; they ship from `src/` too, so the rule is
     uniform — **authored CSS in `src/`, compiled JS + `.d.ts` in `dist/`**. Two
@@ -392,11 +412,11 @@ compile differently:
     only touches JS + `.d.ts`, so a CSS-only change that "won't show up" is never a
     stale-`dist/` problem; (2) on the `link:` loop CSS is therefore **live** (the demo
     reads `src/` and Vite hot-reloads on save), while JS still needs the `dist/` rebuild
-    the `rs:watch` sidecar provides.
+    the kit's `rk:watch` sidecar provides.
   - **Packing is self-maintaining — `files` ships `src/**/*.css` by glob, not a
     per-file list.** Because a CSS export resolves into `src/`, the file must also sit in
     the `files` allowlist or it resolves on the `link:` loop (whole checkout is visible)
-    yet is **absent from the git-dep tarball** — a dev/prod skew that only bites the first
+    yet is **absent from the published tarball** — a dev/prod skew that only bites the first
     real consumer. The glob removes that footgun mechanically: any `.css` under `src/` is
     packed automatically, so adding a CSS export is a **one-list** change (the `exports`
     map), not two. Verify a packing change with `npm pack --dry-run` (read-only — no
@@ -410,13 +430,10 @@ compile differently:
 
 ## This repo: status
 
-`my-shell` is the reference implementation of the shared model (git-dep,
-committed `dist/`, full `exports` / `peerDependencies`), and
-distribution is in place: it ships a **committed, precompiled `dist/`** (built by
-`build:lib`, no source maps), the dev-harness builds separately to `dist-harness/`,
-the `files` allowlist is narrowed to `dist/` plus the authored CSS (`src/**/*.css`,
-globbed so it self-maintains — see the CSS note above), and two pre-commit guards
-(above) are wired — the committed-`link:` guard and the `dist/` freshness guard.
+`my-shell` is **not distributed** (see the note at the top): it is a scaffold that
+projects copy, it ships no `dist/`, and nothing installs it. Its only distribution
+wiring is the committed-`link:` pre-commit guard, which protects its own dev-loop
+dependency on `my-kit` from being committed as a `link:`.
 
 ### Router peer — optional, app-shell only
 
@@ -428,23 +445,6 @@ build), installed by a consumer only when it imports the app-shell, never by a
 theme-only or kit-only app. TanStack Router stays the overall recommendation for a
 consumer app (see the `react-framework` guide); everywhere except app-shell that is the
 consumer's own dependency, not one this package imposes.
-
-### Zero-config installs — committed `dist/`
-
-`dist/` is **committed** (built by `build:lib`, source maps off), so a git-dep install
-is genuinely zero-config: pnpm checks out pre-built files and runs **no** lifecycle
-build. Because there is no `prepare`, pnpm pulls **no** devDependency tree into the
-consumer, and none of pnpm 10/11's build-script gates fire — neither
-`ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED` (no `prepare` to block) nor
-`ERR_PNPM_IGNORED_BUILDS: esbuild` (esbuild is never installed there). The consumer
-needs no `allowBuilds` entry and no per-release edit.
-
-The trade-off is the standard committed-artifact cost: built files live in git, and
-`dist/` must stay in lockstep with `src/`. That freshness is **enforced, not trusted**
-— the `dist/` pre-commit guard rebuilds and stages `dist/` whenever library source is
-staged (`.githooks/pre-commit`; intentional bypass `--no-verify`). `tsc` doesn't
-prune, so after deleting or renaming a src module, do a one-time clean rebuild:
-`rm -rf dist && pnpm build:lib && git add dist`.
 
 ---
 
@@ -458,17 +458,17 @@ These are **dependency changes** and need explicit approval before they land:
   (`@tanstack/react-router`) is an optional peer too — only for `my-shell/app-shell`.
 - One package manager only — **pnpm**. Settle any repo that still has an `npm`
   `package-lock.json` onto `pnpm` before adopting.
-- No Vercel/CI token — `my-shell` is public, so the `git+https` specifier clones
-  without auth. (A private shell fork would need a `GITHUB_TOKEN` + SSH→HTTPS install rewrite.)
+- No Vercel/CI token for `@kesteinbakk/my-kit` — it is a public registry package, so
+  every install (local, CI, Vercel) is credential-free. `my-kit-solid` still installs
+  over its `git+…` specifier.
 - Install the committed-link guard in the consumer — a pre-commit hook that blocks
   committing the dev-loop `link:`/`file:` redirect, then `git config core.hooksPath
-  .githooks`. Use the **link-check logic only**: the shell's own `.githooks/pre-commit`
-  also runs a dist/ guard (`pnpm build:lib`) — and the kit's adds a themes guard
-  (`sync-themes`) — that a consumer lacks and that would block its commits; copy just the
-  link guard, not the whole file.
+  .githooks`. Use the **link-check logic only**: the kit's own `.githooks/pre-commit`
+  also runs a themes guard (`sync-themes`) that a consumer lacks and that would block its
+  commits; copy just the link guard, not the whole file.
 - **When developing against the `link:` loop, dedupe React in the consumer's Vite
   config** so the symlinked shell's own React copy doesn't collide with the app's and
   crash first paint with `Invalid hook call` — see the dedupe step under "Local
-  dev-loop" above. This is a `link:`-only dev concern (the tag-pinned git-dep path
+  dev-loop" above. This is a `link:`-only dev concern (a real, non-symlinked install
   dedupes through normal resolution), so it is **not** a dependency change and needs
   no approval — just a `resolve.dedupe` key.
