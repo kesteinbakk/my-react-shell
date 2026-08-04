@@ -15,7 +15,8 @@ own version history. There is no tag to pin, no dependency edge back to here, an
 version bump that ripples a change into an existing app.
 
 What *does* ripple is **[`my-kit`](../../my-kit)**, the design system: every project —
-this scaffold included — takes it as a **direct tag-pinned git-dependency**. That is
+this scaffold included — takes it as a **direct dependency on the published npm
+package `@kesteinbakk/my-kit`**. That is
 where "solve it once, propagate everywhere" lives. The scaffold is the one-time head
 start; the kit is the ongoing shared base.
 

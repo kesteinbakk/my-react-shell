@@ -42,8 +42,8 @@ contract of any module, follow the **Guide** link in its section.
 [`my-kit`](../../../my-kit) and re-exported from the `my-shell` paths above, which keep
 resolving unchanged. The shell itself implements only **providers**, **auth**, the i18n
 provider wiring, `UserPreferences`, and the vendored palette CSS. Consumers are being
-retrofitted onto `my-kit` directly (pnpm cannot install a consumer → shell → kit git-dep
-chain); until then both import paths work.
+retrofitted onto `my-kit` directly (the shell is not published — the kit is the
+registry package `@kesteinbakk/my-kit`); until then both import paths work.
 
 **`type` vs value.** Every `…Props` / contract type below is a TypeScript type
 (erased at runtime) — import it with `import type`. Components, hooks, and functions
@@ -1503,12 +1503,12 @@ app-shell (`<AppShell>`) goes inside your router, at the root route's layout —
   light *and* dark, every palette.
 - **`link:` dev-loop must dedupe React** in the consumer's `vite.config.ts`
   (`resolve.dedupe: ['react', 'react-dom', 'react/jsx-runtime']`) or first paint
-  throws `Invalid hook call`. Tag-pinned git-dep installs are unaffected. In a git
+  throws `Invalid hook call`. Registry installs are unaffected. In a git
   **worktree**, symlink the root `node_modules` in (the standard worktree step) and
   never `pnpm install` inside it — a reinstall duplicates React and defeats the dedupe.
   See [distribution-model.md](../guides/distribution-model.md).
-- **Updating:** bump the pinned git tag (`#vX.Y.Z`) and reinstall — you receive only
-  the modules you import.
+- **Updating:** move the `@kesteinbakk/my-kit` semver range (or `pnpm update` within
+  it) and reinstall — you receive only the modules you import.
 
 ## See also
 
