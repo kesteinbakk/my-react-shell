@@ -200,13 +200,13 @@ change — not a follow-up to clear with the user.
   `run_in_background`, track the PID and kill it before the task ends. This does
   **not** apply to the Claude Desktop preview server — see below.
 - **Verify your own UI work in the Claude Desktop preview (`mcp__Claude_Preview__*`) —
-  freely, no approval.** It's sandboxed (its own dev server on the agent port + a
-  headless browser), so start it and drive it (screenshot / inspect / console /
-  network) on your own initiative. Verifying *is* calling `preview_start` and reading
-  the result — it reuses any running server, so just call it. Don't pre-judge from
-  ports, worktrees, or a cautionary note whether it'll work, and don't ask the user
-  which server to attach to; diagnose only if the call itself errors. If the preview
-  genuinely can't verify something, tell the user — don't reach for chrome-devtools instead. Never kill, stop, or restart a dev
+  only with the user's explicit go-ahead, never on your own initiative.** Ask before
+  calling `preview_start` or driving it (screenshot / inspect / console / network) —
+  state what you want to verify and wait for a clear yes; don't fire it speculatively
+  "to check." Once approved, don't pre-judge from ports, worktrees, or a cautionary
+  note whether it'll work, and don't ask the user which server to attach to — diagnose
+  only if the call itself errors. If the preview genuinely can't verify something, tell
+  the user — don't reach for chrome-devtools instead. Never kill, stop, or restart a dev
   or preview server (the user owns shutdown); in particular don't run `preview_stop`
   when finished — it isn't a background process you own, so the orphaned-process rule
   doesn't cover it.
