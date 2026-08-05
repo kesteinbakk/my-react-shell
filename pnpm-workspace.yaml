@@ -9,7 +9,11 @@
 allowBuilds:
   canvas: true
   esbuild: true
+# First-party packages are exempt from pnpm's minimumReleaseAge quarantine
+# (default 1440 min / 24h). We control what they contain, and without this a
+# freshly published @kesteinbakk package can't be consumed for a day. Scope-wide
+# rather than pinned to one version, so it survives the next release.
 minimumReleaseAgeExclude:
-  - '@kesteinbakk/my-kit@0.3.0'
+  - '@kesteinbakk/*'
 onlyBuiltDependencies:
   - esbuild
