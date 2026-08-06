@@ -284,9 +284,10 @@ to respond on a fresh question in same chat, based on context memory.
 - **Open with the count** ("I have 3 questions"), then ask **one at a time** in
   chat — never stack questions. Log each answer (the task file, memory, or the
   Todo tool) before asking the next.
-- The `AskUserQuestion` picker is for genuinely binary/short-answer questions
-  only, and **not** after you've already written more than a few sentences this
-  turn (it hides prior chat).
+- A turn is **either** a chat turn or an `AskUserQuestion` turn — the picker hides
+  everything else you wrote, so decide before writing the first word. Picker only
+  when the user could answer with your prose deleted. Anything carrying findings
+  goes in chat; ending a turn with a plain question is itself the handoff.
 - Investigate before you interrogate: ask only scope-gating questions upfront;
   most design-detail questions answer themselves once you've read the real code.
 - The **`user-interaction` skill** carries the detailed patterns — question
