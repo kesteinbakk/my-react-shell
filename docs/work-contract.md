@@ -286,8 +286,9 @@ to respond on a fresh question in same chat, based on context memory.
   Todo tool) before asking the next.
 - A turn is **either** a chat turn or an `AskUserQuestion` turn — the picker hides
   everything else you wrote, so decide before writing the first word. Picker only
-  when the user could answer with your prose deleted. Anything carrying findings
-  goes in chat; ending a turn with a plain question is itself the handoff.
+  when the user could answer with your prose deleted, and only to batch 2–4 such
+  questions — a lone question belongs in chat. Anything carrying findings goes in
+  chat; ending a turn with a plain question is itself the handoff.
 - Investigate before you interrogate: ask only scope-gating questions upfront;
   most design-detail questions answer themselves once you've read the real code.
 - The **`user-interaction` skill** carries the detailed patterns — question
