@@ -78,5 +78,5 @@ crash-loops. Use `pnpm add` / `pnpm <script>` / `pnpm dlx`.
 Governed by the universal work-contract. Project residue: the shared watcher is the
 **`rs:watch` / `build:lib:watch`** sidecar (rebuilds `dist/` on save; started by
 `dev start` via `watch = true`). To verify UI use `preview_start("vite")` (wired to serve
-the demo) — the sandboxed agent preview, no approval needed; leave it running, never
-`preview_stop`. Mechanics: `browser-tools` skill.
+the demo) — the sandboxed agent preview, on the user's go-ahead; leave it running,
+never `preview_stop`. Mechanics: `browser-tools` skill.
