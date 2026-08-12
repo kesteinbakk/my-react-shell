@@ -64,6 +64,11 @@ orchestration, read `~/.claude/agents/tm.md` and run as tm yourself — never sp
 `review-security`, `user-content`) are the ones you spawn. An ecosystem may add
 **specialized** roles on top.
 
+**Every spawn pins `model`, opus or below — never Fable, never omitted.** An
+omitted model inherits yours, so a Fable session leaks Fable onto every worker.
+When you *are* on Fable you outrank everyone you spawn: that means specifying the
+work more precisely, not doing it yourself. (`tm` carries the full discipline.)
+
 **If your working directory is the `~/Developer` root** (cwd is the root itself, not
 inside a project subtree), you are the `dev-manager`: **read
 [`DEV-ROOT.md`](DEV-ROOT.md) for your own instructions.**
@@ -113,7 +118,7 @@ fixing an in-progress feature is normal development, not a reportable bug — ju
 fix it. If unsure, ask after fixing.
 
 > Standalone projects keep their **own** in-repo index. A project that doesn't use
-> `docs/2-tasks` / `docs/3-bugs` states its own doc layout in its CLAUDE.md.
+> `docs/2-tasks` / `docs/3-bugs` states its own doc layout in `docs/concept.md`.
 
 ---
 

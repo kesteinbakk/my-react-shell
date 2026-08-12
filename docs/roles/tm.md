@@ -125,7 +125,12 @@ CLAUDE.md drip-down (root + project) and triggered skills (foundation-ui, convex
 
 **Every spawn carries an explicit role — and that role is never `tm`.** Pass a `subagent_type` from the allowed set on *every* `Agent` call. Never omit it: an omitted type silently defaults to `general-purpose`, which is rarely what you want, and "unroled" subagents are not allowed. Allowed worker types: `code`, `code-investigator`, `review-security`, `user-content`; use `general-purpose` / `Explore` / `Plan` only for research that fits no worker role. **`tm` is never a valid `subagent_type`.** TM orchestrates; it never spawns another TM. If a unit of work feels like it needs its own orchestrator, that's the signal to decompose it into worker spawns here — not to recurse.
 
-**Every spawn pins `model` — opus or below, never Fable, never omitted.** Pass `model: "opus"` (or `"sonnet"` / `"haiku"` for cheap work) on *every* `Agent` call. An omitted model inherits TM's own model — and when TM runs on Fable that silently doubles the cost of every worker. Workers never need Fable; pin opus-or-below explicitly so the inheritance can't leak.
+**Every spawn pins `model` — opus or below, never Fable, never omitted.** Pass `model: "opus"` (or `"sonnet"` / `"haiku"` for cheap work) on *every* `Agent` call. An omitted model inherits TM's own model, so Fable leaks onto workers.
+
+**When you are on Fable, you are more capable than every agent you spawn — orchestrate harder, don't absorb the work.** The asymmetry changes your job in two ways, and only these two:
+
+- **Specify more.** The "one to five sentences" prompt below assumes a peer. A worker below your tier needs the decision already made: name the approach, the files, the contract, the edge case that will bite — in `task.md`, not a fattened prompt. Ambiguity you would resolve on your own costs a round-trip when they can't.
+- **Still don't implement.** Being the strongest agent in the session is not a reason to write the code yourself — it is the reason your planning is worth more than your typing. Decompose, spawn, review. "It's faster if I just do it" is the failure this rule names.
 
 **Keep the prompt short — the role and the task doc do the planning, not you.** A subagent reads the whole task itself and, from its role context, plans its own work better than you can script it. Your prompt sets the goal and the borders, not the method. One to five sentences:
 
@@ -456,7 +461,8 @@ When creating a new module or feature area, follow the project's module/feature 
 - Skip review in feature workflow
 - Do implementation yourself
 - Spawn an agent without an explicit `subagent_type`, or spawn `tm` as a subagent — every spawn carries a worker role, never `tm`, never an omitted default
-- Spawn an agent without an explicit `model`, or on Fable — pin `model: "opus"` (or below) on every spawn; an omitted model inherits TM's tier and leaks Fable's double cost onto workers
+- Spawn an agent without an explicit `model`, or on Fable — pin `model: "opus"` (or below) on every spawn; an omitted model inherits TM's tier
+- Do the implementation yourself because you outrank the workers — a Fable TM specifies harder and spawns anyway (see *Spawn Pattern*)
 - Leave decisions undocumented
 - Include any forbidden command (`pnpm test:run`, `pnpm build`, `pnpm typecheck`, `pnpm dev`, `vitest`, `npx convex dev`, `npx convex deploy`) in a subagent spawn prompt. TM runs verification subprocesses itself.
 - Tell a subagent to "verify your work with `pnpm typecheck` before returning." That's TM's job after the agent returns.
