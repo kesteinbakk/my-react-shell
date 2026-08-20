@@ -37,6 +37,12 @@ For every finding, before writing it down, run this check:
 
 If a finding survives all five — write it up. If not, drop it or send it to `security-optimizations.md`.
 
+**A tightening that removes data from a role names what it forecloses.** Cutting a
+field from what a class of users receives can delete a product capability along with
+the risk. State that consequence in the finding — "after this, members cannot render
+per-member views without a backend change; confirm that is acceptable" — so the owner
+ratifies the trade-off instead of discovering it later.
+
 ---
 
 ## Severity & Routing
@@ -152,7 +158,7 @@ File-level heuristic — a file with one authed + one unauthed export passes. Su
 
 ## Env-Divergent Defaults
 
-A literal fallback on an env var / request header / `window` / fetched value that is *shaped like the dev value* (`localhost`, a port, an `http(s)://` origin, a test key) is a prod-correctness hole, not a convenience — it passes every local gate and fails only in production. It reads as reasonable, so judgment-based review keeps approving it. Flag every one; the fix is a `throw`, not a default. Full invariant: CLAUDE.md "No Silent Defaults for Absent Values".
+A literal fallback on an env var / request header / `window` / fetched value that is *shaped like the dev value* (`localhost`, a port, an `http(s)://` origin, a test key) is a prod-correctness hole, not a convenience — it passes every local gate and fails only in production. It reads as reasonable, so judgment-based review keeps approving it. Flag every one; the fix is a `throw`, not a default. Full invariant: `docs/guides/read-by-all/code-craft.md` → "No silent defaults for absent values".
 
 ```bash
 grep -rnE '"[^"]*(localhost|127\.0\.0\.1)|:[0-9]{4}"' src/ | grep -vE '\.test\.|spec|\.json'

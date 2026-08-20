@@ -180,12 +180,16 @@ change — not a follow-up to clear with the user.
 - **Every other agent: hands off.** Any agent that is NOT `dev-manager` never
   starts, kills, or restarts a dev server. Assume it is running. If one is down,
   **report and stop** — do not run `pnpm dev` / `vite` / `vinxi dev` to bring it
-  up; tell the user (or hand off to `dev-manager`).
+  up; tell the user (or hand off to `dev-manager`). Away mode does not lift this —
+  `independent-work` grants only the isolated agent-port preview (dev port + 500),
+  never the user's own session.
 - **Never START a new Convex dev server — but the database itself is fully yours
   to use.** A long-running `npx convex dev` is already running, administered
   centrally; a second one would clash over the shared backend. So no agent
   (`dev-manager` included) runs `npx convex dev` — assume it is up; if it is down,
-  report and stop. That single prohibition is about *starting the watcher*, NOT
+  report and stop. Away mode is the one exception, and only in the `--once` form
+  (`npx convex dev --once` pushes and exits, so no second watcher): see
+  `independent-work`. That single prohibition is about *starting the watcher*, NOT
   about the data: agents may **freely read and manipulate database data — create,
   update, delete, clear, backfill, migrate, reseed — however a task requires**, via
   `npx convex run`, `npx convex import`, the dashboard, etc. **Reading** data is

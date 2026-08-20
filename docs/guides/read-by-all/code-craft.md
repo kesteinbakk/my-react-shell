@@ -13,6 +13,7 @@ Never paper over a null-ish value with `||` / `??` / a ternary and a literal.
 - `||` is doubly wrong — it also swallows `0`, `""`, `false`.
 - **Dev-shaped fallbacks are the sharpest trap:** a literal shaped like the dev value (`localhost`, a port, an `http(s)://` origin, a test key) passes every local check and fails only in production.
 - A real default is a deliberate, environment-identical choice (a UI prop default, a documented constant) — never a patch over "the value didn't arrive."
+- **Legacy-absent is the one legitimate literal fallback** — a field optional only because it postdates existing rows. Declare it once at a named site, commented with which rows can lack it; never at each read site, and never sharing its literal with the *new-value* default (args-absent and stored-absent are separate decisions).
 
 ## Investigation is not a code-change task
 
@@ -41,6 +42,15 @@ Moving or reimplementing code carries **all** of its behavior across. If a port
 would drop a case, a prop, an edge-handler, or any capability the original had —
 **STOP and ask.** Silently shipping a smaller thing than existed is a scope
 regression, not a simplification.
+
+## Who sees it? — local-vs-shared is a user decision
+
+In an app with more than one concurrent user, a control whose effect could plausibly
+be visible to others — a highlight, reveal, pointer, presenter tool, anything driven
+by clicking another user's data — carries a local-vs-shared fork. Client-local state
+is the smaller diff, never the default answer. If the concept doc doesn't settle it,
+**STOP and ask.** Same fork from the data side: stripping a field from what a role
+receives forecloses every shared view built on it — say so before shipping the strip.
 
 ## Reuse before you build (Rule of Two)
 
