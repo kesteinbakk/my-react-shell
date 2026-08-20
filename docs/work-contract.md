@@ -226,7 +226,9 @@ change — not a follow-up to clear with the user.
 
 ## Dev Ports
 
-Port assignments live in one place: `~/Developer/scripts/projects.toml` (the `port` field). Never hardcode a port number in a CLAUDE.md or any guide — it becomes stale the moment the registry changes. To find a project's port, read that file. The agent-preview port is dev port + 500, regenerated into `.claude/launch.json` by `dev sync config`.
+Port assignments live in one place: `~/Developer/scripts/projects.toml` (the `port` field). Never hardcode a port number in a CLAUDE.md or any guide — it becomes stale the moment the registry changes. To find a project's port, read that file. The agent-preview port is dev port + 500, regenerated into `.claude/launch.json` by `dev sync config` — that +500 offset is by design, never a mismatch to "fix", and the file is generated (hand-edits are overwritten on the next sync; its `_comment` block carries the full contract).
+
+The preview harness injects its chosen port into the dev server via the `PORT` env var, so a vite/astro config must forward it — `server.port: process.env.PORT ? Number(process.env.PORT) : <devPort>`, with no unconditional `strictPort` — or previews bind the wrong port and time out. `dev sync config` lints exactly this; when its gate is red, fix the vite/astro config, never launch.json.
 
 ---
 
