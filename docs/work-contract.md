@@ -208,7 +208,7 @@ change — not a follow-up to clear with the user.
 - **Never leave background processes orphaned.** If you spawn anything with
   `run_in_background`, track the PID and kill it before the task ends. This does
   **not** apply to the Claude Desktop preview server — see below.
-- **Verify your own UI work in the Claude Desktop preview (`mcp__Claude_Preview__*`) —
+- **Verify your own UI work in the preview / in-app browser (`mcp__Claude_Browser__*`) —
   only with the user's explicit go-ahead, never on your own initiative.** Ask before
   calling `preview_start` or driving it (screenshot / inspect / console / network) —
   state what you want to verify and wait for a clear yes; don't fire it speculatively
