@@ -1,3 +1,14 @@
+# ─── BEGIN managed: supply-chain policy — `dev check deps --fix` ──────────
+# Generated from ~/Developer/scripts/lib/dep-policy.mjs. Do not hand-edit:
+# `dev check deps` fails on drift and `--fix` rewrites this block. Rationale +
+# what to do when an install is blocked: the `dependency-policy` skill.
+minimumReleaseAge: 10080 # 7 days — nothing published this week gets installed
+minimumReleaseAgeStrict: true # block + prompt instead of auto-approving
+minimumReleaseAgeIgnoreMissingTime: false # no publish date = no install
+trustPolicy: no-downgrade # fail if provenance/trusted-publisher evidence disappears
+trustPolicyIgnoreAfter: 43200 # ...but only for versions <30d old (old backports read as downgrades)
+# ─── END managed: supply-chain policy ─────────────────────────────────────
+
 # pnpm reads project settings here (pnpm 10.4+), not just .npmrc.
 #
 # Build-script approval. pnpm blocks dependency install scripts by default.
@@ -9,10 +20,9 @@
 allowBuilds:
   canvas: true
   esbuild: true
-# First-party packages are exempt from pnpm's minimumReleaseAge quarantine
-# (default 1440 min / 24h). We control what they contain, and without this a
-# freshly published @kesteinbakk package can't be consumed for a day. Scope-wide
-# rather than pinned to one version, so it survives the next release.
+# First-party packages are exempt — we control what they contain, and a fresh
+# @kesteinbakk release must be consumable the same day. pnpm also appends
+# interactively approved `pkg@version` entries here; those are kept.
 minimumReleaseAgeExclude:
   - '@kesteinbakk/*'
 onlyBuiltDependencies:
