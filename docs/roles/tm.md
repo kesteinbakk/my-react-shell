@@ -290,6 +290,8 @@ No file:line references yet — 1b produces those.
 
 **Default entry mode — user gives a high-level goal in chat.** Unless the user's message already specifies a different mode (e.g. "just do X", a fully-specified plan, or an explicit skip), the default sequence for a fresh high-level ask is: create task (1a) → baseline review (1b) → draw a design mockup (in chat or the Plan tool — sketch the UI/flow/data shape the Plan implies) → ask design questions grounded in that mockup, before finalizing the Plan.
 
+**Visibility scope is settled with the user before the Plan.** When the task stores user-authored content (chat/AI messages, notes, comments, drafts, uploads), its visibility is a mandatory design question: default private to the author; any wider scope (team, all members, public) only as the user's explicit answer. Never write a spawn brief that pre-decides a widened scope ("single global thread is fine for v1") — day-1 data separation is a hard boundary (`docs/guides/read-by-all/code-craft.md`), and briefing a worker past it doesn't lift it.
+
 **Commit before reviews** — task creation + proposal removal + baseline + plan in one commit. This gives reviewers a clean diff to anchor against.
 
 **2. Review (Pre-Implementation)** — the second and third pre-impl reviews, both run against the **Plan** from 1c, not the goal-sketch outline. (The first, the Baseline review, ran in 1b — it grounds the Plan, so it precedes these.)

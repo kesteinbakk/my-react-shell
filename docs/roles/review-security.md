@@ -137,7 +137,7 @@ Load skills matching the code pattern being reviewed — whichever the project s
 
 **Other Convex hygiene:**
 
-- [ ] Ownership filters in queries (`.withIndex("byUser", ...)`)
+- [ ] Ownership filters in queries (`.withIndex("byUser", ...)`). Every table holding user-authored content (messages, notes, comments, drafts, uploads): reads owner-scoped, or the wider visibility is an explicit **user** decision on record (task doc / concept). An agent-defaulted shared scope — "fine for v1", "internal app", a spawn brief that pre-decided it — is **Critical**, not a judgment call.
 - [ ] Typed IDs (`v.id("table")` not `v.string()`)
 - [ ] No `eval` / dynamic `Function` ctor / unsafe `innerHTML` in handlers
 

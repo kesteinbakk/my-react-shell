@@ -52,6 +52,27 @@ is the smaller diff, never the default answer. If the concept doc doesn't settle
 **STOP and ask.** Same fork from the data side: stripping a field from what a role
 receives forecloses every shared view built on it — say so before shipping the strip.
 
+## User data separation is built from day 1 — never "later"
+
+Security and user/tenant separation ship **with** the feature — never "build now,
+separate later." A version that cuts this corner may exist only when the user
+explicitly asked for a temp build. This is a boundary like "never commit secrets,"
+not a preference.
+
+For **user-authored content** (chat/AI-chat messages, notes, comments, drafts,
+uploads, saved searches), visibility scope is a trust-boundary decision:
+
+- **Default = private to the author.** The schema carries an owner column from the
+  first commit; every write stamps it, every read filters on it.
+- **Any wider scope (team, all members, public) is a user decision.** Propose it
+  when it fits; never default to it — not for "v1 simplicity," not because the app
+  is "internal." One sentence settles it: "Chat threads: private per user, or
+  shared for all members?"
+- **"Fine for v1" is the tell.** Widening visibility is a silent security decision,
+  not a simplification. Simplify by cutting features, never by cutting boundaries.
+- AI chat especially: users bring ChatGPT-grade privacy expectations, so a shared
+  AI thread is the surprising design even where a shared feed elsewhere is normal.
+
 ## Reuse before you build (Rule of Two)
 
 Before writing a new component/util/pattern, check whether one already exists.
