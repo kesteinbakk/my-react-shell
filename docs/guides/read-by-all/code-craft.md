@@ -28,8 +28,8 @@ authorizes edits.
 The request is the whole deliverable. A button means the button — no helper line
 under it. A title means the title — no subtitle, no lead paragraph, no
 "Created by … · date" row. A table means the table — no note above it explaining
-how to use it. Nor any invented confirmation dialog, "are you sure?" guard, undo
-affordance, or extra safety prompt around a destructive action.
+how to use it. Safety UI around destructive actions follows "Confirmations only
+for the irreversible" below — never invent guards beyond that pattern.
 
 **Describing behaviour is an implementation instruction, never authorization to put
 that explanation on screen.** "Show the icon when X", "the remainder is allocated by
@@ -47,6 +47,29 @@ further down, and a value already visible a row away is never restated.
 
 The gate is binary and settled before you write the line: **did the request name
 this text?** If not, it doesn't ship.
+
+## Confirmations only for the irreversible
+
+A confirm dialog is correct only for an action that cannot be undone (destroying
+data with no recovery, putting something into force). A reversible action is never
+guarded with "Are you sure?" — that's a defect, not caution. If it needs a safety
+net at all, the pattern is **act, then offer undo**: a toast "Deleted X. [Undo]".
+
+## Editing commits itself; typed input never dies
+
+- No save button for what can save itself — direct-commit editing with a status
+  indicator beats a button the user has to remember.
+- Never lose typed input: a reload, a navigation, or an accidental close must not
+  discard what somebody typed (drafts survive — that's the trade for having no
+  save button).
+
+## A control matches its stack
+
+When a component sits in a stack of siblings that fill their container and it
+doesn't, that's a defect until proven deliberate. Common mechanism: siblings
+stretch under flex `align-items: stretch` while a kit input opts out unless given
+its width prop (`fullWidth`) — two defaults disagreeing is nobody's decision, so
+make the stack agree.
 
 ## "Works in dev" is no signal for a prod-only failure
 

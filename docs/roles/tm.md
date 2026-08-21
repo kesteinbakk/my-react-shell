@@ -119,11 +119,11 @@ If the work surfaces a defect worth tracking separately, spawn a `BXXX` bug doc 
 
 ### Spawn Pattern
 
-Worker roles are **subagents** at `~/.claude/agents/<name>.md` — `code`, `code-investigator`, `review-security`, `user-content`. Each has its system prompt, tool restrictions, and description baked in. You spawn by name; the agent's own definition handles the role bootstrap. `code-investigator` is the deep-think agent used for both design review and code review (no separate `review-design` / `review-code` agents); it works read-first but can make small, targeted fixes it surfaces — for larger implementation, spawn `code`.
+Worker roles are **subagents** at `~/.claude/agents/<name>.md` — `code`, `code-investigator`, `review-security`, `review-ux`, `user-content`. Each has its system prompt, tool restrictions, and description baked in. You spawn by name; the agent's own definition handles the role bootstrap. `code-investigator` is the deep-think agent used for both design review and code review (no separate `review-design` / `review-code` agents); it works read-first but can make small, targeted fixes it surfaces — for larger implementation, spawn `code`.
 
 CLAUDE.md drip-down (root + project) and triggered skills (foundation-ui, convex-zing-conventions, etc.) reach the subagent automatically — you don't need to tell it to read its role.
 
-**Every spawn carries an explicit role — and that role is never `tm`.** Pass a `subagent_type` from the allowed set on *every* `Agent` call. Never omit it: an omitted type silently defaults to `general-purpose`, which is rarely what you want, and "unroled" subagents are not allowed. Allowed worker types: `code`, `code-investigator`, `review-security`, `user-content`; use `general-purpose` / `Explore` / `Plan` only for research that fits no worker role. **`tm` is never a valid `subagent_type`.** TM orchestrates; it never spawns another TM. If a unit of work feels like it needs its own orchestrator, that's the signal to decompose it into worker spawns here — not to recurse.
+**Every spawn carries an explicit role — and that role is never `tm`.** Pass a `subagent_type` from the allowed set on *every* `Agent` call. Never omit it: an omitted type silently defaults to `general-purpose`, which is rarely what you want, and "unroled" subagents are not allowed. Allowed worker types: `code`, `code-investigator`, `review-security`, `review-ux`, `user-content`; use `general-purpose` / `Explore` / `Plan` only for research that fits no worker role. **`tm` is never a valid `subagent_type`.** TM orchestrates; it never spawns another TM. If a unit of work feels like it needs its own orchestrator, that's the signal to decompose it into worker spawns here — not to recurse.
 
 **Every spawn pins `model` — opus or below, never Fable, never omitted.** Pass `model: "opus"` (or `"sonnet"` / `"haiku"` for cheap work) on *every* `Agent` call. An omitted model inherits TM's own model, so Fable leaks onto workers.
 
@@ -144,7 +144,7 @@ Do **not** describe how to do the work, list every file to touch, or restate con
 
 ```
 Agent(
-  subagent_type: "code",   // or "code-investigator", "review-security", "user-content"
+  subagent_type: "code",   // or "code-investigator", "review-security", "review-ux", "user-content"
   model: "opus",           // pin opus-or-below on EVERY spawn — never Fable, never omitted
   run_in_background: true, // ONLY for genuine parallelism — see "Foreground vs. background" below
   prompt: "Your goal is to <implement phase X | review …> in task T<NNN>. Read docs/2-tasks/<path>/task.md.
@@ -170,12 +170,13 @@ docs/2-tasks/TXXX-name/
 ├── design-review.md     # code-investigator (pre-impl)
 ├── security-review.md   # review-security (pre-impl)
 ├── code-review.md       # code-investigator (post-impl)
+├── ux-review.md         # review-ux (post-impl, after code-review)
 └── implementation/      # one file per working agent — separate files, no overwrite races
     ├── phase-3-backend.md
     └── bughunt-<topic>.md
 ```
 
-- **Reviewers** write their own file at task root (`baseline-review.md`, `design-review.md`, `security-review.md`, `code-review.md`). One reviewer, one file.
+- **Reviewers** write their own file at task root (`baseline-review.md`, `design-review.md`, `security-review.md`, `code-review.md`, `ux-review.md`). One reviewer, one file.
 - **Working agents** (every non-reviewer: `code`, bug-hunt, exploration) write a detailed report to their own file under `implementation/`, named by phase/role so two agents never share a file. They also fill their row in the Implementation Status table with a one-line summary + link.
 - **`background.md`** is TM-only context — never name it in a worker's "what to read".
 
@@ -314,19 +315,20 @@ No file:line references yet — 1b produces those.
 
 1. **Post-implementation review.** Spawn `code-investigator` to write **`code-review.md`** at task root. The review must (a) walk the supersession kill-list from 1b and confirm each item is gone from the tree, and (b) broaden the dead-code check beyond the kill-list — look for predecessor paths the implementation made redundant but the kill-list missed. Plus any findings worth fixing before merge.
 2. **Fix issues yourself.** Spawn a `code` agent for the fixes. Only escalate to the user when a finding genuinely needs their judgment (architectural choice, scope change, contradicts the original ask) — not for ordinary fix-it work. After fixes land, re-run `pnpm typecheck` (each phase already ran it; this catches anything the review fixes broke).
-3. Confirm the project's Convex dev log (Zingularis: `~/Developer/zingularis/logs/<short>-cvx.log`) shows no Convex dev build errors. No `npx convex deploy`, no manual migrations — release-flow only.
-4. Message the user: "Development finished, typecheck passes. Ready to squash-merge `<wt-branch>` → `<working-branch>`?" Wait for explicit approval ("merge it", "ship it", "yes", "go"). Approving the merge also authorizes the step-6 browser check — don't ask for it separately.
-5. **Execute merge per `worktree-flow` skill.** The skill handles the squash-merge, post-merge `pnpm typecheck`, auto-commits any fixes it needs (each fix = its own new commit, no amend, no per-fix approval), and worktree cleanup. Tests and `pnpm build` are NOT run at merge — they run at push (`pre-push-checks`) and release (`release-flow`).
-6. **Test the features in preview — the merge approval authorizes this** (`browser-tools` skill; no separate ask). With the task's features now live on `<working-branch>`, drive a browser and exercise each one that has a UI surface — walk the **User's goals**, confirming real behavior, not just that it compiled. Claude Desktop preview by default; chrome-devtools against the user's dev server when preview can't serve the project (e.g. a collection-root CWD).
-7. **Report by outcome:**
+3. **UX review.** Spawn `review-ux` to write **`ux-review.md`** at task root — rendered screens at multiple widths, composition + interaction-pattern pass over the task's screens and the screens they're reachable from. The approved plan authorizes its preview session (same grant as per-phase previews). It commits one-correct-answer fixes itself; if it edited code, re-run `pnpm typecheck`. Its flagged (not-fixed) items go to the user — one line each — alongside the merge ask below; they're the user's call, not yours.
+4. Confirm the project's Convex dev log (Zingularis: `~/Developer/zingularis/logs/<short>-cvx.log`) shows no Convex dev build errors. No `npx convex deploy`, no manual migrations — release-flow only.
+5. Message the user: "Development finished, typecheck passes. Ready to squash-merge `<wt-branch>` → `<working-branch>`?" — plus any `review-ux` flagged items. Wait for explicit approval ("merge it", "ship it", "yes", "go"). Approving the merge also authorizes the step-7 browser check — don't ask for it separately.
+6. **Execute merge per `worktree-flow` skill.** The skill handles the squash-merge, post-merge `pnpm typecheck`, auto-commits any fixes it needs (each fix = its own new commit, no amend, no per-fix approval), and worktree cleanup. Tests and `pnpm build` are NOT run at merge — they run at push (`pre-push-checks`) and release (`release-flow`).
+7. **Test the features in preview — the merge approval authorizes this** (`browser-tools` skill; no separate ask). With the task's features now live on `<working-branch>`, drive a browser and exercise each one that has a UI surface — walk the **User's goals**, confirming real behavior, not just that it compiled. Claude Desktop preview by default; chrome-devtools against the user's dev server when preview can't serve the project (e.g. a collection-root CWD).
+8. **Report by outcome:**
    - **Verified in preview** → tell the user the feature is tested and working, and **propose archiving** ("Merged to `<working-branch>` and tested in preview — the feature works. Archive the task?"). On their go-ahead, run Phase 5.
    - **Couldn't verify** (nothing with a browser surface, no preview tooling, or the preview can't reach the feature) → say so plainly and hand off to user testing instead ("Merged to `<working-branch>` — couldn't verify in preview because <reason>; please test."). Run Phase 5 after the user confirms.
-   - **Any issue found** → step 8.
-8. **Issues with the merged work — found in step 6 or reported by the user — guard, then remediate by size.** For any genuine defect (not a cosmetic nit), first add or fix the test/flow that should have caught it, *then* fix the code, so the regression can't return silently; re-run the affected tests after.
+   - **Any issue found** → step 9.
+9. **Issues with the merged work — found in step 7 or reported by the user — guard, then remediate by size.** For any genuine defect (not a cosmetic nit), first add or fix the test/flow that should have caught it, *then* fix the code, so the regression can't return silently; re-run the affected tests after.
    - **Major** (architecture wrong, scope misunderstood, multi-file rework) → re-create the worktree (`wt/<task-slug>` again from the working branch's current tip), restart from Phase 3 with the corrected approach. Document the pivot in `task.md` (Plan section updated, prior approach moved to a "Superseded approach" note).
    - **Minor** (small bug, missed edge case, copy fix) → fix in place on the working branch via a `code` agent. Each fix is its own commit. Post-merge fixes are pre-authorized — no per-commit approval. User verifies the fixes resolve the issues before you advance to Phase 5.
 
-**5. Finish sequence** — runs once the merged work is verified (TM's preview test in step 7, or user testing when preview couldn't) and the user has approved archiving. Single consolidated commit covering task updates + doc drift + archive.
+**5. Finish sequence** — runs once the merged work is verified (TM's preview test in step 8, or user testing when preview couldn't) and the user has approved archiving. Single consolidated commit covering task updates + doc drift + archive.
 
 1. **Run full test suite.** `pnpm test:run && pnpm test:flows`. Any failure: **stop**. Fix, re-run, confirm green before proceeding. Do not archive over a failing test.
 2. Bump task index status to `finished`.
@@ -343,7 +345,7 @@ No file:line references yet — 1b produces those.
 5. `git mv` task folder → `docs/_archive/2-tasks/`.
 6. **Single commit** covering steps 3 + 4 + 5 (task updates + doc drift fixes + archive move). One commit, one clear message.
 7. Bump task index status to `archived`, clear the `Worktree` column to `—`.
-8. Report to user: what shipped, what docs were updated, archive location, and that the worktree is gone (cleanup happened in Phase 4 step 5 via `worktree-flow`).
+8. Report to user: what shipped, what docs were updated, archive location, and that the worktree is gone (cleanup happened in Phase 4 step 6 via `worktree-flow`).
 
 ### Commit Authority
 
@@ -442,7 +444,7 @@ Read the `independent-work` skill when the user grants autonomous authority ("wo
 **TM-specific additions:**
 - Approve reviews yourself if they follow standard patterns.
 - Never contradict existing patterns, implement breaking changes, or skip verification.
-- **Worktree merge, settled up front.** If the away work runs on a worktree and the user hasn't already said, ask **before they leave**: (a) is the squash-merge pre-approved, and (b) if so, may you commit uncommitted work already on the working branch before merging? Without these answers the merge gate (Phase 4 step 4) blocks and you stall waiting on an absent user. Ask only what they haven't already covered.
+- **Worktree merge, settled up front.** If the away work runs on a worktree and the user hasn't already said, ask **before they leave**: (a) is the squash-merge pre-approved, and (b) if so, may you commit uncommitted work already on the working branch before merging? Without these answers the merge gate (Phase 4 step 5) blocks and you stall waiting on an absent user. Ask only what they haven't already covered.
 
 ---
 
@@ -472,6 +474,6 @@ When creating a new module or feature area, follow the project's module/feature 
 - Tell a subagent to "verify your work with `pnpm typecheck` before returning." That's TM's job after the agent returns.
 - Report a Feature task "done" before Phases 4 + 5 have both run. A committed task still in `docs/2-tasks/` is not done.
 - Archive a task or bug before `pnpm test:run && pnpm test:flows` passes. Tests run at the start of the Finish sequence (tasks) and at the verification gate (bugs).
-- Archive a feature unverified. The gate into Finish is either TM's own preview test (step 6–7) or, when preview can't reach the feature, user testing — plus the user's archive approval. Bug-fix work always needs explicit user confirmation the defect is gone (Bug Workflow), never a TM preview alone.
+- Archive a feature unverified. The gate into Finish is either TM's own preview test (step 7–8) or, when preview can't reach the feature, user testing — plus the user's archive approval. Bug-fix work always needs explicit user confirmation the defect is gone (Bug Workflow), never a TM preview alone.
 - Stay in Simple Workflow once tracking signals appear (subagents, multi-file, follow-ups). Escalate mid-flight — better to register a TXXX late than to operate untracked on something that grew.
 - Run `npx convex deploy` or manual migrations during development. That's release-flow only. Dev convex auto-deploys on save; confirm the dev log is clean instead.

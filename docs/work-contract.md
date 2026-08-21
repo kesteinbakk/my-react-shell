@@ -45,6 +45,7 @@ guides (`docs/guides/read-by-all/` + `docs/guides/<role>/`), and triggered skill
 | `code` | Implements and debugs code across frontend, backend, state. |
 | `code-investigator` | Deep reading: understand code, find bugs, design/code review, "how does this work". |
 | `review-security` | Security audit: auth, ownership, validation, secret exposure. Read-only. |
+| `review-ux` | UX/visual review of rendered screens at multiple widths: composition defects, interaction-pattern violations. Fixes one-answer defects, flags judgment calls. |
 | `user-content` | User-facing prose beyond single-word controls — copy, errors, in-app docs. |
 | `assist` | Non-coding help: answer questions, explain docs, draft proposals/reports. |
 | `external-research` | Web/library/error-message research. Does not read the project. |
@@ -61,7 +62,7 @@ any other project-local agent lives at `<project>/.claude/agents/<name>.md`.
 **`tm` is a role you adopt, never a subagent you spawn.** When work needs
 orchestration, read `~/.claude/agents/tm.md` and run as tm yourself — never spawn
 `tm` (no nested orchestrators). The worker roles (`code`, `code-investigator`,
-`review-security`, `user-content`) are the ones you spawn. An ecosystem may add
+`review-security`, `review-ux`, `user-content`) are the ones you spawn. An ecosystem may add
 **specialized** roles on top.
 
 **Every spawn pins `model`, opus or below — never Fable, never omitted.** An
