@@ -23,11 +23,30 @@ not to change code. Answer first; propose changes as a plan and wait for a go-ah
 Only an explicit change instruction ("implement", "add", "fix", "refactor")
 authorizes edits.
 
-## Don't add unrequested confirmation or destructive-action UI
+## Build only what was asked — no unrequested UI, no unrequested copy
 
-Build exactly the behavior asked for. Don't invent confirmation dialogs, "are you
-sure?" guards, undo affordances, or extra safety prompts around a destructive action
-unless the request calls for them.
+The request is the whole deliverable. A button means the button — no helper line
+under it. A title means the title — no subtitle, no lead paragraph, no
+"Created by … · date" row. A table means the table — no note above it explaining
+how to use it. Nor any invented confirmation dialog, "are you sure?" guard, undo
+affordance, or extra safety prompt around a destructive action.
+
+**Describing behaviour is an implementation instruction, never authorization to put
+that explanation on screen.** "Show the icon when X", "the remainder is allocated by
+hand" tell you what to *build*. Build it; say nothing about it in the UI. Only an
+explicit content request ("add a note explaining X") authorizes copy.
+
+**An optional prop is not a request.** A component offering `subtitle`,
+`description`, `hint`, or `helperText` offers a slot — it doesn't ask you to fill it.
+Leave it unset.
+
+**The top of a view belongs to the main content.** After the page title comes the
+thing the route exists to show — the table, the form, the register. Nothing stacked
+in between: secondary facts (author, timestamps, counts) go on the title line or
+further down, and a value already visible a row away is never restated.
+
+The gate is binary and settled before you write the line: **did the request name
+this text?** If not, it doesn't ship.
 
 ## "Works in dev" is no signal for a prod-only failure
 
@@ -87,15 +106,6 @@ means your mental model is wrong — the change isn't reaching the target, a par
 constraint overrides it, the class isn't applied, or you're editing the wrong file.
 Stop, diagnose why it had no effect, fix the root cause, then apply the correct
 value once.
-
-## Don't explain features to end users in UI unless asked
-
-Describing how a feature should behave is an **implementation instruction, not a
-request to surface that explanation in the UI.** "Show the icon when X", "the button
-appears when Y", "search matches Z" tell you what to *build* — they never authorize
-user-facing copy (labels, helper text, notes, captions) that explains the mechanics
-to end users. Build the behavior; say nothing about it in the UI. The only exception
-is an explicit content request ("add a note explaining how X works").
 
 ## Persist a stable key, never a translated label
 

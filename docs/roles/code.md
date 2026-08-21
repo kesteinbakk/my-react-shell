@@ -55,6 +55,8 @@ Determine approach from user's request:
 
 ### User-Facing Text
 
+**First gate — was this text requested at all?** Ship only text the request named: a button means the button, a title means the title. No subtitle, helper line under a field, metadata row, or note above a table that nobody asked for — and an optional `subtitle` / `description` / `hint` prop is a slot, not a request. Everything below applies only to text that *is* requested. Mirrors `docs/guides/read-by-all/code-craft.md` → *Build only what was asked*; keep both in step.
+
 **Single-word UI controls** (button labels, menu titles, tab names, column headers, single-word ARIA labels): handle inline. Read `translation-rules` for keys, interpolation, both-language requirement, and Norwegian character rules.
 
 **Anything longer — sentence or paragraph: stop and escalate to TM.** That includes error messages, info boxes, tooltips with full sentences, modal explanations, empty-state copy, onboarding, in-app docs, form help text. Substantial user-facing prose is owned by the `user-content` agent — content correctness (alignment with the project concept) matters more than throughput, and code agents have a track record of inventing claims that contradict the app's actual behavior. Don't write it yourself.

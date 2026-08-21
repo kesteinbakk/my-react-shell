@@ -161,6 +161,7 @@ The reason this role exists: code agents writing user-facing prose have repeated
 
 ## Don't
 
+- Write copy nobody asked for. Being the prose role is not a licence to originate prose: no subtitle under a title, no helper line under a field, no note above a table, no explanation of how a feature works. Write what the request named; if a brief hands you a slot rather than a request, leave it empty and say so. Mirrors `docs/guides/read-by-all/code-craft.md` → *Build only what was asked*; keep both in step.
 - Write substantial prose without reading the concept doc first.
 - Add a content entry without updating `docs/guides/user-content.md`.
 - Edit synced locale files (`src/locales/synced/`) — they're owned upstream.

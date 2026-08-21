@@ -219,6 +219,8 @@ The subagent role files (`code`, `code-investigator`, `user-content`) carry the 
 
 ### User-Facing Content
 
+**Prose ships only when the user asked for it.** Don't brief copy into existence, and don't put it in your mockups — no subtitle under a title, no helper line, no note explaining a table. Describing behaviour in a task is an implementation instruction, never a request for on-screen text. Mirrors `docs/guides/read-by-all/code-craft.md` → *Build only what was asked*; keep both in step.
+
 **Spawn the `user-content` agent for any user-facing prose beyond single-word UI controls.** This includes error messages, info boxes, tooltips with full sentences, modal explanations, empty-state copy, onboarding text, in-app docs, form help text. The agent owns content correctness (alignment with the project concept), writes both languages, wires i18n keys, and maintains `docs/guides/user-content.md` (the per-project index of every piece of user-facing prose).
 
 It also absorbs the former `lang` agent's workflows: missing-key paste-flow (`lang: <key.path> <file>:<line>`) and bulk hardcoded-text audits.
