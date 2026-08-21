@@ -14,7 +14,7 @@ export interface AppProvidersProps {
   children: ReactNode
   /**
    * The auth seam. Omit for a plain (unauthenticated) Convex app. For the Convex
-   * Auth default, import `ConvexAuthDefaultProvider` from `my-shell/auth/convex`
+   * Auth default, import `ConvexAuthDefaultProvider` from `../auth/convex-auth`
    * and pass it here; for Better Auth / SSO, pass your own `AuthProvider`.
    */
   authProvider?: AuthProvider
@@ -24,7 +24,7 @@ export interface AppProvidersProps {
   theme?: Omit<ThemeProviderProps, 'children'>
   /**
    * Options forwarded to `<I18nProvider>` (at minimum `messages` — locale code →
-   * catalog). When given, `AppProviders` mounts i18n and **auto-merges the shell's
+   * catalog). When given, `AppProviders` mounts i18n and **auto-merges the kit's
    * bundled chrome catalog** (the `mrs.*` namespace) under each locale, so the
    * component kit's built-in copy resolves and follows the active locale. Omit to
    * skip the provider — components then fall back to the bundled default-locale

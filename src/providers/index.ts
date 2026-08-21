@@ -1,12 +1,13 @@
-// my-shell/providers — the Convex-coupled providers module.
+// src/providers — this app's Convex-coupled providers.
 //
-// Lives behind a sub-path (not the main barrel) so `convex` stays an *optional*
-// peer: a theme-only consumer never imports this and never installs Convex. An
-// app that wants the Convex client context / the single `AppProviders` wrapper
-// imports from here and provides `convex` (and `VITE_CONVEX_URL`).
+// Scaffold source: copied from my-shell and owned outright, not imported from a
+// package. `AppProviders` is the single wrapper mounted above the router — it
+// composes theme + Convex + (optional) auth + (optional) i18n, and needs
+// `VITE_CONVEX_URL`.
 //
-// The Convex Auth default provider is NOT exported here — it lives at the
-// `my-shell/auth/convex` sub-path so `@convex-dev/auth` stays optional too.
+// The Convex Auth default provider is NOT exported here — it lives in
+// `src/auth/convex-auth.tsx`, the one module that imports `@convex-dev/auth`, so
+// a project swapping auth replaces that file alone.
 
 export { AppProviders } from './AppProviders'
 export type { AppProvidersProps } from './AppProviders'
@@ -15,5 +16,5 @@ export type { ConvexClientProviderProps } from './ConvexClientProvider'
 export { createConvexClient } from './convexClient'
 
 // The auth seam contract (a type — erased at runtime). The default implementation
-// is at `my-shell/auth/convex`; bring-your-own implements this type.
+// is in `src/auth/convex-auth.tsx`; bring-your-own implements this type.
 export type { AuthProvider, AuthProviderProps } from '../auth/seam'
