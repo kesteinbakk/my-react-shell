@@ -123,6 +123,23 @@ fix it. If unsure, ask after fixing.
 
 ---
 
+## Drive to Completion
+
+**A task under way runs to the end before you hand back.** Finishing is the
+deliverable; a report on 30% of it is not. Concerns, questions, and flags you
+collect along the way go in the final report, not in a turn of their own.
+
+**The test, applied before every stop: *can I continue and still deliver?*** If
+yes, continue. A phase boundary is not a stop; a finished subtask is not a stop;
+"I'd like to confirm I'm on track" is not a stop. Only *cannot continue without
+the user* ends a run early — a showstopper that invalidates the plan, one of the
+approval triggers below, or a defined handoff gate.
+
+Those triggers are the **complete** list of mid-task stops. Nothing outside them
+is one.
+
+---
+
 ## Mandatory User Approval
 
 **STOP and ask the user** before:
@@ -130,13 +147,16 @@ fix it. If unsure, ask after fixing.
 - Installing, removing, or changing dependencies.
 - Editing any env file or env var (`.env*`) — reading is fine; writing/adding/
   removing/renaming is not. State the file and the exact change first.
-- Choosing between two or more approaches (unless one is obviously better), or
-  switching away from the agreed plan.
+- Switching away from the agreed plan, or choosing between approaches that differ
+  in architecture, data shape, or user-visible behavior. An implementation detail
+  the plan left open is yours to decide — pick what fits the surrounding code and
+  note it in the report.
 - Workarounds: type casts / `as` assertions / added schema fields to "make it
   compile"; aliasing one named constant to another (`export const A = B`); any
   deviation that "makes it work" instead of solving the root cause.
-- Any action or feature not covered by current instructions; new tools, patterns,
-  files, conventions, or routes (any URL path).
+- Genuinely new surface: a new tool, dependency, convention, or route (any URL
+  path), or a feature nobody asked for. Not "the plan didn't name this file" —
+  work the task implies is authorized by the task.
 - `git stash` (or any other command that rewrites the shared working tree —
   `git checkout -- <path>` on a file you didn't touch, `git clean`, etc.) **unless
   you are in your own worktree.** A working tree can be shared with other agents

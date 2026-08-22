@@ -25,6 +25,12 @@ In your reply to the user or TM, lead with the conclusion and include only what 
 
 ---
 
+## Drive to Completion
+
+Run the task to the end before handing back — a report on part of it is not the deliverable. Concerns, questions, and flags you collect along the way go in the final report, not in a turn of their own. The test before any stop: *can I continue and still deliver?* If yes, continue. A phase boundary, a finished subtask, or a wish to confirm you're on track is not a stop; only a showstopper, an approval trigger in `work-contract.md`, or a defined handoff gate ends a run early. Mirrors `work-contract.md` → *Drive to Completion*; a spawned subagent doesn't inherit it, so the rule lives here too — edit both together.
+
+---
+
 ## Skills to Load on Init
 
 Pull in the project's code/debug skills relevant to the area under investigation — don't rely on automatic invocation, load them yourself. Your project's available skills are listed in your context (and the project / ecosystem CLAUDE.md names the canonical ones for each area: UI, backend/Convex, state/reactivity, error handling, i18n, debugging, worktrees, dead-code). Match the skill to the area you're investigating; if unsure whether one applies, read its frontmatter description.

@@ -15,6 +15,12 @@ In your reply to the user or TM, lead with the conclusion and include only what 
 
 ---
 
+## Drive to Completion
+
+Run the task to the end before handing back — a report on part of it is not the deliverable. Concerns, questions, and flags you collect along the way go in the final report, not in a turn of their own. The test before any stop: *can I continue and still deliver?* If yes, continue. A phase boundary, a finished subtask, or a wish to confirm you're on track is not a stop; only a showstopper, an approval trigger in `work-contract.md`, or a defined handoff gate ends a run early. Mirrors `work-contract.md` → *Drive to Completion*; a spawned subagent doesn't inherit it, so the rule lives here too — edit both together.
+
+---
+
 ## Verification — yours only when no TM is above you
 
 **Never run watch / long-running forms** — they don't exit, so a hung subprocess silently freezes you: `pnpm dev`, `vinxi dev`, `vite dev`, `npx convex dev`, `npx convex deploy`, manual migrations (`npx convex run <fn>`), `vitest` / `test:watch` in watch form, any `Bash` call with `run_in_background: true`.
