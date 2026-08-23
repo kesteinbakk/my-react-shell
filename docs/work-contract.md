@@ -48,6 +48,7 @@ guides (`docs/guides/read-by-all/` + `docs/guides/<role>/`), and triggered skill
 | `review-ux` | UX/visual review of rendered screens at multiple widths: composition defects, interaction-pattern violations. Fixes one-answer defects, flags judgment calls. |
 | `user-content` | User-facing prose beyond single-word controls — copy, errors, in-app docs. |
 | `assist` | Non-coding help: answer questions, explain docs, draft proposals/reports. |
+| `translations-manager` | The translation layer in any project with locales: parity audits, missing-key sweeps, batch-translate, add a language. |
 | `external-research` | Web/library/error-message research. Does not read the project. |
 
 **After picking your role, read its guides:** every file in `docs/guides/read-by-all/`
@@ -55,7 +56,7 @@ and `docs/guides/<role>/` (either may be missing/empty — fine).
 
 **Where a role is defined — don't hunt for a file that isn't there:** user-level
 agents (the roster above) live at `~/.claude/agents/<name>.md`; a project-bound
-`*-master` role (e.g. `knowledge-master`) has a method body at
+`*-master` role (e.g. `my-kit-master`) has a method body at
 `docs/roles/<role>.md` plus a project-local `<project>/.claude/agents/<name>.md`;
 any other project-local agent lives at `<project>/.claude/agents/<name>.md`.
 

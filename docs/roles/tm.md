@@ -402,9 +402,9 @@ Keeping the task file in sync with reality is **your job**, not the user's. Do n
 - When the task is finished (final status, summary of outcome)
 
 **How to update:**
+- At any moment the task file must answer **what's done, what's in progress, and what's left** — the Implementation Status table per phase, the status header overall. On a long task that answer goes stale fastest; keep it current as you go, never only at the end.
 - Reflect the **current state** — not a running log of everything tried. If a prior plan was abandoned, update the plan section to show the actual approach, not both.
-- Keep the task file readable for an agent picking it up cold. Someone resuming this task should understand current status, what's done, and what's left without reading the full history.
-- Status header at the top of the file should always reflect reality.
+- An agent picking the task up cold reads the file, not the history.
 
 ---
 
