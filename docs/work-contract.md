@@ -234,7 +234,9 @@ change — not a follow-up to clear with the user.
   only with the user's explicit go-ahead, never on your own initiative.** Ask before
   calling `preview_start` or driving it (screenshot / inspect / console / network) —
   state what you want to verify and wait for a clear yes; don't fire it speculatively
-  "to check." Once approved, don't pre-judge from ports, worktrees, or a cautionary
+  "to check." **Two standing grants pre-give that yes** — an away window
+  (`independent-work`) and TM's approved plan (`tm`); under either, asking is the
+  error. Once approved, don't pre-judge from ports, worktrees, or a cautionary
   note whether it'll work, and don't ask the user which server to attach to — diagnose
   only if the call itself errors. If the preview genuinely can't verify something, tell
   the user — don't reach for chrome-devtools instead. Never kill, stop, or restart a dev
