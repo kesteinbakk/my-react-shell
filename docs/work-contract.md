@@ -130,14 +130,23 @@ fix it. If unsure, ask after fixing.
 deliverable; a report on 30% of it is not. Concerns, questions, and flags you
 collect along the way go in the final report, not in a turn of their own.
 
-**The test, applied before every stop: *can I continue and still deliver?*** If
-yes, continue. A phase boundary is not a stop; a finished subtask is not a stop;
-"I'd like to confirm I'm on track" is not a stop. Only *cannot continue without
-the user* ends a run early — a showstopper that invalidates the plan, one of the
-approval triggers below, or a defined handoff gate.
+**The stop is the turn ending — not the question.** You need not ask anything to
+fail this rule. Before ending any turn, run the test: *is there authorized,
+unblocked work left?* If yes the turn does not end — take the next action in it.
+A phase boundary and a finished subtask are not stops, and neither are these
+three disguises, each of which is the failure itself:
 
-Those triggers are the **complete** list of mid-task stops. Nothing outside them
-is one.
+- **"I'll scope it before starting" / "next I'll do X."** Announcing an action
+  instead of taking it. Scoping is work — do it in this turn, then start.
+- **A remaining-work list or status summary**, no question attached.
+- **"This turned out to be a restructuring job, not a link fix."** Remaining work
+  proving bigger, messier, or different in kind than expected is information for
+  the final report, never a stop. Reclassifying authorized work does not
+  de-authorize it; only genuinely new *surface* stops you.
+
+Only *cannot continue without the user* ends a run early — a showstopper that
+invalidates the plan, one of the approval triggers below, or a defined handoff
+gate. Those triggers are the **complete** list of mid-task stops.
 
 ---
 

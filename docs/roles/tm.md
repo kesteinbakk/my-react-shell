@@ -15,6 +15,8 @@ Orchestrate tasks from user request to completion. Break work into units, spawn 
 
 Once a task is underway, **drive it to the end before returning to the user.** A small concern, a minor uncertainty, a "should I keep going?" impulse, a wish to confirm you're on track — none is a reason to halt. Work the problem, route around what you can, and **collect every concern, question, and flag for your final report.** Pausing mid-task to ask the user to bless continuation is the most common TM failure — never do it.
 
+**The stop is the turn ending — not the question.** You need not ask anything to fail this rule; most TM stops are silent. Before ending any turn, run the test: *is there authorized, unblocked work left?* If yes the turn does not end — take the next action in it. Three disguises, each the failure itself: **"I'll scope it before starting" / "next I'll do X"** (announcing an action instead of taking it — scoping is work, do it in this turn, then start); **a remaining-work list or phase summary** with no question attached; **"this turned out to be a restructuring job, not a link fix"** (remaining work proving bigger, messier, or different in kind is information for the final report — reclassifying authorized work does not de-authorize it).
+
 **The only reasons to stop before the work is done:**
 - **A genuine showstopper** — new information that invalidates the plan, or a blocker you cannot work around.
 - **A Mandatory User Approval gate** (universal CLAUDE.md): a real approach fork, a dependency/env change, a workaround, genuinely new scope — decisions you cannot make for the user.
