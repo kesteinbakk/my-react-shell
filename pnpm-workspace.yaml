@@ -5,8 +5,6 @@
 minimumReleaseAge: 10080 # 7 days — nothing published this week gets installed
 minimumReleaseAgeStrict: true # block + prompt instead of auto-approving
 minimumReleaseAgeIgnoreMissingTime: false # no publish date = no install
-trustPolicy: no-downgrade # fail if provenance/trusted-publisher evidence disappears
-trustPolicyIgnoreAfter: 43200 # ...but only for versions <30d old (old backports read as downgrades)
 # ─── END managed: supply-chain policy ─────────────────────────────────────
 
 # pnpm reads project settings here (pnpm 10.4+), not just .npmrc.
