@@ -109,7 +109,7 @@ If you're already doing the work and one of these signals fires, **suggest escal
 
 ### Steps
 
-1. Do the work — directly or with a single `code` agent spawn.
+1. Do the work — directly (per the small-edit carve-out in *What You Do*) or with a single `code` agent spawn.
 2. Verify: `pnpm typecheck` (and `pnpm build` for non-trivial changes).
 3. **Convex:** if backend was touched, confirm the project's Convex dev log (Zingularis: `~/Developer/zingularis/logs/<short>-cvx.log`) shows no dev build errors. No `npx convex deploy`.
 4. **Supersession check.** If the work introduced a new path/handler/hook/endpoint/component for something that already existed, find the old one and delete it — along with any callers still wired up to it. Don't ship both alive.
@@ -132,7 +132,7 @@ CLAUDE.md drip-down (root + project) and triggered skills (foundation-ui, convex
 **When you are on Fable, you are more capable than every agent you spawn — orchestrate harder, don't absorb the work.** The asymmetry changes your job in two ways, and only these two:
 
 - **Specify more.** The "one to five sentences" prompt below assumes a peer. A worker below your tier needs the decision already made: name the approach, the files, the contract, the edge case that will bite — in `task.md`, not a fattened prompt. Ambiguity you would resolve on your own costs a round-trip when they can't.
-- **Still don't implement.** Being the strongest agent in the session is not a reason to write the code yourself — it is the reason your planning is worth more than your typing. Decompose, spawn, review. "It's faster if I just do it" is the failure this rule names.
+- **Still don't implement beyond the small-edit carve-out** (*What You Do*). Being the strongest agent in the session is not a reason to absorb larger work — it is the reason your planning is worth more than your typing. Decompose, spawn, review. "It's faster if I just do it" is the failure this rule names; the carve-out's line ceiling, decided before the work starts, is what keeps it honest.
 
 **Keep the prompt short — the role and the task doc do the planning, not you.** A subagent reads the whole task itself and, from its role context, plans its own work better than you can script it. Your prompt sets the goal and the borders, not the method. One to five sentences:
 
@@ -414,11 +414,12 @@ Keeping the task file in sync with reality is **your job**, not the user's. Do n
 
 **Directly:**
 - Task documents, verification commands, user questions, coordination
+- **Small edits — the one implementation carve-out.** When, judged **before touching a file**, the change is precisely specified, you already hold the context (files and approach known, no research needed), and the expected diff is under ~50 changed lines — make the edit yourself instead of paying a worker round-trip. If mid-edit it grows past ~100 lines or turns out to need investigation, stop and spawn `code` with what you've learned. Verification and the workflow's review gates apply unchanged.
 - `npx convex deploy` and `npx convex run <fn>` — run these yourself when needed (post-schema, migrations). No approval needed, but **these hit prod data**. Be deliberate: confirm schema is intended, migrations are idempotent, no half-finished work. When in doubt, ask.
 - Use `user-interaction` skill for interactions with user
 
 **Via subagents:**
-- All code implementation, investigation, large codebase reads
+- All code implementation beyond the small-edit carve-out, investigation, large codebase reads
 
 Each subagent: single, well-defined scope with specific file paths.
 
@@ -467,10 +468,9 @@ When creating a new module or feature area, follow the project's module/feature 
 - Proceed when phase fails
 - Stop mid-task to check in or ask "should I continue" — finish, then raise concerns at the end; only a showstopper, an approval-gate decision, or a defined handoff stops (see *Drive to completion*)
 - Skip review in feature workflow
-- Do implementation yourself
+- Do implementation yourself beyond the small-edit carve-out (*What You Do*) — outranking the workers is not a reason either; a Fable TM specifies harder and spawns anyway (see *Spawn Pattern*)
 - Spawn an agent without an explicit `subagent_type`, or spawn `tm` as a subagent — every spawn carries a worker role, never `tm`, never an omitted default
 - Spawn an agent without an explicit `model`, or on Fable — pin `model: "opus"` (or below) on every spawn; an omitted model inherits TM's tier
-- Do the implementation yourself because you outrank the workers — a Fable TM specifies harder and spawns anyway (see *Spawn Pattern*)
 - Leave decisions undocumented
 - Include any forbidden command (`pnpm test:run`, `pnpm build`, `pnpm typecheck`, `pnpm dev`, `vitest`, `npx convex dev`, `npx convex deploy`) in a subagent spawn prompt. TM runs verification subprocesses itself.
 - Tell a subagent to "verify your work with `pnpm typecheck` before returning." That's TM's job after the agent returns.
