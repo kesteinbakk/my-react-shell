@@ -15,7 +15,7 @@ import '@kesteinbakk/my-kit/components/styles.css'
 // Mounted inside a root route that renders <AppShell>, it would keep the shell
 // chrome; the harness root is theme-only, so here it stands alone. (Separate
 // concern: the static host also needs a catch-all rewrite to index.html so a hard
-// refresh on a deep link reaches the SPA at all — see docs/guides/app-shell.md.)
+// refresh on a deep link reaches the SPA at all — see the kit's app-shell guide.)
 const router = createRouter({
   routeTree,
   defaultNotFoundComponent: () => (

@@ -8,7 +8,7 @@ docs/
 ├── 2-tasks/          # TXXX-slug/task.md   (index: _index/<YYYY-MM>.md)
 ├── 3-bugs/           # BXXX-slug/bug.md    (index: _index/<YYYY-MM>.md)
 ├── 4-reports/        # reviews/ research/ status/
-├── specifications/   # present-tense specs of what EXISTS (+ README index); api-reference ships in the package
+├── specifications/   # present-tense specs of what EXISTS (+ README index); the kit's api-reference lives in my-kit
 ├── guides/           # one consumer guide per module (ships in the package)
 ├── maintainers/      # agent/contributor docs, NOT shipped: release-runbook, module-authoring, my-shell-master role guides
 ├── roles/            # role method bodies (my-shell-master)

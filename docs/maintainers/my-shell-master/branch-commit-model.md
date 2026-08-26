@@ -23,60 +23,55 @@ there.
 - Git remote: `git@github.com:kesteinbakk/my-shell.git` (Bitbucket kept as the
   `bitbucket` mirror).
 
-## Pre-commit guards
+## Pre-commit guard
 
-- A **pre-commit guard** (`.githooks/pre-commit`, enabled via `pnpm setup:hooks`) rejects
-  committing a `link:`/`file:` dependency specifier — the local dev-loop redirect must
-  never land in a commit. Bypass intentionally with `--no-verify`.
-- A **second guard keeps `dist/` in lockstep with `src/`:** when a commit stages *library*
-  source (`src/**/*.ts(x)`, excluding the harness — `main.tsx`, `routes/`,
-  `routeTree.gen.ts`, `*.test-d.ts`), it runs `pnpm build:lib` and `git add dist`. It only
-  ever stages `dist/`, so it can never sweep unrelated *source* into your commit; docs /
-  harness / non-lib commits don't trigger it. Wrinkle: if your lib-src change shares the
-  tree with *other* uncommitted lib-src, the rebuild compiles the whole tree, so staged
-  `dist/` reflects both — harmless (history is disposable), just commit the batch. For a
-  clean `dist/`, isolate first (`git stash push -- <files you don't own>`, commit,
-  `git stash pop`). Either way **commit — never leave your work uncommitted for the user.**
+A **pre-commit guard** (`.githooks/pre-commit`, enabled via `pnpm setup:hooks`) rejects
+committing a `link:`/`file:` dependency specifier — the local dev-loop redirect must
+never land in a commit. Bypass intentionally with `--no-verify`.
+
+Nothing else is guarded: this repo has no library build. `my-shell` is copied, never
+installed, so there is no `dist/`, no `build:lib`, and no `src/`↔`dist/` lockstep to
+enforce. `pnpm build` builds the `src/routes/**` dev harness into `dist-harness/`, which
+is gitignored.
 
 ## Package manager
 
 **pnpm — never `npm install`.** `npm install` desyncs the lockfile and Convex dev then
 crash-loops. Use `pnpm add` / `pnpm <script>` / `pnpm dlx`.
 
-## The `link:` dev-loop
+## The `link:` dev-loop — this repo is the consumer end
 
-- A consumer on the `link:` dev-loop must **dedupe React** in its own Vite config
-  (`resolve.dedupe`), or the symlinked shell's own React copy collides with the app's and
-  first paint crashes with `Invalid hook call`. Same split hits **Vitest** (it
-  externalises `node_modules`, bypassing `resolve.dedupe`), so component-rendering tests
-  fail identically — fix: `server.deps.inline: [/my-shell/]` + the Radix devDep
-  prerequisite (in [docs/guides/distribution-model.md](../../guides/distribution-model.md)
-  → Local dev-loop → Vitest). `link:`-only; the git-dep path is unaffected.
-- A `link:` consumer's dev server sees shell **and** `themes` edits live — only its
-  git-dep/production build lags. `themes` palette CSS is **vendored** into
-  **`my-kit`**'s `src/themes/*.css` (consumers depend on only `@kesteinbakk/my-kit`, never a transitive
-  `themes` git-dep); the kit's `rk:watch` sidecar (`my-kit/scripts/dev-watch.mjs`) mirrors
-  the `../themes` checkout → `my-kit/src/themes/` on save, so one themes edit HMRs into
-  every link consumer at once. So a *breaking* shell/`themes` change (a renamed token) hits
-  link consumers' dev immediately — migrate them in the same change. Full mechanics + release
-  chain: [docs/guides/distribution-model.md](../../guides/distribution-model.md) +
-  [release-runbook.md](release-runbook.md).
-- **Never call a shell change "done" until you've checked the consumer projects — their
-  code AND their TypeScript.** A rename / removed export / changed prop / any API-surface
-  edit breaks every `link:` consumer (the demo, `offansk`, any live-linked app) the
-  instant `dist/` rebuilds. After any API-surface change: rebuild `dist/`, run each
-  consumer's `pnpm typecheck`, load its dev/preview. Migrate consumers in the *same*
-  change; verify before reporting done.
-- **Keep the consumer-broken window as short as possible.** Sequence a breaking change as
-  one tight code step — edit the shell source AND migrate every consumer, let `dist/`
-  rebuild once, typecheck/verify all repos — and only *then* do the slow,
-  dev-server-irrelevant work (docs, API reference, guides, comments). Never rebuild `dist/`
-  then sit in a long docs pass with consumers on the old names.
+The loop runs **into** this repo, never out of it. `my-shell` produces nothing: it is
+copied, not installed, so no project consumes it and no change here can break a
+downstream build. What it consumes is `@kesteinbakk/my-kit`.
+
+- **A kit edit reaches this harness the moment the kit's `dist/` rebuilds** — that is the
+  kit's `build:lib:watch` sidecar, in the kit's repo, not here. A breaking kit change (a
+  renamed export, a changed prop) breaks this harness's typecheck immediately; that is the
+  loop working. Migrating this repo is part of *the kit's* change, per its own maintainer
+  guide.
+- **Dedupe React.** A consumer on the `link:` loop must set `resolve.dedupe` in its Vite
+  config, or the symlinked kit's React copy collides with the app's and first paint
+  crashes with `Invalid hook call`. The same split hits **Vitest**, which externalises
+  `node_modules` and bypasses `resolve.dedupe` — fix with
+  `server.deps.inline: [/my-kit/]`. `link:`-only; the registry path is unaffected.
+- **Theme tokens travel one more hop.** The `--color-*` contract and palettes are authored
+  in the framework-neutral `themes` package, vendored into `my-kit/src/themes/*.css` by
+  the kit's `sync:themes` pipeline, and shipped as `@kesteinbakk/my-kit/styles.css`. No
+  consumer takes a `themes` dependency, and this repo holds no palette copy —
+  `src/index.css` is a one-line `@import`.
+- **A scaffold change reaches nobody automatically.** It lands only in projects copied
+  *afterwards*. That is the whole reason drift accumulates downstream and why the
+  scaffold's own shape has to stay honest: see
+  [docs/2-tasks/T035-scaffold-drift/task.md](../../2-tasks/T035-scaffold-drift/task.md).
+
+Full mechanics: [docs/guides/distribution-model.md](../../guides/distribution-model.md).
 
 ## Dev servers
 
-Governed by the universal work-contract. Project residue: the shared watcher is the
-**`rs:watch` / `build:lib:watch`** sidecar (rebuilds `dist/` on save; started by
-`dev start` via `watch = true`). To verify UI use `preview_start("vite")` (wired to serve
-the demo) — the sandboxed agent preview; leave it running,
-never `preview_stop`. Mechanics: `browser-tools` skill.
+Governed by the universal work-contract. This repo runs no build watcher of its own —
+it is not registered with `run` or `watch` in `~/Developer/scripts/projects.toml`,
+because there is no library build here. To verify UI use `preview_start("vite")`, which
+serves this repo's own `src/routes/**` harness — a theme/wiring smoke-test, not a
+showcase (showcasing lives in `my-kit-demo`). Leave it running, never `preview_stop`.
+Mechanics: `browser-tools` skill.

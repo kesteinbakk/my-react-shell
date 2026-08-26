@@ -110,17 +110,61 @@ the app now *cannot* import Radix directly, which is the correct end state.
 
 **Any drift check proposed for the open item below must exercise the components, not just compile.**
 
+## Done — item 3, the kit's docs move to the kit
+
+The premise this was first framed on was wrong: the kit did **not** ship its own
+reference. `~/Developer/my-kit/docs/` held only `concept.md`, `work-contract.md` and
+role guides, and the kit's `files: ['dist','src/**/*.css']` means docs never reach
+`node_modules` anyway. So my-shell's copies were not a duplicate — they were the only
+documentation of the kit's export surface in existence, and deleting them would have
+destroyed it.
+
+Moved to the kit instead (authorised cross-project edit), commit `04b2337` there:
+`api-reference.md` + the seven module guides (`app-shell`, `card-grid`, `components`,
+`icons`, `templates`, `theme`, `i18n`). Every `my-shell/*` import path rewritten to the
+`@kesteinbakk/my-kit/*` path that resolves; verified mechanically against the kit's
+`exports` map, with no dangling relative link on either side.
+
+The scaffold keeps only the guides for source **it** owns — `providers.md`, `auth.md`,
+`distribution-model.md`, `new-projects.md` — plus a pointer in
+`docs/specifications/README.md`.
+
+Three factual errors the move surfaced and fixed:
+
+- the theme docs told readers to import `ThemeProvider` from the barrel; the barrel
+  exports only `ICON_GLYPH_PX` / `TEXT_SIZE_REM` / `BREAKPOINT_PX` / `minWidthQuery`, so
+  the documented import was broken. Theme is at `/theme`.
+- the api-reference "Needs" column listed Radix, `clsx`, `class-variance-authority` and
+  `tailwind-merge` as things a consumer installs — the exact error that produced item 1.
+- `icons.md` gave the `IconModeProvider` `storageKey` default as `'my-shell.icon-mode'`;
+  the code uses `'my-kit.icon-mode'`.
+
+Storage keys left verbatim where the kit still writes `my-shell.*` (`theme`, `app-mode`,
+`menu-size`) — renaming those would drop every user's saved preference. That the kit
+writes a mix of `my-shell.*` and `my-kit.*` keys is a real inconsistency, but it is the
+kit's to resolve and cannot be fixed without a migration.
+
+## Also fixed here
+
+`.claude/agents/my-shell-master.md` had drifted from `docs/roles/my-shell-master.md`
+(the method body) and still described a tag-pinned git-dependency with a `dist/` and a
+`build:lib`. It is now frontmatter plus a pointer to the method body, so the two cannot
+drift again. `branch-commit-model.md`'s pre-commit-guard, `link:`-dev-loop and
+dev-servers sections rewritten: the loop runs *into* this repo from the kit, never out
+of it.
+
 ## Open — needs the owner's decision
 
-1. **Whether the scaffold ships `docs/specifications/api-reference.md` and the
-   kit-module guides at all**, given the kit ships its own. Deleting them contradicts a
-   standing instruction in `.claude/agents/my-shell-master.md` ("the API reference …
-   ships inside the package"), which is itself stale from the same conversion.
-2. **Where drift detection runs** — knip at scaffold time, in `pre-push-checks`, or on
+1. **Where drift detection runs** — knip at scaffold time, in `pre-push-checks`, or on
    a periodic pass. Only the second catches drift appearing after the project is live.
 
-## Also stale from the same conversion
+## Flagged, not touched
 
-`.claude/agents/my-shell-master.md` and `docs/maintainers/my-shell-master/branch-commit-model.md`
-still instruct around `pnpm build:lib`, `dist/` lockstep and a `link:` dev-loop. There
-is no `dist/`, no `build:lib` script, and the pre-commit hook no longer rebuilds one.
+- **`docs/agents/skills.md`** describes the `my-shell` skill as a library whose export
+  surface is read from `node_modules/my-shell/docs/specifications/api-reference.md` — a
+  path that cannot exist. The file is synced from `~/Developer/dev-docs/`, so the fix is
+  a proposal there, not an edit here.
+- **`README.md` and `docs/roles/my-shell-master.md` both state the kit is pinned to
+  `link:../my-kit` "permanently"**, while `docs/concept.md`, `package.json` (`^0.5.0`)
+  and the pre-commit guard say a `link:` specifier must never be committed. One of the
+  two is wrong; which is a call for the owner.

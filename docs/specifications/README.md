@@ -6,4 +6,11 @@ status. Template: [_template.md](_template.md).
 
 | Spec | Status | Summary |
 |---|---|---|
-| [api-reference.md](api-reference.md) | current | The complete public API — every export, per import path, with signatures + minimal usage. The fast index the per-module guides aren't. |
+| _(none yet)_ | | |
+
+> **Looking for the API reference?** It documents `@kesteinbakk/my-kit`, so it lives
+> with that package: [`my-kit/docs/specifications/api-reference.md`](../../../my-kit/docs/specifications/api-reference.md).
+> The kit's module guides (theme, components, app-shell, icons, i18n, templates,
+> card-grid) are in [`my-kit/docs/guides/`](../../../my-kit/docs/guides/) for the same
+> reason. This scaffold keeps only the guides for source **it** owns — `providers.md`,
+> `auth.md`, `distribution-model.md`, `new-projects.md`.

@@ -67,7 +67,7 @@ build and have `tw-animate-css` installed. Both are already wired here
 
 The theme module's full CSS / token contract — palettes, the
 `.theme-<name>-{light,dark}` classes, and how to define your own palette — is
-documented in [`docs/guides/theme.md`](docs/guides/theme.md).
+documented in the kit's [`theme.md`](../my-kit/docs/guides/theme.md) guide.
 
 ## The kit is `link:`-wired here — permanently
 

@@ -4,7 +4,7 @@ How to add a new drop-in module to my-shell. A module is one optional,
 self-contained capability an app imports à la carte — theme, providers, the auth
 seam, i18n. This guide is the authority for the shape every new module upholds:
 where it lives, how it stays self-contained, the two flavors it can take, and the
-checklist to land it. The single API reference (`docs/specifications/api-reference.md`)
+checklist to land it. The single API reference (`my-kit/docs/specifications/api-reference.md`)
 is the authority for each module's exact exports; the per-module guides
 (`docs/guides/<module>.md`) carry the *why* + deeper contract where one exists.
 
@@ -136,7 +136,7 @@ and the library build (`tsc -p tsconfig.lib.json`) compile:
 4. **Declare any optional peer** as above (`peerDependencies` +
    `peerDependenciesMeta` optional + a `devDependency`). A zero-dependency module
    (like i18n) needs no peer change.
-5. **Document it in the API reference** (`docs/specifications/api-reference.md`) — a
+5. **Document it in the API reference** (`my-kit/docs/specifications/api-reference.md`) — a
    section with every export, signatures, and minimal usage. This is **mandatory** and
    kept in lockstep with the code. It is the single copy and **ships inside the package**
    (`package.json` → `files`), so consumer agents read it from

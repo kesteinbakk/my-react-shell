@@ -155,9 +155,11 @@ scaffold is authored against them. The kit's own
 3. **Optional/heavy peers behind sub-paths** — anything pulling an optional dependency
    lives at `@kesteinbakk/my-kit/<module>[/<impl>]`, keeping the barrel dependency-light.
 4. **Documented** — every export is in the single API reference
-   (`docs/specifications/api-reference.md`), the authority for *what* each module exports
-   and how to use it. A module additionally ships a `docs/guides/<module>.md` for the
-   *why* + deeper contract when there is more to say than the reference carries.
+   (`my-kit/docs/specifications/api-reference.md`), the authority for *what* each module
+   exports and how to use it. A module additionally ships a `my-kit/docs/guides/<module>.md`
+   for the *why* + deeper contract when there is more to say than the reference carries.
+   Both live in the kit, with the code they describe — this scaffold documents only the
+   source it owns.
 
 **Adding to the kit:** a capability is built for the app that needs it first, then
 refined into a module or component in the kit as it is re-used. Every app gets it on the
