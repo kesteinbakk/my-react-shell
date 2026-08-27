@@ -447,7 +447,7 @@ Read the `independent-work` skill when the user grants autonomous authority ("wo
 **TM-specific additions:**
 - Approve reviews yourself if they follow standard patterns.
 - Never contradict existing patterns, implement breaking changes, or skip verification.
-- **Worktree merge, settled up front.** If the away work runs on a worktree and the user hasn't already said, ask **before they leave**: (a) is the squash-merge pre-approved, and (b) if so, may you commit uncommitted work already on the working branch before merging? Without these answers the merge gate (Phase 4 step 5) blocks and you stall waiting on an absent user. Ask only what they haven't already covered.
+- **Worktree merge — in the opening question batch.** If the away work runs on a worktree and the user hasn't already said, include: (a) is the squash-merge pre-approved, and (b) if so, may you commit uncommitted work already on the working branch before merging? Never wait for the answer to start — default if unanswered: build everything, hold at the merge gate (Phase 4 step 5), restate the question in the final notification. Ask only what they haven't already covered.
 
 ---
 
