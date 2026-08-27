@@ -1,6 +1,6 @@
 # T035 — scaffold-drift
 
-**Status:** in-progress · **Filed:** 2026-08-21
+**Status:** in-progress · **Filed:** 2026-08-27
 
 Filed from the proposal `docs/1-proposals/scaffold-drift-from-my-shell.md`, written
 by the TM session in `ikomm-aksjer` and copied here.
