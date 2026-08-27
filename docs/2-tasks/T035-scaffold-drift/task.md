@@ -157,6 +157,17 @@ of it.
 
 1. **Where drift detection runs** — knip at scaffold time, in `pre-push-checks`, or on
    a periodic pass. Only the second catches drift appearing after the project is live.
+   The sweep sharpened what such a check must compare: **not** "is it imported" (that
+   flags `tw-animate-css` and all four optional peers in every project, and a noisy gate
+   gets bypassed) but "is it in the kit's `dependencies` rather than its
+   `peerDependencies`". That comparison is exact and would have caught all 43 real cases
+   while flagging none of the false ones — but it has to read the *installed kit's*
+   manifest, not just the project's own. Note also that `offansk` already had knip and
+   still carried all 18: a check only helps while nobody is allowed to silence it.
+
+2. **`my-shell-theme-demo` overlaps `my-kit-demo`.** It works again, but `concept.md`
+   calls `my-kit-demo` "the single demo for `my-kit`". Whether the theme demo still earns
+   a separate repo is the owner's call — porting it was the reversible option.
 
 ## Done — the sweep across existing copies
 
@@ -180,12 +191,7 @@ sibling repo needs its own authorisation.
 shadcn-style layer next to the kit, so those declarations are correct, not drift. Worth a
 separate conversation about whether it should be, but it is not this.
 
-**`my-shell-theme-demo` is not drifting — it is dead.** It depends on
-`my-shell: link:../my-shell` and imports `my-shell`, `my-shell/app-shell`,
-`my-shell/components`, `my-shell/icons`. None of those resolve: my-shell has no `main`,
-no `exports` and no `dist/`. `require.resolve` returns `MODULE_NOT_FOUND` and
-`pnpm typecheck` fails with `TS2307` on every one. It needs porting to
-`@kesteinbakk/my-kit/*` or retiring, and the choice is the owner's.
+**`my-shell-theme-demo` was not drifting — it was dead**, and is now ported (below).
 
 ### False positives worth recording, so the next sweep does not re-raise them
 
@@ -200,6 +206,45 @@ no `exports` and no `dist/`. `require.resolve` returns `MODULE_NOT_FOUND` and
 A dependency check that flags these is the noisy kind that gets bypassed. Any gate built
 for this must compare against the kit's **`dependencies` vs `peerDependencies` split**,
 not against "is it imported".
+
+## Done — the three fixes
+
+Authorised per-project. All three verified after `rm -rf node_modules && pnpm install`
+with typecheck **and** a build that actually renders the removed packages.
+
+| Project | Commit | What changed |
+|---|---|---|
+| `offansk` | `b7191f36` | 18 kit-owned packages dropped; `knip.json` loses 18 stale ignores; release-runbook rationale corrected |
+| `my-kit-demo` | `0403663` | 18 dropped; vite dedupe comment corrected |
+| `my-shell-theme-demo` | `bfcbe02` | ported off the unresolvable `my-shell` to `@kesteinbakk/my-kit`; 7 kit-owned + the unused `radix-ui` umbrella dropped |
+
+Re-running the sweep afterwards: **0 drift across all seven consumers.**
+
+### The declarations were deliberate, and the reasoning was wrong
+
+This was not carelessness anywhere. `offansk` had all 18 listed in `knip.json`'s
+`ignoreDependencies` — the check that would have caught them was *silenced* — with a
+comment pointing at `docs/guides/tm/release-runbook.md`, where a paragraph explained
+them as dedupe pins keeping the app and the kit on one Radix copy across the `link:`
+loop. `my-kit-demo`'s `vite.config.ts` carried the same reasoning.
+
+It does not hold. `resolve.dedupe` matches by **name** and needs no `package.json`
+entry: 23 of the 38 Radix entries in offansk's own dedupe list were never declared and
+always worked. Tested rather than argued — offansk swapped to `link:../my-kit` with the
+declarations removed resolves **one** copy of each Radix package, **zero** at the app
+root, typecheck and build clean on both the `link:` and registry paths. The dedupe lists
+were left in place; they are the mechanism, and they never needed the declarations.
+
+Both explanatory comments now state the dependency-vs-peer rule instead.
+
+### Verification actually exercised the removals
+
+- `offansk` — 183 kit component imports, Radix present across 12 bundle chunks
+- `my-kit-demo` — renders all 15 Radix-backed components across 79 kit imports
+- `my-shell-theme-demo` — typecheck went from `TS2307` on every kit import to clean
+
+`my-shell-theme-demo` also rendered `my-shell/components` as **on-screen copy**. A demo
+whose job is teaching import paths was teaching a dead one; corrected.
 
 ## Flagged, not touched
 
