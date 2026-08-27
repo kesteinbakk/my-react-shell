@@ -158,6 +158,49 @@ of it.
 1. **Where drift detection runs** — knip at scaffold time, in `pre-push-checks`, or on
    a periodic pass. Only the second catches drift appearing after the project is live.
 
+## Done — the sweep across existing copies
+
+Every project depending on the kit or the shell, measured read-only (declared package
+vs. whether anything in its own source imports it). **Nothing was edited** — fixing a
+sibling repo needs its own authorisation.
+
+| Project | Kit spec | Kit-owned packages declared but never imported |
+|---|---|---|
+| `offansk` | `^0.4.0` | **18** — 15 `@radix-ui/*`, `class-variance-authority`, `clsx`, `tailwind-merge` |
+| `my-kit-demo` | `link:../my-kit` | **18** — same set |
+| `my-shell-theme-demo` | `link:../my-shell` | **7** — 4 `@radix-ui/*`, `class-variance-authority`, `clsx`, `tailwind-merge` |
+| `ikomm-aksjer` | `^0.5.0` | 0 — fixed in its own T006 |
+| `word-cloud` | `^0.4.0` | 0 |
+| `my-shell-vanilla` | `^0.4.0` | 0 |
+| `evaluation` | `^0.4.0` | 0 — see below |
+
+`evaluation` declares `class-variance-authority`, `clsx` and `tailwind-merge` and
+**imports all three directly**, alongside `@radix-ui/react-label` and
+`@radix-ui/react-slot` — two Radix packages the kit does not ship. It is running its own
+shadcn-style layer next to the kit, so those declarations are correct, not drift. Worth a
+separate conversation about whether it should be, but it is not this.
+
+**`my-shell-theme-demo` is not drifting — it is dead.** It depends on
+`my-shell: link:../my-shell` and imports `my-shell`, `my-shell/app-shell`,
+`my-shell/components`, `my-shell/icons`. None of those resolve: my-shell has no `main`,
+no `exports` and no `dist/`. `require.resolve` returns `MODULE_NOT_FOUND` and
+`pnpm typecheck` fails with `TS2307` on every one. It needs porting to
+`@kesteinbakk/my-kit/*` or retiring, and the choice is the owner's.
+
+### False positives worth recording, so the next sweep does not re-raise them
+
+- **`tw-animate-css`** looks unused in every project. It is imported by the *kit's*
+  `styles.css`, not by app code, and peers resolve from the consumer — so every project
+  must declare it. Correct everywhere.
+- **`date-fns`, `emojibase-data`, `react-colorful`, `react-day-picker`** likewise show no
+  app import. They are the kit's optional peers, needed only when the app renders
+  `Calendar`/`DatePicker`, `EmojiPicker` or `ColorPicker`. Declared-but-unrendered is the
+  batteries-included choice, not a defect.
+
+A dependency check that flags these is the noisy kind that gets bypassed. Any gate built
+for this must compare against the kit's **`dependencies` vs `peerDependencies` split**,
+not against "is it imported".
+
 ## Flagged, not touched
 
 - **`docs/agents/skills.md`** describes the `my-shell` skill as a library whose export
