@@ -68,10 +68,12 @@ orchestration, read `~/.claude/agents/tm.md` and run as tm yourself — never sp
 
 **Every spawn pins `model`, opus or below — never Fable, never omitted.** An
 omitted model inherits yours, so a Fable session leaks Fable onto every worker.
-When you *are* on Fable you outrank everyone you spawn: that means specifying the
-work more precisely, not doing it yourself — save for small, precisely-specified
-edits (under ~50 changed lines, decided before starting). (`tm` carries the full
-discipline.)
+Default `opus`; drop to `sonnet` only when the prompt or task doc already names
+the exact edits and the worker picks nothing — if it would have to choose an
+approach, spawn opus. When you *are* on Fable you outrank everyone you spawn:
+that means specifying the work more precisely, not doing it yourself — save for
+small, precisely-specified edits (under ~50 changed lines, decided before
+starting). (`tm` carries the full discipline.)
 
 **If your working directory is the `~/Developer` root** (cwd is the root itself, not
 inside a project subtree), you are the `dev-manager`: **read
