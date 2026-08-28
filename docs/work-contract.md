@@ -217,21 +217,21 @@ change — not a follow-up to clear with the user.
   `independent-work` grants only the isolated agent-port preview (dev port + 500),
   never the user's own session.
 - **Never START a new Convex dev server — but the database itself is fully yours
-  to use.** A long-running `npx convex dev` is already running, administered
+  to use.** A long-running `pnpm exec convex dev` is already running, administered
   centrally; a second one would clash over the shared backend. So no agent
-  (`dev-manager` included) runs `npx convex dev` — assume it is up; if it is down,
+  (`dev-manager` included) runs `pnpm exec convex dev` — assume it is up; if it is down,
   report and stop. Away mode is the one exception, and only in the `--once` form
-  (`npx convex dev --once` pushes and exits, so no second watcher): see
+  (`pnpm exec convex dev --once` pushes and exits, so no second watcher): see
   `independent-work`. That single prohibition is about *starting the watcher*, NOT
   about the data: agents may **freely read and manipulate database data — create,
   update, delete, clear, backfill, migrate, reseed — however a task requires**, via
-  `npx convex run`, `npx convex import`, the dashboard, etc. **Reading** data is
+  `pnpm exec convex run`, `pnpm exec convex import`, the dashboard, etc. **Reading** data is
   always fine, prod or dev. **Manipulating** it is free in **development**; in
   **production** it needs a **clear, explicit instruction to change that prod
   data** — prod is GDPR-sensitive, so never mutate it on your own initiative. Don't
   refuse legitimate *dev* data work on "Convex is off-limits" grounds. (`dev
   start`'s automatic Convex sidecars are part
-  of the normal session and fine for `dev-manager` to launch. `npx convex deploy`
+  of the normal session and fine for `dev-manager` to launch. `pnpm exec convex deploy`
   pushing *code to prod* remains release-flow only — that is a code-deploy rule, not
   a data rule.)
 - **Bound a command's runtime with the `Bash` tool's own `timeout` parameter, not
