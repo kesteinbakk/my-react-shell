@@ -104,5 +104,25 @@ export const shellConfig = defineShellConfig({
 })
 ```
 
+## User Preferences & Account Header Action
+Every new project scaffolded from this repo should wire the standard `<UserPreferences>` modal:
+1. **Providers**: In `AppProviders.tsx`, wrap children in `<IconModeProvider>` and `<MenuSizeProvider>` alongside `<ThemeProvider>` and `<I18nProvider>`.
+2. **State & Modal**: Create `src/shell/userPrefsState.tsx` (`<UserPrefsProvider>` + `<AppUserPreferences />` wrapping the kit's `<UserPreferences>`).
+3. **Action Row**: In `src/shell/useHeaderActions.tsx`, provide an `account` (`icon: "account"`) dropdown action with "Brukervalg" (opens the preferences modal) and "Logg ut".
+4. **Layout**: Mount `<AppUserPreferences />` in the root authenticated layout (`src/routes/_authed.tsx`).
+
+This gives users out-of-the-box controls for theme palettes (Default, Ocean, Forest, Sunset, Violet), light/dark mode, icon mode (icons vs emojis), menu scaling, and language.
+
+## Pinned Subroute Tabs
+When a feature route has sub-routes (e.g. `/items/$id/details`, `/items/$id/settings`), register the tab strip in `usePageHeader`:
+```tsx
+usePageHeader({
+  title: () => item?.name,
+  tabs: () => <PageTabs tabs={featureTabs} />,
+})
+```
+This automatically docks the tab strip into the pinned chrome plane below the breadcrumbs, ensuring it stays visible and sticky while the content body scrolls.
+
 ---
 *For a deeper dive into the architectural reasoning behind these requirements, refer to the [Distribution Model](distribution-model.md) guide.*
+
