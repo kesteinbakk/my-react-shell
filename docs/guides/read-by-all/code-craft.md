@@ -115,6 +115,25 @@ uploads, saved searches), visibility scope is a trust-boundary decision:
 - AI chat especially: users bring ChatGPT-grade privacy expectations, so a shared
   AI thread is the surprising design even where a shared feed elsewhere is normal.
 
+## Auth and access checks fail closed
+
+A check that gates authentication, authorization, or access to data must yield the
+**most restrictive outcome when its value is absent, undefined, or unexpected** —
+deny, never allow. Access is granted only by an explicit, present, positive signal.
+
+- **Gate on an allow-signal, never on the absence of a deny-signal:**
+  `enabled === "true"` denies when unset; `disabled === "true"` allows when unset.
+  The permissive branch must require a present, correct value to reach it.
+- **An allowlist keyed on a literal that has to match an environment-provided value**
+  (a deployment slug, a hostname, an origin) is itself fail-open — a wrong literal or
+  a missing env value silently opens the gate. Prefer a positive signal that cannot
+  exist in the protected environment: register a dev-only auth provider only when
+  `X_ENABLED === "true"`, so it is absent from the prod bundle rather than
+  present-and-guarded.
+- **This overrides task scope.** A fail-open auth/access check is fixed where you
+  find it, in-task or not, and named in the report; a read-only review role reports
+  it as Critical instead.
+
 ## Reuse before you build (Rule of Two)
 
 Before writing a new component/util/pattern, check whether one already exists.
