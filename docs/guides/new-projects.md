@@ -58,7 +58,7 @@ resolve: {
   ],
 },
 ```
-*(For a full list of modules that need deduping depending on what you import, see the `Local dev-loop` section in `distribution-model.md`.)*
+*(For a full list of modules that need deduping depending on what you import, see the `Local dev-loop` section in [`my-kit`'s distribution-model.md](../../../my-kit/docs/guides/distribution-model.md).)*
 
 ### 3. `beforeunload` dialog on every HMR reload
 
@@ -124,5 +124,5 @@ usePageHeader({
 This automatically docks the tab strip into the pinned chrome plane below the breadcrumbs, ensuring it stays visible and sticky while the content body scrolls.
 
 ---
-*For a deeper dive into the architectural reasoning behind these requirements, refer to the [Distribution Model](distribution-model.md) guide.*
+*For a deeper dive into the architectural reasoning behind these requirements, refer to the [Distribution Model](../../../my-kit/docs/guides/distribution-model.md) guide.*
 

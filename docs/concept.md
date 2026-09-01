@@ -198,9 +198,10 @@ in `package.json`.
 What *is* distributed is **`@kesteinbakk/my-kit`** — a published npm package that every
 project copied from this scaffold depends on directly. This repo carries the same
 registry spec a copied project starts from; `link:../my-kit` is only ever a temporary
-local dev redirect, blocked from commit by the pre-commit guard. That model (and
-`foundation`'s) is documented in
-[guides/distribution-model.md](guides/distribution-model.md).
+local dev redirect, blocked from commit by the pre-commit guard. That model — now shared
+with the SolidJS `@kesteinbakk/my-kit-solid` — is documented in the kit's own
+[distribution-model.md](../../my-kit/docs/guides/distribution-model.md), which
+[guides/distribution-model.md](guides/distribution-model.md) points at.
 
 ## Stack
 

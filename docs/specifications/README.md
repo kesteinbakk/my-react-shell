@@ -13,4 +13,4 @@ status. Template: [_template.md](_template.md).
 > The kit's module guides (theme, components, app-shell, icons, i18n, templates,
 > card-grid) are in [`my-kit/docs/guides/`](../../../my-kit/docs/guides/) for the same
 > reason. This scaffold keeps only the guides for source **it** owns — `providers.md`,
-> `auth.md`, `distribution-model.md`, `new-projects.md`.
+> `auth.md`, `new-projects.md`, plus a pointer at the kit's `distribution-model.md`.
