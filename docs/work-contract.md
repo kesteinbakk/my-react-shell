@@ -299,8 +299,56 @@ The preview harness injects its chosen port into the dev server via the `PORT` e
   running agent onto your branch and misroutes their commits — the harness "branch
   first" default does **not** apply. Branch work goes in a git worktree
   (`worktree-flow`). If you find the shared tree on an unexpected branch (yours or
-  another agent's), warn the user — don't switch it silently. Each project's
-  CLAUDE.md declares its branch model.
+  another agent's), warn the user — don't switch it silently.
+
+---
+
+## Branch Model — `main` Works, `prod` Deploys
+
+**Every project works on `main` and releases from `prod`.** `main` is the working
+branch: where worktree work lands, what the user's dev server runs. `prod` is the
+release pointer — anything published where others can read it on the web deploys
+from `prod`, never from `main`. On Vercel this is the project's **Production
+Branch** setting; it must read `prod`. This is universal: a project doc naming
+some other branch as its working or deploy target is stale — report it, don't
+follow it.
+
+**Two traps make this worth stating, and both are silent.**
+
+**1. A `prod` branch the provider can't see.** Point Production Branch at a `prod`
+that was never pushed and the provider watches a ref that does not exist, so no
+push ever produces a production deploy.
+
+**2. A renamed or moved repository.** Renaming the git repo does **not** move the
+hosting provider's git link. The project keeps watching the old repo — which
+usually still exists — so pushes to the new remote land somewhere nothing is
+listening. This is the one that actually bit us: `user-zingularis` renamed its
+Bitbucket repo to `zing-app` and switched its remote, while the Vercel project
+went on watching `kesteinbakk/user.zingularis`. Production served that repo's
+`main` for **two and a half months**, with a known High-severity account-takeover
+path merged-but-unshipped the whole time, while every local check stayed green.
+
+Both fail the same way: **nothing errors.** The host keeps serving its last
+deployment, the dashboard looks healthy, and a push reports success because the
+push *did* succeed — into a repo nobody is deploying from.
+
+So a green push is not evidence of a deploy:
+
+- Before flipping a project to `prod`, confirm the branch exists on the remote the
+  provider actually watches: `git ls-remote --heads origin` must list `prod`, and
+  that remote must match the provider's configured repo.
+- If the branch is missing, it has to be created and pushed first — and **pushing
+  is the user's call** (see *Never push* above). Report it; don't flip a project
+  into a frozen state and leave it.
+- **After any release push, read the deployment back** and name the commit
+  production is actually serving. If no new deployment appeared, say so rather
+  than reporting the release as shipped. "The setting is correct" and "the push
+  succeeded" are both weaker claims than "production is current."
+- After any repo rename or remote change, re-check the provider's git link in the
+  same session. It is not carried over.
+
+Changing a hosting provider's project settings is an account-settings change:
+propose it, get an explicit yes, then verify by reading the value back.
 
 ---
 
