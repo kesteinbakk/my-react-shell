@@ -19,6 +19,10 @@
    The optional font faces live in the kit: import `@kesteinbakk/my-kit/fonts/inter.css`
    or `…/geist.css` AFTER this file to override the baseline's `--font-sans`.
 
-   The shadcn token bridge (mapping these tokens onto shadcn's `--background` /
-   `--primary` / … names + Tailwind `@theme` exposure) is app wiring, not something
-   the kit ships — see docs/guides/theme.md → "Using these tokens with shadcn/ui". */
+   The kit's own Tailwind exposure arrives with it: `styles.css` carries the `@theme`
+   bridge for the `--color-*` contract, so `bg-surface-sunken` / `text-text-primary` /
+   … are working utilities here with no wiring. A shadcn-shaped bridge (those same
+   tokens re-exposed under shadcn's `--background` / `--primary` / … names) is still
+   app wiring, not something the kit ships, and a `@theme` block you write below wins
+   over the kit's where the names overlap — see docs/guides/theme.md → "Using these
+   tokens with shadcn/ui". */
