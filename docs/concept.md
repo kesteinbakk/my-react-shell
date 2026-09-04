@@ -54,8 +54,9 @@ scaffold owns the **app wiring**:
 | `my-kit` — the design system | `my-shell` — app-wiring scaffold, depends on the kit |
 |---|---|
 | **components** — the complete component surface (primitives + composites, card family, grids) | **providers** — `AppProviders`, the Convex client provider |
-| **app-shell** — the router-coupled chrome + page-header/tab system | **auth** — the auth seam + Convex-auth default |
+| **app-shell** — the router-coupled chrome + page-header/tab system, incl. the footer band + the build comparison | **auth** — the auth seam + Convex-auth default |
 | **theme** — `ThemeProvider` / `useTheme` / `BUILT_IN_THEMES` (the React provider over the shared `themes` tokens) | the i18n **provider wiring** (`AppProviders` composes `<I18nProvider>`) |
+| | **release** — the build identity (`vite` `define` → `src/lib/appVersion.ts`), `convex/release.ts`, and the `AppVersionFooter` that reads it |
 | **icons** — the icons↔emojis display-mode seam | |
 | **`UserPreferences`** — the settings panel (theme + language + display) | |
 | **i18n** — the `t()` core seam + bundled `mrs.*` chrome catalog | |
@@ -117,6 +118,13 @@ Each is one capability an app can opt into:
   compile-time + dev missing-emoji guardrail and a `force` (icon-only) list — at
   `@kesteinbakk/my-kit/icons`. No icon registry and no `lucide-react` dep — apps bring
   their own glyphs.
+- **release** — the loop that lets a running tab notice a deploy has overtaken it.
+  `vite.config.ts` inlines the version + commit; `convex/release.ts` records what the
+  deployment serves (a public `getCurrentVersion` query, a release-only
+  `setCurrentVersion` internal mutation); `src/components/AppVersionFooter.tsx` renders
+  the kit's `<AppVersionFooter>` against both. Scaffold source, like providers and auth
+  — the comparison and the UI are the kit's, the transport is ours. Nothing reloads on
+  its own.
 - **app-shell** — an optional, router-coupled shell: the chrome (header-or-sidebar +
   mobile drawer + optional bottom nav + the single scrolling body), the URL-derived
   breadcrumb band, the `usePageHeader` hook for page chrome, and the page-tab

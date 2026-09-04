@@ -54,6 +54,55 @@ import { Button, EmptyState } from '@kesteinbakk/my-kit/components'
 import '@kesteinbakk/my-kit/components/styles.css'
 ```
 
+## The version footer and the "new version" alert
+
+A tab knows only the build it loaded. When a deploy replaces the bundle underneath it,
+the tab keeps running the old one — and will fail to fetch a route chunk that no longer
+exists. The scaffold ships that whole loop, wired:
+
+- **`vite.config.ts`** inlines `__APP_VERSION__` (from `package.json`) and
+  `__APP_COMMIT__` (from `VERCEL_GIT_COMMIT_SHA`, else `git rev-parse`), read through
+  `src/lib/appVersion.ts` as `BUILD`.
+- **`convex/release.ts`** holds what the deployment is serving: a public, unauthenticated
+  `getCurrentVersion` query (a stale tab that crashed before signing in must still be
+  able to learn it is stale) and a `setCurrentVersion` **internal** mutation, reachable
+  only by the CLI or a deploy key.
+- **`src/components/AppVersionFooter.tsx`** puts the two together in the kit's
+  `<AppVersionFooter>`. Mount it in the shell's `footer` slot:
+
+  ```tsx
+  <AppShell config={shellConfig} useMenu actions={actions}
+            footer={() => <AppVersionFooter />}>
+  ```
+
+The commit is what makes this useful: the package version changes a few times a year
+while a deploy happens several times a day, so version alone cannot see a redeploy.
+**Nothing reloads on its own** — the refresh is always a user click, because a tab
+holding unsubmitted work must not lose it to a deploy.
+
+### Publishing a release
+
+Recording the build is a release step, not something the app does. After the functions
+are deployed:
+
+```bash
+pnpm exec convex run --prod release:setCurrentVersion '{"version":"1.4.0","commit":"a1b2c3d"}'
+```
+
+On Vercel, fold it into the production build so it can never be forgotten — the deploy
+key is already in the environment there, which is what lets an internal mutation be
+called:
+
+```js
+// scripts/vercel-build.mjs — production branch
+const commit = process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 7)
+run(`pnpm exec convex deploy --cmd 'pnpm build'`)
+run(`pnpm exec convex run --prod release:setCurrentVersion '${JSON.stringify({ version, commit })}'`)
+```
+
+Until the first `setCurrentVersion`, the query returns `null` and the footer shows the
+build line alone — it never guesses.
+
 ## CSS
 
 `src/index.css` is the app's single CSS entry (loaded by `src/main.tsx`). It is one line
