@@ -283,8 +283,8 @@ The preview harness injects its chosen port into the dev server via the `PORT` e
   repo only, never a sibling.
 - **Every `git push` runs the `pre-push-checks` skill first** — from every agent,
   on every branch, for every reason. It gates the push on a clean tree, a passing
-  typecheck, and (for deploy branches) a passing build, aborting and reporting on
-  any failure.
+  typecheck, a passing test suite, and (for deploy branches) a passing build,
+  aborting and reporting on any failure.
 - **Commit your own changes only — and that is yours to do, never the user's.** A
   dirty tree you didn't make, an in-flight change you don't own, or a commit hook
   that restages build output (e.g. a generated `dist/`) is **never** a reason to
