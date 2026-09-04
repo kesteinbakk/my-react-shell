@@ -371,7 +371,7 @@ to respond on a fresh question in same chat, based on context memory.
   background, reasoning, or the full story only when asked or when the answer is
   wrong without it. Skip preamble and the play-by-play of what you did. (Also
   mirrored into the spawnable worker agent guides so subagents get it too — keep
-  them in step; registry in dev-docs/AGENTS.md → *Rules mirrored into subagent guides*.)
+  them in step; registry in dev-docs/docs/concept.md → *Rules mirrored into subagent guides*.)
 - **Fix it or leave it — don't "flag" it.** If something is in scope and worth
   doing, do it; if it isn't, say nothing. Drop the "one thing worth flagging" /
   "worth noting" asides — they're noise. The sole exception is a decision that is

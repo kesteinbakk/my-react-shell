@@ -55,13 +55,37 @@ data with no recovery, putting something into force). A reversible action is nev
 guarded with "Are you sure?" — that's a defect, not caution. If it needs a safety
 net at all, the pattern is **act, then offer undo**: a toast "Deleted X. [Undo]".
 
-## Editing commits itself; typed input never dies
+## What commits a write — who else will see it decides
 
-- No save button for what can save itself — direct-commit editing with a status
-  indicator beats a button the user has to remember.
-- Never lose typed input: a reload, a navigation, or an accidental close must not
-  discard what somebody typed (drafts survive — that's the trade for having no
-  save button).
+The fork is **who sees the result**, not what the widget is. Settle it before
+building: *can another user's screen show this value?*
+
+- **No — private to the author** (own fields, settings, notes, selections):
+  **it saves itself.** Text debounces; a click, toggle, or select writes on
+  change. No save button, no confirm step.
+- **Yes — others will see it** (a chat message, published content, anything
+  broadcast): **an explicit action commits it** — Enter or Send in a composer, a
+  Publish button. Autosave here broadcasts keystrokes. Decide too whether it
+  needs two stored states: a draft that saves itself while typing, which the
+  action promotes to the published version. Text typed in a modal is the small
+  case — the primary accept/OK/publish button commits it; closing without it
+  doesn't.
+- **The screen states which state it is in** — draft vs published, and what the
+  other party sees right now.
+- **Can't answer it? Ask the developer** — especially when anyone else could be
+  listening to the same record. Guessing either broadcasts a half-written
+  thought or silently drops one. It is a design question, so it is asked before
+  the work, not discovered in review.
+
+**Never lose typed input:** a reload, a navigation, or an accidental close must
+not discard what somebody typed — drafts survive, that's the trade for having no
+save button.
+
+**Save feedback is gentle.** A self-saving write gets a quiet inline indicator —
+fade in, fade out, little space, **never reflowing the content around it** — and
+no success toast. A failed write always speaks: inline, plus an error toast when
+a click the user expected to save didn't. Success toasts are for weight, not for
+saving — deletion, publishing.
 
 ## A control matches its stack
 

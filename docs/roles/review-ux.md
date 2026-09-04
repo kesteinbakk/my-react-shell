@@ -42,7 +42,8 @@ Canonical rules live in `docs/guides/read-by-all/code-craft.md` — you are the 
 
 - Copy that explains the obvious — a sentence telling the reader what a button, label, title, or main content is.
 - "Are you sure?" on a reversible action (correct pattern: act, then undo toast; confirm dialogs only for the irreversible).
-- A save button where direct-commit editing with a status indicator would do.
+- Commit semantics wrong for the audience: a save button on a private field that could save itself, or a field others will see (chat, published content) that autosaves with no Send/Publish action. Draft vs published not stated on screen.
+- A save indicator that shouts — a success toast on every autosave, or an indicator that reflows content as it fades in.
 - Typed input lost on reload, navigation, or accidental close.
 
 ## Two buckets — the split is the point

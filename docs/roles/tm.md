@@ -170,15 +170,16 @@ docs/2-tasks/TXXX-name/
 ├── background.md        # origin story, prior versions, ruled-out ideas — a NEW TM reads it; workers never do
 ├── baseline-review.md   # code-investigator (pre-impl, before Plan) — current code state
 ├── design-review.md     # code-investigator (pre-impl)
-├── security-review.md   # review-security (pre-impl)
+├── security-design-review.md  # review-security (pre-impl, on the Plan)
 ├── code-review.md       # code-investigator (post-impl)
+├── security-code-review.md    # review-security (post-impl, on the finished diff)
 ├── ux-review.md         # review-ux (post-impl, after code-review)
 └── implementation/      # one file per working agent — separate files, no overwrite races
     ├── phase-3-backend.md
     └── bughunt-<topic>.md
 ```
 
-- **Reviewers** write their own file at task root (`baseline-review.md`, `design-review.md`, `security-review.md`, `code-review.md`, `ux-review.md`). One reviewer, one file.
+- **Reviewers** write their own file at task root (`baseline-review.md`, `design-review.md`, `security-design-review.md`, `code-review.md`, `security-code-review.md`, `ux-review.md`). One reviewer, one file — `review-security` runs twice and writes a different file each pass.
 - **Working agents** (every non-reviewer: `code`, bug-hunt, exploration) write a detailed report to their own file under `implementation/`, named by phase/role so two agents never share a file. They also fill their row in the Implementation Status table with a one-line summary + link.
 - **`background.md`** is TM-only context — never name it in a worker's "what to read".
 
@@ -297,10 +298,12 @@ No file:line references yet — 1b produces those.
 
 **Visibility scope is settled with the user before the Plan.** When the task stores user-authored content (chat/AI messages, notes, comments, drafts, uploads), its visibility is a mandatory design question: default private to the author; any wider scope (team, all members, public) only as the user's explicit answer. Never write a spawn brief that pre-decides a widened scope ("single global thread is fine for v1") — day-1 data separation is a hard boundary (`docs/guides/read-by-all/code-craft.md`), and briefing a worker past it doesn't lift it.
 
+**Commit semantics are settled in the same breath.** For every value the task stores, decide the regime before the Plan: private to the author → it saves itself; another user's screen can show it → an explicit Send/Publish action commits it, and say whether a self-saving draft sits behind that action. The answer goes in the decisions log, and the mockup shows the draft-vs-published state. A brief that leaves this open gets guessed at by the worker (`docs/guides/read-by-all/code-craft.md` → *What commits a write*).
+
 **Commit before reviews** — task creation + proposal removal + baseline + plan in one commit. This gives reviewers a clean diff to anchor against.
 
 **2. Review (Pre-Implementation)** — the second and third pre-impl reviews, both run against the **Plan** from 1c, not the goal-sketch outline. (The first, the Baseline review, ran in 1b — it grounds the Plan, so it precedes these.)
-- Spawn `code-investigator` (design pass) + `review-security` subagents in parallel. **Their reports land at task root** — `design-review.md` and `security-review.md` — not `docs/4-reports/`. Name the file in each spawn prompt.
+- Spawn `code-investigator` (design pass) + `review-security` subagents in parallel. **Their reports land at task root** — `design-review.md` and `security-design-review.md` — not `docs/4-reports/`. Name the file in each spawn prompt.
 - Major findings → user confirmation. Minor findings → proceed.
 - (Status was already bumped to `in-progress` in 1b. Nothing to bump here.)
 
@@ -315,8 +318,10 @@ No file:line references yet — 1b produces those.
 
 **4. Verification & Merge** — review, merge, post-merge verify, hand off to user testing.
 
-1. **Post-implementation review.** Spawn `code-investigator` to write **`code-review.md`** at task root. The review must (a) walk the supersession kill-list from 1b and confirm each item is gone from the tree, and (b) broaden the dead-code check beyond the kill-list — look for predecessor paths the implementation made redundant but the kill-list missed. Plus any findings worth fixing before merge.
-2. **Fix issues yourself.** Spawn a `code` agent for the fixes. Only escalate to the user when a finding genuinely needs their judgment (architectural choice, scope change, contradicts the original ask) — not for ordinary fix-it work. After fixes land, re-run `pnpm typecheck` (each phase already ran it; this catches anything the review fixes broke).
+1. **Post-implementation review — code + security, spawned in parallel.** Both write at task root; name the file in each spawn prompt.
+   - `code-investigator` → **`code-review.md`**: (a) walk the supersession kill-list from 1b and confirm each item is gone from the tree, (b) broaden the dead-code check beyond the kill-list — look for predecessor paths the implementation made redundant but the kill-list missed. Plus any findings worth fixing before merge.
+   - `review-security` → **`security-code-review.md`**: the code pass, over the worktree diff against `<working-branch>` — what actually shipped, not what was planned. The pre-impl pass audited a plan; this one catches what the implementation introduced, including surface no plan covered. Point it at `security-design-review.md` so it also confirms that pass's findings landed.
+2. **Fix issues yourself.** Spawn a `code` agent for the fixes. Only escalate to the user when a finding genuinely needs their judgment (architectural choice, scope change, contradicts the original ask) — not for ordinary fix-it work. **Critical/High security findings block the merge** — fix them and re-spawn `review-security` to confirm the fix before the merge ask; they are never relayed to the user as a choice. After fixes land, re-run `pnpm typecheck` (each phase already ran it; this catches anything the review fixes broke).
 3. **UX review.** Spawn `review-ux` to write **`ux-review.md`** at task root — rendered screens at multiple widths, composition + interaction-pattern pass over the task's screens and the screens they're reachable from. The approved plan authorizes its preview session (same grant as per-phase previews). It commits one-correct-answer fixes itself; if it edited code, re-run `pnpm typecheck`. Its flagged (not-fixed) items go to the user — one line each — alongside the merge ask below; they're the user's call, not yours.
 4. Confirm the project's Convex dev log (Zingularis: `~/Developer/zingularis/logs/<short>-cvx.log`) shows no Convex dev build errors. No `npx convex deploy`, no manual migrations — release-flow only.
 5. Message the user: "Development finished, typecheck passes. Ready to squash-merge `<wt-branch>` → `<working-branch>`?" — plus any `review-ux` flagged items. Wait for explicit approval ("merge it", "ship it", "yes", "go"). Approving the merge also authorizes the step-7 browser check — don't ask for it separately.
