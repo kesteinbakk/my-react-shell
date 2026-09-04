@@ -87,6 +87,16 @@ no success toast. A failed write always speaks: inline, plus an error toast when
 a click the user expected to save didn't. Success toasts are for weight, not for
 saving — deletion, publishing.
 
+## A check mark reports state — never a control's resting glyph
+
+✅ ☑️ 🔘 and their SVG twins mean *this is on*. They are right in a badge, a status
+line, a completed-item row — anywhere the UI is reporting. Inside a button they claim
+a state the control does not have, and a reader cannot tell a button that looks ticked
+from a checkbox that is ticked. A kit whose icon seam can render emojis produces this
+the first time someone reaches for the obvious "confirm" glyph, because the call site
+never chose the emoji. (A check that appears *after* the click, as transient
+confirmation, is reporting state and is fine.)
+
 ## A control matches its stack
 
 When a component sits in a stack of siblings that fill their container and it
