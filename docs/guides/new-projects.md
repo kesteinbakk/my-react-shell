@@ -94,6 +94,27 @@ This is safe: the app uses debounced autosave, so no real unsaved-change scenari
 `AppShell` automatically wraps your page content in `.mrs-shell__container`, which provides centralized max-width, centering, and responsive padding.
 
 If you add your own max-width wrapper inside your pages, it will conflict with the shell and prevent elements (like card grids) from correctly expanding on large monitors.
+
+### …and that padding is on BOTH axes — never open a page with `pt-*`
+The same container carries the **vertical** gap that lifts page content off the
+page-header band above it and the footer band below it (1rem, 1.5rem from 768px). So a
+route body is bare content — the first `<Card>`/`<Surface>`/table is the first element:
+
+```tsx
+// ✅
+<div className="flex flex-col gap-6">
+  <Card>…</Card>
+</div>
+
+// ❌ the shell already did this, and every page that repeats it picks a different
+//    number — so no two routes in the app line up
+<div className="pt-2 sm:pt-4 pb-12 space-y-6"> … </div>
+```
+
+A trailing `pb-*` "so it clears the footer" is the same defect. `py-*` **inside** a card,
+a section head, or a table row is ordinary component spacing and is fine — the rule is
+about the page root. The app-wide opt-out for a genuinely edge-to-edge app is
+`<AppShell contentPadding="none">`, never a per-page cancellation.
 To configure the page width for your entire application, pass `pageContainer.defaultMaxWidth` to `defineShellConfig`:
 ```ts
 export const shellConfig = defineShellConfig({
