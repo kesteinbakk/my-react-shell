@@ -103,6 +103,7 @@ Pre-implementation. TM has the task plan; you sanity-check before code is writte
 - [ ] Production UI planned (not just test routes)
 - [ ] Realtime data includes subscription plan
 - [ ] Auth/ownership considered
+- [ ] Every cross-row reference is an ID, never a name or other mutable value (`code-craft.md` → *References are IDs*) — a join on a mutable value is **Needs Changes**
 
 ### What to Review
 

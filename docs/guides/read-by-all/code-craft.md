@@ -183,6 +183,23 @@ constraint overrides it, the class isn't applied, or you're editing the wrong fi
 Stop, diagnose why it had no effect, fix the root cause, then apply the correct
 value once.
 
+## References are IDs, never values
+
+When one row refers to another, the reference is the target's `_id` (or the
+store's equivalent primary key) — never a name, an e-mail address, a title, or
+any other value someone can edit. Joining on a mutable value turns a rename into
+a cascading migration across every table that copied it, and what actually
+happens is that the screen for editing the value gets dropped. A design that does
+it is a defect, not a preference, unless the user approved that shape for the
+case at hand.
+
+- The one exception is a **slug minted once for identification and never
+  edited**, and only where an ID cannot serve — an identifier that must survive
+  an export/import round trip, or be addressable from outside the database. Name
+  why the ID cannot serve; "the slug is already there" is not a reason.
+- Where a mutable value is *already* the key, name it as debt with the tables it
+  spans before anything adds another copy.
+
 ## Persist a stable key, never a translated label
 
 A value that gets **stored** (DB, URL, config, a select's value), **compared**, or
