@@ -15,8 +15,8 @@ importers:
         specifier: 0.0.94
         version: 0.0.94(@auth/core@0.41.1)(convex@1.41.0(react@19.2.7))(react@19.2.7)
       '@kesteinbakk/my-kit':
-        specifier: ^1.4.0
-        version: 1.4.0(@tanstack/react-router@1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(canvas@3.2.3)(date-fns@4.4.0)(emojibase-data@17.0.0(emojibase@17.0.0))(react-colorful@5.7.0(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-day-picker@10.0.1(@types/react@19.2.17)(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(tw-animate-css@1.4.0)
+        specifier: ^1.5.0
+        version: 1.5.0(@tanstack/react-router@1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(canvas@3.2.3)(date-fns@4.4.0)(emojibase-data@17.0.0(emojibase@17.0.0))(react-colorful@5.7.0(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-day-picker@10.0.1(@types/react@19.2.17)(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(tw-animate-css@1.4.0)
       '@tanstack/react-router':
         specifier: ^1.170.15
         version: 1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -439,8 +439,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@kesteinbakk/my-kit@1.4.0':
-    resolution: {integrity: sha512-NfKJbKrm3q8o8FeQGNTf1LaDWdHvRzJCzCUETpuAcLYNq3BpREXBTqR9BENBu4O8/79Wj4PlhPuiHmsqq5QQNw==}
+  '@kesteinbakk/my-kit@1.5.0':
+    resolution: {integrity: sha512-T6O8isT04k43bJJuWbMAHGbLpQu/iM5ayyXYN1jr2xP8m0abtlNjbucjfIVVItoArE3XDZNgsKdjtnp7mbnmwA==}
     engines: {node: 24.x}
     peerDependencies:
       '@tanstack/react-router': ^1.170.0
@@ -2334,7 +2334,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@kesteinbakk/my-kit@1.4.0(@tanstack/react-router@1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(canvas@3.2.3)(date-fns@4.4.0)(emojibase-data@17.0.0(emojibase@17.0.0))(react-colorful@5.7.0(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-day-picker@10.0.1(@types/react@19.2.17)(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(tw-animate-css@1.4.0)':
+  '@kesteinbakk/my-kit@1.5.0(@tanstack/react-router@1.170.15(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(canvas@3.2.3)(date-fns@4.4.0)(emojibase-data@17.0.0(emojibase@17.0.0))(react-colorful@5.7.0(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react-day-picker@10.0.1(@types/react@19.2.17)(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(tw-animate-css@1.4.0)':
     dependencies:
       '@fontsource-variable/geist': 5.2.9
       '@fontsource-variable/inter': 5.2.8
