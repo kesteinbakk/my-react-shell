@@ -105,6 +105,14 @@ stretch under flex `align-items: stretch` while a kit input opts out unless give
 its width prop (`fullWidth`) — two defaults disagreeing is nobody's decision, so
 make the stack agree.
 
+## Six or more options gets a free-text filter
+
+Any place the user picks from a list that can reach ~6 options — select, dropdown,
+combobox, a card grid, any picker — ships a free-text filter that narrows the
+options as they type. Judge by the maximum the data can realistically reach, not
+today's seed rows. The filter sits with the options it narrows (inside the dropdown,
+above the grid) and matches the visible label, case-insensitively.
+
 ## "Works in dev" is no signal for a prod-only failure
 
 Bugs that live in the dev↔prod gap (CSP, env resolution, build-time inlining,

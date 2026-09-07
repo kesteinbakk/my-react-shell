@@ -45,6 +45,7 @@ Canonical rules live in `docs/guides/read-by-all/code-craft.md` — you are the 
 - Commit semantics wrong for the audience: a save button on a private field that could save itself, or a field others will see (chat, published content) that autosaves with no Send/Publish action. Draft vs published not stated on screen.
 - A save indicator that shouts — a success toast on every autosave, or an indicator that reflows content as it fades in.
 - Typed input lost on reload, navigation, or accidental close.
+- A pick-from-list surface — select, dropdown, card grid — carrying ~6 or more options with no free-text filter to narrow them.
 
 ## Two buckets — the split is the point
 
