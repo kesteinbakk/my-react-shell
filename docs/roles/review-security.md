@@ -66,7 +66,7 @@ ratifies the trade-off instead of discovering it later.
 docs/4-reports/security/YYYY-MM-DD-<short-description>-security-review.md
 ```
 
-Start from `docs/4-reports/_template.md`. One file per review. TM handles archival to `docs/_archive/4-reports/security/` — don't move files yourself.
+Start from `docs/4-reports/_template.md`. One file per review. **Security reports stay in `docs/4-reports/security/` — they are never archived**, including when the task that triggered the review archives. Spawned in a task, name the file `YYYY-MM-DD-<task-slug>-security-{design,code}-review.md`.
 
 **Deferred findings** — append to:
 

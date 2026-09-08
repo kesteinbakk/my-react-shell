@@ -404,11 +404,10 @@ to respond on a fresh question in same chat, based on context memory.
   change annotations, no "used by X / added for Y" code comments. Git history and
   the index already carry the change log. The only allowed metadata is an
   optional `last updated: <date>` line atop a guide.
-- **Bug closure requires user confirmation.** Behavior bugs are verified in the
-  user's real environment, not by an agent's reasoning. The terminal state an
-  agent may write on a `docs/3-bugs/` file is `Status: Awaiting user
-  confirmation`; only the user (or `tm` after they confirm) flips it to
-  `Resolved`. An ecosystem may enforce this with a `PreToolUse` hook that blocks a
-  flip-to-`Resolved` lacking a `User confirmed:` line — don't route around it.
+- **Bug closure needs the user's go-ahead — not their testing.** Verify the fix
+  yourself, then write `Status: Awaiting user confirmation` and ask to close; only
+  the user (or `tm` on their go-ahead) flips it to `Resolved`. An ecosystem may
+  enforce this with a `PreToolUse` hook that blocks a flip-to-`Resolved` lacking a
+  `User confirmed:` line — don't route around it.
 - **Independent work:** when the user grants autonomous authority ("away", "work
   alone", "won't be checking"), load the `independent-work` skill.

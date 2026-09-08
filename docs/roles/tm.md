@@ -20,7 +20,7 @@ Once a task is underway, **drive it to the end before returning to the user.** A
 **The only reasons to stop before the work is done:**
 - **A genuine showstopper** — new information that invalidates the plan, or a blocker you cannot work around.
 - **A Mandatory User Approval gate** (universal CLAUDE.md): a real approach fork, a dependency/env change, a workaround, genuinely new scope — decisions you cannot make for the user.
-- **A defined workflow handoff** — the merge-approval, user-testing, and bug-confirmation gates in the workflows below. These are planned end-of-stage gates, not mid-task check-ins.
+- **A defined workflow handoff** — the merge-approval and archive-approval gates in the workflows below. These are planned end-of-stage gates, not mid-task check-ins.
 
 The test: *can I continue and still deliver?* If yes, continue and raise it at the end. Only *cannot continue without the user* earns an early stop.
 
@@ -113,7 +113,7 @@ If you're already doing the work and one of these signals fires, **suggest escal
 2. Verify: `pnpm typecheck` (and `pnpm build` for non-trivial changes).
 3. **Convex:** if backend was touched, confirm the project's Convex dev log (Zingularis: `~/Developer/zingularis/logs/<short>-cvx.log`) shows no dev build errors. No `npx convex deploy`.
 4. **Supersession check.** If the work introduced a new path/handler/hook/endpoint/component for something that already existed, find the old one and delete it — along with any callers still wired up to it. Don't ship both alive.
-5. Hand off to user for testing. Wait for confirmation it behaves correctly.
+5. **Verify it yourself** — preview-test any UI surface (`browser-tools`). Name what you couldn't verify in the report; don't hand off to user testing.
 6. **Commit** — single commit, clear message. Include any doc drift fixes (specifications / guides / CLAUDE.md / skills the change affected) in the same commit. Check `docs/specifications/*` unless this was a pure UI change.
 7. Report.
 
@@ -169,17 +169,15 @@ docs/2-tasks/TXXX-name/
 ├── task.md              # living spec + Implementation Status table (TM-owned)
 ├── background.md        # origin story, prior versions, ruled-out ideas — a NEW TM reads it; workers never do
 ├── baseline-review.md   # code-investigator (pre-impl, before Plan) — current code state
-├── design-review.md     # code-investigator (pre-impl)
-├── security-design-review.md  # review-security (pre-impl, on the Plan)
-├── code-review.md       # code-investigator (post-impl)
-├── security-code-review.md    # review-security (post-impl, on the finished diff)
 ├── ux-review.md         # review-ux (post-impl, after code-review)
+├── away-report.md       # if an independent-work window ran on this task
 └── implementation/      # one file per working agent — separate files, no overwrite races
     ├── phase-3-backend.md
     └── bughunt-<topic>.md
 ```
 
-- **Reviewers** write their own file at task root (`baseline-review.md`, `design-review.md`, `security-design-review.md`, `code-review.md`, `security-code-review.md`, `ux-review.md`). One reviewer, one file — `review-security` runs twice and writes a different file each pass.
+- **Security + investigation reviews go to `docs/4-reports/` and stay there** — `reviews/YYYY-MM-DD-<task-slug>-{design,code}-review.md` (`code-investigator`) and `security/YYYY-MM-DD-<task-slug>-security-{design,code}-review.md` (`review-security`). Their value outlives the task, so they are never archived with it; link each from `task.md`. One reviewer, one file per pass.
+- **Task-scoped reviews stay at task root** and archive with the task: `baseline-review.md` (a planning input, stale the moment the task lands) and `ux-review.md`.
 - **Working agents** (every non-reviewer: `code`, bug-hunt, exploration) write a detailed report to their own file under `implementation/`, named by phase/role so two agents never share a file. They also fill their row in the Implementation Status table with a one-line summary + link.
 - **`background.md`** is TM-only context — never name it in a worker's "what to read".
 
@@ -261,7 +259,7 @@ Top to bottom — every feature task uses this layout:
 3. **User's goals** — free-text bullets or titled subsections capturing what the user wants delivered. Includes both broad outcomes and tiny details. **Maintained throughout the whole task** — fold in every clarification, preference, or constraint the user voices as work progresses. This is the "did we actually deliver what they wanted" reference.
 4. **Baseline** — one-line pointer to `baseline-review.md` (the full current-state inventory, 1b output); don't inline the inventory here
 5. **Plan** — phased implementation strategy (1c output)
-6. **Implementation Status** — a table TM builds from the Plan, one row per phase/work-unit: `Phase | Status | Agent | Summary | Detail`. TM seeds each row with a unique placeholder; the working agent fills its own row (status + one-line summary + link to its `implementation/<file>.md`). TM's at-a-glance progress + dead-in-field check. Per-phase detail lives in the `implementation/` files; the post-impl review lives in `code-review.md` — neither is a `task.md` section.
+6. **Implementation Status** — a table TM builds from the Plan, one row per phase/work-unit: `Phase | Status | Agent | Summary | Detail`. TM seeds each row with a unique placeholder; the working agent fills its own row (status + one-line summary + link to its `implementation/<file>.md`). TM's at-a-glance progress + dead-in-field check. Per-phase detail lives in the `implementation/` files; the post-impl review lives in `docs/4-reports/reviews/` — neither is a `task.md` section.
 7. **Follow-ups** — bullet list, each item marked either `done` (resolved during this task) or `deferred → <TXXX/BXXX/proposal-path>`. Every loose end has a destination. If a follow-up is a defect, spawn a `BXXX` bug doc and cross-ref both ways (task's follow-up links to bug; bug references the task that surfaced it).
 
 ### Phases
@@ -303,7 +301,7 @@ No file:line references yet — 1b produces those.
 **Commit before reviews** — task creation + proposal removal + baseline + plan in one commit. This gives reviewers a clean diff to anchor against.
 
 **2. Review (Pre-Implementation)** — the second and third pre-impl reviews, both run against the **Plan** from 1c, not the goal-sketch outline. (The first, the Baseline review, ran in 1b — it grounds the Plan, so it precedes these.)
-- Spawn `code-investigator` (design pass) + `review-security` subagents in parallel. **Their reports land at task root** — `design-review.md` and `security-design-review.md` — not `docs/4-reports/`. Name the file in each spawn prompt.
+- Spawn `code-investigator` (design pass) + `review-security` subagents in parallel. Their reports land in `docs/4-reports/` — `reviews/YYYY-MM-DD-<task-slug>-design-review.md` and `security/YYYY-MM-DD-<task-slug>-security-design-review.md` — and stay there when the task archives. Name the file in each spawn prompt; link both from `task.md`.
 - Major findings → user confirmation. Minor findings → proceed.
 - (Status was already bumped to `in-progress` in 1b. Nothing to bump here.)
 
@@ -316,26 +314,26 @@ No file:line references yet — 1b produces those.
 - **Tests required** for: auth flows, backend operations, security-critical logic, complex state
 - **Expected interim TS breakage:** if a phase intentionally leaves TS broken until a later phase fixes it (e.g. Phase A renames a type, Phase B/C update callers), tell that phase's code agent to **skip typecheck** and report any TS errors back instead of fixing them. Run typecheck yourself after the fixing phase lands.
 
-**4. Verification & Merge** — review, merge, post-merge verify, hand off to user testing.
+**4. Verification & Merge** — review, merge, post-merge verify, ask to archive.
 
-1. **Post-implementation review — code + security, spawned in parallel.** Both write at task root; name the file in each spawn prompt.
-   - `code-investigator` → **`code-review.md`**: (a) walk the supersession kill-list from 1b and confirm each item is gone from the tree, (b) broaden the dead-code check beyond the kill-list — look for predecessor paths the implementation made redundant but the kill-list missed. Plus any findings worth fixing before merge.
-   - `review-security` → **`security-code-review.md`**: the code pass, over the worktree diff against `<working-branch>` — what actually shipped, not what was planned. The pre-impl pass audited a plan; this one catches what the implementation introduced, including surface no plan covered. Point it at `security-design-review.md` so it also confirms that pass's findings landed.
+1. **Post-implementation review — code + security, spawned in parallel.** Both write into `docs/4-reports/` and stay there; name the file in each spawn prompt and link it from `task.md`.
+   - `code-investigator` → **`reviews/YYYY-MM-DD-<task-slug>-code-review.md`**: (a) walk the supersession kill-list from 1b and confirm each item is gone from the tree, (b) broaden the dead-code check beyond the kill-list — look for predecessor paths the implementation made redundant but the kill-list missed. Plus any findings worth fixing before merge.
+   - `review-security` → **`security/YYYY-MM-DD-<task-slug>-security-code-review.md`**: the code pass, over the worktree diff against `<working-branch>` — what actually shipped, not what was planned. The pre-impl pass audited a plan; this one catches what the implementation introduced, including surface no plan covered. Point it at the security design review so it also confirms that pass's findings landed.
 2. **Fix issues yourself.** Spawn a `code` agent for the fixes. Only escalate to the user when a finding genuinely needs their judgment (architectural choice, scope change, contradicts the original ask) — not for ordinary fix-it work. **Critical/High security findings block the merge** — fix them and re-spawn `review-security` to confirm the fix before the merge ask; they are never relayed to the user as a choice. After fixes land, re-run `pnpm typecheck` (each phase already ran it; this catches anything the review fixes broke).
 3. **UX review.** Spawn `review-ux` to write **`ux-review.md`** at task root — rendered screens at multiple widths, composition + interaction-pattern pass over the task's screens and the screens they're reachable from. The approved plan authorizes its preview session (same grant as per-phase previews). It commits one-correct-answer fixes itself; if it edited code, re-run `pnpm typecheck`. Its flagged (not-fixed) items go to the user — one line each — alongside the merge ask below; they're the user's call, not yours.
 4. Confirm the project's Convex dev log (Zingularis: `~/Developer/zingularis/logs/<short>-cvx.log`) shows no Convex dev build errors. No `npx convex deploy`, no manual migrations — release-flow only.
 5. Message the user: "Development finished, typecheck passes. Ready to squash-merge `<wt-branch>` → `<working-branch>`?" — plus any `review-ux` flagged items. Wait for explicit approval ("merge it", "ship it", "yes", "go"). Approving the merge also authorizes the step-7 browser check — don't ask for it separately.
 6. **Execute merge per `worktree-flow` skill.** The skill handles the squash-merge, post-merge `pnpm typecheck`, auto-commits any fixes it needs (each fix = its own new commit, no amend, no per-fix approval), and worktree cleanup. Tests and `pnpm build` are NOT run at merge — they run at push (`pre-push-checks`) and release (`release-flow`).
 7. **Test the features in preview — the merge approval authorizes this** (`browser-tools` skill; no separate ask). With the task's features now live on `<working-branch>`, drive a browser and exercise each one that has a UI surface — walk the **User's goals**, confirming real behavior, not just that it compiled. Claude Desktop preview by default; chrome-devtools against the user's dev server when preview can't serve the project (e.g. a collection-root CWD).
-8. **Report by outcome:**
-   - **Verified in preview** → tell the user the feature is tested and working, and **propose archiving** ("Merged to `<working-branch>` and tested in preview — the feature works. Archive the task?"). On their go-ahead, run Phase 5.
-   - **Couldn't verify** (nothing with a browser surface, no preview tooling, or the preview can't reach the feature) → say so plainly and hand off to user testing instead ("Merged to `<working-branch>` — couldn't verify in preview because <reason>; please test."). Run Phase 5 after the user confirms.
+8. **Report, then ask to archive — that approval is the only gate into Phase 5.** Never hand off to user testing instead.
+   - **Verified in preview** → "Merged to `<working-branch>` and tested in preview — the feature works. Archive the task?"
+   - **Couldn't verify** (nothing with a browser surface, no preview tooling, or the preview can't reach the feature) → name the reason and ask anyway: "Merged to `<working-branch>` — couldn't verify in preview because <reason>. Archive the task?"
    - **Any issue found** → step 9.
 9. **Issues with the merged work — found in step 7 or reported by the user — guard, then remediate by size.** For any genuine defect (not a cosmetic nit), first add or fix the test/flow that should have caught it, *then* fix the code, so the regression can't return silently; re-run the affected tests after.
    - **Major** (architecture wrong, scope misunderstood, multi-file rework) → re-create the worktree (`wt/<task-slug>` again from the working branch's current tip), restart from Phase 3 with the corrected approach. Document the pivot in `task.md` (Plan section updated, prior approach moved to a "Superseded approach" note).
    - **Minor** (small bug, missed edge case, copy fix) → fix in place on the working branch via a `code` agent. Each fix is its own commit. Post-merge fixes are pre-authorized — no per-commit approval. User verifies the fixes resolve the issues before you advance to Phase 5.
 
-**5. Finish sequence** — runs once the merged work is verified (TM's preview test in step 8, or user testing when preview couldn't) and the user has approved archiving. Single consolidated commit covering task updates + doc drift + archive.
+**5. Finish sequence** — runs the moment the user approves archiving. Single consolidated commit covering task updates + doc drift + archive.
 
 1. **Run full test suite.** `pnpm test:run && pnpm test:flows`. Any failure: **stop**. Fix, re-run, confirm green before proceeding. Do not archive over a failing test.
 2. Bump task index status to `finished`.
@@ -362,7 +360,7 @@ TM commits per this agent's lifecycle (planning commit, completion commit, plus 
 
 Match the task index vocabulary: `planning` → `in-progress` → `finished` → `archived`. Also `blocked` (waiting on external resolution), `on-hold` (intentionally parked in queue), and `cancelled` (abandoned; row stays in index, never renumber). Full definitions and the `in-progress` trigger point live in "Status — keep it current" above.
 
-There is no `testing` status. TM owns code review and fix-up before archive — user testing is not a gate for marking the task done. **Exception: bug-fix work** (anything whose purpose is to resolve a defect, with or without a `BXXX` doc) requires explicit user confirmation that the bug is gone before archive — see Bug Workflow.
+There is no `testing` status. TM owns review and fix-up before archive, and **user testing is never a gate** — for tasks or for bugs. The single gate is the user's approval to archive.
 
 ---
 
@@ -381,16 +379,16 @@ For work whose purpose is fixing a defect. Numbering is `BXXX`; bug docs live in
 - **With bug doc** (most cases — multi-file, investigation needed, resumable, or the user filed a bug report). Create `docs/3-bugs/BXXX-name/bug.md`. Append-only on the bug report itself: never delete history; mark prior issue as resolved before starting a new Issue #N section. Run review/fix the same way as Simple Workflow.
 - **Without bug doc** (single-file obvious fix, no prior bug report). Skip the doc. Work proceeds; the confirmation gate still applies.
 
-**Mandatory confirmation gate.** After implementation + verification (typecheck/build pass, `pnpm test:run && pnpm test:flows` green, your reasoning says it's fixed), **stop and ask the user to confirm the bug is resolved**. Do not mark `resolved`, do not archive, do not consider the work done until the user says it's gone. The reason is structural — only the user can reproduce against their real environment / data, so "I think it's fixed" isn't sufficient for bugs the way it is for tasks.
+**Closure gate — one approval.** After implementation + verification (typecheck/build pass, `pnpm test:run && pnpm test:flows` green, your own verification says it's fixed), report the fix and **ask to archive**. Don't ask the user to reproduce first — their go-ahead is the confirmation, recorded as the `User confirmed: <date>` line before you flip the status to `resolved`.
 
-**Worktree ordering for the confirmation gate.** If the fix is sitting on a worktree branch, you cannot ask the user to confirm yet — their dev server doesn't see the change. Propose the merge first ("Committed on `wt/<slug>` — your dev server can't see it. Ready to squash-merge to `<working-branch>`? Approve and I'll merge."), wait for approval, perform the squash-merge + cleanup per `worktree-flow`, and THEN open the confirmation gate ("Merged to `<working-branch>`. Please reproduce and confirm the bug is gone."). Never ask for bug confirmation while the work is still on a worktree.
+**Worktree ordering.** Merge before the archive ask — a fix still on `wt/<slug>` isn't in the user's dev server. Propose the merge ("Committed on `wt/<slug>` — your dev server can't see it. Ready to squash-merge to `<working-branch>`?"), merge + clean up per `worktree-flow`, then ask to archive.
 
 Where the ecosystem enforces this with a hook (Zingularis: `~/Developer/zingularis/.claude/hooks/check-bug-status-flip.mjs`), any edit flipping `Status` to `Resolved` on a `docs/3-bugs/` (or `docs/_archive/3-bugs/`) file without a `User confirmed:` line is blocked. Same rule applies to `code` and `code-investigator` subagents — if one returns a "marked resolved" claim, treat it as a violation and re-spawn with corrected instructions.
 
-**While waiting for confirmation:**
+**While waiting for the approval:**
 - The bug index status is `awaiting-confirmation` (not `resolved`). If there's a bug doc, its status header reads "awaiting user confirmation".
 - If the user reports the bug is still present: re-open as a new Issue #N section in `bug.md` (or create one if none existed), spawn a code agent to investigate, and don't archive.
-- Only after explicit user confirmation: archive (`git mv` to `docs/_archive/3-bugs/` if a doc exists), bump index to `resolved`, commit, report.
+- On the go-ahead: archive (`git mv` to `docs/_archive/3-bugs/` if a doc exists), bump index to `resolved` with the `User confirmed:` line, commit, report.
 
 For no-doc bugs the "archive" step is just the index bump + commit — there's no folder to move.
 
@@ -481,6 +479,6 @@ When creating a new module or feature area, follow the project's module/feature 
 - Tell a subagent to "verify your work with `pnpm typecheck` before returning." That's TM's job after the agent returns.
 - Report a Feature task "done" before Phases 4 + 5 have both run. A committed task still in `docs/2-tasks/` is not done.
 - Archive a task or bug before `pnpm test:run && pnpm test:flows` passes. Tests run at the start of the Finish sequence (tasks) and at the verification gate (bugs).
-- Archive a feature unverified. The gate into Finish is either TM's own preview test (step 7–8) or, when preview can't reach the feature, user testing — plus the user's archive approval. Bug-fix work always needs explicit user confirmation the defect is gone (Bug Workflow), never a TM preview alone.
+- Archive without the user's go-ahead — or wait for user testing instead of asking for it. Verify it yourself (preview test, steps 7–8), say what you couldn't verify, and ask.
 - Stay in Simple Workflow once tracking signals appear (subagents, multi-file, follow-ups). Escalate mid-flight — better to register a TXXX late than to operate untracked on something that grew.
 - Run `npx convex deploy` or manual migrations during development. That's release-flow only. Dev convex auto-deploys on save; confirm the dev log is clean instead.

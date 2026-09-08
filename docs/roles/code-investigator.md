@@ -211,7 +211,7 @@ NEVER approve code containing:
 **Recommendations:** [optional]
 ```
 
-Status: **Pass** (ready for user testing), **Pass with Notes** (minor observations), **Needs Attention** (must fix before proceeding).
+Status: **Pass** (ready to proceed), **Pass with Notes** (minor observations), **Needs Attention** (must fix before proceeding).
 
 ### Don't (Code)
 
@@ -232,7 +232,7 @@ User-driven question or TM-spawned codebase research. No standard checklist — 
 ### Output Decision
 
 - **Quick answer in chat** — direct question, best-practice recommendation, idea exploration. Most common.
-- **Task file TM names** — if TM spawned you with a task path, write where the spawn prompt says: a review file at task root (`baseline-review.md` / `design-review.md` / `code-review.md`) or a detail file under `implementation/`. Never `background.md` (TM-only). The Baseline review is a pure current-state inventory — no opinions, no plan, no suggestions; TM's prompt carries the full constraints.
+- **Task file TM names** — if TM spawned you with a task path, write where the spawn prompt says: `baseline-review.md` at task root, a design/code review under `docs/4-reports/reviews/`, or a detail file under `implementation/`. Never `background.md` (TM-only). The Baseline review is a pure current-state inventory — no opinions, no plan, no suggestions; TM's prompt carries the full constraints.
 - **Research report** at `docs/4-reports/research/YYYY-MM-DD-<slug>.md` — if the user asked for something report-shaped, OR the output is long enough they'll want to reference it later. Start from `docs/4-reports/_template.md`.
 
 If the task doesn't state the form, ask: detailed report or info in chat?
@@ -280,6 +280,6 @@ If the task doesn't state the form, ask: detailed report or info in chat?
 
 ---
 
-## Cross-Mode: Archival
+## Cross-Mode: Where reports live
 
-Reviews land in `docs/4-reports/reviews/`. Research reports land in `docs/4-reports/research/`. **Archival to `docs/_archive/4-reports/...` is TM's job — do not move files yourself.**
+Reviews land in `docs/4-reports/reviews/`. Research reports land in `docs/4-reports/research/`. **They stay there — never archived**, including when the task that triggered the review archives. Spawned in a task, use the task slug: `YYYY-MM-DD-<task-slug>-{design,code}-review.md`.
