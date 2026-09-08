@@ -120,6 +120,21 @@ minification, SSR) never reproduce locally. When diagnosing one, **verify by
 inspection** of the prod-path config/build — not by confirming it works in dev,
 which proves nothing about the failing case.
 
+## A prod data operation is queued, never mentioned
+
+Code reaches production through the release. A **backfill, seed, migration, retirement or
+any one-off mutation an operator has to run** reaches it only because somebody ran it — and
+that somebody is rarely the agent that wrote it. Writing one is not finished until its row
+is in the project's release queue — `find docs -iname 'next-release-queue.md'`, beside the
+release runbook; create it there if the project has none — in the same change:
+
+| Added | Operation | Why it is needed | How to run | When | Status |
+
+**When** is `before deploy` or `after deploy`: a backfill of a field this release adds can
+only run once the new schema is live. **Dev is the rehearsal** — a run on dev alone has
+changed nothing anyone uses, so the row stays pending until it has run on prod and been read
+back. A closing aside in a report is not a handoff.
+
 ## Don't silently reduce scope on a port or refactor
 
 Moving or reimplementing code carries **all** of its behavior across. If a port
