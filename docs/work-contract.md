@@ -223,7 +223,10 @@ change — not a follow-up to clear with the user.
   centrally; a second one would clash over the shared backend. So no agent
   (`dev-manager` included) runs `pnpm exec convex dev` — assume it is up; if it is down,
   report and stop. Away mode is the one exception, and only in the `--once` form
-  (`pnpm exec convex dev --once` pushes and exits, so no second watcher): see
+  (`pnpm exec convex dev --once` pushes and exits, so no second watcher) — and only
+  from the **primary tree**: the push repoints the shared dev deployment at the
+  running tree's functions and schema, so from a worktree it serves that branch to
+  everyone until someone saves a file in the primary tree. See
   `independent-work`. That single prohibition is about *starting the watcher*, NOT
   about the data: agents may **freely read and manipulate database data — create,
   update, delete, clear, backfill, migrate, reseed — however a task requires**, via
