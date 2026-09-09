@@ -135,6 +135,10 @@ only run once the new schema is live. **Dev is the rehearsal** — a run on dev 
 changed nothing anyone uses, so the row stays pending until it has run on prod and been read
 back. A closing aside in a report is not a handoff.
 
+The operation itself **takes an `apply` argument and defaults to a dry run** that reports
+what it would change. One whose first run is the real one against production has no safe
+rehearsal, whatever the queue says.
+
 ## Don't silently reduce scope on a port or refactor
 
 Moving or reimplementing code carries **all** of its behavior across. If a port
