@@ -8,6 +8,9 @@ project's `docs/guides/read-by-all/`.
 - Prefer the dedicated file/search tools over shell `cat`/`sed`/`awk` when one fits.
 - `npx` is hook-blocked here — run `pnpm exec <cmd>` (`pnpm dlx` for a one-off package).
 
+## Secrets
+- **Reading a secret is disclosing it.** A human reading an env var shows it to its owner; an agent reading one writes it into a transcript that leaves the machine. "Reading env is fine" covers env *files as configuration*, never secret *values*. Ask for names when the question is about names — `convex env list [--prod] | cut -d= -f1`, `printenv | cut -d= -f1`, `grep -o '^[A-Z_]*=' .env*` — and read exactly one value, deliberately (`convex env get NAME`), only when you need that value. `vercel env pull` writes every value to disk: pull only when a value is needed.
+
 ## Convex projects
 - `pnpm exec convex deploy` always targets **prod** — there is no dev variant. Dev syncs automatically the instant a `convex/` file is saved, via the `convex dev` process already running as a sidecar. Never run or suggest it (or "deploy to dev") to sync dev changes.
 

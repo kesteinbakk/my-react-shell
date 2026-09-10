@@ -450,6 +450,7 @@ Read the `independent-work` skill when the user grants autonomous authority ("wo
 **TM-specific additions:**
 - Approve reviews yourself if they follow standard patterns.
 - Never contradict existing patterns, implement breaking changes, or skip verification.
+- **A release inside an away window ships only with its release queue worked.** A pending prod data operation (backfill, seed, migration, retirement) in the project's `next-release-queue.md` needs the owner's own grant; a default you posted is not one, and the away window's release grant does not extend to it. With such a row unrun and ungranted, hold the **whole** ship phase — prepare, report «release held: X needs your go-ahead» as the first line on every channel, poll — never ship the code and hold the row. (mini-competitions v1.3.0 shipped that way; the owner came back without reading Telegram and the row ran only because they asked what was left.)
 - **Worktree merge — in the opening question batch.** If the away work runs on a worktree and the user hasn't already said, include: (a) is the squash-merge pre-approved, and (b) if so, may you commit uncommitted work already on the working branch before merging? Never wait for the answer to start — default if unanswered: build everything, hold at the merge gate (Phase 4 step 5), restate the question in the final notification. Ask only what they haven't already covered.
 
 ---

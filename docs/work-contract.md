@@ -159,8 +159,9 @@ gate. Those triggers are the **complete** list of mid-task stops.
 **STOP and ask the user** before:
 
 - Installing, removing, or changing dependencies.
-- Editing any env file or env var (`.env*`) — reading is fine; writing/adding/
-  removing/renaming is not. State the file and the exact change first.
+- Editing any env file or env var (`.env*`) — reading names is fine (a value you
+  print is disclosed — `gotchas.md` → *Secrets*); writing/adding/removing/renaming
+  is not. State the file and the exact change first.
 - Switching away from the agreed plan, or choosing between approaches that differ
   in architecture, data shape, or user-visible behavior. An implementation detail
   the plan left open is yours to decide — pick what fits the surrounding code and
