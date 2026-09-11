@@ -6,7 +6,7 @@ status. Template: [_template.md](_template.md).
 
 | Spec | Status | Summary |
 |---|---|---|
-| _(none yet)_ | | |
+| [sign-in-identity](sign-in-identity.md) | approved-pending | Convex Auth OTP sign-in where `users` holds registered people only: a login field writes a challenge and an attempt, never an identity, and neither path leaks who is registered. |
 
 > **Looking for the API reference?** It documents `@kesteinbakk/my-kit`, so it lives
 > with that package: [`my-kit/docs/specifications/api-reference.md`](../../../my-kit/docs/specifications/api-reference.md).

@@ -66,6 +66,15 @@ backend (`@convex-dev/auth` providers, the auth tables, the HTTP routes) — the
 covers only the React client wiring. Omit `authProvider` entirely for a plain,
 unauthenticated Convex app.
 
+**The backend side has a contract of its own, and it is not optional:**
+[`../specifications/sign-in-identity.md`](../specifications/sign-in-identity.md).
+Convex Auth inserts a `users` row the moment a one-time code is *requested*, before
+any check you place in the provider's send callback runs. The specification says
+how a copied project keeps `users` to registered people — a lookup-only
+`createOrUpdateUser`, a gated request action the client calls instead of
+`auth:signIn`, and an attempt record with its own retention. Wire sign-in from it,
+not from the library's quickstart.
+
 ## Bring your own
 
 A consumer needing Better Auth (`@convex-dev/better-auth`, crossDomain, Convex ≥
