@@ -219,3 +219,11 @@ needing Better Auth (`@convex-dev/better-auth`, crossDomain, Convex ≥ 1.25) or
 implements the seam itself. pnpm · React 19 · TS 6 · Tailwind v4. Full framework
 rationale in the
 [react-framework guide](../.claude/skills/react-framework/react-framework-notes.md).
+
+**The design-system family is one project for the working contract's cross-project
+rule.** `my-kit`, `my-kit-demo`, `my-shell`, `my-kit-solid`, `my-shell-solid` and
+`foundation-demos` are treated as if they shared one working directory: an agent invoked
+in any of them edits, commits and releases in the others without per-edit approval,
+exactly as it would in its own repo. Every sibling outside the family still needs the
+user's yes per edit; the standing rules on pushing, dependencies and env files are
+unchanged.
