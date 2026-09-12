@@ -186,6 +186,32 @@ uploads, saved searches), visibility scope is a trust-boundary decision:
 - AI chat especially: users bring ChatGPT-grade privacy expectations, so a shared
   AI thread is the surprising design even where a shared feed elsewhere is normal.
 
+## A login field writes a challenge, never an identity
+
+An identifier typed into a public sign-in box is an **unproven claim**. What it may create
+is a short-lived challenge row — the identifier as typed, a hashed single-use secret, an
+expiry. **An identity row appears only once somebody has proved control of the address.**
+Every mature auth product defers user creation to redemption, or marks the early record
+with a state whose name says it is not a user yet.
+
+- **Answering identically is not the same as accepting the row.** Enumeration-resistance
+  (respond the same for a known, unknown, ineligible or mistyped address) and no-junk-rows
+  are both achievable at once — key the challenge on the address string rather than on a
+  user. An agent who believes it must choose will trade away the guarantee it finds easier
+  to give up and call it a principled decision. If a library genuinely makes them conflict,
+  name the constraint; never drop one silently.
+- **Check where your eligibility gate actually runs.** The intuitive place — inside the
+  provider's send callback — is usually *after* the framework has written its rows. Read
+  the library's call order before believing a gate is in force: a gate that only stops the
+  mail is not a gate on the data.
+- **The send endpoint is unauthenticated, so it is rate-limited on its own terms** — a few
+  sends per hour per address **and** a per-IP ceiling, a cooldown between sends, and a
+  capped, decaying failed-verification counter. A per-address limit alone bounds nothing;
+  the attacker picks the addresses.
+- **An address a stranger typed gets a retention rule in the same change.** It is personal
+  data and the necessity ends when the code expires. Over-retention is one defect; a row in
+  a table called `users` describing somebody who is not one is the sharper one.
+
 ## Auth and access checks fail closed
 
 A check that gates authentication, authorization, or access to data must yield the
