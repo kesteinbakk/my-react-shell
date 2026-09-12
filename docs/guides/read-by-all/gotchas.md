@@ -3,6 +3,9 @@
 Cross-project, cross-tool reminders that apply everywhere. Synced to every
 project's `docs/guides/read-by-all/`.
 
+## Claims about state
+- **Name the deployment.** Know which deployment or tree you acted on, and say which one whenever you report that something has landed, run, changed, or been removed — *"on dev, not on prod"*, *"on both"*, *"on this branch, not on any deployed tree"*. Where a project has two deployments, a bare "it's done" / "nothing reads it" / "that's held" is an incomplete sentence, not a terse one. When dev and prod disagree, the disagreement is the content — and the flattened claim is reliably the one that makes a constraint look unnecessary, so distrust that version in your own draft.
+
 ## Environment
 - macOS. `timeout`/`gtimeout` are NOT installed — bound a command's runtime with the Bash tool's own `timeout` parameter, never the shell command.
 - Prefer the dedicated file/search tools over shell `cat`/`sed`/`awk` when one fits.
