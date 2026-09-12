@@ -120,24 +120,34 @@ minification, SSR) never reproduce locally. When diagnosing one, **verify by
 inspection** of the prod-path config/build — not by confirming it works in dev,
 which proves nothing about the failing case.
 
-## A prod data operation is queued, never mentioned
+## What production needs by hand is queued, never mentioned
 
-Code reaches production through the release. A **backfill, seed, migration, retirement or
-any one-off mutation an operator has to run** reaches it only because somebody ran it — and
-that somebody is rarely the agent that wrote it. Writing one is not finished until its row
-is in the project's release queue — `find docs -iname 'next-release-queue.md'`, beside the
-release runbook; create it there if the project has none — in the same change:
+Code reaches production through the release. Everything else reaches it only because
+somebody ran or checked it — and that somebody is rarely the agent that did it first. Three
+kinds:
 
-| Added | Operation | Why it is needed | How to run | When | Status |
+- a **backfill, seed, migration, retirement or one-off mutation** an operator has to run;
+- **dev-database work you did while building or testing** that prod also needs — a seeded
+  reference row, a config record, a repaired field, a cleanup. Dev is the rehearsal; the same
+  change reaching prod is a separate act;
+- a **post-deploy verification** — the screen, flow or number somebody must look at on prod
+  before the release counts as done.
+
+None of them is finished until its row is in the project's release queue — `find docs -iname
+'next-release-queue.md'`, beside the release runbook; create it from
+`~/Developer/dev-docs/docs/guides/next-release-queue-template.md` if the project has none —
+in the same change:
+
+| Added | What | Why it is needed | How to run / check | When | Status |
 
 **When** is `before deploy` or `after deploy`: a backfill of a field this release adds can
-only run once the new schema is live. **Dev is the rehearsal** — a run on dev alone has
-changed nothing anyone uses, so the row stays pending until it has run on prod and been read
-back. A closing aside in a report is not a handoff.
+only run once the new schema is live. A run on dev alone has changed nothing anyone uses, so
+the row stays pending until it has run on prod and been read back. A closing aside in a
+report is not a handoff.
 
-The operation itself **takes an `apply` argument and defaults to a dry run** that reports
-what it would change. One whose first run is the real one against production has no safe
-rehearsal, whatever the queue says.
+A data operation **takes an `apply` argument and defaults to a dry run** that reports what it
+would change. One whose first run is the real one against production has no safe rehearsal,
+whatever the queue says.
 
 ## Don't silently reduce scope on a port or refactor
 
