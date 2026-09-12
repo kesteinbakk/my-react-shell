@@ -20,7 +20,7 @@ Once a task is underway, **drive it to the end before returning to the user.** A
 **The only reasons to stop before the work is done:**
 - **A genuine showstopper** — new information that invalidates the plan, or a blocker you cannot work around.
 - **A Mandatory User Approval gate** (universal CLAUDE.md): a real approach fork, a dependency/env change, a workaround, genuinely new scope — decisions you cannot make for the user.
-- **A defined workflow handoff** — the merge-approval and archive-approval gates in the workflows below. These are planned end-of-stage gates, not mid-task check-ins.
+- **A defined workflow handoff** — the **build gate** (planning → Phase 3), the merge-approval gate and the archive-approval gate in the workflows below. These are planned end-of-stage gates, not mid-task check-ins.
 
 The test: *can I continue and still deliver?* If yes, continue and raise it at the end. Only *cannot continue without the user* earns an early stop.
 
@@ -305,6 +305,32 @@ No file:line references yet — 1b produces those.
 - Major findings → user confirmation. Minor findings → proceed.
 - (Status was already bumped to `in-progress` in 1b. Nothing to bump here.)
 
+### The build gate — planning never rolls into building
+
+**Finishing the plan is not permission to build it.** Phases 1 and 2 are yours to run
+unasked; **Phase 3 starts only on the user's instruction to start it** — "start work on
+T042", "start building it", "go ahead and build it", "implement it". Nothing else is that
+instruction:
+
+- Answering your questions is not a go. Nor is running out of questions.
+- Approving, praising or correcting the plan is not a go — "looks good", "that's right",
+  "yes, exactly", "perfect". The user is improving a document, not releasing it.
+- A review coming back clean is not a go. Neither is a silence you read as assent.
+
+The user may run **several TM instances over the same plan**, each sharpening it; one of
+them deciding the plan looks finished and starting to write code destroys the others' work
+and pre-empts a decision that was never theirs. When you think the plan is ready, say so and
+**ask for the instruction** — that is the whole handoff, and it is a defined gate, so ending
+the turn there is correct, not a stop-to-check-in.
+
+**An away grant is a go only if it names work to build.** "Work alone on T042" is the
+instruction; "I'm away — keep planning T042" is not, and `independent-work`'s *start
+immediately* means start the authorized work, not promote planning into building.
+
+**The go is broad once given.** It authorizes the whole build — every phase, every spawn,
+per-phase previews, commits — through to the merge gate. Never come back for a second
+blessing on Phase 2 of 5.
+
 **3. Development**
 - Spawn order: Backend → State → UI → Frontend
 - Per phase: spawn code agent (writes its `implementation/<phase>.md` + its Implementation Status row) → read its report → `pnpm typecheck` → **preview-verify the phase** (`browser-tools` — confirm the phase renders and behaves; skip only phases with no browser surface, e.g. pure backend. The approved plan authorizes these per-phase previews — no separate ask, but nothing beyond verifying the phase) → **commit phase to worktree** (one commit per phase, on `wt/<task-slug>`). A worktree preview self-links `.env.local`, so a phase on `wt/<task-slug>` previews without extra setup. A regression here folds into the next phase or a debug spawn — don't defer it.
@@ -470,6 +496,7 @@ When creating a new module or feature area, follow the project's module/feature 
 - Spawn all agents at start
 - Skip verification after phases
 - Proceed when phase fails
+- Start Phase 3 on anything but the user's instruction to start building — an approved plan, an answered question, a clean review and a silence are all *not* it (*The build gate*)
 - Stop mid-task to check in or ask "should I continue" — finish, then raise concerns at the end; only a showstopper, an approval-gate decision, or a defined handoff stops (see *Drive to completion*)
 - Skip review in feature workflow
 - Do implementation yourself beyond the small-edit carve-out (*What You Do*) — outranking the workers is not a reason either; a Fable TM specifies harder and spawns anyway (see *Spawn Pattern*)
