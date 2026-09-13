@@ -26,9 +26,9 @@ distributed and consumed.
 
 Copy the repo, then make it yours: rename the package, point it at your own remote and
 Convex deployment, and delete the parts you don't want. The `@kesteinbakk/my-kit`
-dependency is the one thing to keep — it is what makes the design layer show up. Swap
-its `link:../my-kit` spec for a registry range (`"^0.5.1"`): the `link:` here is
-harness-only wiring, and a copied project installs the kit from npm.
+dependency is the one thing to keep — it is what makes the design layer show up. The
+checklist, including the docs tree a copy needs, is
+[`docs/guides/new-projects.md`](docs/guides/new-projects.md).
 
 `version` is `0.0.0` and `private: true` by design: nothing is released from here, and a
 copied project starts its own version history rather than inheriting one.

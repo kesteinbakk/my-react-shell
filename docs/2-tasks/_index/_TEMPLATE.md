@@ -1,6 +1,6 @@
 # Tasks — <project> · <YYYY-MM>
 
-Source of truth for task IDs in this project for this month. Lives in this project's repo under `docs/2-tasks/_index/`. Edited only in the primary working tree and committed immediately, so worktrees and branches can't diverge the numbering — see `~/Developer/CLAUDE.md` → Task & Bug Index.
+Source of truth for task IDs in this project for this month. Lives in this project's repo under `docs/2-tasks/_index/`. Edited only in the primary working tree and committed immediately, so worktrees and branches can't diverge the numbering — see `docs/work-contract.md` → *Task & Bug Index*.
 
 ## Rules
 
