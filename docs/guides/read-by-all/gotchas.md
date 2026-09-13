@@ -6,6 +6,9 @@ project's `docs/guides/read-by-all/`.
 ## Claims about state
 - **Name the deployment.** Know which deployment or tree you acted on, and say which one whenever you report that something has landed, run, changed, or been removed — *"on dev, not on prod"*, *"on both"*, *"on this branch, not on any deployed tree"*. Where a project has two deployments, a bare "it's done" / "nothing reads it" / "that's held" is an incomplete sentence, not a terse one. When dev and prod disagree, the disagreement is the content — and the flattened claim is reliably the one that makes a constraint look unnecessary, so distrust that version in your own draft.
 
+## Agent docs
+- **A file in `docs/guides/read-by-all/` is not necessarily synced.** The agent-docs pipeline removes only what it wrote last run, so a project can keep its own all-agent guide there permanently — dev-docs itself does. `docs/.synced-by-agent-docs.json` is the test: listed → synced from `agent-source/`, edit it there; absent → the project's own, edit it in place.
+
 ## Environment
 - macOS. `timeout`/`gtimeout` are NOT installed — bound a command's runtime with the Bash tool's own `timeout` parameter, never the shell command.
 - Prefer the dedicated file/search tools over shell `cat`/`sed`/`awk` when one fits.
