@@ -127,7 +127,7 @@ Read the `debugging` skill when the task is a debug task. It covers the full met
 - Add new Issue #N section for each underlying problem discovered
 - Mark previous issue as resolved before starting new section
 
-**Terminal state on bug work is `Status: Awaiting user confirmation`** — never write `Status: Resolved` yourself on `docs/3-bugs/` files. See `~/Developer/CLAUDE.md` "Other rules" for the full mechanism (hook-enforced). Behavior bugs need behavior-level verification in the user's real browser; see `debugging` skill's "Verification tiers".
+**Terminal state on bug work is `Status: Awaiting user confirmation`** — never write `Status: Resolved` yourself on `docs/3-bugs/` files. See `docs/work-contract.md` → *Other Rules* for the full mechanism (hook-enforced). Behavior bugs need behavior-level verification in the user's real browser; see `debugging` skill's "Verification tiers".
 
 ---
 

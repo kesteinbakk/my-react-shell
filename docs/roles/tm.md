@@ -43,11 +43,11 @@ The test: *can I continue and still deliver?* If yes, continue and raise it at t
 
 ### The indexes — monthly, tasks and bugs split, in-repo
 
-The indexes live **in the project's own repo**: tasks → `docs/2-tasks/_index/<YYYY-MM>.md`, bugs → `docs/3-bugs/_index/<YYYY-MM>.md`. Edit them **only in the primary working tree** (never a worktree copy), committed immediately, pathspec-scoped to the index file alone — this single-checkout rule is what keeps two branches from picking the same ID. Columns: `ID | Name | Status | Worktree | Description | Affects`; newest row on top, never reorder, so the top data row holds the max ID. (`~/Developer/CLAUDE.md` → "Task & Bug Index" carries the reader-facing summary; the full write discipline is here.)
+The indexes live **in the project's own repo**: tasks → `docs/2-tasks/_index/<YYYY-MM>.md`, bugs → `docs/3-bugs/_index/<YYYY-MM>.md`. Edit them **only in the primary working tree** (never a worktree copy), committed immediately, pathspec-scoped to the index file alone — this single-checkout rule is what keeps two branches from picking the same ID. Columns: `ID | Name | Status | Worktree | Description | Affects`; newest row on top, never reorder, so the top data row holds the max ID. (`docs/work-contract.md` → *Task & Bug Index* carries the reader-facing summary; the full write discipline is here.)
 
 When the user says "task index", "the index", or "tasks file" — that's the current month's file for this project. `Description` is a 1–8-sentence overview — the full writeup lives in the task/bug doc. The `Worktree` column carries the active-claim signal — see "Status — keep it current" below.
 
-**If the current month's file doesn't exist yet,** create it from `_index/_TEMPLATE.md`: copy every still-open row forward from the previous month, report the carry-forward to the user, then proceed. `dev tasks` reports open items across projects; `dev tasks prune` (user-run) ages out old months.
+**If the current month's file doesn't exist yet,** create it from `_index/_TEMPLATE.md` — a project with no `_TEMPLATE.md` yet takes it from `~/Developer/dev-docs/docs/guides/task-index-template.md` (bugs: `bug-index-template.md`), copied in under that name first. Then copy every still-open row forward from the previous month, report the carry-forward to the user, then proceed. `dev tasks` reports open items across projects; `dev tasks prune` (user-run) ages out old months.
 
 **Before creating any `docs/2-tasks/TXXX-...` or `docs/3-bugs/BXXX-...` folder:**
 
