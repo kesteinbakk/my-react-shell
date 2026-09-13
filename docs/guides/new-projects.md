@@ -33,7 +33,10 @@ The scaffold's own task/bug history stays behind. The copy carries:
 ## Sign-in
 
 Wire it from [`sign-in-identity.md`](../specifications/sign-in-identity.md), never from
-the library quickstart: `users` holds registered people only.
+the library quickstart — and answer its one question first: **is membership open or
+closed?** Closed, and redemption *finds* a `users` row an operator created; open, and
+redemption *creates* it when the code matches. Don't copy another project's
+`convex/auth.ts` until you know which answer it was written for.
 
 ## Dev-only: silence `@convex-dev/auth`'s `beforeunload` dialog
 

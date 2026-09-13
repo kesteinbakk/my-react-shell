@@ -69,11 +69,23 @@ unauthenticated Convex app.
 **The backend side has a contract of its own, and it is not optional:**
 [`../specifications/sign-in-identity.md`](../specifications/sign-in-identity.md).
 Convex Auth inserts a `users` row the moment a one-time code is *requested*, before
-any check you place in the provider's send callback runs. The specification says
-how a copied project keeps `users` to registered people — a lookup-only
-`createOrUpdateUser`, a gated request action the client calls instead of
-`auth:signIn`, and an attempt record with its own retention. Wire sign-in from it,
-not from the library's quickstart.
+any check you place in the provider's send callback runs. What is not optional is
+the invariant: a login field writes a challenge keyed on the address and never an
+identity, and no row appears in the table that decides authorization until somebody
+has proved control of that address.
+
+**Your app's first decision is the membership model**, and the specification forks
+on it rather than deciding for you — [is membership open or
+closed?](../specifications/sign-in-identity.md#the-one-question-this-spec-does-not-answer).
+**Closed**: a person is created by an operator, and redemption *finds* the row.
+**Open**: anyone may sign up, and redemption *creates* the row when the code
+matches. Wire sign-in from the specification, not from the library's quickstart —
+and don't copy another project's `convex/auth.ts` before checking which answer it
+was written for.
+
+The scaffold ships the client seam only. `convex/auth.ts`, the request action, the
+challenge table and the retention crons are written per project, from the
+specification.
 
 ## Bring your own
 

@@ -1,43 +1,95 @@
 ---
 title: Sign-in identity
 summary: >
-  A one-time-code sign-in with Convex Auth in which `users` holds registered
-  people only: a login field can write a challenge and an attempt record, never
-  an identity, neither path can be used to learn who is registered, and a code
-  cannot be brute-forced.
+  A one-time-code sign-in with Convex Auth in which a login field writes a
+  challenge keyed on the address and never an identity, neither path can be used
+  to learn who has an account, and a code cannot be brute-forced.
 status: approved-pending
 area: auth
-last_updated: 2026-09-11
+applies_to: >
+  Any app whose sign-in is a one-time code over `@convex-dev/auth`, under either
+  membership model. Sections marked **Closed membership only** describe the answer
+  where a person is created by an operator rather than by signing up.
+last_updated: 2026-09-13
 ---
 
 # Sign-in identity
 
 ## Summary
 
-**`users` holds real users of the app and nothing else.** One row per person,
-created by **registration** — an admin's deliberate act on a registry screen, or
-an operator's from the CLI — and never by anything typed into a sign-in field.
-Sign-in *finds* a row; it cannot create one.
+**A login field writes a challenge, never an identity.** What somebody types into a
+public sign-in box is an unproven claim. The record it may create is a short-lived
+challenge keyed on the address string — the identifier as typed, a hashed single-use
+secret, an expiry — and a row in the table that decides authorization appears only
+once control of that address has been proved. Neither the request path nor the
+redemption path can be used to learn who has an account, and a code cannot be
+brute-forced. That much holds whatever the app's membership model is.
 
-This has to be stated because `@convex-dev/auth` does the opposite by default.
-For an e-mail or phone provider, `signIn` runs `createVerificationCode`, which
-**inserts a `users` row, an `authAccounts` row and the code before it calls the
-provider's `sendVerificationRequest`**. An eligibility check placed in the send
-callback — the intuitive place — stops the mail and nothing else: the rows are
-already committed, one per (login page × address) ever typed, with no state that
-says the person never proved anything. The industry standard (Auth.js, Clerk,
-Firebase, Auth0, Okta) is no identity row before proof, and where a record exists
-earlier it is a *challenge* keyed on the address, never a user.
+This has to be stated because `@convex-dev/auth` does the opposite by default. For
+an e-mail or phone provider, `signIn` runs `createVerificationCode`, which **inserts
+a `users` row, an `authAccounts` row and the code before it calls the provider's
+`sendVerificationRequest`**. An eligibility check placed in the send callback — the
+intuitive place — stops the mail and nothing else: the rows are already committed,
+one per (login page × address) ever typed, with no state that says the person never
+proved anything. The industry standard (Auth.js, Clerk, Firebase, Auth0, Okta) is no
+identity row before proof, and where a record exists earlier it is a *challenge*
+keyed on the address, never a user.
 
-A second library property has to be stated too: **its failed-attempt limiter
-does not bound code guessing.** It counts only failures that name an e-mail, and
-only on the paths that return rather than throw — so a guess posted with no
-e-mail is never counted and never consumes the code. Redemption has to go
-through the app as well.
+A second library property has to be stated too: **its failed-attempt limiter does
+not bound code guessing.** It counts only failures that name an e-mail, and only on
+the paths that return rather than throw — so a guess posted with no e-mail is never
+counted and never consumes the code. Redemption has to go through the app as well.
 
 Five projects copied from this scaffold wired sign-in five ways, two with no
 mitigation at all, because the scaffold shipped the client seam and no backend
 contract. This is the contract.
+
+**Closed membership only — see the next section.** `users` holds real users of the
+app and nothing else. One row per person, created by **registration** — an admin's
+deliberate act on a registry screen, or an operator's from the CLI — and never by
+anything typed into a sign-in field. Sign-in *finds* a row; it cannot create one.
+
+## The one question this spec does not answer
+
+**Is membership open or closed?** That is a product decision, and this specification
+does not make it. Answer it before writing a line of `convex/auth.ts`, because the
+two answers put the `users` insert in different places:
+
+- **Closed** — a person exists in the app before they can sign in, created by an
+  operator or an admin on a registry screen. Redemption **finds** a row; an address
+  nobody registered never gets a code. Every section below marked *Closed membership
+  only* is this answer worked out.
+- **Open** — anyone may sign up. Redemption **creates** the row, at the moment the
+  code matches and not one step earlier. The request step still writes nothing but a
+  challenge.
+
+What does **not** change with the answer:
+
+- **No identity row before proof of control of the address.** The insert happens at
+  redemption or later, never at request.
+- **The pre-proof record is a challenge keyed on the address string** — not a user,
+  not a user-shaped row with a flag on it.
+- **Every table the login surface can grow is named**, each with a retention rule
+  and a prune written in the same change that introduces it. "Nothing to sweep" is
+  an enumerated claim, not an assumption.
+- **The unauthenticated send endpoint is rate-limited on its own terms.** A
+  per-address budget alone bounds nothing — the attacker picks the addresses.
+- **The request endpoint returns one information-free result on every branch.**
+- **Authority comes from the app's own row, never from which provider signed the
+  session in.** That is what makes cross-provider linking a convenience rather than
+  an escalation.
+- **Erasure is one path**: one delete that takes the row and everything keyed on it.
+
+That list is the general rule in
+[`../guides/read-by-all/code-craft.md`](../guides/read-by-all/code-craft.md)
+§ *A login field writes a challenge, never an identity*, which is model-neutral and
+is where this specification is derived from. Everything past it here is either the
+`@convex-dev/auth` mechanics that rule runs into, or one of the two answers above —
+and an answer is a narrowing, marked as one.
+
+**Do not copy another project's `convex/auth.ts` without first checking which answer
+it was written for.** The two files look alike and differ in the one line that
+decides whether a stranger can become a user.
 
 ## How it works
 
@@ -45,21 +97,22 @@ contract. This is the contract.
 
 | Record | What it is | Table | Written by | Lives |
 |---|---|---|---|---|
-| **Identity** | a real person of the app | `users` | registration | until erased |
-| **Challenge** | the one-time code a registered person asked for | `authAccounts` + `authVerificationCodes` (the library's) | the code request, for a registered address only | the code's lifetime; deleted on redemption |
+| **Identity** | a real person of the app | `users` | registration (closed) · redemption (open) | until erased |
+| **Challenge** | the one-time code somebody asked for at an address | `authAccounts` + `authVerificationCodes` (the library's), or a table the app owns | the code request — for a registered address only, under closed membership | the code's lifetime; deleted on redemption |
 | **Attempt** | what somebody typed into a sign-in field, and what became of it | `signInAttempts` | every request and every redemption | a fixed retention, pruned by a cron |
-| **Ticket** | proof that a request or a redemption came through the app's own action | `signInTickets` | the two app actions | seconds; consumed on use, pruned |
+| **Ticket** | proof that a request or a redemption came through the app's own action | `signInTickets` | the app's sign-in actions | seconds; consumed on use, pruned |
 
-Every table the login surface can grow is named, and each has a prune: the
-library also writes `authRateLimits` (one row per identifier a failed
-redemption named) and `authVerifiers`. "Nothing to sweep" is an enumerated
-claim.
+Every table the login surface can grow is named, and each has a prune: the library
+also writes `authRateLimits` (one row per identifier a failed redemption named) and
+`authVerifiers`. `authRateLimits` deserves its own line — it is inserted on failure
+and deleted only by a later success, so a stranger grows it and nothing prunes it by
+itself. That prune is the app's, in every design.
 
 ### Sign-in goes through the app's two actions
 
-The client calls `auth:signIn` for one thing only — the library's own silent
-token refresh. Requesting a code and redeeming it both go through an action the
-app owns, and the library is made to refuse either step when it did not.
+The client calls `auth:signIn` for one thing only — the library's own silent token
+refresh. Requesting a code and redeeming it both go through an action the app owns,
+and the library is made to refuse either step when it did not.
 
 **Requesting a code**
 
@@ -70,32 +123,39 @@ app owns, and the library is made to refuse either step when it did not.
    unauthenticated action, allowlisted as such wherever the project pins its
    unauthenticated set — and if that pin is a source scan, the scan must match
    the action builder, not only query and mutation builders.
-3. **The action decides in constant shape.** It records the attempt, then
-   refuses when the address is malformed, registered to nobody, registered to
-   an inactive person, or over its send budget. On a hit it mints a ticket and
-   **schedules** the library's `signIn` behind the scheduler; it never awaits
-   the mutation chain or the mail provider. Every branch returns the same
-   information-free `null` after the same work, and everything thrown behind
-   the boundary becomes a `send-failed` attempt row, never an error response.
+3. **The action decides in constant shape.** It records the attempt, then refuses
+   when the address is malformed, over its send budget, or — under closed membership
+   — registered to nobody or to an inactive person. On a hit it mints a ticket and
+   **schedules** the send; it never awaits the mutation chain or the mail provider.
+   Every branch returns the same information-free `null`, and everything thrown
+   behind the boundary becomes a `send-failed` attempt row, never an error response.
    A failure to mint the ticket is the one thing not swallowed into "proceed
    anyway": it refuses.
-4. **The library asks the app for the user; the app only looks one up.**
-   `callbacks.createOrUpdateUser` replaces the library's user handling entirely
-   — with it defined, the library never inserts into `users`. It is called
-   before the account and code inserts, and all of it runs inside one
-   `auth:store` mutation, so a throw leaves nothing behind — by atomicity, not
-   by ordering.
+4. **The library asks the app for the user.** `callbacks.createOrUpdateUser`
+   replaces the library's user handling entirely — with it defined, the library
+   never inserts into `users` on its own. It is called before the account and code
+   inserts, and all of it runs inside one `auth:store` mutation, so a throw leaves
+   nothing behind — by atomicity, not by ordering. What the callback may *do* is
+   where the models part: look a row up (closed), or refuse outright and keep the
+   request out of the library altogether (see
+   [Request without a library write](#request-without-a-library-write)).
 
 **Redeeming a code**
 
-5. **The client calls `redeemSignInCode({ email, code, … })`**, which mints a
-   ticket and forwards to the library's `signIn` with the code. The callback
-   runs again on redemption and demands the ticket there too, so a caller who
-   posts a code straight at `auth:signIn` cannot mint a session even holding a
-   valid code. Failed redemptions are counted in **the app's** layer, per
-   address. Codes are at least eight digits.
+5. **The client redeems through `useAuthActions().signIn`.** The callback runs again
+   on redemption and demands the ticket there too, so a caller who posts a code
+   straight at `auth:signIn` cannot mint a session even holding a valid code. Failed
+   redemptions are counted in **the app's** layer, per address. Codes are at least
+   eight digits. A redemption path shaped as an app action that returns tokens to
+   the client cannot install a session by any supported means — the constraint, and
+   what to do instead, is in
+   [Request without a library write](#request-without-a-library-write).
 
 ### The callback's contract is a closed set
+
+**Closed membership only.** The exactly-one-or-throw lookup below *is* the closed
+contract; under open sign-up the request-time callback is an unconditional throw,
+because the request step never asks the library for a user at all.
 
 - `type` is `email` / `phone` → require and consume the ticket for the
   normalised identifier, or throw; then an **indexed** lookup of `users` on the
@@ -115,22 +175,39 @@ registration refuses an identifier another row holds.
 
 ### The ticket
 
-A `signInTickets` row keyed on the normalised identifier (and the side, in an
-app with more than one login page), minted only by the two app actions,
-single-use — deleted inside the callback in the same transaction that consumes
-it — with a lifetime of seconds and a prune. The check is positive: *no ticket →
-throw*, never *if a ticket exists, delete it*.
+A `signInTickets` row keyed on the normalised identifier (and the side, in an app
+with more than one login page), minted only by the app's own actions, single-use —
+deleted inside the callback in the same transaction that consumes it — with a
+lifetime of seconds and a prune. The check is positive: *no ticket → throw*, never
+*if a ticket exists, delete it*.
+
+**It is not an eligibility check, so it is not closed-model machinery.** What it
+enforces is *the app's action ran*, which is orthogonal to who may become a user. It
+is **required in either model whenever the library's own e-mail or phone provider is
+registered**, because `auth:signIn` is then a second, fully functional front door to
+the code-request flow: a caller who posts an address straight at it reaches
+`createVerificationCode`, and gets the library's writes and the mail having passed
+none of the app's gates. The ticket is what makes the library refuse a step the app
+did not start.
+
+It is **unnecessary — and the weaker mechanism — when the request step never enters
+the library at all**. There is no second front door to close: with no e-mail or
+phone provider registered, `auth:signIn` has no code-request path to reach. Guarding
+a door is worse than not building it.
 
 ### What it guarantees
 
-- **No row from a visitor**, in `users` or `authAccounts`, on the UI path or
-  the direct one.
+- **No row from a visitor** — nothing in `users` or `authAccounts` from an address
+  nobody proved control of, on the UI path or the direct one. *Closed membership
+  only in this form*: under open sign-up the equivalent guarantee is narrower and
+  exact — no row **before** the code matches.
 - **One person, one row.** Registration refuses an address another row holds;
   the callback keys on the normalised address; a second provider links a second
   account to the *same* row.
-- **No enumeration oracle on either path** — identical value, identical
-  latency, no throw, whatever the address; a direct `auth:signIn` call holds no
-  ticket and is refused identically whether or not the address is registered.
+- **No enumeration oracle on either path** — the same information-free value on
+  every branch, and a direct `auth:signIn` call holds no ticket and is refused
+  identically whether or not the address is known. What that is protecting, and
+  which half of it survives open sign-up, is below.
 - **A code cannot be brute-forced.** Redemption without a ticket mints nothing;
   with one, failures are counted per address in the app's own record.
 - **Authority comes from the `users` row, never from the provider.** Nothing
@@ -142,25 +219,47 @@ throw*, never *if a ticket exists, delete it*.
 - **Erasure is one path**: delete the `users` row and every library row keyed on
   it (accounts, sessions, refresh tokens, codes) and the person's preferences.
 
+### Constant shape, and what it protects
+
+Under closed membership the request endpoint is protecting a fact: *this address is
+a member*. Both halves of the defence serve that one fact — the same return value on
+every branch, and the same latency, so the branches cannot be timed apart.
+
+**Open sign-up removes the fact.** There is no "is this address a member" to protect
+when anyone can make any address a member by typing it. So the **constant-latency**
+requirement can be dropped in the open model: it was buying silence on a branch that
+no longer exists, and it charged every real user the worst-case latency to do it.
+Keep the scheduler hand-off — for the reason that still applies, which is keeping
+the mail provider's latency off the request path, not for hiding a branch.
+
+**Constant shape stays**, for a different reason, and the reason has to be stated or
+it gets dropped along with the latency. A differentiated response turns the endpoint
+into a **budget probe** — *am I throttled yet?*, answered for free — and into a
+**suppression-list oracle**: a distinct "this address is blocked" reply is how a
+decision made about a person leaks to that person, and to anyone else who types
+their address. Every branch returns the same result, including the branches that
+exist only in the open model.
+
 ### Registration is where `users` is written
 
-The `users` row is the person's registration: normalised address, name, and
-their standing in the app — role, active flag, and whatever the app's principal
-model needs (a company link for an external contact, an admin flag for staff).
-The authorization wrappers resolve a principal from that row. An app that keeps
-a separate registry table beside `users` keeps it keyed on `users._id` and never
-lets it hold an address `users` does not. A dev-only sign-in provider obeys the
-same rule: it looks a registered person up and provisions nothing, because dev
-is where the structural tests run.
+**Closed membership only.** The `users` row is the person's registration: normalised
+address, name, and their standing in the app — role, active flag, and whatever the
+app's principal model needs (a company link for an external contact, an admin flag
+for staff). The authorization wrappers resolve a principal from that row. An app
+that keeps a separate registry table beside `users` keeps it keyed on `users._id`
+and never lets it hold an address `users` does not. A dev-only sign-in provider
+obeys the same rule: it looks a registered person up and provisions nothing, because
+dev is where the structural tests run.
 
 ### The attempt record
 
 Keyed on (normalised identifier, outcome, window) with a `count`, so a flood of
 one string is one row growing a counter; the stored identifier is capped in
 length. Outcomes: `sent` · `invalid-address` · `not-registered` · `inactive` ·
-`throttled` · `send-failed` · `redeem-failed`; a verification stamp is patched
-onto the `sent` row on redemption. Admin-only to read — a typed address is
-personal data. Retention is declared with the table and enforced by a cron; the
+`throttled` · `send-failed` · `redeem-failed` — `not-registered` and `inactive` are
+closed-membership outcomes and have no open-model equivalent. A verification stamp
+is patched onto the `sent` row on redemption. Admin-only to read — a typed address
+is personal data. Retention is declared with the table and enforced by a cron; the
 per-address send budget counts `sent` rows in the window, so no second send-log
 table exists.
 
@@ -176,36 +275,160 @@ table exists.
   and `authVerifiers` itself; the app decides only whether it may, and prunes
   what it leaves. Never write those tables' rows yourself.
 - **The structural tests use the input that would succeed if the gate were
-  missing.** A *registered* address with no ticket, sent straight at the
-  library's `store` mutation, throws and leaves `users`, `authAccounts` and
-  `authVerificationCodes` at their prior counts; a *valid* code with no ticket
-  mints no session; `auth.ts` contains no `afterUserCreatedOrUpdated` and no
-  `ctx.db.insert("users"`. A test with an *unregistered* address proves nothing
-  — it passes with the ticket check missing.
+  missing.** Under closed membership that is a *registered* address with no ticket,
+  sent straight at the library's `store` mutation: it throws and leaves `users`,
+  `authAccounts` and `authVerificationCodes` at their prior counts; a *valid* code
+  with no ticket mints no session; `auth.ts` contains no `afterUserCreatedOrUpdated`
+  and no `ctx.db.insert("users"`. A test with an *unregistered* address proves
+  nothing — it passes with the ticket check missing. Under open sign-up the same
+  discipline picks a different input: an address that *would* become a user, posted
+  at the library directly, must leave `users` unchanged until a matching code is
+  redeemed.
 
 ### Anti-patterns this replaces
 
 - An eligibility check inside `sendVerificationRequest` — runs after the writes.
 - A `throw` in `afterUserCreatedOrUpdated` as the gate — aborts the write, but
   the client sees the error, so the login page becomes an enumeration oracle.
-- A cron that deletes never-verified `users` rows — treats the symptom; the rows
-  are visible to every reader until the sweep, and the write is still possible.
+- **A cron that deletes never-verified `users` rows.** The objection is not that
+  sweeping is wrong — it is that a design needing a sweep has already put a
+  non-person into the table that decides authorization. Every reader now has to
+  carry a "verified" filter, and one missed filter is a live account for an address
+  nobody proved. Open sign-up makes it worse, not better: there is no separate
+  registry to fall back on, so a false positive deletes a real person's account and
+  everything keyed on it, rather than an index row that can be rebuilt.
 - Trusting `signIn.maxFailedAttempsPerHour` to bound code guessing.
 - `noValidate` on a login form with no server-side shape check.
 - A directory built by reading the `users` table and deduplicating by address.
 - A ticket check written as *if there is a ticket, consume it*.
 
+## Request without a library write
+
+The library's shape is why the two models diverge at all, so it is worth stating
+exactly. All of this is `@convex-dev/auth` **0.0.94**; paths are relative to the
+installed package.
+
+- **With an e-mail provider, a code cannot exist without a `users` row.**
+  `createVerificationCodeImpl` calls `upsertUserAndAccount(...)` **unconditionally,
+  before** `generateUniqueVerificationCode(ctx, accountId, …)` —
+  `dist/server/implementation/mutations/createVerificationCode.js`. The code row is
+  keyed on `accountId`, so the `users` + `authAccounts` pair exists first by
+  construction, not by an ordering that could be rearranged.
+- **The callback cannot decline politely.** `createOrUpdateUser` must return
+  `Id<"users">` — no null, no sentinel union — `dist/server/types.d.ts`. Its only
+  way to refuse is to throw, which aborts the whole `auth:store` mutation.
+- **A sentinel row is possible, at a price.** At redemption `createOrUpdateAccount`
+  re-points `authAccounts.userId` to whatever the callback returns —
+  `dist/server/implementation/users.js` — so a design may hand back a placeholder at
+  request time and the real row at redemption. The cost is one non-person row in
+  `users` for the challenge's lifetime, plus an `authAccounts` sweep.
+- **`ConvexCredentials` reaches a session without touching any of those tables.**
+  `ConvexCredentials` → `handleCredentials` → `callSignIn` reaches `authSessions`
+  **without touching `users`, `authAccounts` or `authVerificationCodes`** —
+  `dist/providers/ConvexCredentials.d.ts`, `dist/server/implementation/signIn.js`,
+  `dist/server/implementation/mutations/signIn.js`. The app owns the challenge table
+  and checks the code inside `authorize`. This satisfies the invariant with no
+  sentinel and no sweep — **and it serves the closed model too**: look the row up
+  inside `authorize` and refuse there.
+- **Tokens can only be installed by the library's own client hook.**
+  `useAuthActions().signIn` is the only exported way — `setToken` is not exported;
+  `dist/react/index.js` exports `useAuthActions`, `useConvexAuth`, `useAuthToken`
+  and `ConvexAuthProvider`, and nothing else. **So a `redeemSignInCode` shaped as an
+  app action that returns tokens to the client has no supported way to hand the
+  session over.** Projects that shipped that shape worked around it by writing the
+  library's `localStorage` keys directly, which is coupling to library internals:
+  undocumented, unversioned, and silent when it breaks. A redemption path either
+  goes through `useAuthActions().signIn` — with a credentials provider whose
+  `authorize` does the app's checking — or it does not install a session.
+- **`authRateLimits` never prunes itself.** It is inserted by `recordFailedSignIn`
+  and deleted only by `resetSignInRateLimit` on success —
+  `dist/server/implementation/rateLimit.js`. One row per identifier a failed
+  redemption named, and a stranger picks the identifiers, so it is stranger-growable
+  in every design and never self-pruning. It gets a retention rule and a prune like
+  every other table the login surface can grow.
+
+## What bounds the tables
+
+**Closed membership bounds itself.** An address nobody registered gets no code, no
+mail and no row, so the send budget is a courtesy limit sitting on top of a gate
+that already holds.
+
+Open sign-up has no such gate. A `users` row there costs one delivered e-mail plus
+one redemption, which means **the mail budget is the `users` budget** — whatever
+bounds sending is what bounds the table, and nothing else does.
+
+- **A server-verified, fail-closed bot gate at the request step.** This is the only
+  measure that raises the attacker's cost *per distinct address*; everything below
+  is per-address or per-deployment, and a script simply spreads across addresses.
+  Server-verified, because a client-side score is a suggestion; fail-closed, because
+  a gate that admits the request when the verifier is unreachable is not a gate
+  ([code-craft](../guides/read-by-all/code-craft.md) § *Auth and access checks fail
+  closed*).
+- **A per-address budget and a cooldown between sends** — a few sends per hour per
+  address and a minimum interval, so one address cannot be used to mail-bomb a
+  person who never asked.
+- **A deployment-wide ceiling per window** — and say plainly what it is: a self-DoS
+  lever. Once it trips, nobody can sign in. That is why it sits *above* the bot gate
+  as a last resort rather than instead of it, and why tripping it has to alert a
+  human rather than quietly refusing everybody until somebody notices.
+- **Retention on unredeemed challenges.** A challenge whose code has expired serves
+  no further purpose and is an address a stranger typed. It is deleted on a schedule
+  declared with the table.
+- **A dormancy rule on `users`** — the one with no closed-model equivalent. A row
+  created by open sign-up is a **real, verified person**: they proved control of the
+  address. It can never be swept as junk, however long it has been idle and however
+  obviously the account was a one-off; "delete the ones that never came back"
+  deletes people. So the table needs a stated retention of its own — how long a
+  dormant account is kept, what warning precedes deletion, and what goes with it.
+
+Convex's own guidance
+([`stack.convex.dev/rate-limiting`](https://stack.convex.dev/rate-limiting)) rejects
+IP as the primary key for limits like these, because real users share virtual IPs. A
+per-IP ceiling is a coarse backstop, never the key the budget is kept on.
+
+## Mail deliverability is a security property
+
+Under open sign-up the sign-in mail goes to addresses nobody vouched for, which puts
+the mail system inside the attack surface. The failure that matters is not a bounced
+message: it is **bounce or complaint rate crossing the provider's threshold and the
+sending domain being suspended, so nobody can sign in at all.** An attacker who can
+make the app send to a few thousand invalid or hostile addresses takes sign-in
+offline without touching the app.
+
+- **Consume the provider's bounce and complaint webhook.** Hard bounces and
+  complaints land in a suppression table, and every send consults it first. Without
+  that loop the app keeps mailing the very addresses that are destroying its
+  reputation.
+- **Send from a dedicated subdomain**, with its own SPF, DKIM and DMARC records, so
+  a reputation hit on transactional sign-in mail does not take the organisation's
+  ordinary mail down with it.
+- **Name the context in the mail** — "someone asked for a sign-in code for this
+  address at …; if that wasn't you, you can ignore this". Complaint rate is the
+  metric that gets a domain suspended, and an unexplained code mail to somebody who
+  did not ask is exactly what gets marked as spam.
+- **Send nothing but the code to an unverified address.** No welcome mail, no
+  confirmation, no opt-in. Until the code is redeemed the address is an unproven
+  claim and the only legitimate message is the challenge itself; anything more turns
+  the endpoint into a way to send arbitrary-looking mail to third parties from the
+  app's own domain.
+
+A closed allowlist needed none of this, because every address had already been
+entered by an operator and the app never mailed a stranger.
+
 ## Key code
 
 | Symbol | Module | Role |
 |--------|--------|------|
-| `createOrUpdateUser` | `convex/auth.ts` | Lookup-only user resolution; consumes the ticket on request and on redemption; never inserts |
-| `requestSignInCode` | `convex/signIn.ts` | The public request action: validate, record, gate, ticket, schedule the send, return `null` |
-| `redeemSignInCode` | `convex/signIn.ts` | The public redemption action: ticket, forward the code, count failures |
+| `createOrUpdateUser` | `convex/auth.ts` | The one place the membership answer is written down: lookup-only (closed) or an unconditional throw at request (open); consumes the ticket; never inserts at request time |
+| `requestSignInCode` | `convex/signIn.ts` | The public request action: validate, record, gate, ticket, schedule the send, return the same result on every branch |
+| `redeemSignInCode` | `convex/signIn.ts` | The app's redemption path: ticket, count failures — the session is installed through `useAuthActions().signIn`, never by returning tokens to the client |
 | `signInAttempts` | `convex/schema.ts` | The bounded attempt record with its retention |
 | `signInTickets` | `convex/schema.ts` | One-shot proof that a step came through the front door |
 
 ## Related
 
+- [`../guides/read-by-all/code-craft.md`](../guides/read-by-all/code-craft.md)
+  § *A login field writes a challenge, never an identity* — the model-neutral rule
+  this specification is derived from
 - [`../guides/auth.md`](../guides/auth.md) — the client seam this contract sits under
 - `mini-competitions/docs/specifications/sign-in-identity.md` — the same model in a running app's terms, and the security design review behind it (`docs/4-reports/security/2026-09-11-sign-in-identity-security-design-review.md` there)
