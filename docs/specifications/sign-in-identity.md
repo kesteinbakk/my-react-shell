@@ -558,13 +558,24 @@ that registers the provider.
   two-minute expiry (`userOAuth.js:4`), deleted on redemption and when the same
   account restarts a flow (`userOAuth.js:29-35`). Closing the tab on the way back from
   the provider leaks one.
-- **`authRateLimits` is never written** when no e-mail, phone or credentials provider
-  is registered. `dist/server/implementation/rateLimit.js` is imported by exactly two
-  modules: `mutations/verifyCodeAndSignIn.js`, which writes only when
-  `params.email ?? params.phone` is defined (`:22-23,34`), and
-  `mutations/retrieveAccountWithCredentials.js`. Named here so nobody carries over a
-  prune that can never fire — or a claim that something is being kept in check when
-  the table is empty for a different reason.
+- **`authRateLimits`** — and this one is a trap, because the obvious reading of the
+  source is wrong. It is tempting to conclude the table cannot be written when no
+  e-mail, phone or credentials provider is registered: `rateLimit.js` is imported by
+  only `mutations/verifyCodeAndSignIn.js` and
+  `mutations/retrieveAccountWithCredentials.js`, and an OAuth redemption sends only
+  `code`. **That reasoning is about what the app sends, not about what a caller can
+  send, and it is false.** `auth:signIn` is a public action taking `params: v.any()`
+  with `provider` optional, and `implementation/signIn.js:13` routes any call carrying
+  `params.code` and no provider straight into `verifyCodeAndSignIn` — where
+  `identifier = args.params.email ?? args.params.phone` (`:22`) is **caller-chosen**,
+  and a code that does not verify reaches `recordFailedSignIn`, which inserts
+  (`rateLimit.js:19`). So a stranger grows the table one row per identifier string
+  they invent, on an OAuth-only deployment, with no OAuth involvement whatsoever.
+  **Keep the prune.**
+
+  The general lesson is worth more than the fact: reason about a public endpoint from
+  the arguments an attacker may pass, never from the arguments your own client
+  happens to pass. Every structural test here is written that way for the same reason.
 
 **The `users` dormancy rule survives unchanged.** A row created by an OAuth sign-up is
 a real, verified person — they proved control at the provider — so it can never be
