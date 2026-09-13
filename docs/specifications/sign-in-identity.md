@@ -1,15 +1,21 @@
 ---
 title: Sign-in identity
 summary: >
-  A one-time-code sign-in with Convex Auth in which a login field writes a
-  challenge keyed on the address and never an identity, neither path can be used
-  to learn who has an account, and a code cannot be brute-forced.
+  Sign-in with Convex Auth in which a login field writes a challenge keyed on the
+  address and never an identity, neither path can be used to learn who has an
+  account, and a code cannot be brute-forced — and what changes when the proof of
+  control comes from an OAuth provider instead of a mailed code.
 status: approved-pending
 area: auth
 applies_to: >
-  Any app whose sign-in is a one-time code over `@convex-dev/auth`, under either
-  membership model. Sections marked **Closed membership only** describe the answer
-  where a person is created by an operator rather than by signing up.
+  Any app whose sign-in runs on `@convex-dev/auth`, across two axes: the membership
+  model (**open** or **closed**) and the sign-in mechanism (a **one-time code**, an
+  **OAuth / social provider**, or both). The invariants under *The one question this
+  spec does not answer* hold on every combination; everything else is a narrowing and
+  says so in bold where it starts. Sections marked **Closed membership only** describe
+  the answer where a person is created by an operator rather than by signing up.
+  *OAuth and social providers* is the mechanism narrowing: most of the one-time-code
+  machinery drops out there, and a live account-takeover default takes its place.
 last_updated: 2026-09-13
 ---
 
@@ -415,11 +421,191 @@ offline without touching the app.
 A closed allowlist needed none of this, because every address had already been
 entered by an operator and the app never mailed a stranger.
 
+## OAuth and social providers
+
+**OAuth / social sign-in only.** This is the spec's other axis. Everything above
+assumes the proof of control is a code the app mails; when it is a provider's
+authorization response instead, most of that machinery drops out and one new defect
+takes its place. The membership fork is orthogonal — both answers read this section,
+except where a paragraph says otherwise. All of it is `@convex-dev/auth` **0.0.94**
+with `@auth/core` **0.41.1**; paths are relative to the installed packages.
+
+### The invariant holds by construction, and most of this spec drops out
+
+The `users` row is written from
+`dist/server/implementation/mutations/userOAuth.js:26`, and that line is reachable
+only after `handleOAuth` has validated the authorization response, exchanged the code
+at the provider's token endpoint and fetched the profile:
+`dist/server/implementation/index.js:203-216` → `userOAuth.js:26` →
+`dist/server/implementation/users.js:2-6`. The insert happens **at** proof of control,
+not before it. Nothing is written about an address somebody typed, because nobody
+types an address.
+
+So, plainly: **the ticket, the attempt record, the challenge table, the bot gate and
+the whole of [Mail deliverability is a security
+property](#mail-deliverability-is-a-security-property) drop out.** They exist to buy
+back a guarantee the mailed-code flow gives away at the request step; OAuth never
+takes it away. An app offering both mechanisms needs all of it on the code path and
+none of it on the OAuth path — not a single shared gate that half-applies to each.
+
+The model-neutral list under [The one question this spec does not
+answer](#the-one-question-this-spec-does-not-answer) still holds here, unchanged:
+authority comes from the app's own `users` row and never from which provider signed
+the session in, every table the login surface can grow is named with a retention rule
+and a prune, and erasure is one path. The ones this mechanism changes the answer to
+are worked out below.
+
+### The account-takeover default
+
+**This is the most important thing in this section.** Out of the box,
+`@convex-dev/auth` links a new OAuth account to an existing `users` row **on an
+unverified e-mail address**, for Google and Facebook alike —
+`dist/server/implementation/users.js:21-27`:
+
+```js
+const emailVerified = profileEmailVerified ??
+  ((provider.type === "oauth" || provider.type === "oidc") &&
+   provider.allowDangerousEmailAccountLinking !== false);
+const shouldLinkViaEmail = args.shouldLinkViaEmail || emailVerified || provider.type === "email";
+```
+
+Two steps make it fire. `allowDangerousEmailAccountLinking` is undefined unless the
+app sets it, and `undefined !== false` is **true** — so the fallback resolves to
+`true` for every `oauth`/`oidc` provider. And `profileEmailVerified` is never there to
+override it: Google ships no `profile()` at all, so `normalizeOAuth` substitutes
+`defaultProfile` (`dist/server/provider_utils.js:78-85`, installed at `:115`), which
+keeps only `id` / `name` / `email` / `image`; Facebook ships its own `profile()`
+(`@auth/core/providers/facebook.js`) returning those same four fields. Either way the
+provider's `email_verified` claim is stripped before the callback sees it,
+`profileEmailVerified` is `undefined`, and the fallback decides.
+
+`shouldLinkViaEmail` then routes the sign-in through `uniqueUserWithVerifiedEmail`
+(`users.js:30-32,90-97`) — an index lookup on `users.email`, filtered to rows carrying
+an `emailVerificationTime`. The same fallback stocks that index: a row created through
+Google was stamped `emailVerificationTime` at creation by this identical line
+(`users.js:22-24,57`). One default both marks the victim's row as verified and
+authorises the attacker's link to it.
+
+**The attack.** The victim signs up with Google as `x@gmail.com`. An attacker creates
+a Facebook account presenting `x@gmail.com`, signs in with it, and the new
+`authAccounts` row is attached to the victim's `users` row — the attacker now holds a
+session as the victim, with whatever authority that row carries. Facebook asserts
+nothing about the address: its profile returns `id` / `name` / `email` / `image` from
+`graph.facebook.com/me?fields=id,name,email,picture`, and its own docstring warns the
+address may be absent entirely.
+
+All of that is the library's *default* user handling (`users.js:7-89`), reached only
+when `callbacks.createOrUpdateUser` is undefined (`users.js:14-20`). Defining the
+callback replaces it wholesale — which is why the rule is a callback and not only a
+provider flag.
+
+**The rule: never key account linking on an e-mail address.** Both halves, together:
+
+- Set `allowDangerousEmailAccountLinking: false` on every OAuth and OIDC provider.
+  Alone this only removes the fallback — a custom `profile()` that passes
+  `email_verified` through re-enables linking — so it is necessary and not sufficient.
+- **And** define `createOrUpdateUser` keyed on `(provider, providerAccountId)`. The
+  library has already done that lookup: `existingUserId` is derived from the
+  `providerAndAccountId` index on `authAccounts` (`userOAuth.js:15-18` →
+  `users.js:3,13`). So the callback is *return `existingUserId` when it is non-null,
+  otherwise insert a row from the profile* — and it never reads `users` by e-mail.
+
+**The cost, stated honestly: one person who uses two providers gets two accounts**,
+and nothing joins them. They sign in with the other button and find an empty app, with
+no way to merge it themselves. That is still the correct trade, because the
+alternative on offer is not "one account" — it is an address anybody can claim being
+an escalation path into somebody else's.
+
+**Closed membership inherits a sharper version of this.** There the address the
+provider asserts is the *eligibility* key, matched against the registry, so a provider
+that does not verify it hands out access to a registered person's account rather than
+creating a stray one. Under closed membership a provider is usable as the sole factor
+only if the app's own `profile()` passes through a verification claim the provider
+actually makes — Google's `email_verified` — and the sign-in is refused when that
+claim is false or absent.
+
+### Deliberate linking cannot be built on the callback in 0.0.94
+
+The obvious answer to that cost — let a signed-in person add a second provider from
+settings — cannot be built through the supported seam in this version. The library
+does stash the signed-in session on the verifier
+(`dist/server/implementation/mutations/verifier.js:3-6`) and read it back at
+`userOAuth.js:26`, but it passes it on only as a parameter of the *default* handler
+(`users.js:2-7`, which does not act on it either). **The custom callback's args do not
+include it** — `dist/server/types.d.ts:146-179` carries `existingUserId`, `type`,
+`provider`, `profile` and `shouldLink`, and nothing about the current session. A
+callback therefore cannot tell "a signed-in person is adding a provider" from "a
+stranger is signing in".
+
+Building it anyway means re-pointing `authAccounts.userId` from app code — writing a
+row in one of the library's own tables, which [What the library fixes, and what stays
+yours](#what-the-library-fixes-and-what-stays-yours) forbids. So no settings screen is
+designed around provider linking until the library hands the session to the callback.
+
+### What the login surface grows here
+
+The named-tables list shrinks to two. Both are still stranger-growable and neither
+prunes itself, so both get a retention rule and a prune written in the same change
+that registers the provider.
+
+- **`authVerifiers`** — inserted on every `auth:signIn({ provider })` for an OAuth or
+  OIDC provider, before the person has been anywhere near the provider
+  (`dist/server/implementation/signIn.js:138` → `mutations/verifier.js:3`), and
+  deleted only by a completed callback (`userOAuth.js:28`). `auth:signIn` is public,
+  so these rows can be created at any rate with no OAuth involvement at all — and
+  every abandoned flow, hostile or ordinary, leaks one.
+- **`authVerificationCodes`** — the OAuth code, written at `userOAuth.js:36` with a
+  two-minute expiry (`userOAuth.js:4`), deleted on redemption and when the same
+  account restarts a flow (`userOAuth.js:29-35`). Closing the tab on the way back from
+  the provider leaks one.
+- **`authRateLimits` is never written** when no e-mail, phone or credentials provider
+  is registered. `dist/server/implementation/rateLimit.js` is imported by exactly two
+  modules: `mutations/verifyCodeAndSignIn.js`, which writes only when
+  `params.email ?? params.phone` is defined (`:22-23,34`), and
+  `mutations/retrieveAccountWithCredentials.js`. Named here so nobody carries over a
+  prune that can never fire — or a claim that something is being kept in check when
+  the table is empty for a different reason.
+
+**The `users` dormancy rule survives unchanged.** A row created by an OAuth sign-up is
+a real, verified person — they proved control at the provider — so it can never be
+swept as junk, however idle and however obviously the account was a one-off. It needs
+the same stated retention, the same warning before deletion, and the same declared
+cascade as in [What bounds the tables](#what-bounds-the-tables).
+
+### Re-stamp the profile on every sign-in
+
+The provider account id is stable; the e-mail address on it is not. People change the
+address on a Google account, and Facebook may stop returning one. A `users` row whose
+name, address and picture were written once at creation silently rots, and the app
+then shows — and mails to — an address the person no longer holds.
+
+So the callback patches the profile fields on **every** sign-in, not only on insert.
+It is the same write either way; it gets stated because the natural shape of a
+`(provider, providerAccountId)` callback is *find or create*, and that updates nothing
+on the find.
+
+### What OAuth does not give you
+
+- **An address in the profile is not permission to send to it.** The person consented
+  to share it with the app, which is a different act from agreeing to receive
+  anything. Notification or marketing mail stays a separate, explicit opt-in with its
+  own legal basis, recorded separately; the OAuth grant is not evidence of it. (The
+  sign-in mechanics here send no mail at all, which is what takes [Mail
+  deliverability](#mail-deliverability-is-a-security-property) off this path.)
+- **There may be no address, or an unverified one.** Facebook's own documentation says
+  the address may be missing, and a provider that returns one may not vouch for it. An
+  app that needs a usable address decides deliberately which it does — refuse the
+  sign-in and say why, or admit the person and ask for an address in-app, verified on
+  the app's own terms. What it must not do is store whatever arrived and treat it as
+  reachable and proven: an absent value is checked, never defaulted
+  ([code-craft](../guides/read-by-all/code-craft.md) § *No silent defaults for absent
+  values*).
+
 ## Key code
 
 | Symbol | Module | Role |
 |--------|--------|------|
-| `createOrUpdateUser` | `convex/auth.ts` | The one place the membership answer is written down: lookup-only (closed) or an unconditional throw at request (open); consumes the ticket; never inserts at request time |
+| `createOrUpdateUser` | `convex/auth.ts` | The one place the membership answer is written down: lookup-only (closed) or an unconditional throw at request (open); consumes the ticket; never inserts at request time. Under OAuth it is also the one place linking is kept off the e-mail address — keyed on `(provider, providerAccountId)` |
 | `requestSignInCode` | `convex/signIn.ts` | The public request action: validate, record, gate, ticket, schedule the send, return the same result on every branch |
 | `redeemSignInCode` | `convex/signIn.ts` | The app's redemption path: ticket, count failures — the session is installed through `useAuthActions().signIn`, never by returning tokens to the client |
 | `signInAttempts` | `convex/schema.ts` | The bounded attempt record with its retention |

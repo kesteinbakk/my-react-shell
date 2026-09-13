@@ -33,10 +33,17 @@ The scaffold's own task/bug history stays behind. The copy carries:
 ## Sign-in
 
 Wire it from [`sign-in-identity.md`](../specifications/sign-in-identity.md), never from
-the library quickstart — and answer its one question first: **is membership open or
-closed?** Closed, and redemption *finds* a `users` row an operator created; open, and
-redemption *creates* it when the code matches. Don't copy another project's
-`convex/auth.ts` until you know which answer it was written for.
+the library quickstart. Two decisions come first, and the spec forks on both.
+
+**Is membership open or closed?** Closed, and redemption *finds* a `users` row an
+operator created; open, and redemption *creates* it once control is proved. Don't copy
+another project's `convex/auth.ts` until you know which answer it was written for.
+
+**Which mechanism — a one-time code, an OAuth / social provider, or both?** An OAuth app
+drops most of the one-time-code machinery and inherits an account-takeover default in its
+place: Convex Auth links a new provider account to an existing `users` row on an
+unverified e-mail address unless you stop it. See [OAuth and social
+providers](../specifications/sign-in-identity.md#oauth-and-social-providers).
 
 ## Dev-only: silence `@convex-dev/auth`'s `beforeunload` dialog
 

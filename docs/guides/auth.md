@@ -67,25 +67,37 @@ covers only the React client wiring. Omit `authProvider` entirely for a plain,
 unauthenticated Convex app.
 
 **The backend side has a contract of its own, and it is not optional:**
-[`../specifications/sign-in-identity.md`](../specifications/sign-in-identity.md).
-Convex Auth inserts a `users` row the moment a one-time code is *requested*, before
-any check you place in the provider's send callback runs. What is not optional is
-the invariant: a login field writes a challenge keyed on the address and never an
-identity, and no row appears in the table that decides authorization until somebody
-has proved control of that address.
+[`../specifications/sign-in-identity.md`](../specifications/sign-in-identity.md). It
+governs two axes — the **membership model** (open or closed) *and* the **sign-in
+mechanism** (a one-time code, an OAuth / social provider, or both) — and which of its
+sections bind you depends on the pair you pick.
 
-**Your app's first decision is the membership model**, and the specification forks
-on it rather than deciding for you — [is membership open or
+With a **one-time code**, Convex Auth inserts a `users` row the moment a code is
+*requested*, before any check you place in the provider's send callback runs. What is
+not optional is the invariant: a login field writes a challenge keyed on the address
+and never an identity, and no row appears in the table that decides authorization
+until somebody has proved control of that address.
+
+With an **OAuth or social provider** that invariant holds for free — and a different,
+live defect takes its place. `@convex-dev/auth` links a new provider account to an
+existing `users` row **on an unverified e-mail address** by default, for Google and
+Facebook alike: an account-takeover path straight out of the box. Read [OAuth and
+social providers](../specifications/sign-in-identity.md#oauth-and-social-providers)
+before registering either one — most of the one-time-code machinery drops out there,
+and that default is what replaces it.
+
+**The membership model is the other decision**, and the specification forks on it
+rather than deciding for you — [is membership open or
 closed?](../specifications/sign-in-identity.md#the-one-question-this-spec-does-not-answer).
 **Closed**: a person is created by an operator, and redemption *finds* the row.
 **Open**: anyone may sign up, and redemption *creates* the row when the code
 matches. Wire sign-in from the specification, not from the library's quickstart —
-and don't copy another project's `convex/auth.ts` before checking which answer it
+and don't copy another project's `convex/auth.ts` before checking which answers it
 was written for.
 
-The scaffold ships the client seam only. `convex/auth.ts`, the request action, the
-challenge table and the retention crons are written per project, from the
-specification.
+The scaffold ships the client seam only. `convex/auth.ts`, the retention crons, and —
+on the one-time-code path — the request action and the challenge table are written per
+project, from the specification.
 
 ## Bring your own
 
