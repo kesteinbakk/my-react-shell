@@ -33,32 +33,43 @@ Visual wrongness is the one defect class with **no failing signal** — no error
 
 Every screen × width gets **one row** in `ux-review.md`, with a verdict in each of the four columns — `ok`, or the finding. A blank cell means that group went unchecked, so there are no blank cells. A closing sentence ("reviewed, looks fine") is not a pass and never replaces the table.
 
-| Screen | Width | Kit | Geometry | Composition | Interaction |
+| Screen | Width | Kit & consistency | Geometry | Composition | Interaction |
 |---|---|---|---|---|---|
 
-The four groups are below. Run them in order; **Kit first**, because it is the only one you cannot run from the screenshot alone.
+The four groups are below. Run them in order; **Kit & consistency first**, because it is the only one you cannot run from a single screenshot — it needs the component catalog and it needs the app's other screens.
 
-### 1. Kit — did the design system already name this situation?
+### 1. Kit & consistency — measured against something outside this screen
 
-**Read the project's component catalog before you look at anything** (which kit, and where its catalog lives, is in the project's kit skill and its `docs/`). A screen that hand-rolls a control the kit ships by name is a defect — and it is invisible unless you hold the catalog, which is why every other pass misses it. Of every control on screen ask: **is there a named component for exactly this?**
+**Read the project's component catalog before you look at anything** (which kit, and where its catalog lives, is in the project's kit skill and its `docs/`). A screen that hand-rolls a control the kit ships by name is a defect — and it is invisible unless you hold the catalog, which is why every other pass misses it. Then open a screen or two the task did not touch, so you know what this app's ordinary treatment of a thing looks like.
 
-The three that recur:
+Against the kit:
 
 - **A primary create/add action drawn as a plain button.** "New X" is the kit's action-button shape, not a `<Button>`.
 - **An empty region carrying "no items yet" prose.** The kit's empty-state add button *replaces* that sentence — it is never kept above, beside, or below it. Prose plus button is the defect, not the fix.
 - **An empty header action zone with the actions loose in the body.** Page headers and dialogs both expose one; a create action sitting in the content while that zone is empty is misplaced, not merely styled differently.
+
+Against the rest of the app — **same function, different clothes**:
+
+- The same action wearing a **different icon**, label shape, tone, variant, or size in two places.
+- Two controls of the **same class** — both primary actions, both destructive, both secondary — styled as if they were different classes.
+- A list, group or record rendered one way here and another way on its sibling screen (cards here, rows there) with nothing about the data to justify the split.
+- Anything that simply **reads as out of place or out of order** next to its neighbours: an element in an unexpected position, a sequence that runs in a different order than the same sequence elsewhere. Name the app's dominant treatment and call the outlier against it — the outlier is the finding, even when you prefer how it looks.
 
 ### 2. Geometry — boxes, heights, scroll
 
 - **Cropped content** — text, placeholder, label, or value cut off at any tested width. Judge from the screenshot, never `scrollWidth`.
 - **Overflow** — anything escaping its container; horizontal page scroll at any width; content extending past the bottom edge of the overlay or card that owns it.
 - **A scrollbar with nothing to scroll** — an empty or near-empty region that still scrolls is a container sized wrong, never a content problem. Increasing the content is not the fix.
-- **Sibling size disagreement — height as well as width.** Two panels side by side that end at different heights, or a control narrower than the stack it sits in, is a defect until proven deliberate (`code-craft.md` → *A control matches its stack*).
-- **Alignment** — an element aligned differently from everything around it.
+- **Asymmetry between things that should match.** Two panels side by side ending at different heights; mirrored halves with uneven padding or gutters; a control narrower than the stack it sits in. Defect until proven deliberate (`code-craft.md` → *A control matches its stack*).
+- **Alignment — containers as much as elements.** Panel edges, column starts, gutters and baselines that *almost* line up but don't. A container misaligned with the one above or beside it is the same finding as a stray control, and the near-miss is worse than an obvious difference.
 
-### 3. Composition — what the space is spent on
+### 3. Composition — how space and weight are distributed
 
-- **Density** — over-packed containers with no breathing room; large empty gaps.
+Judge these across the **whole view at once**, never one container at a time — each is a relationship between regions, so a pass that inspects boxes in isolation finds none of them.
+
+- **Empty here, crammed there.** Open space in one region while another is packed is a finding even when neither region is wrong on its own; the contrast is the defect. Say which region should give space to which.
+- **Unbalanced weight.** Items piled up one side or bunched into one corner while the opposite side stays thin — a view that would tip if you balanced it on its centre line.
+- **Density** — over-packed containers with no breathing room; large dead gaps.
 - **Heading rhythm** — titles crowding, or floating free of, what they head.
 - **Prime real estate** — upper-left, the main column, and the top of a view belong to what the route exists to show. An explanatory block sitting there, above the actual content, is a finding on a full page and a worse one inside an overlay, where the whole budget is a few hundred pixels. If such copy has to exist at all it goes at the bottom.
 
@@ -77,8 +88,8 @@ Canonical rules live in `docs/guides/read-by-all/code-craft.md` — you are the 
 
 ## Two buckets — the split is the point
 
-- **Fix directly** what has exactly one correct answer and no design judgment: a control that should be the kit's named component, "no items yet" prose where the empty-state button belongs, a missing `fullWidth` on a control whose siblings fill the container, content overflowing its box, a heading with no spacing, an explanatory line under a button, an "are you sure" on a trivially reversible action. Ordinary commits, reason in the message.
-- **Flag, don't touch,** anything a reasonable person could disagree with: layout you find cramped, hierarchy you would reorder, anything that changes what the feature *is*. Those are the user's call.
+- **Fix directly** what has exactly one correct answer and no design judgment: a control that should be the kit's named component, an icon or button tone that disagrees with how the same action is drawn elsewhere in the app, "no items yet" prose where the empty-state button belongs, a missing `fullWidth` on a control whose siblings fill the container, content overflowing its box, a heading with no spacing, an explanatory line under a button, an "are you sure" on a trivially reversible action. Ordinary commits, reason in the message.
+- **Flag, don't touch,** anything a reasonable person could disagree with: anything that changes what the feature *is*, hierarchy you would reorder, and — with few exceptions — **every group-3 finding**. Balance, weight and empty-here-crammed-there are real defects worth reporting and almost never one-correct-answer ones: describe what is lopsided and which region should yield, then leave the layout alone. Redistributing space is the user's call, not a fix you apply.
 
 ## Output
 
