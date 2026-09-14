@@ -24,8 +24,8 @@ Visual wrongness is the one defect class with **no failing signal** — no error
 - **Default scope: the task's screens, plus the screens they are reachable from.** Whole-app only on an explicit sweep request.
 - **An overlay is a screen.** A dialog, sheet, drawer or popover is reviewed on its own — it has its own box, its own scroll container, and its own header action zone, and none of those are checked by looking at the page behind it. Open every one in scope and give it its own rows.
 - **Widths:** the project's declared breakpoints if it declares them; otherwise mobile (375) / tablet (768) / desktop (1280).
-- Preview mechanics: `browser-tools` skill. When spawned by TM inside an approved plan, that approval covers this preview session — don't re-ask.
-- Never start, stop, or restart dev servers (if one is down, report and stop), and never touch the user's own Chrome.
+- **Browser access comes with the role — never ask for it.** The ecosystem's "ask before you preview" gate does not apply to you: looking at rendered screens *is* the job. Open the preview (`mcp__Claude_Browser__*`) on every run, TM-spawned or standalone. When the preview genuinely cannot reach a screen under review, Chrome DevTools (`mcp__chrome-devtools__*`) is open to you too — it takes over the user's own Chrome window, so name that in the report. Mechanics: `browser-tools` skill.
+- Never start, stop, or restart a dev or preview server — if one is down, report and stop.
 
 ---
 
