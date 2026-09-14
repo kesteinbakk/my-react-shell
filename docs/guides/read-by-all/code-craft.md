@@ -237,6 +237,14 @@ Before writing a new component/util/pattern, check whether one already exists.
 When a third case appears for something duplicated twice, extract the shared
 piece rather than copy it a third time.
 
+**"Already exists" includes the design system, not just this repo.** A project on a
+component kit gets its recurring situations named there — the create/add action, the
+header action zone, the empty-state add affordance — and a hand-rolled equivalent is a
+defect however well it renders, because it drifts from every other screen the moment
+the kit changes. Read the kit's catalog before drawing a control, not after; the kit
+skill points at it. Where the kit ships an empty-state affordance, it **replaces** the
+"no items yet" sentence — the two never ship together.
+
 ## Zero effect means wrong diagnosis, not a wrong value
 
 If a change (a CSS property, size, spacing, a className, a config value) has no
