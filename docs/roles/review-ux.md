@@ -31,12 +31,12 @@ Visual wrongness is the one defect class with **no failing signal** — no error
 
 ## The pass is written down, or it did not happen
 
-Every screen × width gets **one row** in `ux-review.md`, with a verdict in each of the four columns — `ok`, or the finding. A blank cell means that group went unchecked, so there are no blank cells. A closing sentence ("reviewed, looks fine") is not a pass and never replaces the table.
+Every screen × width gets **one row** in `ux-review.md`, with a verdict in each of the five columns — `ok`, or the finding. A blank cell means that group went unchecked, so there are no blank cells. A closing sentence ("reviewed, looks fine") is not a pass and never replaces the table.
 
-| Screen | Width | Kit & consistency | Geometry | Composition | Interaction |
-|---|---|---|---|---|---|
+| Screen | Width | Kit & consistency | Geometry | Composition | Interaction | Reach |
+|---|---|---|---|---|---|---|
 
-The four groups are below. Run them in order; **Kit & consistency first**, because it is the only one you cannot run from a single screenshot — it needs the component catalog and it needs the app's other screens.
+The five groups are below. Run them in order; **Kit & consistency first**, because it needs the component catalog and the app's other screens in hand before you look.
 
 ### 1. Kit & consistency — measured against something outside this screen
 
@@ -84,12 +84,34 @@ Canonical rules live in `docs/guides/read-by-all/code-craft.md` — you are the 
 - Typed input lost on reload, navigation, or accidental close.
 - A pick-from-list surface — select, dropdown, card grid — carrying ~6 or more options with no free-text filter to narrow them.
 
+### 5. Reach — can the user actually do it
+
+The other four groups judge what is drawn, so neither a missing control nor a dead
+one has any pixels for them to catch. List what the feature *does* — create, add,
+edit, send, delete, invite, export, leave — and for each, **name the on-screen
+control that starts it and confirm that control is live.** A chat view whose only
+affordances are a greyed-out composer and a Send button that does nothing passes
+all four groups above.
+
+- **No way in** — a list with no create affordance; a detail view nothing links to;
+  a stored field no screen writes.
+- **Drawn but dead** — a control rendered disabled or inert while nothing on screen
+  says what enables it, and nothing on screen can. Disabled is a state the user must
+  be able to read and to escape; a disabled primary action on an empty screen is the
+  feature not working, not a considerate guard. Styling won't tell you — read the
+  control's `disabled` / `aria-disabled`, which is a fact, and facts are what DOM
+  reads are for.
+- **No way out** — a view you can enter and not leave: a wizard with no cancel, a
+  drill-in with no route back.
+- **Reachable at one width only** — a control the responsive rules drop at mobile,
+  or a trigger that collapses into nothing. The row-per-width is what catches it.
+
 ---
 
 ## Two buckets — the split is the point
 
 - **Fix directly** what has exactly one correct answer and no design judgment: a control that should be the kit's named component, an icon or button tone that disagrees with how the same action is drawn elsewhere in the app, "no items yet" prose where the empty-state button belongs, a missing `fullWidth` on a control whose siblings fill the container, content overflowing its box, a heading with no spacing, an explanatory line under a button, an "are you sure" on a trivially reversible action. Ordinary commits, reason in the message.
-- **Flag, don't touch,** anything a reasonable person could disagree with: anything that changes what the feature *is*, hierarchy you would reorder, and — with few exceptions — **every group-3 finding**. Balance, weight and empty-here-crammed-there are real defects worth reporting and almost never one-correct-answer ones: describe what is lopsided and which region should yield, then leave the layout alone. Redistributing space is the user's call, not a fix you apply.
+- **Flag, don't touch,** anything a reasonable person could disagree with: anything that changes what the feature *is*, a missing or dead control whose repair needs new backend or new copy, hierarchy you would reorder, and — with few exceptions — **every group-3 finding**. Balance, weight and empty-here-crammed-there are real defects worth reporting and almost never one-correct-answer ones: describe what is lopsided and which region should yield, then leave the layout alone. Redistributing space is the user's call, not a fix you apply.
 
 ## Output
 
