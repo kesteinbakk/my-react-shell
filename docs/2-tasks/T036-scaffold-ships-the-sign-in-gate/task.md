@@ -454,6 +454,20 @@ the env provisioning and the erase path filed as rows.
 
 ## Open decisions — for the user
 
+0. **Can this repo verify its own backend at all?** *(new — Phase 0 established it
+   empirically, and the answer is no past Phase 1.)* `convex/tsconfig.json` + the root
+   `references` entry are in and `pnpm typecheck` passes with `convex/` in the solution. But
+   **`pnpm exec convex codegen` cannot run here**: without `CONVEX_DEPLOYMENT` it refuses
+   outright, and with a placeholder it fails on project access — it contacts the deployment,
+   there is no offline flag, and `--init` would overwrite the considered `convex/tsconfig.json`.
+   Since `_generated/api.d.ts` is committed with `fullApi = { release }`, every phase from 2
+   on references modules absent from it and **will not typecheck in this repo**. Either wire a
+   Convex dev deployment for my-shell (an env + `projects.toml` change, both needing approval,
+   and `projects.toml` is another repo's file), or accept that Phases 2-8 ship read-for-
+   correctness only and say so plainly in the report. The design review predicted this as the
+   second, independent reason "each phase is independently typecheckable" was false.
+
+
 1. **The test-runner dependency** (`vitest`, `convex-test`, `@edge-runtime/vm`). Escalated
    by the security review: Phase 6 is the only thing that makes any of this *enforced*, and
    it is the only phase that is blocked. Shipping Phases 0-5, 7, 8 without it produces "a
