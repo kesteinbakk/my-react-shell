@@ -118,6 +118,35 @@ rather than left implicit:
 Reference for the gate-builder shapes: `~/Developer/rsornaments` at `f05991f` —
 `convex/gates.ts`, `convex/clientErrors.ts`, and its `clientErrors` schema entry.
 
+**The erase path must name the table it walks.** If this task lands a separate app-side
+registry beside `users`, then the app's notion of a person and the auth identity are two
+rows, and erasure walks one of them while anything user-keyed is keyed on the other. That
+join has to be exact: once the row is gone, the index is the only thing that can still
+reach the dependent rows, so a near-enough join silently orphans personal data. Whichever
+shape lands, the erase path states which table it starts from.
+
+**Precision on `ConvexCredentials`, verified against the installed 0.0.94** — the loose
+form of this claim must not travel, because a reader who takes it at face value designs
+around a problem that does not exist:
+
+- `ConvexCredentials`' `authorize` returns `{ userId: Id<"users">; sessionId?: … } | null`
+  (`node_modules/@convex-dev/auth/dist/providers/ConvexCredentials.d.ts:44-55`), and a
+  session is typed `userId: Id<"users">` alongside `sessionId`
+  (`dist/server/implementation/index.d.ts:196-197`). **A session references a `users` row
+  by construction.**
+- So the true claim is the narrower one: **`ConvexCredentials` writes nothing during the
+  challenge phase.** The *library* touches none of `users` / `authAccounts` /
+  `authVerificationCodes` on this path — the **app** supplies the `userId` from inside
+  `authorize`. That is exactly the *sign-in never inserts* invariant, and it is what
+  removes the sentinel row and the sweep. A `users` row still appears at successful
+  sign-in.
+- Consequence for T037: at the moment a person can call a mutation they have a `users`
+  row, on **both** sides of the membership fork — so keying on `users` is safe.
+- Worth carrying into the Plan: `authorize` can **decline by returning `null`**, which is
+  the polite refusal the e-mail-provider path structurally cannot give — the spec records
+  that `createOrUpdateUser` must return `Id<"users">` with no null and no sentinel union,
+  so its only refusal is a throw that aborts the whole `auth:store` mutation.
+
 ## Baseline
 
 See [`baseline-review.md`](baseline-review.md) — current state of `convex/`, `src/auth/`,
