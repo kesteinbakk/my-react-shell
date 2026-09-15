@@ -503,7 +503,7 @@ Phase 7 mounts Convex under `/login` only.
 | 2 Design review | done — Needs Changes | code-investigator | Divergence holds; 8 major — `createOrUpdateUser` never runs, `convex/` is typechecked by nothing, registration/`auth.config.ts`/`http.ts` in no phase | [design review](../../4-reports/reviews/2026-09-15-T036-scaffold-ships-the-sign-in-gate-design-review.md) |
 | 2 Security review | done — 5 High, blocking | review-security | Shape right, mechanisms unnamed: latency, redemption atomicity, `sendCode` gate, gate builders, dead callback | [security review](../../4-reports/security/2026-09-15-T036-scaffold-ships-the-sign-in-gate-security-design-review.md) |
 | 0 Typecheck wiring | not started | — | — | `implementation/phase-0-tsconfig.md` |
-| 1 Schema + challenge core | not started | — | — | `implementation/phase-1-schema.md` |
+| 1 Schema + challenge core | done — unverified | code | `...authTables` first + `users` override (`email`/`isActive`/`isAdmin` required), `signInChallenges` address-keyed with no code-hash index and the failure counter on the row, `signInAttempts`, the one normaliser, the challenge core | [`implementation/phase-1-schema.md`](implementation/phase-1-schema.md) |
 | 2 Gate + request + send seam | not started | — | — | `implementation/phase-2-gate.md` |
 | 3 Registration | not started | — | — | `implementation/phase-3-registration.md` |
 | 4 Redemption + auth.ts | not started | — | — | `implementation/phase-4-redemption.md` |
