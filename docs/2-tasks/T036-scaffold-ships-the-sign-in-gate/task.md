@@ -82,6 +82,16 @@ The table name is fixed: `createOrUpdateUser` must return `Id<"users">` and the 
 hardcodes `insert("users", …)`. A project wanting a separate people registry keeps its own
 (`appUsers` and friends) — worth stating, so nobody plans a rename that cannot happen.
 
+> **Three items above are superseded by the Plan, which is the current shape.** (a) The
+> *ticket* and (b) the *unverified-identity sweep* both drop out: they guard the library's
+> second code-request front door, and the Plan registers no library e-mail provider, so that
+> door is never built. (c) The spec's recommended *lookup-only `callbacks.createOrUpdateUser`*
+> does not work here at all — the design and security reviews both established that the
+> callback is **never invoked** on a pure-credentials path (`server/types.d.ts:144-145`: for
+> credentials providers it runs only when `createAccount` is called). The membership decision
+> moves into `authorize`; the callback ships as an unconditional throw so the library's
+> account-takeover default stays unreachable. `per-IP` limiting is an open decision below.
+
 ## Decisions — settled
 
 1–3 are settled by the user's "ship it"; the reasoning is in *Decisions log* below the
@@ -272,94 +282,221 @@ From the baseline, §5:
 
 ## Plan
 
-Phases are ordered so each is independently typecheckable. Every phase commits on `main`
-(this repo's branch model — no worktrees unless asked).
+Revised after the pre-implementation design + security reviews
+([design](../../4-reports/reviews/2026-09-15-T036-scaffold-ships-the-sign-in-gate-design-review.md),
+[security](../../4-reports/security/2026-09-15-T036-scaffold-ships-the-sign-in-gate-security-design-review.md)).
+Both confirmed the pure-credentials divergence **holds** — `ctx.db.insert("users")` exists at
+exactly one site with four call sites, all closed here, and `auth:store` is
+`internalMutationGeneric` so no caller can reach it. Everything else below changed.
+
+**The reviews' shared diagnosis, which governs every phase: the Plan named controls without
+naming their mechanisms, and in four of five cases the mechanism an implementer reaches for
+by default is the wrong one.** Each phase below therefore states its mechanism, not just its
+control — the phase docs are the scaffold's real deliverable.
+
+**Phase 0 — make `convex/` typecheckable at all.**
+`typecheck` is `tsc -b`; the root `tsconfig.json` references only `tsconfig.app.json`
+(`include: ["src"]`) and `tsconfig.node.json`. **`convex/` is in no TypeScript project**, so
+every phase's "verifiability: typecheck" was vacuous. Add `convex/tsconfig.json`
+(`composite: true`, `"types": ["node"]`) plus a third `references` entry —
+`~/Developer/keels-react` has the working shape. Also establish here whether
+`pnpm exec convex codegen` can run in this repo at all: `_generated/api.d.ts` is committed
+with `fullApi = { release }`, and Phases 2-6 reference modules absent from it, so codegen
+must run between phases. If it cannot run here, that is a finding for the report, not a
+workaround.
 
 **Phase 1 — schema, normaliser, challenge core.**
-Scope: `convex/schema.ts` gains `...authTables`, a `users` extension (normalised `email`,
-`name`, `isActive`, `isAdmin`), `signInChallenges` (normalised address, hashed code,
-expiry, attempt counter) and `signInAttempts` (per the spec's *attempt record* — keyed on
-identifier+outcome+window with a `count`, length-capped identifier). `convex/authGate.ts`:
-the one normaliser + shape validator, shared by the registration write and the callback
-read. Challenge helpers: crypto-random code ≥8 digits, hash, constant-time compare.
-Verifiability: typecheck; no behaviour yet. Risks: index shape must serve both the budget
-count and the prune range.
+`convex/schema.ts`: `{ ...authTables, users: … }` — **spread first**; the reverse order
+silently reverts to the library's `users` and typechecks cleanly. Keep the library's index
+name `email`. `isActive` is a **required** `v.boolean()`, never `v.optional` — absent must
+not mean allowed. `signInChallenges` is **keyed and indexed on the normalised address
+only**; *no index on the code hash* — that index is what makes a bare `?code=` redeemable,
+and its absence is the structural mitigation (below). `signInAttempts` per the spec's
+attempt record. `convex/authGate.ts`: the one normaliser + shape validator, shared by the
+registration write and the redemption read — Phase 5 asserts that sharing rather than
+trusting it.
+Challenge core: `crypto.getRandomValues` (never `Math.random()`), **rejection sampling**
+rather than `byte % 10`, ≥8 digits. Hash the code — but comment that hashing buys **log and
+backup hygiene only**: SHA-256 of an 8-digit code is offline-invertible in microseconds, so
+expiry and single-use are what actually bound it, and no query may ever return a challenge
+row.
 
-**Phase 2 — the gate and the request action.**
-Scope: `convex/signInGate.ts` (verdict, attempt recording, per-address budget, cooldown,
-deployment-wide ceiling); `convex/signIn.ts` (`requestSignInCode` public action, the
-internal mutations behind it, the `sendCode` seam + dev logger default). **Every refusal
-class returns the same value by the same path doing the same work** — the constant-shape
-discipline recorded above, with the closed-model constant-latency half in force.
-Verifiability: typecheck. Risks: this is the file where the enumeration guarantee is won
-or lost.
+**Phase 2 — the gate, the request action, the send seam.**
+`convex/signInGate.ts` (verdict, attempt recording, per-address budget, cooldown,
+deployment ceiling) and `convex/signIn.ts`.
+- **Constant shape** by the offansk mechanism: one internal mutation returns
+  `{ send: boolean }` with no reason attached; the action returns `null` on every path;
+  everything thrown behind the boundary becomes a `send-failed` row. Two conditions the
+  reviews pin: the **argument validator must not refuse where the handler would not** (a
+  wrong-typed arg is a distinguishable response), and a throw escaping the boundary must be
+  *impossible*, not merely unlikely.
+- **Constant latency needs a chosen mechanism — user decision, see *Open decisions*.** The
+  Plan's previous claim was false: each refusal branch does strictly less work than the
+  next, and the success branch does strictly more than all of them, so an attacker
+  calibrates on a known-registered address in cooldown and reads the membership roll off
+  the clock. offansk does not achieve it either (four branch depths).
+- **The `sendCode` seam is gated on a positive env allow-signal** — selected only when
+  `<FLAG> === "true"`; **absent → the seam throws**, landing as `send-failed` behind the
+  constant boundary. The seam is **required**, never optional-invoked-with `?.`: an absent
+  function silently succeeding is the same defect in a different costume. The dev logger
+  must never be reachable without that flag — a copier who forgets to wire real mail would
+  otherwise ship production sign-in codes into the Convex log.
+- **The deployment ceiling counts *sends*, not requests** — in the constant's name and its
+  comment — or it is an unauthenticated global sign-in lockout any stranger can trip. And
+  **tripping it alerts a human**; the spec is explicit that quietly refusing everybody until
+  somebody complains is not acceptable.
+- **A re-issued code replaces the prior challenge** (the library did this); otherwise two
+  live codes per address multiply the guessing surface by the send budget.
+- Note beside the budget constant: the `sent` attempt row is written *before* the send, so a
+  throwing seam consumes the budget for mail that never went — it throttles rather than
+  opens, but it locks a member out for the window.
 
-**Phase 3 — redemption and `auth.ts`.**
-Scope: `convex/otpRedeem.ts` — `ConvexCredentials` whose `authorize` consumes the
-challenge, counts failures per address, and returns `{ userId }` or `null`;
+**Phase 3 — registration.** *(new — the reviews found it in no phase)*
+Closed membership means the `users` row is created by registration, and the library creates
+it on no path in this shape — so without this the scaffold ships a working gate, a working
+redemption, and **no way to create the first person**. A `systemMutation`-gated insert plus
+the contract's uniqueness refusal (registration refuses an identifier another row holds),
+using the Phase 1 normaliser. The bootstrap case — who creates the very first row — gets a
+stated answer. No admin UI.
 
-> **Re-derive the address-match check, and comment it.** Confirmed with the offansk
-> session: their `OtpRedeem` does not replace the library's verification, it *delegates*
-> to `verifyCodeAndSignIn`, which does six things in one transaction — the per-identifier
-> failure cap, SHA-256 hash + lookup + **in-transaction delete** of the
-> `authVerificationCodes` row (single use), the expiry check, a check that the code was
-> issued by *that* provider and not another, and then `ResendOTP`'s own `Email.authorize`,
-> **which throws unless the redemption names an address matching the account**. That last
-> one is what closes the bare `?code=` path — a code redeemed without naming the address
-> it was issued to. Dropping the library provider drops all six, so this one must be
-> re-derived here explicitly: `authorize` compares the submitted address against the
-> challenge row's address, and **the line carries a comment saying what it closes**, or
-> the next reader simplifies it away. The other five map onto Phase 1's challenge core and
-> this phase's failure counting; provider-pinning becomes moot with one provider.
-`convex/auth.ts` — `convexAuth({ providers: [OtpRedeem], callbacks: { createOrUpdateUser } })`
-with the callback lookup-only and `resolveIdentity` as the single named membership seam.
-No `afterUserCreatedOrUpdated` anywhere. Verifiability: typecheck.
+**Phase 4 — redemption and `auth.ts`.**
+- **One `internalMutation` does read + expiry + compare + increment + delete, and
+  `authorize` calls it exactly once**, branching only on its return. `authorize` receives an
+  **action** ctx with no `ctx.db`, so the natural `runQuery`-then-`runMutation` shape spans
+  transactions and loses **both** single-use and the failure cap — concurrent redemptions
+  each mint a session, and N parallel guesses all read the counter at its pre-attempt value.
+  The library was giving offansk this atomicity for free.
+- **The failure counter lives on the challenge row itself** — not keyed separately. That
+  makes single-use and the cap share one enforcement point, and structurally prevents the
+  counter being keyed on raw `params.email` while the lookup uses the normalised one (which
+  would hand an attacker a fresh counter per casing variant).
+- Specify the cap, window and decay explicitly. In this shape the app's counter is the
+  **only** bound on guessing — the library's own cap never enters the redemption path. The
+  effective bound is the **product** of the per-challenge cap and the per-address send
+  budget; say so in *both* phases, or somebody relaxes the budget later and silently removes
+  the brute-force bound. `signIn: { maxFailedAttempsPerHour }` becomes decorative — no
+  comment may imply it bounds anything.
+- **Do *not* add an address-match comparison.** Reversing the previous revision: the
+  challenge is fetched *by* the normalised address, so comparing the submitted address to
+  the stored one compares a value to itself. The comment beside the lookup states the
+  structural property instead, in its exact form: *the address is the lookup key, so a
+  redemption that does not name it finds nothing; the library's own bare-`?code=` route is
+  separately inert only while no e-mail, phone or OAuth provider is registered.*
+- `convex/auth.ts`: `createOrUpdateUser` ships as an **unconditional throw** with a docstring
+  saying it is unreachable today and why — it is what keeps the library's account-takeover
+  default unreachable if a provider is ever added. **`beforeSessionCreation` is deliberately
+  not wired**; record why (it adds nothing `authorize` has not checked, and does not run on
+  refresh). Revocation is handled in Phase 5 instead.
+- **`convex/auth.config.ts` and `convex/http.ts`** (`auth.addHttpRoutes`) ship here. Without
+  them no token validates and nobody signs in — `getUserIdentity()` returns `null` forever
+  on a deployment where sign-in *appears* to succeed.
 
-**Phase 4 — gates, crons, erase path.**
-Scope: `convex/gates.ts` — `memberMutation` / `adminQuery` / `systemMutation`, exported as
-the single vocabulary everything routes through (T037 consumes these). `convex/crons.ts` —
-prunes for `signInChallenges`, `signInAttempts` and `authRateLimits`, each with its
-retention stated beside the table. The erase-member path, walking `users` and every
-library row keyed on it. Verifiability: typecheck.
+**Phase 5 — gates, crons, erase path.**
+- `convex/gates.ts` — `memberMutation` / `adminQuery` / `systemMutation`. **Each loads the
+  `users` row on every call and requires it to exist and satisfy `isActive === true`** — a
+  present positive signal, never `!== false`. `getAuthUserId(ctx) !== null` is not enough:
+  the JWT lives an hour, the session 30 days, and `refreshSessionImpl` mints fresh tokens
+  from the session row alone without ever consulting `users` — so deactivating a member
+  would otherwise have no effect at all. Deactivation also calls the library's exported
+  `invalidateSessions`.
+- `convex/crons.ts` — prunes for `signInChallenges`, `signInAttempts`, `authRateLimits`,
+  each with its retention beside it. **Enumerate the tables that are *not* pruned and why**:
+  `authVerifiers` and `authVerificationCodes` cannot grow in this shape (contingent on the
+  provider list, not on the library — say so); `authSessions` and `authRefreshTokens` grow
+  one row per successful sign-in by a registered member and never self-prune. "Nothing to
+  sweep" is an enumerated claim, not an assumption.
+- **The erase path takes two keys.** `users._id` for the library tables, **and** a
+  normalised-address walk over `signInAttempts` / `signInChallenges` / `authRateLimits`,
+  which hold the person's typed address keyed on the string and which a `users._id` join
+  cannot see at all. State in the header that a person has two keys and why the address key
+  is a deliberate exception to *references are IDs* — a challenge must be keyed before any
+  identity exists.
 
-**Phase 5 — structural tests.** *Gated on the test-runner dependency approval.*
-Scope: the spec's own structural tests plus `gates.test.ts`, modelled on
-`offansk/src/sign-in-invariants.test.ts`. The inputs are the ones that would succeed if the
-gate were missing: a **registered** address posted straight at the library's `store`
-mutation leaves `users`/`authAccounts`/`authVerificationCodes` at prior counts; a valid
-code with no app challenge mints no session; `auth.ts` contains no
-`afterUserCreatedOrUpdated` and no `ctx.db.insert("users"`. Risks: this phase is what makes
-the contract enforced rather than documented — the three drifted projects are exactly the
-ones with no such test.
+**Phase 6 — structural tests.** *Gated on the test-runner dependency.*
+Restated for the shape that is actually shipping — the previous list was inherited from the
+ticket design and pinned the wrong file.
+- **Highest value, per the security review: pin the provider list to credentials-only.**
+  Four separate properties depend on "no e-mail, phone or OAuth provider is registered", and
+  a copier adding `ResendOTP` flips all four silently. One assertion converts that into a
+  failing test naming what else must change.
+- No `insert("users"` anywhere under `convex/` except the registration module.
+- `auth:signIn({ provider: "otp-redeem", params: { email, code } })` with no challenge row
+  mints no session and inserts no `users` row.
+- `auth:signIn({ params: { code } })` with no provider throws.
+- One normaliser serves both the registration write and the redemption read — asserted, not
+  trusted.
+- `gates.test.ts`: no unauthenticated write endpoint; a deactivated member's session fails
+  every gate.
 
-**Phase 6 — the harness login route.**
-Scope: mount `AppProviders` in the harness tree (`src/main.tsx` / `src/routes/__root.tsx`),
-add `/login` with a form that **does not** carry `noValidate` and validates before calling
-the request action. Constraint from the baseline: with no `.env*`, no `convex.json` and no
-Convex sidecar for my-shell in `projects.toml`, **this cannot be run-verified in this
-repo** — it typechecks and is read for correctness only. Named as a limitation in the
-final report rather than papered over.
+**Phase 7 — the harness login route.**
+Mount the Convex provider **under `/login` only, not at the root.** `AppProviders` creates
+the Convex client and `convexClient.ts:13-18` correctly throws on absent `VITE_CONVEX_URL`;
+this repo has no `.env*`, so root-mounting takes the existing `/` theme smoke-test down for
+every developer who runs `pnpm dev` here. The form does **not** carry `noValidate` and
+validates before calling the request action. Cannot be run-verified in this repo (no
+deployment, no sidecar) — stated as a limitation, not papered over.
 
-**Phase 7 — docs.**
-Scope: the eight superseded prose passages from the kill-list (led by
-`docs/guides/auth.md:98-100`, plus `docs/concept.md:57,97-98,216-219`, `README.md:15`,
-`docs/guides/new-projects.md:33-46`); the three contract defects recorded above amended
-into `docs/specifications/sign-in-identity.md`; and a guide section stating the two things
-a copier must not plan around — `createOrUpdateUser`/`afterUserCreatedOrUpdated` mutual
-exclusivity, and that the `users` table name is fixed by the library.
+**Phase 8 — docs.**
+The eight superseded prose passages from the kill-list; the **four** contract defects
+amended into `docs/specifications/sign-in-identity.md` (the three already logged, plus: the
+spec's structural-test framing says "posted straight at the library's `store` mutation",
+which a browser cannot do at 0.0.94 — `store` is internal; the public front doors are
+exactly `auth:signIn`, `auth:signOut`, `auth:isAuthenticated` and the two `.well-known`
+routes). Three spec additions the design review identified: that `createOrUpdateUser` is
+*not called at all* on a credentials path, that the branch-free-action-plus-scheduler shape
+is *the* mechanism for constant latency, and that an index on the challenge's code hash is
+an anti-pattern. Plus: the **open-membership change list** (four edits across three phases,
+*not* a one-function swap — the previous claim was wrong and is the kind of sentence that
+gets copied into five projects); a guide note that `convex/` needs its own `tsconfig.json`
+and that `_generated/api.d.ts` is committed and goes stale; the migration note for the four
+other projects; and `next-release-queue.md` created from the template with the prune crons,
+the env provisioning and the erase path filed as rows.
+
+## Open decisions — for the user
+
+1. **The test-runner dependency** (`vitest`, `convex-test`, `@edge-runtime/vm`). Escalated
+   by the security review: Phase 6 is the only thing that makes any of this *enforced*, and
+   it is the only phase that is blocked. Shipping Phases 0-5, 7, 8 without it produces "a
+   documented contract with nothing pinning it" — the exact artefact this task's *Why*
+   section says failed five times. Either approve it before Phase 1, or Phase 6 becomes a
+   hard gate on committing the rest.
+2. **Which constant-latency mechanism.** (a) **Pad to a fixed deadline** in the request
+   action — no new storage, no new personal data; needs `setTimeout` confirmed available in
+   the Convex action runtime. (b) **Always write the challenge and always schedule**, moving
+   the send decision into the scheduled action — genuinely equal work, but it makes
+   `signInChallenges` stranger-growable, holding addresses nobody registered: new personal
+   data with its own retention. (c) **Drop the claim** and document the residual leak.
+   Security review's default is (a); it says the trade in (b) should be ratified, not
+   inherited.
+3. **Per-IP limiting.** Scope asks for "per-address **and** per-IP"; the spec calls it
+   optional and notes it needs an `httpAction`, since an action ctx carries no client IP.
+   Both reviews default to recording the drop with the spec's own reasoning (real users
+   share virtual IPs). Dropping it silently is what *code-craft* forbids; dropping it
+   deliberately is fine.
+
+**Taken as decided, without asking** (defaults the reviews supplied, all low-risk): the
+registration write ships in this task (Phase 3) — without it the scaffold admits nobody;
+`convex/tsconfig.json` plus the root `references` entry is config rather than a dependency
+(Phase 0); **no env file is touched** — Phase 8 documents what a copier must provision
+(`JWT_PRIVATE_KEY`, `JWKS`, `CONVEX_SITE_URL`, `SITE_URL`) and the task reports the gap;
+Phase 7 mounts Convex under `/login` only.
 
 ## Implementation Status
 
 | Phase | Status | Agent | Summary | Detail |
 |-------|--------|-------|---------|--------|
 | 1b Baseline | done | code-investigator | Spec's 0.0.94 citations all verified; offansk is the reference, not mini-competitions; 4 blocking constraints | [`baseline-review.md`](baseline-review.md) |
+| 2 Design review | done — Needs Changes | code-investigator | Divergence holds; 8 major — `createOrUpdateUser` never runs, `convex/` is typechecked by nothing, registration/`auth.config.ts`/`http.ts` in no phase | [design review](../../4-reports/reviews/2026-09-15-T036-scaffold-ships-the-sign-in-gate-design-review.md) |
+| 2 Security review | done — 5 High, blocking | review-security | Shape right, mechanisms unnamed: latency, redemption atomicity, `sendCode` gate, gate builders, dead callback | [security review](../../4-reports/security/2026-09-15-T036-scaffold-ships-the-sign-in-gate-security-design-review.md) |
+| 0 Typecheck wiring | not started | — | — | `implementation/phase-0-tsconfig.md` |
 | 1 Schema + challenge core | not started | — | — | `implementation/phase-1-schema.md` |
-| 2 Gate + request action | not started | — | — | `implementation/phase-2-gate.md` |
-| 3 Redemption + auth.ts | not started | — | — | `implementation/phase-3-auth.md` |
-| 4 Gates, crons, erase | not started | — | — | `implementation/phase-4-gates.md` |
-| 5 Structural tests | blocked — dependency approval | — | — | `implementation/phase-5-tests.md` |
-| 6 Harness login route | not started | — | — | `implementation/phase-6-harness.md` |
-| 7 Docs | not started | — | — | `implementation/phase-7-docs.md` |
+| 2 Gate + request + send seam | not started | — | — | `implementation/phase-2-gate.md` |
+| 3 Registration | not started | — | — | `implementation/phase-3-registration.md` |
+| 4 Redemption + auth.ts | not started | — | — | `implementation/phase-4-redemption.md` |
+| 5 Gates, crons, erase | not started | — | — | `implementation/phase-5-gates.md` |
+| 6 Structural tests | blocked — dependency approval | — | — | `implementation/phase-6-tests.md` |
+| 7 Harness login route | not started | — | — | `implementation/phase-7-harness.md` |
+| 8 Docs + spec amendments | not started | — | — | `implementation/phase-8-docs.md` |
 
 ## Follow-ups
 
