@@ -466,6 +466,11 @@ known, single-site change rather than an excavation.
   implementer must verify before committing: that a timer is actually available and
   reliable in the Convex action runtime.** If it is not, the fallback is (c) — document the
   residual leak — never (b) without the user's yes.
+  **Verified in Phase 2, and it holds:** `setTimeout` is implemented in Convex's shared UDF
+  runtime on top of an async `sleep` op that lives in the isolate's **action** environment
+  (`AsyncOpRequest::Sleep`), and `offansk` runs it inside ordinary non-`"use node"` Convex
+  actions in production. Queries and mutations have no such op — a second, independent reason
+  the pad belongs in the action. So (a) shipped and neither fallback was needed.
 - **Per-IP limiting: deliberately dropped, recorded.** Scope asked for "per-address **and**
   per-IP". The spec's own position is that IP is a coarse backstop and never the key a
   budget is kept on, because real users share virtual IPs; it also needs an `httpAction`,
@@ -537,7 +542,7 @@ Phase 7 mounts Convex under `/login` only.
 | 2 Security review | done — 5 High, blocking | review-security | Shape right, mechanisms unnamed: latency, redemption atomicity, `sendCode` gate, gate builders, dead callback | [security review](../../4-reports/security/2026-09-15-T036-scaffold-ships-the-sign-in-gate-security-design-review.md) |
 | 0 Typecheck wiring | not started | — | — | `implementation/phase-0-tsconfig.md` |
 | 1 Schema + challenge core | done — unverified | code | `...authTables` first + `users` override (`email`/`isActive`/`isAdmin` required), `signInChallenges` address-keyed with no code-hash index and the failure counter on the row, `signInAttempts`, the one normaliser, the challenge core | [`implementation/phase-1-schema.md`](implementation/phase-1-schema.md) |
-| 2 Gate + request + send seam | not started | — | — | `implementation/phase-2-gate.md` |
+| 2 Gate + request + send seam | done — unverified | code | Constant shape (`{ send }` only, `v.optional(v.any())` so the validator cannot refuse on the address, no throw reachable); **constant latency by padding to a 1 s floor — the timer precondition verified** (`AsyncOpRequest::Sleep` in the isolate's *action* environment + offansk's production use), so option (b) was not needed; `sendCode` required and gated on `SIGN_IN_CODE_LOG_ENABLED === 'true'`, absent → throws; ceiling counts **sends**, checked last so no stranger can reach it, and logs a greppable alert line; re-issue replaces the prior challenge; per-IP recorded as dropped. The code is minted in the **scheduled** action, never passed through `ctx.scheduler` (its args persist in `_scheduled_functions`) | [`implementation/phase-2-gate.md`](implementation/phase-2-gate.md) |
 | 3 Registration | done — unverified | code | `registerMember` (`systemMutation`) is the one `users` insert — one normaliser, `.take(2)` uniqueness refusal that also refuses an ambiguous pair; bootstrap answered as *no bootstrap case* (every registration runs on the deploy key, first row included), with the three alternatives and their failure modes; `setMemberActive` ships the flip half of revocation, the `invalidateSessions` half owed to 5b | [`implementation/phase-3-registration.md`](implementation/phase-3-registration.md) |
 | 4 Redemption + auth.ts | not started | — | — | `implementation/phase-4-redemption.md` |
 | 5a Gate builders | done — unverified | code | `memberMutation` / `adminQuery` / `systemMutation` hand-rolled (no `convex-helpers` dep), each loading the `users` row on every call and requiring `isActive === true`; `invalidateSessions` re-exported with the flip-then-invalidate ordering | [`implementation/phase-5a-gates.md`](implementation/phase-5a-gates.md) |
@@ -569,8 +574,11 @@ Phase 7 mounts Convex under `/login` only.
   `internal.*` reference that cannot typecheck until codegen runs. `deferred → Phase 5b`.
 - **Two of five builder audiences have no vocabulary yet** — unauthenticated public (Phase 2's
   request action) and system action. `requireMember`/`requireAdmin` are exported so each is a
-  one-line addition; the risk is Phase 2 importing a raw `action` and making "one vocabulary"
-  false on day one. `deferred → Phase 2`.
+  one-line addition. **Phase 2 did import raw `action` / `internalAction`**, because it does not
+  own `gates.ts` and a vocabulary defined in two files is two vocabularies; every *mutation* it
+  ships goes through `systemMutation`, and the two exceptions are documented at the point of use
+  with the exact shapes `gates.ts` should grow (`publicAction`, `systemAction`). `deferred →
+  Phase 5b`, which already owns `gates.ts` for `invalidateSessions`.
 
 ## References
 
