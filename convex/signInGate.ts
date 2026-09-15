@@ -62,10 +62,11 @@ export const ATTEMPT_WINDOW_MS = 60 * 60 * 1000
  * data about a person who may have no relationship with this app at all. The
  * necessity ends when the window the counter covers is long over.
  *
- * **Nothing enforces this yet.** The prune cron is Phase 5b's; this constant is
- * the number it must range on, declared here beside the table's own model rather
- * than invented at the cron. Until that cron exists the retention is a promise
- * the code does not keep — say so when documenting, do not imply otherwise.
+ * **Enforced by `crons.ts` → `pruneSignInAttempts`**, which ranges on this
+ * constant rather than on a copy of it. It is declared here, beside the table's
+ * own model, so the retention and the number that implements it cannot drift:
+ * a second literal at the cron is how a stated retention quietly stops being
+ * the one the code keeps.
  */
 export const ATTEMPT_RETENTION_MS = 30 * 24 * 60 * 60 * 1000
 

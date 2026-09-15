@@ -546,7 +546,7 @@ Phase 7 mounts Convex under `/login` only.
 | 3 Registration | done — unverified | code | `registerMember` (`systemMutation`) is the one `users` insert — one normaliser, `.take(2)` uniqueness refusal that also refuses an ambiguous pair; bootstrap answered as *no bootstrap case* (every registration runs on the deploy key, first row included), with the three alternatives and their failure modes; `setMemberActive` ships the flip half of revocation, the `invalidateSessions` half owed to 5b | [`implementation/phase-3-registration.md`](implementation/phase-3-registration.md) |
 | 4 Redemption + auth.ts | done — unverified | code | `consumeSignInChallenge` is **one `systemMutation`** doing read + expiry + compare + increment + delete + the membership re-check, called **exactly once** by `OtpRedeem.authorize` — which returns a verdict rather than throwing, so the `failedAttempts` increment commits; the cap (5) lives on the challenge row and **deletes** it when it trips, so single use and the cap share one enforcement point; window = the challenge's TTL, decay = the delete; the bound is the product with the send budget, stated in both files. No address-match comparison — the structural property is commented at the lookup in its exact form. `createOrUpdateUser` is an unconditional throw with the `users.js:21-27` account-takeover default named; `beforeSessionCreation` declined with both grounds and the millisecond residual recorded; `maxFailedAttempsPerHour` left unset rather than decorative. `auth.config.ts` + `http.ts` ship with the env contract in comments — and `SITE_URL` is verified **not** reached in this provider shape. No `.env*` touched | [`implementation/phase-4-redemption.md`](implementation/phase-4-redemption.md) |
 | 5a Gate builders | done — unverified | code | `memberMutation` / `adminQuery` / `systemMutation` hand-rolled (no `convex-helpers` dep), each loading the `users` row on every call and requiring `isActive === true`; `invalidateSessions` re-exported with the flip-then-invalidate ordering | [`implementation/phase-5a-gates.md`](implementation/phase-5a-gates.md) |
-| 5b Crons + erase | not started | — | — | `implementation/phase-5-gates.md` |
+| 5b Crons + erase | done — unverified | code | `crons.ts` prunes `signInChallenges` (expiry, 15-min), `signInAttempts` (`ATTEMPT_RETENTION_MS`, hourly) and `authRateLimits` (hourly), each bounded per transaction and self-continuing — an unauthenticated writer outruns a fixed page per *run*; the `authRateLimits` test is the **max-independent** form of the library's decay (`now − lastAttemptTime ≥ 1 h`), a deliberate departure from ikomm's recomputation because a local copy of `maxFailedAttempsPerHour` lower than the configured one deletes rows mid-lockout. **Eight unpruned tables enumerated** with their reason, three of them contingent on the *provider list*; `authSessions` / `authRefreshTokens` named-not-swept because `expirationTime` is unindexed. `memberRemoval.ts` ships the erase path on **both keys** (`users._id` + the normalised address, derived off the row it is about to delete), `eraseAddress` for somebody who was never registered, and `revokeMemberAccess` — the flip-then-invalidate ordering as code. The `_scheduled_functions` residual is stated, bounded by the platform's own retention, and carries no code. `gates.ts` gained `publicAction` + `systemAction` only | [`implementation/phase-5b-crons-erase.md`](implementation/phase-5b-crons-erase.md) |
 | 6 Structural tests | blocked — dependency approval | — | — | `implementation/phase-6-tests.md` |
 | 7 Harness login route | not started | — | — | `implementation/phase-7-harness.md` |
 | 8a Spec amendments | done | code-investigator | The four contract defects corrected in `sign-in-identity.md` — the open-model latency *reason*, its conditional form, `store` is internal not public, `beforeSessionCreation` unmentioned — plus the three additions: `createOrUpdateUser` never runs on a credentials path, the branch-free-action-plus-scheduler shape as *the* constant-latency mechanism, and the code-hash index as an anti-pattern. `last_updated` → 2026-09-15; one review line citation corrected (`types.d.ts:143-144`, not `144-145`) | [`implementation/phase-8a-spec-amendments.md`](implementation/phase-8a-spec-amendments.md) |
@@ -559,10 +559,14 @@ Phase 7 mounts Convex under `/login` only.
 - T037 (`scaffold-records-what-the-error-boundary-caught`) is **blocked on this task** — it
   needs the `users` table, the gate builders, and `crons.ts` that T036 decides the shape of.
   Sequence T037 after this.
-  **Partly unblocked already:** `convex/gates.ts` shipped in Phase 5a with the
-  `memberMutation` / `adminQuery` / `systemMutation` vocabulary T037 asked for, and `users`
-  is confirmed as the only people table, so `clientErrors` keys on it. Still outstanding for
-  T037: `crons.ts` (Phase 5b) and the erase path.
+  **Unblocked on all four substrate pieces T036 owed it.** `convex/gates.ts` shipped in
+  Phase 5a with the `memberMutation` / `adminQuery` / `systemMutation` vocabulary T037 asked
+  for (plus `publicAction` / `systemAction` in 5b), `users` is confirmed as the only people
+  table so `clientErrors` keys on it, and Phase 5b shipped `convex/crons.ts` — T037 adds its
+  retention line to that file — and the erase path (`convex/memberRemoval.ts`). A
+  `clientErrors` row tied to a person is personal data, so T037's own work is to add that
+  table to `memberRemoval.eraseMemberRows`'s `users._id` walk. Only `gates.test.ts`
+  (Phase 6, dependency-blocked) remains. `done`
 - **The spec still recommends the shape this task diverged from.** Phase 8a's amendments make
   the pure-`ConvexCredentials` shape correct and findable, but
   `docs/specifications/sign-in-identity.md` still presents "library e-mail provider + ticket"
@@ -570,15 +574,27 @@ Phase 7 mounts Convex under `/login` only.
   sections plus the *Key code* table. `deferred → its own task`, to be reserved at Finish.
 - **`invalidateSessions` is wired only as a re-export.** Phase 3 shipped `setMemberActive`
   (the half that actually revokes, since every gate re-reads the row); the action-side
-  invalidation needs a system-*action* builder `gates.ts` does not yet export, plus an
-  `internal.*` reference that cannot typecheck until codegen runs. `deferred → Phase 5b`.
+  invalidation needed a system-*action* builder `gates.ts` did not export, plus an
+  `internal.*` reference that cannot typecheck until codegen runs. **Phase 5b wired it:**
+  `memberRemoval.revokeMemberAccess` is a `systemAction` running `setMemberActive(false)`
+  then `invalidateSessions`, so the flip-then-invalidate order is code rather than a
+  docstring. The `internal.*` reference is still codegen-blocked, like the other 13. `done`
 - **Two of five builder audiences have no vocabulary yet** — unauthenticated public (Phase 2's
   request action) and system action. `requireMember`/`requireAdmin` are exported so each is a
   one-line addition. **Phase 2 did import raw `action` / `internalAction`**, because it does not
   own `gates.ts` and a vocabulary defined in two files is two vocabularies; every *mutation* it
   ships goes through `systemMutation`, and the two exceptions are documented at the point of use
-  with the exact shapes `gates.ts` should grow (`publicAction`, `systemAction`). `deferred →
-  Phase 5b`, which already owns `gates.ts` for `invalidateSessions`.
+  with the exact shapes `gates.ts` should grow (`publicAction`, `systemAction`). **Phase 5b
+  added both**, with `publicAction` carrying the "real audience, not an escape hatch" docstring.
+  `done` — with one item handed on: **`signIn.ts` has not been migrated onto them** (that file
+  was not Phase 5b's). It is a two-line rename plus deleting the header block that explains the
+  deviation, and until it happens "every function routes through `gates.ts`" has exactly two
+  exceptions, both in `signIn.ts`. `deferred → Phase 8b`, or whichever phase next opens that file.
+- **Two builder audiences still have no name** — `memberQuery` (a signed-in person, reading)
+  and `adminMutation` (the operator, writing). Neither is needed by anything shipped;
+  `requireMember` / `requireAdmin` are exported, so each is a one-line addition at the point a
+  function needs it. `gates.ts`'s header records it as a gap rather than a decision.
+  `deferred → T037`, which is the first work likely to need a member-side read.
 
 ## References
 

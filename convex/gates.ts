@@ -10,12 +10,24 @@
  * declares its audience — and an unguarded function becomes a visible choice
  * rather than a forgotten line.
  *
- * THE THREE NAMES:
+ * THE NAMES:
  *
  *   - {@link memberMutation} — a signed-in, active person, writing.
  *   - {@link adminQuery} — the operator, reading.
  *   - {@link systemMutation} — no caller at all: crons, prunes, and functions
  *     reached only from other Convex functions.
+ *   - {@link systemAction} — the same audience, where an action runtime is
+ *     needed: a scheduled send, a call the library only takes from an action.
+ *   - {@link publicAction} — THE UNAUTHENTICATED ONE. A real audience with one
+ *     member in this backend, not an escape hatch; read its docstring before
+ *     adding a second.
+ *
+ * There is no gated QUERY for a member and no gated MUTATION for an admin yet,
+ * and that is a gap rather than a decision — `requireMember` and `requireAdmin`
+ * are exported, so each is a one-line addition when something needs it. What
+ * must not happen is a handler answering the audience question privately
+ * instead: one function with its own answer is how a vocabulary stops being one
+ * vocabulary.
  *
  * ────────────────────────────────────────────────────────────────────────────
  * THE ONE THING THIS FILE EXISTS FOR, because the obvious implementation is
@@ -65,6 +77,8 @@ import type {
 } from 'convex/server'
 import { getAuthUserId } from '@convex-dev/auth/server'
 import {
+  action,
+  internalAction,
   internalMutation,
   mutation,
   query,
@@ -296,6 +310,62 @@ export const adminQuery: GatedQueryBuilder<AdminQueryCtx> = (
  */
 export const systemMutation = internalMutation
 
+/**
+ * THE SAME AUDIENCE AS {@link systemMutation}, IN AN ACTION RUNTIME — no caller
+ * at all; reachable from another Convex function, from a cron, and from the CLI.
+ *
+ * It exists because three things this backend does are action-only and none of
+ * them has a client: minting a code (`crypto.getRandomValues` and
+ * `crypto.subtle` are action-side), sending mail, and calling the library's
+ * `invalidateSessions`, which takes an action ctx and so cannot be reached from
+ * the mutation that flips the flag beside it.
+ *
+ * A plain alias of `internalAction`, for the reason {@link systemMutation} is a
+ * plain alias: a wrapper would add a call frame and check nothing. What the name
+ * buys is that "this audience was chosen" is visible at the definition site, and
+ * that every builder import in this backend points at this file — which is what
+ * lets a structural test read the import sites and assert that no module reaches
+ * for a raw builder.
+ *
+ * **An action has no `ctx.db`, so it cannot be the place an authorization
+ * decision is made** — it cannot even load the `users` row to make one. Like
+ * `systemMutation` it is the hands, never the gate.
+ */
+export const systemAction = internalAction
+
+/**
+ * UNAUTHENTICATED, ON PURPOSE. Anybody on the internet may call one of these,
+ * and that is the audience rather than a hole in it.
+ *
+ * **There is exactly one in this backend** — `signIn.requestSignInCode`, the
+ * sign-in code request — and there is meant to stay exactly one. A second is not
+ * forbidden, but it is a security decision with a written argument, not a
+ * convenience: an unauthenticated endpoint is reachable by everyone forever, it
+ * cannot be walked back once a client depends on it, and every property the
+ * request path spends effort on (constant shape, constant latency, a send budget,
+ * a deployment ceiling, an attempt record) is a property somebody had to build
+ * because of this one.
+ *
+ * **It is not the escape hatch for "this function does not fit a gate".** A
+ * function that cannot say who may call it is not ready to be defined. If the
+ * caller is a signed-in person, it is {@link memberMutation}; if it is the
+ * deployment, {@link systemMutation} or {@link systemAction}; if it is a
+ * webhook, it carries a shared secret and is an `httpAction` rather than this.
+ *
+ * A plain alias of `action`, again for {@link systemMutation}'s reason. Two
+ * things a copied project must do with it, both easy to miss:
+ *
+ *   - **Allowlist it wherever the project pins its unauthenticated set**, and
+ *     make the pin match the ACTION builder — a pin written against query and
+ *     mutation builders alone silently exempts every action, which is precisely
+ *     where this one is.
+ *   - **Do not add a `publicQuery` or `publicMutation` beside it without the
+ *     same argument.** The absence of those two names is a statement: this
+ *     backend has no unauthenticated read and no unauthenticated write, and
+ *     Phase 6's `gates.test.ts` pins that.
+ */
+export const publicAction = action
+
 /* -------------------------------------------------------------------------- */
 /* Revocation — where deactivation belongs                                     */
 /* -------------------------------------------------------------------------- */
@@ -333,14 +403,20 @@ export const systemMutation = internalMutation
  * other way: sessions die, the flag never lands, and the person simply signs in
  * again against a row that still says they are allowed.
  *
- * Erasure needs this too, for the same reason and with one addition: deleting
- * the `users` row makes {@link requireMember} throw `not_signed_in`, but it does
- * not delete the session rows — those are keyed on `users._id` and, once the row
- * is gone, reachable only through their index. Erase walks them deliberately or
- * they are orphaned.
+ * BOTH STEPS NOW EXIST AS ONE CALL: `memberRemoval.revokeMemberAccess` is a
+ * {@link systemAction} that runs `registration.setMemberActive(false)` and then
+ * this, in that order — so the contract above is enforced by the code rather
+ * than by whoever reads this docstring next. `registration.setMemberActive` is
+ * still callable alone; what it leaves undone is step 2, and it says so.
  *
- * Neither path is built yet. This file owns the gate builders; the deactivation
- * mutation and the erase path are written where the rest of the member lifecycle
- * lands, and they import this from here.
+ * ERASURE DOES NOT CALL THIS, and the reason is worth stating so its absence
+ * does not read as an omission. Deleting the `users` row makes
+ * {@link requireMember} throw `not_signed_in`, but it does not delete the
+ * session rows — those are keyed on `users._id` and, once the row is gone, are
+ * reachable only through their index, so erase has to walk them deliberately or
+ * they are orphaned. It walks them **in its own mutation**
+ * (`memberRemoval.eraseMember`), which is the same work this function does, in
+ * the transaction that is already open and that must be atomic anyway. An action
+ * hop would buy nothing and would split an erasure across two transactions.
  */
 export { invalidateSessions } from '@convex-dev/auth/server'

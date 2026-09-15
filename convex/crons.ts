@@ -1,0 +1,418 @@
+/**
+ * SCHEDULED HOUSEKEEPING — the retention this backend promises, and the
+ * enumeration of everything it deliberately does not sweep.
+ *
+ * Convex picks this file up by name: a default-exported `cronJobs()` in
+ * `convex/crons.ts` is the whole registration, there is nothing else to wire.
+ * The prune mutations live here too, beside the schedule, so a retention number
+ * and the frequency that enforces it cannot be read apart. (`ikomm-aksjer`
+ * splits the two across `crons.ts` and `authSweep.ts`; there is more sweeping
+ * there than here, and the split earns its keep at that size.)
+ *
+ * ────────────────────────────────────────────────────────────────────────────
+ * WHAT IS PRUNED, AND ITS RETENTION.
+ *
+ *   - `signInChallenges` — retention is the code's own life,
+ *     `signInChallengeCore.SIGN_IN_CODE_TTL_MS` (ten minutes), stamped on each
+ *     row as `expiresAt`. Rows at or past it are deleted.
+ *   - `signInAttempts` — `signInGate.ATTEMPT_RETENTION_MS` (thirty days),
+ *     measured from the counter bucket's start.
+ *   - `authRateLimits` — no time retention: a row is deleted once its allowance
+ *     has fully grown back, which is when it answers every question identically
+ *     to no row at all. {@link pruneAuthRateLimits} carries the arithmetic.
+ *
+ * THE PRUNES ARE THE ONLY THING THAT MAKES THOSE RETENTIONS REAL. Until this
+ * file existed, `signInGate.ATTEMPT_RETENTION_MS` was a constant nothing read —
+ * a promise the code did not keep. Deleting a cron entry below deletes the
+ * promise with it; deleting the constant's *use* leaves the promise in a
+ * docstring and nowhere else.
+ *
+ * EVERY PRUNE IS BOUNDED PER TRANSACTION and continues itself when the page was
+ * full ({@link PRUNE_ROWS_PER_TRANSACTION}). That matters because two of the
+ * three tables are grown by an UNAUTHENTICATED endpoint: a fixed page per hour
+ * cannot drain a table somebody filled at attack speed, and a prune that cannot
+ * keep up is the same defect as no prune. Each continuation is argued for
+ * termination at its own function — a self-scheduling mutation that can skip
+ * rows will loop forever if the skipped rows stay in range, and one of these
+ * three skips rows.
+ *
+ * Two consequences of continuing, both benign and both easier to read here than
+ * to rediscover: a chain still draining when the next cron fires simply overlaps
+ * with it, which is safe because every operation is the delete of a row the same
+ * transaction just read; and the one cursored prune advances on `_creationTime`,
+ * so two rows sharing an instant would leave the second for the next run rather
+ * than never — the cron always restarts from the beginning of the range.
+ * ────────────────────────────────────────────────────────────────────────────
+ *
+ * ════════════════════════════════════════════════════════════════════════════
+ * WHAT IS **NOT** PRUNED, AND WHY — ENUMERATED, BECAUSE "NOTHING TO SWEEP" IS A
+ * CLAIM AND NOT AN ASSUMPTION.
+ *
+ * The spec requires every table the login surface can grow to be named. Eight
+ * are not pruned here and each is a different reason. Verified against the
+ * installed `@convex-dev/auth` 0.0.94 by enumerating `ctx.db.insert` across
+ * `dist/server/implementation/` rather than by reading the documentation.
+ *
+ * ── Cannot grow, CONTINGENT ON THE PROVIDER LIST — not on the library ───────
+ *
+ * This backend registers exactly one provider, the `ConvexCredentials`
+ * `otp-redeem` (`convex/auth.ts`). A copier who adds `ResendOTP` — and they
+ * will, because they need real mail — flips all three of these in one line, and
+ * they then need prunes nobody has written:
+ *
+ *   - **`authVerificationCodes`** — two insert sites,
+ *     `mutations/createVerificationCode.js:50` (reached only from
+ *     `handleEmailAndPhoneProvider`) and `mutations/userOAuth.js:36` (reached
+ *     only from the OAuth callback route). Neither is reachable with no e-mail,
+ *     phone or OAuth provider registered.
+ *   - **`authVerifiers`** — one insert site, `mutations/verifier.js:3`, reached
+ *     only from `callVerifier` at `signIn.js:138`, inside `handleOAuthProvider`.
+ *     The HTTP route that later fills in its signature (`index.js:164`) is
+ *     registered only when the config `hasOAuth`, and it PATCHES rather than
+ *     inserting, so it cannot grow the table either.
+ *   - **`authAccounts`** — its only insert is `users.js:109`, inside
+ *     `upsertUserAndAccount`, whose four call sites (`createVerificationCode`,
+ *     `verifyCodeAndSignIn`, `userOAuth`, `createAccountFromCredentials`) are
+ *     all unreachable in this shape. `convex/auth.ts` carries the long form.
+ *
+ * ── No insert path outside one app module ──────────────────────────────────
+ *
+ *   - **`users`** — `ctx.db.insert('users', …)` appears at exactly one site in
+ *     this backend, `registration.registerMemberRow`, and the library reaches
+ *     `users.js:74` on no path here (same four closed call sites as above). A
+ *     row is a PERSON: it is removed by the erase path
+ *     (`convex/memberRemoval.ts`), never by a schedule. A cron that deleted
+ *     people on a timer would be a retention policy nobody stated.
+ *
+ * ── Grows, does not self-prune, and is DELIBERATELY not swept here ──────────
+ *
+ *   - **`authSessions`** — one row per successful sign-in by a registered,
+ *     active member. It does not self-prune: `createNewAndDeleteExistingSession`
+ *     (`sessions.js:19-28`) deletes only THE CALLER'S OWN prior session, so a
+ *     person signing in from three devices holds three rows; and an expired row
+ *     is deleted only if a client comes back and presents its refresh token
+ *     (`mutations/refreshSession.js:13-21`). A client that never returns leaves
+ *     the row forever.
+ *   - **`authRefreshTokens`** — one row per token issue AND one per refresh
+ *     (`refreshTokens.js:9`), deleted only with their session
+ *     (`deleteAllRefreshTokens`). So the count is not "one per sign-in": it is
+ *     roughly the number of refreshes over a session's life, per session.
+ *
+ * Both are bounded PER MEMBER (devices × session life), and membership is
+ * closed, so neither is strangers-growable and neither is unbounded. They are
+ * not pruned for a concrete reason rather than a judgement: **the field a prune
+ * would have to range on is not indexed.** `authSessions` indexes `userId`
+ * only and `authRefreshTokens` indexes `sessionId` — neither has an index on
+ * `expirationTime`, so a retention sweep over them is a full table scan.
+ * Shipping a scan is worse than naming the gap. A copied project that
+ * accumulates these restates `authSessions` in `schema.ts` the way `users` is
+ * restated (verbatim columns plus an `expirationTime` index — and the spread
+ * must stay first) and adds the prune here.
+ *
+ * ── Not ours to delete ─────────────────────────────────────────────────────
+ *
+ *   - **`_scheduled_functions`** — a Convex system table. It persists the
+ *     arguments of every scheduled call, which for `signIn.deliverSignInCode`
+ *     includes the address somebody typed. No app code can delete a row in it;
+ *     its lifetime is Convex's. It is the fourth place a person's address
+ *     lives, and `convex/memberRemoval.ts` states what that means for erasure.
+ *     **It never holds a code** — the code is minted inside the scheduled
+ *     action precisely so that no credential crosses that boundary.
+ *   - **`releaseMeta`** — one row, rewritten on each release. Nothing to prune.
+ * ════════════════════════════════════════════════════════════════════════════
+ */
+
+import { cronJobs } from 'convex/server'
+import { v } from 'convex/values'
+import { internal } from './_generated/api'
+import { systemMutation } from './gates'
+import { ATTEMPT_RETENTION_MS } from './signInGate'
+
+/* -------------------------------------------------------------------------- */
+/* The knobs                                                                   */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Rows one prune transaction may touch before handing the rest to the next one.
+ *
+ * It bounds the transaction, not the run: a full page schedules a continuation,
+ * so a backlog drains at this many rows per transaction back-to-back rather
+ * than this many per hour. That distinction is the whole point — `signInAttempts`
+ * and `authRateLimits` are grown by callers nobody authenticated, so a prune
+ * capped per *run* would fall permanently behind anyone who cared to fill them.
+ */
+export const PRUNE_ROWS_PER_TRANSACTION = 256
+
+/**
+ * How long after its last failure an `authRateLimits` row is certainly spent.
+ *
+ * ONE HOUR, AND IT IS DERIVED RATHER THAN CHOSEN — see {@link pruneAuthRateLimits}
+ * for the derivation from the library's own decay. Deliberately independent of
+ * `signIn.maxFailedAttempsPerHour`, which `convex/auth.ts` leaves unset today
+ * and a copier may set tomorrow.
+ */
+export const RATE_LIMIT_FULL_RECOVERY_MS = 60 * 60 * 1000
+
+/* -------------------------------------------------------------------------- */
+/* The prunes                                                                  */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Delete challenges at or past their expiry.
+ *
+ * **Retention is the code's own life** — `SIGN_IN_CODE_TTL_MS`, ten minutes,
+ * already stamped on the row as `expiresAt`, so there is no second retention
+ * constant to get out of step with the first. A row past it is a dead credential
+ * and an address, and the necessity for both ended at that instant.
+ *
+ * **This is HYGIENE AND NOT THE EXPIRY CONTROL.** `otpRedeem.consumeSignInChallenge`
+ * checks `expiresAt` itself, on the request, precisely because an expired row the
+ * prune has not reached yet is otherwise a live code. Nothing about redemption
+ * may ever be moved to depend on this cron: a prune runs on a timer, and a timer
+ * is not a check.
+ *
+ * Every row the range returns is deleted, so the candidate set strictly shrinks
+ * and the self-continuation terminates. Ranged on `by_expires`; without that
+ * index this would be a full table scan.
+ */
+export const pruneSignInChallenges = systemMutation({
+  args: {},
+  returns: v.object({ deleted: v.number(), isDone: v.boolean() }),
+  handler: async (ctx): Promise<{ deleted: number; isDone: boolean }> => {
+    const now = Date.now()
+
+    const page = await ctx.db
+      .query('signInChallenges')
+      .withIndex('by_expires', (q) => q.lte('expiresAt', now))
+      .take(PRUNE_ROWS_PER_TRANSACTION)
+
+    for (const row of page) await ctx.db.delete(row._id)
+
+    const isDone = page.length < PRUNE_ROWS_PER_TRANSACTION
+    if (!isDone) {
+      await ctx.scheduler.runAfter(0, internal.crons.pruneSignInChallenges, {})
+    }
+    return { deleted: page.length, isDone }
+  },
+})
+
+/**
+ * Delete attempt rows whose window closed more than
+ * `signInGate.ATTEMPT_RETENTION_MS` ago.
+ *
+ * **Thirty days, and the constant is imported rather than restated.** It lives
+ * beside the table's own model in `signInGate.ts` — the module that also keeps
+ * the send budget in that record — so the retention and the thing that reads the
+ * record cannot disagree. A copier shortening retention edits one line there and
+ * this follows.
+ *
+ * **What is being deleted matters more than the number.** Every row holds an
+ * address somebody typed into a public login box: personal data about a person
+ * who may have no relationship with this app at all, written by an
+ * unauthenticated caller. The necessity ends when the counter bucket it
+ * describes is long over.
+ *
+ * Measured from `windowStart`, which is the bucket's start rather than its last
+ * activity — so a row is kept for the retention plus at most one
+ * `ATTEMPT_WINDOW_MS`. Ranged on `by_window`; every candidate is deleted, so the
+ * continuation terminates for the same reason as above.
+ *
+ * **It deletes the send ledger along with the audit log**, because they are one
+ * table (`schema.ts`). That is harmless only while retention stays far above
+ * `ATTEMPT_WINDOW_MS`: pruning inside the budget's two-bucket memory would hand
+ * a throttled address its send budget back. Thirty days against one hour leaves
+ * no room for that to happen by accident, and this sentence is why the two
+ * numbers may not be brought close together.
+ */
+export const pruneSignInAttempts = systemMutation({
+  args: {},
+  returns: v.object({ deleted: v.number(), isDone: v.boolean() }),
+  handler: async (ctx): Promise<{ deleted: number; isDone: boolean }> => {
+    const cutoff = Date.now() - ATTEMPT_RETENTION_MS
+
+    const page = await ctx.db
+      .query('signInAttempts')
+      .withIndex('by_window', (q) => q.lt('windowStart', cutoff))
+      .take(PRUNE_ROWS_PER_TRANSACTION)
+
+    for (const row of page) await ctx.db.delete(row._id)
+
+    const isDone = page.length < PRUNE_ROWS_PER_TRANSACTION
+    if (!isDone) {
+      await ctx.scheduler.runAfter(0, internal.crons.pruneSignInAttempts, {})
+    }
+    return { deleted: page.length, isDone }
+  },
+})
+
+/**
+ * Delete `authRateLimits` rows whose allowance has fully grown back.
+ *
+ * ────────────────────────────────────────────────────────────────────────────
+ * WHY THE TABLE HAS ROWS AT ALL, GIVEN THAT THIS BACKEND'S REDEMPTION PATH
+ * NEVER TOUCHES IT.
+ *
+ * The library writes it from two places, and only one is reachable here:
+ *
+ *   - `mutations/verifyCodeAndSignIn.js:22,33-34` — `identifier` is
+ *     `args.params.email ?? args.params.phone`, and `recordFailedSignIn` runs
+ *     ONLY when the caller NAMED one (`if (identifier !== undefined)`). So the
+ *     table is **opt-in for whoever is calling**: a stranger who posts
+ *     `auth:signIn({ params: { code, email } })` with no provider walks straight
+ *     into `verifyCodeAndSignIn` (`signIn.js:13-24`), fails to find a code, and
+ *     leaves a row keyed on whatever string they chose. It is not incidental
+ *     growth from real sign-ins — this app's own redemption goes through
+ *     `handleCredentials` (`signIn.js:102-116`), which touches no rate limit at
+ *     all.
+ *   - `mutations/retrieveAccountWithCredentials.js:26-30` — keyed on an
+ *     `authAccounts._id`, and that table is always empty in this provider shape.
+ *
+ * The identifier need not be an address, need not be normalised, and need not
+ * belong to anybody. The library deletes a row only when a later attempt
+ * SUCCEEDS (`resetSignInRateLimit`), and an identifier that never succeeds never
+ * gets one. So without this prune the table grows one row per distinct string an
+ * attacker feels like typing, forever.
+ * ────────────────────────────────────────────────────────────────────────────
+ *
+ * ────────────────────────────────────────────────────────────────────────────
+ * WHY DELETING IS SAFE, AND THE ONE LINE OF ARITHMETIC IT RESTS ON.
+ *
+ * `getRateLimitState` (`rateLimit.js:45-48`) restores the allowance linearly:
+ *
+ *     attemptsLeft + elapsed × (maxFailedAttempsPerHour / 3_600_000)
+ *
+ * capped at the max. Once that expression reaches the max, the row answers every
+ * question identically to no row at all — `isSignInRateLimited` is false either
+ * way, and the next failure writes `max - 1` whether it patches this row or
+ * inserts a fresh one. A fully recovered row can therefore be deleted with no
+ * behavioural change whatsoever. One that is still short of the max must be left
+ * alone: deleting it hands a caller mid-lockout their attempts back.
+ *
+ * **THE TEST HERE IS THE MAX-INDEPENDENT FORM OF THAT CONDITION, AND THAT IS A
+ * DELIBERATE DEPARTURE FROM THE REFERENCE IMPLEMENTATION.**
+ * `~/Developer/ikomm-aksjer/convex/authSweep.ts:198-245` recomputes the
+ * expression above from its own copy of the two constants. That works, and it
+ * has a failure mode this scaffold cannot accept: `convex/auth.ts` deliberately
+ * leaves `signIn.maxFailedAttempsPerHour` UNSET (the library default of 10 at
+ * `rateLimit.js:1` applies), a copier may set it, and a local copy of that
+ * number lower than the configured one deletes rows MID-LOCKOUT — silently, and
+ * in the unsafe direction.
+ *
+ * The rate is `max per hour` whatever the max is, and `attemptsLeft` never falls
+ * below zero (`recordFailedSignIn` only runs when the restored allowance was at
+ * least 1, so the patched value is at least 0). Recovery from the floor
+ * therefore takes at most ONE HOUR, for every possible configured max. So:
+ *
+ *     now - lastAttemptTime >= one hour  ⟹  the row is fully recovered.
+ *
+ * One constant, no coupling to `auth.ts`, and wrong in the safe direction if it
+ * is ever wrong at all — it keeps a recovered row for up to an hour longer than
+ * strictly necessary, and never deletes one early. Do not "restore" the
+ * recomputation: adding it back re-introduces the coupling and, since anything
+ * an hour old is recovered by construction, the recomputed test would be dead
+ * code that reads as load-bearing.
+ * ────────────────────────────────────────────────────────────────────────────
+ *
+ * **`lastAttemptTime` decides; `_creationTime` only finds candidates.** There is
+ * no index on `lastAttemptTime` (the library indexes `identifier` alone), and
+ * `lastAttemptTime >= _creationTime` always, so a creation-time range is a
+ * superset of the rows that can pass — which is exactly what a candidate range
+ * has to be.
+ *
+ * **THIS IS THE PRUNE THAT SKIPS ROWS, SO IT IS THE ONE THAT NEEDS A CURSOR.**
+ * A skipped row stays in range, so re-reading from the start of the range would
+ * hand the next transaction the same page and schedule itself forever. `after`
+ * is a `_creationTime` cursor set only by the run's own continuation: each page
+ * starts strictly after the last row examined, so the walk advances whether or
+ * not anything was deleted, and ends when the range is exhausted.
+ */
+export const pruneAuthRateLimits = systemMutation({
+  args: {
+    /** Continuation cursor, set only by this function's own reschedule. */
+    after: v.optional(v.number()),
+  },
+  returns: v.object({
+    examined: v.number(),
+    deleted: v.number(),
+    isDone: v.boolean(),
+  }),
+  handler: async (
+    ctx,
+    { after },
+  ): Promise<{ examined: number; deleted: number; isDone: boolean }> => {
+    const cutoff = Date.now() - RATE_LIMIT_FULL_RECOVERY_MS
+    // Absent means "start of the range", which is a real first-page default and
+    // not a papered-over missing value: every `_creationTime` is above zero.
+    const cursor = after === undefined ? 0 : after
+
+    const page = await ctx.db
+      .query('authRateLimits')
+      .withIndex('by_creation_time', (q) =>
+        q.gt('_creationTime', cursor).lt('_creationTime', cutoff),
+      )
+      .take(PRUNE_ROWS_PER_TRANSACTION)
+
+    let deleted = 0
+    for (const row of page) {
+      if (row.lastAttemptTime > cutoff) continue
+      await ctx.db.delete(row._id)
+      deleted += 1
+    }
+
+    const isDone = page.length < PRUNE_ROWS_PER_TRANSACTION
+    if (!isDone) {
+      await ctx.scheduler.runAfter(0, internal.crons.pruneAuthRateLimits, {
+        after: page[page.length - 1]._creationTime,
+      })
+    }
+    return { examined: page.length, deleted, isDone }
+  },
+})
+
+/* -------------------------------------------------------------------------- */
+/* The schedule                                                                */
+/* -------------------------------------------------------------------------- */
+
+const crons = cronJobs()
+
+/**
+ * Quarter-hourly rather than hourly, because these rows are the sharpest thing
+ * this backend stores: an address plus a hash that is equivalent to a live code
+ * for anyone who can invert 10^8 candidates (`signInChallengeCore.ts`). The code
+ * itself is dead at `expiresAt` regardless — the redemption path checks it — so
+ * this is about how long the pair sits in the table afterwards, and ten minutes
+ * of life followed by an hour of afterlife is the wrong ratio.
+ */
+crons.interval(
+  'prune expired sign-in challenges',
+  { minutes: 15 },
+  internal.crons.pruneSignInChallenges,
+  {},
+)
+
+/**
+ * Hourly against a thirty-day retention, so each run deletes only what aged out
+ * in the last hour and the page is small. Daily would do the same job in bigger
+ * bites; hourly keeps every transaction uninteresting.
+ */
+crons.hourly(
+  'prune aged sign-in attempt rows',
+  { minuteUTC: 20 },
+  internal.crons.pruneSignInAttempts,
+  {},
+)
+
+/**
+ * Hourly, matching {@link RATE_LIMIT_FULL_RECOVERY_MS}: a row becomes deletable
+ * exactly one hour after its last failure, so running more often than that only
+ * re-reads rows that are not ready. Offset from the run above so two prunes are
+ * not opening transactions at the same instant.
+ */
+crons.hourly(
+  'prune recovered auth rate limits',
+  { minuteUTC: 40 },
+  internal.crons.pruneAuthRateLimits,
+  {},
+)
+
+export default crons
