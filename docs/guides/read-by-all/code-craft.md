@@ -77,6 +77,15 @@ building: *can another user's screen show this value?*
   thought or silently drops one. It is a design question, so it is asked before
   the work, not discovered in review.
 
+**The unit of a self-saving write is the field, never the form.** Each field owns
+its own save state, its own indicator, and a patch carrying only what it changed. A
+form-wide status reports a write to every control on screen, most of which were not
+written; a patch carrying a sibling's value overwrites that sibling with whatever the
+local copy happened to hold. And a controlled input is never driven by the live query
+its own writes update — the echo lands on the keystrokes typed while it was in flight.
+Hold the text locally and reconcile on focus loss, or on a change this field did not
+cause; suspending adoption "while saving" only defers the overwrite to mid-sentence.
+
 **Never lose typed input:** a reload, a navigation, or an accidental close must
 not discard what somebody typed — drafts survive, that's the trade for having no
 save button.
@@ -120,6 +129,25 @@ minification, SSR) never reproduce locally. When diagnosing one, **verify by
 inspection** of the prod-path config/build — not by confirming it works in dev,
 which proves nothing about the failing case.
 
+## A caught error is evidence — record it before you render anything
+
+An error boundary is the one place the app is holding the failure in its hand. One
+that renders a message and discards the `error` destroys the only record that will
+ever exist, and does it in production, where no console is open. Record first — a
+console line in dev, a stored row in production — then draw. A router that clears the
+boundary on the next navigation (TanStack Router does, by default) sharpens this: the
+evidence disappears exactly as the reader walks away from it. A stored row tied to a
+person is personal data — name it in the erasure path and the privacy policy in the
+same change.
+
+**Half of what a boundary catches is not an error.** Where routes are code-split, a
+failed module fetch means the tab is out of date — the deployment moved under it, or
+the dev server restarted — so reload it once rather than telling a reader something
+went wrong. *Once* is load-bearing: claim the reload in storage that survives the
+reload it authorises, and fail closed — a store that cannot be read or written means
+the error screen, because a reload that cannot be recorded repeats forever. Say on the
+far side why the page refreshed itself.
+
 ## What production needs by hand is queued, never mentioned
 
 Code reaches production through the release. Everything else reaches it only because
@@ -155,6 +183,26 @@ Moving or reimplementing code carries **all** of its behavior across. If a port
 would drop a case, a prop, an edge-handler, or any capability the original had —
 **STOP and ask.** Silently shipping a smaller thing than existed is a scope
 regression, not a simplification.
+
+## Removing a value is a sweep the compiler only half-runs
+
+Deleting a union member, a capability, or a name leaves consumers holding a branch
+for a state that can no longer occur — and neither a clean typecheck nor a clean
+grep says so.
+
+- **The compiler sees the least.** An `as const` map keyed by a union fails only when
+  a member is *added* (at the index site). A member **removed** is an error nowhere —
+  a wider key set is legal — so the map keeps the dead key and goes on rendering it.
+  Annotate every union-keyed map `Record<TheUnion, …>`, which fails in both
+  directions, and write its comment about **removal**: that is the direction that
+  ships a false statement to a reader.
+- **A grep returns questions, not hits.** Some occurrences name the old world on
+  purpose — a comment recording what something used to be, a fixture pinned to the old
+  shape, a migration note, a detector whose job is to list retired names. A blanket
+  substitution rewrites those too, and renaming a detector's list makes what it
+  detects undetectable.
+- **Nothing at all sees prose.** A guide, spec, or docstring asserting the capability
+  you just deleted stays well-formed and wrong.
 
 ## Who sees it? — local-vs-shared is a user decision
 
