@@ -511,7 +511,8 @@ Phase 7 mounts Convex under `/login` only.
 | 5b Crons + erase | not started | — | — | `implementation/phase-5-gates.md` |
 | 6 Structural tests | blocked — dependency approval | — | — | `implementation/phase-6-tests.md` |
 | 7 Harness login route | not started | — | — | `implementation/phase-7-harness.md` |
-| 8 Docs + spec amendments | not started | — | — | `implementation/phase-8-docs.md` |
+| 8a Spec amendments | done | code-investigator | The four contract defects corrected in `sign-in-identity.md` — the open-model latency *reason*, its conditional form, `store` is internal not public, `beforeSessionCreation` unmentioned — plus the three additions: `createOrUpdateUser` never runs on a credentials path, the branch-free-action-plus-scheduler shape as *the* constant-latency mechanism, and the code-hash index as an anti-pattern. `last_updated` → 2026-09-15; one review line citation corrected (`types.d.ts:143-144`, not `144-145`) | [`implementation/phase-8a-spec-amendments.md`](implementation/phase-8a-spec-amendments.md) |
+| 8b Docs — superseded prose | not started | — | — | `implementation/phase-8-docs.md` |
 
 ## Follow-ups
 
@@ -520,6 +521,23 @@ Phase 7 mounts Convex under `/login` only.
 - T037 (`scaffold-records-what-the-error-boundary-caught`) is **blocked on this task** — it
   needs the `users` table, the gate builders, and `crons.ts` that T036 decides the shape of.
   Sequence T037 after this.
+  **Partly unblocked already:** `convex/gates.ts` shipped in Phase 5a with the
+  `memberMutation` / `adminQuery` / `systemMutation` vocabulary T037 asked for, and `users`
+  is confirmed as the only people table, so `clientErrors` keys on it. Still outstanding for
+  T037: `crons.ts` (Phase 5b) and the erase path.
+- **The spec still recommends the shape this task diverged from.** Phase 8a's amendments make
+  the pure-`ConvexCredentials` shape correct and findable, but
+  `docs/specifications/sign-in-identity.md` still presents "library e-mail provider + ticket"
+  as *the* recommended shape. Promoting the credentials shape properly is a rewrite of four
+  sections plus the *Key code* table. `deferred → its own task`, to be reserved at Finish.
+- **`invalidateSessions` is wired only as a re-export.** Phase 3 shipped `setMemberActive`
+  (the half that actually revokes, since every gate re-reads the row); the action-side
+  invalidation needs a system-*action* builder `gates.ts` does not yet export, plus an
+  `internal.*` reference that cannot typecheck until codegen runs. `deferred → Phase 5b`.
+- **Two of five builder audiences have no vocabulary yet** — unauthenticated public (Phase 2's
+  request action) and system action. `requireMember`/`requireAdmin` are exported so each is a
+  one-line addition; the risk is Phase 2 importing a raw `action` and making "one vocabulary"
+  false on day one. `deferred → Phase 2`.
 
 ## References
 

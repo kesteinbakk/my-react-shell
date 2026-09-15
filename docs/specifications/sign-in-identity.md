@@ -16,7 +16,7 @@ applies_to: >
   the answer where a person is created by an operator rather than by signing up.
   *OAuth and social providers* is the mechanism narrowing: most of the one-time-code
   machinery drops out there, and a live account-takeover default takes its place.
-last_updated: 2026-09-13
+last_updated: 2026-09-15
 ---
 
 # Sign-in identity
@@ -231,20 +231,48 @@ Under closed membership the request endpoint is protecting a fact: *this address
 a member*. Both halves of the defence serve that one fact — the same return value on
 every branch, and the same latency, so the branches cannot be timed apart.
 
-**Open sign-up removes the fact.** There is no "is this address a member" to protect
-when anyone can make any address a member by typing it. So the **constant-latency**
-requirement can be dropped in the open model: it was buying silence on a branch that
-no longer exists, and it charged every real user the worst-case latency to do it.
-Keep the scheduler hand-off — for the reason that still applies, which is keeping
-the mail provider's latency off the request path, not for hiding a branch.
+**Constant latency comes from a branch-free action, never from balancing the
+branches.** Equalising the work is not achievable: each refusal does strictly less
+than the next, the hit does strictly more than all of them, and levelling them means
+running the registry lookup against a garbage string and writing a challenge row for
+every probe — more surface, and a stranger's address put into retention on refusal.
+The mechanism that works is structural. The public action reads nothing and decides
+nothing: it hands the address to `ctx.scheduler.runAfter(0, …)` and returns. Latency
+is then independent of every branch **by construction**, the whole decision lives
+behind the scheduler, and a later reader cannot erode the property by adding a
+branch, because the measured path has none to add one to. An action that awaits its
+decision mutation does not have the property whatever its comment says, so the code
+names the mechanism it is using.
 
-**Constant shape stays**, for a different reason, and the reason has to be stated or
-it gets dropped along with the latency. A differentiated response turns the endpoint
-into a **budget probe** — *am I throttled yet?*, answered for free — and into a
-**suppression-list oracle**: a distinct "this address is blocked" reply is how a
-decision made about a person leaks to that person, and to anyone else who types
-their address. Every branch returns the same result, including the branches that
-exist only in the open model.
+**Open sign-up narrows the fact; it does not remove one.** *This address already has
+an account here* is still a fact, and it is the ordinary account-enumeration leak
+that mature open-signup products answer uniformly for too. What makes the relaxation
+safe is narrower and exact: **the open request path never consults registration
+state.** Registration happens at redemption — which is why `not-registered` and
+`inactive` are marked closed-only in [the attempt record](#the-attempt-record) — so
+there is no lookup, no branch, and nothing to time. The relaxation is therefore
+conditional, and this is its whole extent: **constant latency may be dropped for the
+branches the open path does not have, and must be kept across the branches it does
+have.** `throttled` is one it has. Dropping the latency there reopens the budget
+probe with a stopwatch — `throttled → short-circuit, return` against `not throttled →
+write the challenge, hand off to the scheduler, return` are the same response and
+measurably different work — and suppression has the identical structure. Keep the
+scheduler hand-off in both models: it is the mechanism above, and it also keeps the
+mail provider's latency off the request path.
+
+**An open request path that starts reading registration state gives the relaxation
+back.** Somebody will want to send *welcome back* rather than *confirm your address*.
+That read is the oracle, restored in an app whose contract says timing does not
+matter here — so either the path does not read, or constant latency returns in the
+same change.
+
+**Constant shape stays**, in both models, for a different reason, and the reason has
+to be stated or it gets dropped along with the latency. A differentiated response
+turns the endpoint into a **budget probe** — *am I throttled yet?*, answered for
+free — and into a **suppression-list oracle**: a distinct "this address is blocked"
+reply is how a decision made about a person leaks to that person, and to anyone else
+who types their address. Every branch returns the same result, including the branches
+that exist only in the open model.
 
 ### Registration is where `users` is written
 
@@ -277,19 +305,48 @@ table exists.
 - `createOrUpdateUser` and `afterUserCreatedOrUpdated` are **mutually
   exclusive**: the after-hook runs only when the callback is absent. Any stamping
   an app did in the after-hook moves into the callback.
+- **`callbacks.beforeSessionCreation` is the seam that runs inside the transaction
+  that writes the session**, and this contract does not wire it. It is called at
+  `dist/server/implementation/sessions.js:41`, immediately before the
+  `ctx.db.insert("authSessions", …)` on `:46`, it refuses by throwing, and it is
+  **not** mutually exclusive with `createOrUpdateUser`
+  (`dist/server/types.d.ts:201-206`; its own docstring offers a banned-user check as
+  the example). On a pure-`ConvexCredentials` shape it is also the only one of the
+  library's four callbacks a sign-in reaches at all — `handleCredentials`
+  (`dist/server/implementation/signIn.js:102`) calls `authorize` and then `callSignIn`
+  and nothing else — which is exactly what makes it tempting as the membership gate.
+  It is still not one. It adds nothing `authorize` has already checked; it does not
+  run on token refresh, which reuses the session row and re-enters no callback
+  (`dist/server/implementation/mutations/refreshSession.js` calls
+  `generateTokensForSession`, never `createSession`); and a second refusal point
+  duplicating the first reads as load-bearing when it is not. Liveness on every call
+  is the authorization wrapper's job, checked against the `users` row, not a
+  sign-in-time check's.
 - The library writes `authAccounts`, `authVerificationCodes`, `authRateLimits`
   and `authVerifiers` itself; the app decides only whether it may, and prunes
   what it leaves. Never write those tables' rows yourself.
 - **The structural tests use the input that would succeed if the gate were
-  missing.** Under closed membership that is a *registered* address with no ticket,
-  sent straight at the library's `store` mutation: it throws and leaves `users`,
+  missing**, and they reach the library through the test harness rather than through a
+  client. Under closed membership that input is a *registered* address with no ticket,
+  driven at the library's `store` mutation: it throws and leaves `users`,
   `authAccounts` and `authVerificationCodes` at their prior counts; a *valid* code
   with no ticket mints no session; `auth.ts` contains no `afterUserCreatedOrUpdated`
   and no `ctx.db.insert("users"`. A test with an *unregistered* address proves
   nothing — it passes with the ticket check missing. Under open sign-up the same
-  discipline picks a different input: an address that *would* become a user, posted
+  discipline picks a different input: an address that *would* become a user, driven
   at the library directly, must leave `users` unchanged until a matching code is
   redeemed.
+- **`store` is not a public front door, and the test above is not a claim that it
+  is.** It is `internalMutationGeneric`
+  (`dist/server/implementation/index.js:300`), so nothing a browser can send reaches
+  it; `convex-test` can call it, which is what makes the assertion writable at all.
+  What it pins is that the callback refuses — not that a stranger could have asked.
+  The surface `convexAuth` and `auth.addHttpRoutes` actually expose is exactly
+  `auth:signIn` (`index.js:253`), `auth:signOut` (`:290`), `auth:isAuthenticated`
+  (`:310`) and the two `.well-known` routes (`:114`, `:131`), with
+  `/api/auth/signin/*` and `/api/auth/callback/*` added only when an OAuth or OIDC
+  provider is registered (`:144`). Every test about what an attacker can do is
+  written against those, from the arguments a caller may pass.
 
 ### Anti-patterns this replaces
 
@@ -303,6 +360,12 @@ table exists.
   nobody proved. Open sign-up makes it worse, not better: there is no separate
   registry to fall back on, so a false positive deletes a real person's account and
   everything keyed on it, rather than an index row that can be rebuilt.
+- **An index on the challenge's code hash.** It is what makes a bare `?code=`
+  redeemable: with it, a redemption naming no address still finds a row. Key and index
+  the challenge on the normalised address alone, and the lookup structurally requires
+  the address — a code on its own has nothing to look up. Every implementation that
+  has the index ends up defending it with a comment instead, and the comment is what
+  the next reader simplifies away.
 - Trusting `signIn.maxFailedAttempsPerHour` to bound code guessing.
 - `noValidate` on a login form with no server-side shape check.
 - A directory built by reading the `users` table and deduplicating by address.
@@ -336,6 +399,19 @@ installed package.
   and checks the code inside `authorize`. This satisfies the invariant with no
   sentinel and no sweep — **and it serves the closed model too**: look the row up
   inside `authorize` and refuse there.
+
+  **`createOrUpdateUser` is not called at all on this path** —
+  `dist/server/types.d.ts:143-144`, verbatim: *"For 'credentials' providers, the
+  callback is only called when `createAccount` is called."* So on a pure-credentials
+  shape the membership decision belongs inside `authorize`, which is the only app code
+  the sign-in runs; the callback stays defined solely to keep the library's default
+  user handling — and the [account-takeover default](#the-account-takeover-default)
+  inside it — unreachable if a provider is ever added. A membership gate written into
+  the callback here gates nothing, and nothing says so: the file typechecks, sign-in
+  works, and the check never executes. Read the library's call order before believing
+  a gate is in force — in the e-mail shape the intuitive placement
+  (`sendVerificationRequest`) runs after the writes, and here the intuitive placement
+  (`createOrUpdateUser`) does not run.
 - **Tokens can only be installed by the library's own client hook.**
   `useAuthActions().signIn` is the only exported way — `setToken` is not exported;
   `dist/react/index.js` exports `useAuthActions`, `useConvexAuth`, `useAuthToken`
@@ -616,7 +692,7 @@ on the find.
 
 | Symbol | Module | Role |
 |--------|--------|------|
-| `createOrUpdateUser` | `convex/auth.ts` | The one place the membership answer is written down: lookup-only (closed) or an unconditional throw at request (open); consumes the ticket; never inserts at request time. Under OAuth it is also the one place linking is kept off the e-mail address — keyed on `(provider, providerAccountId)` |
+| `createOrUpdateUser` | `convex/auth.ts` | The membership answer wherever the callback runs: lookup-only (closed) or an unconditional throw at request (open); consumes the ticket; never inserts at request time. Under OAuth it is also the one place linking is kept off the e-mail address — keyed on `(provider, providerAccountId)`. On a credentials-only shape it is not called at all and the answer lives in `authorize` — [Request without a library write](#request-without-a-library-write) |
 | `requestSignInCode` | `convex/signIn.ts` | The public request action: validate, record, gate, ticket, schedule the send, return the same result on every branch |
 | `redeemSignInCode` | `convex/signIn.ts` | The app's redemption path: ticket, count failures — the session is installed through `useAuthActions().signIn`, never by returning tokens to the client |
 | `signInAttempts` | `convex/schema.ts` | The bounded attempt record with its retention |
