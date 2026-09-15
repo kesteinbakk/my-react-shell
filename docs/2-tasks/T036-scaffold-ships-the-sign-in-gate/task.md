@@ -507,7 +507,8 @@ Phase 7 mounts Convex under `/login` only.
 | 2 Gate + request + send seam | not started | — | — | `implementation/phase-2-gate.md` |
 | 3 Registration | not started | — | — | `implementation/phase-3-registration.md` |
 | 4 Redemption + auth.ts | not started | — | — | `implementation/phase-4-redemption.md` |
-| 5 Gates, crons, erase | not started | — | — | `implementation/phase-5-gates.md` |
+| 5a Gate builders | done — unverified | code | `memberMutation` / `adminQuery` / `systemMutation` hand-rolled (no `convex-helpers` dep), each loading the `users` row on every call and requiring `isActive === true`; `invalidateSessions` re-exported with the flip-then-invalidate ordering | [`implementation/phase-5a-gates.md`](implementation/phase-5a-gates.md) |
+| 5b Crons + erase | not started | — | — | `implementation/phase-5-gates.md` |
 | 6 Structural tests | blocked — dependency approval | — | — | `implementation/phase-6-tests.md` |
 | 7 Harness login route | not started | — | — | `implementation/phase-7-harness.md` |
 | 8 Docs + spec amendments | not started | — | — | `implementation/phase-8-docs.md` |
