@@ -505,7 +505,7 @@ Phase 7 mounts Convex under `/login` only.
 | 0 Typecheck wiring | not started | — | — | `implementation/phase-0-tsconfig.md` |
 | 1 Schema + challenge core | done — unverified | code | `...authTables` first + `users` override (`email`/`isActive`/`isAdmin` required), `signInChallenges` address-keyed with no code-hash index and the failure counter on the row, `signInAttempts`, the one normaliser, the challenge core | [`implementation/phase-1-schema.md`](implementation/phase-1-schema.md) |
 | 2 Gate + request + send seam | not started | — | — | `implementation/phase-2-gate.md` |
-| 3 Registration | not started | — | — | `implementation/phase-3-registration.md` |
+| 3 Registration | done — unverified | code | `registerMember` (`systemMutation`) is the one `users` insert — one normaliser, `.take(2)` uniqueness refusal that also refuses an ambiguous pair; bootstrap answered as *no bootstrap case* (every registration runs on the deploy key, first row included), with the three alternatives and their failure modes; `setMemberActive` ships the flip half of revocation, the `invalidateSessions` half owed to 5b | [`implementation/phase-3-registration.md`](implementation/phase-3-registration.md) |
 | 4 Redemption + auth.ts | not started | — | — | `implementation/phase-4-redemption.md` |
 | 5a Gate builders | done — unverified | code | `memberMutation` / `adminQuery` / `systemMutation` hand-rolled (no `convex-helpers` dep), each loading the `users` row on every call and requiring `isActive === true`; `invalidateSessions` re-exported with the flip-then-invalidate ordering | [`implementation/phase-5a-gates.md`](implementation/phase-5a-gates.md) |
 | 5b Crons + erase | not started | — | — | `implementation/phase-5-gates.md` |
