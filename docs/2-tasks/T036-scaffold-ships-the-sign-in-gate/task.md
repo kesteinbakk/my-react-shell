@@ -297,6 +297,20 @@ or lost.
 **Phase 3 — redemption and `auth.ts`.**
 Scope: `convex/otpRedeem.ts` — `ConvexCredentials` whose `authorize` consumes the
 challenge, counts failures per address, and returns `{ userId }` or `null`;
+
+> **Re-derive the address-match check, and comment it.** Confirmed with the offansk
+> session: their `OtpRedeem` does not replace the library's verification, it *delegates*
+> to `verifyCodeAndSignIn`, which does six things in one transaction — the per-identifier
+> failure cap, SHA-256 hash + lookup + **in-transaction delete** of the
+> `authVerificationCodes` row (single use), the expiry check, a check that the code was
+> issued by *that* provider and not another, and then `ResendOTP`'s own `Email.authorize`,
+> **which throws unless the redemption names an address matching the account**. That last
+> one is what closes the bare `?code=` path — a code redeemed without naming the address
+> it was issued to. Dropping the library provider drops all six, so this one must be
+> re-derived here explicitly: `authorize` compares the submitted address against the
+> challenge row's address, and **the line carries a comment saying what it closes**, or
+> the next reader simplifies it away. The other five map onto Phase 1's challenge core and
+> this phase's failure counting; provider-pinning becomes moot with one provider.
 `convex/auth.ts` — `convexAuth({ providers: [OtpRedeem], callbacks: { createOrUpdateUser } })`
 with the callback lookup-only and `resolveIdentity` as the single named membership seam.
 No `afterUserCreatedOrUpdated` anywhere. Verifiability: typecheck.
