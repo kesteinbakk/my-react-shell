@@ -1,17 +1,31 @@
 # T036 — the scaffold ships the sign-in gate
 
-Status: planning
+Status: in-progress
+Worktree: (primary — this repo works on `main`)
 
-## Goal
+## Main goal
 
 A project copied from this scaffold starts with a backend sign-in contract that satisfies
-`docs/specifications/sign-in-identity.md`, rather than wiring one from scratch.
+[`docs/specifications/sign-in-identity.md`](../../specifications/sign-in-identity.md),
+rather than wiring one from scratch. The scaffold stops shipping a client seam over an
+empty `convex/` and starts shipping the half that decides whether a stranger can write a
+row into `users`.
+
+## User's goals
+
+*Maintained throughout the task — every clarification the user voices is folded in here.*
+
+- Do T036 as scoped in this document.
+- (open) Whether the scaffold ships a **live** `convex/auth.ts` or a **template** the
+  copier fills in — see *Decisions to settle* below.
+- (open) Which membership model the shipped default assumes — see *Decisions to settle*.
+- (open) Whether the five already-copied projects get migrated onto the shipped shape.
 
 ## Why
 
-The scaffold ships `@convex-dev/auth` and `@auth/core` as dependencies and the client seam,
-but `convex/` holds only `_generated`, `release.ts` and `schema.ts` — no `auth.ts`, no
-provider, no gate, no sweep. `docs/concept.md` frames auth purely as a swappable seam.
+The scaffold ships `@convex-dev/auth` and `@auth/core` as dependencies and the client
+seam, but `convex/` holds only `_generated`, `release.ts` and `schema.ts` — no `auth.ts`,
+no provider, no gate, no sweep. `docs/concept.md` frames auth purely as a swappable seam.
 
 Five projects copied from here then wired it five ways, in three different places, and two
 of them left the default behaviour in place. The default behaviour is the defect:
@@ -32,12 +46,13 @@ Current state of the five:
 
 ## Scope
 
-`docs/specifications/sign-in-identity.md` (approved-pending) is the contract this
-implements — read it first; it is stricter than the shapes above. Its statement: `users`
-holds registered people only, and **sign-in never inserts**. The recommended shape is a
-lookup-only `callbacks.createOrUpdateUser` (which replaces the library's user handling
-entirely) behind a gated request action issuing a one-shot ticket the callback consumes, so
-the direct `auth:signIn` path fails identically for every address.
+[`docs/specifications/sign-in-identity.md`](../../specifications/sign-in-identity.md)
+(approved-pending) is the contract this implements — read it first; it is stricter than the
+shapes above. Its statement: `users` holds registered people only, and **sign-in never
+inserts**. The recommended shape is a lookup-only `callbacks.createOrUpdateUser` (which
+replaces the library's user handling entirely) behind a gated request action issuing a
+one-shot ticket the callback consumes, so the direct `auth:signIn` path fails identically
+for every address.
 
 What a scaffolded `convex/` should carry:
 
@@ -61,11 +76,45 @@ The table name is fixed: `createOrUpdateUser` must return `Id<"users">` and the 
 hardcodes `insert("users", …)`. A project wanting a separate people registry keeps its own
 (`appUsers` and friends) — worth stating, so nobody plans a rename that cannot happen.
 
-## Open questions
+## Decisions to settle (1c — with the user, before the Plan is final)
 
-- Does the scaffold ship a working `auth.ts`, or a documented template the copier fills in?
-  The concept currently frames auth as swappable; shipping a live provider narrows that.
-- Whether the five existing projects get migrated onto the shipped shape, or keep theirs.
+1. **Live `auth.ts` or a filled-in template?** The concept currently frames auth as a
+   swappable seam; shipping a live provider narrows that. A template ships the contract
+   without the working code; a live file ships working code that presumes an answer to (2).
+2. **Which membership model does the shipped default assume — open or closed?** The spec
+   explicitly refuses to answer this ("a product decision"), and the two answers put the
+   `users` insert in different places. A scaffold must either pick one, ship both, or ship
+   neither and make the copier choose.
+3. **Which mechanism — mailed one-time code, OAuth, or both?** The spec's two axes are
+   orthogonal; OAuth drops the ticket, the attempt record, the challenge table, the bot
+   gate and the whole mail-deliverability section, and replaces them with the
+   account-takeover default (`allowDangerousEmailAccountLinking`).
+4. **Do the five copied projects get migrated?** Out of this repo's scope to *do* —
+   cross-project edits need their own approval — but it decides whether this task also
+   produces a migration note.
+
+## Baseline
+
+See [`baseline-review.md`](baseline-review.md) — current state of `convex/`, `src/auth/`,
+the installed `@convex-dev/auth`, and the reference implementations in the copied projects.
+
+## Plan
+
+*Written in 1c, after the baseline lands and the decisions above are settled.*
+
+## Implementation Status
+
+| Phase | Status | Agent | Summary | Detail |
+|-------|--------|-------|---------|--------|
+| 1b Baseline | in-progress | code-investigator | — | `baseline-review.md` |
+
+## Follow-ups
+
+*Populated as the task runs; every item ends `done` or `deferred → <destination>`.*
+
+- T037 (`scaffold-records-what-the-error-boundary-caught`) is **blocked on this task** — it
+  needs the `users` table, the gate builders, and `crons.ts` that T036 decides the shape of.
+  Sequence T037 after this.
 
 ## References
 
