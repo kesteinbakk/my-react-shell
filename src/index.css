@@ -11,13 +11,16 @@
    pipeline — see docs/guides/distribution-model.md.
 
    So the one import above is all a project needs: it brings in tailwindcss +
-   tw-animate-css + the token contract + the themed baseline + the five
+   tw-animate-css + the token contract + the themed baseline + the six
    `.theme-<name>-{light,dark}` palette classes. There is deliberately NO vendored
    palette copy and no sync pipeline in this repo; add your app's own CSS below the
    import.
 
    The optional font faces live in the kit: import `@kesteinbakk/my-kit/fonts/inter.css`
-   or `…/geist.css` AFTER this file to override the baseline's `--font-sans`.
+   or `…/geist.css` AFTER this file to override the baseline's `--font-sans`. Each entry's
+   `@fontsource-variable/*` package is an OPTIONAL PEER — install the one you import
+   (`pnpm add @fontsource-variable/geist`), or the build fails at that entry's `@import`.
+   Import neither and this app carries no font files at all.
 
    The kit's own Tailwind exposure arrives with it: `styles.css` carries the `@theme`
    bridge for the `--color-*` contract, so `bg-surface-sunken` / `text-text-primary` /
