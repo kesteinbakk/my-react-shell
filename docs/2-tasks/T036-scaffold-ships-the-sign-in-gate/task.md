@@ -167,6 +167,17 @@ makes them come apart *more* easily, because it hands you a convenient place to 
   return by the same work**, which is a constraint on our implementation, not a gift from
   the library. The credentials shape moves the enumeration guarantee from *structurally
   impossible to get right* to *possible to get right and easy to get wrong*.
+- **The membership fork decides how much of this applies — and the two halves must not be
+  dropped together.** Per the spec's *Constant shape* section: under **closed** membership
+  both halves hold, because the endpoint is protecting the fact *this address is a
+  member*. Under **open** sign-up that fact does not exist — anyone can make any address a
+  member by typing it — so the constant-**latency** half can legitimately be dropped, and
+  dropping it stops charging every real user the worst-case latency. Constant **shape**
+  stays either way, for a different reason that has to be stated or it goes out with the
+  latency: a differentiated response is a **budget probe** (*am I throttled yet?*,
+  answered for free) and a **suppression-list oracle** (a distinct "this address is
+  blocked" reply is how a decision made about a person leaks to that person, and to
+  anyone who types their address).
 
 ## Baseline
 
