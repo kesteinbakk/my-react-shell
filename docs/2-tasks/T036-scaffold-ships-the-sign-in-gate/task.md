@@ -452,7 +452,40 @@ and that `_generated/api.d.ts` is committed and goes stale; the migration note f
 other projects; and `next-release-queue.md` created from the template with the prune crons,
 the env provisioning and the erase path filed as rows.
 
-## Open decisions — for the user
+## Assumptions taken to keep moving — each reversible in one place
+
+Two of the four open decisions had defaults the security review marked as needing no
+ratification. Taken rather than waited on; both are flagged here so reversing either is a
+known, single-site change rather than an excavation.
+
+- **Constant latency: option (a), pad to a fixed deadline.** Measure at entry, sleep the
+  remainder before returning. Chosen because it is the only option that adds **no new
+  personal data** — the review said option (b) (always write the challenge, always
+  schedule) makes `signInChallenges` stranger-growable, holding addresses nobody
+  registered, and that "the trade should be ratified, not inherited". **Precondition the
+  implementer must verify before committing: that a timer is actually available and
+  reliable in the Convex action runtime.** If it is not, the fallback is (c) — document the
+  residual leak — never (b) without the user's yes.
+- **Per-IP limiting: deliberately dropped, recorded.** Scope asked for "per-address **and**
+  per-IP". The spec's own position is that IP is a coarse backstop and never the key a
+  budget is kept on, because real users share virtual IPs; it also needs an `httpAction`,
+  since an action ctx carries no client IP. Both reviews defaulted to recording the drop.
+  What *code-craft* forbids is dropping scope **silently** — this is the deliberate,
+  written version, and it belongs in the Phase 8b guide as well as here.
+
+## Known limitation — Phases 2, 4, 5b and 7 cannot be typechecked in this repo
+
+Established empirically in Phase 0: `convex codegen` refuses without `CONVEX_DEPLOYMENT`
+and fails on project access with a placeholder — it contacts the deployment and has no
+offline flag. `_generated/api.d.ts` is committed with `fullApi = { release }`, so any
+`internal.*` / `api.*` reference will not resolve here. These phases are therefore written
+and reviewed for correctness but **not** verified by `pnpm typecheck`, and the final report
+says so plainly rather than implying a green check covers them. Resolving it needs a Convex
+dev deployment for my-shell — an env change plus a `projects.toml` entry, and
+`projects.toml` belongs to another repo — which is still the user's call.
+
+## Open decisions — still genuinely blocking
+
 
 0. **Can this repo verify its own backend at all?** *(new — Phase 0 established it
    empirically, and the answer is no past Phase 1.)* `convex/tsconfig.json` + the root
