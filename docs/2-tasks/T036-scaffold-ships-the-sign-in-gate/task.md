@@ -147,6 +147,27 @@ around a problem that does not exist:
   that `createOrUpdateUser` must return `Id<"users">` with no null and no sentinel union,
   so its only refusal is a throw that aborts the whole `auth:store` mutation.
 
+**…and the trap inside that finding, which must be written down next to it.** A refusal
+that is a return value is *not* automatically a silent refusal. `null`-vs-`throw` is a
+difference in the **server's** control flow; enumeration resistance is a property of what
+the **browser** can distinguish, and the two come apart easily — the credentials shape
+makes them come apart *more* easily, because it hands you a convenient place to branch.
+
+- The requirement is unchanged from the spec's *Constant shape, and what it protects* and
+  from `code-craft.md` → *A login field writes a challenge, never an identity*: respond
+  identically for a known, unknown, ineligible **or mistyped** address.
+- So **every refusal class returns `null` by the same path, doing the same work.** Not
+  `null` for ineligible-but-known and a throw for unknown. And not `null` for both where
+  one is reached after a registry lookup the other short-circuits past — that is the same
+  oracle, measured with a stopwatch instead of read off the response, and an
+  unauthenticated endpoint is exactly where someone is willing to use a stopwatch.
+- State the property in its true, narrower form. Not *"we refuse by returning `null`, so
+  we are not an oracle"* — a sentence a later reader believes and stops checking. The
+  property that holds is: **refusal is indistinguishable when every class reaches the same
+  return by the same work**, which is a constraint on our implementation, not a gift from
+  the library. The credentials shape moves the enumeration guarantee from *structurally
+  impossible to get right* to *possible to get right and easy to get wrong*.
+
 ## Baseline
 
 See [`baseline-review.md`](baseline-review.md) — current state of `convex/`, `src/auth/`,
