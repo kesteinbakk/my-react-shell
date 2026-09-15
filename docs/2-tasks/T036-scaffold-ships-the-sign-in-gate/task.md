@@ -93,6 +93,31 @@ hardcodes `insert("users", …)`. A project wanting a separate people registry k
    cross-project edits need their own approval — but it decides whether this task also
    produces a migration note.
 
+## Substrate T037 is blocked on — name it, don't widen for it
+
+T037 is filed `blocked` and sequenced after this task; whatever shape lands here decides
+its shape. Five pieces it needs, each of which the contract above already implies, so
+none of them widens this task's scope — they only need to be **named and exported**
+rather than left implicit:
+
+- **A `users` table it can key on**, and a stated answer to whether that is the library's
+  `users` or a separate registry beside it.
+- **Gate builders, named and exported, as the single thing every function routes through**
+  — a write gate for a signed-in person, a read gate for an admin, and a system gate for
+  crons/prunes. T037 wants `memberMutation` / `adminQuery` / `systemMutation`; a different
+  vocabulary is fine as long as it is one vocabulary.
+- **A `crons.ts`.** The contract's prunes need one regardless (attempts, tickets,
+  `authRateLimits`, expired challenges); T037 adds a retention line to the same file.
+- **An erase-member path.** Already required by the contract — *"erasure is one path:
+  delete the `users` row and every library row keyed on it"* — and the easiest to
+  foreclose, because a user-keyed table is only reachable through its index once the
+  `users` row is gone.
+- **A `gates.test.ts`** pinning "no unauthenticated write endpoint", alongside the
+  contract's own structural tests.
+
+Reference for the gate-builder shapes: `~/Developer/rsornaments` at `f05991f` —
+`convex/gates.ts`, `convex/clientErrors.ts`, and its `clientErrors` schema entry.
+
 ## Baseline
 
 See [`baseline-review.md`](baseline-review.md) — current state of `convex/`, `src/auth/`,
