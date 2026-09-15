@@ -16,10 +16,10 @@ row into `users`.
 *Maintained throughout the task — every clarification the user voices is folded in here.*
 
 - Do T036 as scoped in this document.
-- (open) Whether the scaffold ships a **live** `convex/auth.ts` or a **template** the
-  copier fills in — see *Decisions to settle* below.
-- (open) Which membership model the shipped default assumes — see *Decisions to settle*.
-- (open) Whether the five already-copied projects get migrated onto the shipped shape.
+- **"Ship it"** — a live, working `convex/auth.ts` on the pure-credentials shape, closed
+  membership by default. Not a template.
+- **Communicate to offansk to test and use it** — raised with the offansk session before
+  building, including the one divergence from their shape.
 
 ## Why
 
@@ -82,22 +82,17 @@ The table name is fixed: `createOrUpdateUser` must return `Id<"users">` and the 
 hardcodes `insert("users", …)`. A project wanting a separate people registry keeps its own
 (`appUsers` and friends) — worth stating, so nobody plans a rename that cannot happen.
 
-## Decisions to settle (1c — with the user, before the Plan is final)
+## Decisions — settled
 
-1. **Live `auth.ts` or a filled-in template?** The concept currently frames auth as a
-   swappable seam; shipping a live provider narrows that. A template ships the contract
-   without the working code; a live file ships working code that presumes an answer to (2).
-2. **Which membership model does the shipped default assume — open or closed?** The spec
-   explicitly refuses to answer this ("a product decision"), and the two answers put the
-   `users` insert in different places. A scaffold must either pick one, ship both, or ship
-   neither and make the copier choose.
-3. **Which mechanism — mailed one-time code, OAuth, or both?** The spec's two axes are
-   orthogonal; OAuth drops the ticket, the attempt record, the challenge table, the bot
-   gate and the whole mail-deliverability section, and replaces them with the
-   account-takeover default (`allowDangerousEmailAccountLinking`).
-4. **Do the five copied projects get migrated?** Out of this repo's scope to *do* —
-   cross-project edits need their own approval — but it decides whether this task also
-   produces a migration note.
+1–3 are settled by the user's "ship it"; the reasoning is in *Decisions log* below the
+Plan. Live scaffold source, closed membership by default, mailed one-time code with the
+send behind a seam, no library e-mail provider registered.
+
+**Still open:** whether `kons-ev`, `ikomm-aksjer`, `keels-react` and `mini-competitions`
+migrate onto the shipped shape. `offansk` is answered — the user asked that it test and
+adopt it, and that has been raised with the offansk session. Migrating any of them is
+another repo's work and needs that repo's own approval; this task produces the shape and
+a migration note, not the migrations.
 
 ## Substrate T037 is blocked on — name it, don't widen for it
 
@@ -243,15 +238,114 @@ From the baseline, §5:
   lists both as things the *copy* creates. Anything production would need by hand has
   nowhere to be queued.
 
+## Decisions log
+
+- **Ship live scaffold source, not a template.** The user's instruction is "ship it". The
+  spec and the `react-framework` skill already document this contract and five projects
+  drifted anyway; another document is the thing that demonstrably did not work.
+- **Closed membership is the shipped default**, because it fails closed: a copied project
+  that never made the membership decision cannot have strangers signing themselves up.
+  Open is a documented swap of one named function (`resolveIdentity`), not a second
+  architecture.
+- **Mechanism: mailed one-time code. No OAuth wiring ships.** The OAuth rule
+  (`allowDangerousEmailAccountLinking: false` **and** a `(provider, providerAccountId)`
+  callback) is documented in the guide, not implemented — registering countermeasures for
+  providers nobody configured is dead code. An OAuth-only copier needs no mail seam.
+- **The send is a seam, not a dependency.** A typed `sendCode` contract with a dev default
+  that logs the code to the Convex log; the copier fills it with Resend or equivalent.
+  This is the flavour `concept.md` already describes for auth, and it keeps `resend` out of
+  the scaffold's dependency list.
+- **No library e-mail provider is registered — so no ticket and no sweep.** The app owns
+  the challenge row and `ConvexCredentials.authorize` checks it. With no e-mail/phone
+  provider registered there is no `createVerificationCode` path inside the library to
+  reach, so the second front door the ticket exists to guard is never built
+  (spec → *Request without a library write*: "guarding a door is worse than not building
+  it"). **Divergence from offansk, which registers `ResendOTP` and therefore needs the
+  ticket** — raised with the offansk session before building; if they name a reason they
+  kept it, this decision reverses to their shape.
+- **`authRateLimits` still gets a prune**, in every design: `auth:signIn` routes any call
+  carrying `params.code` and no provider into `verifyCodeAndSignIn` with a caller-chosen
+  identifier, so a stranger grows that table regardless of which providers are registered
+  (verified, `dist/server/implementation/signIn.js:13-24` → `rateLimit.js:19`).
+- **`users` is the only people table.** No separate registry beside it, so the erase path
+  walks `users` and T037 keys on `users` — answers the question the T037 session raised.
+
 ## Plan
 
-*Written in 1c, once the decisions above are settled.*
+Phases are ordered so each is independently typecheckable. Every phase commits on `main`
+(this repo's branch model — no worktrees unless asked).
+
+**Phase 1 — schema, normaliser, challenge core.**
+Scope: `convex/schema.ts` gains `...authTables`, a `users` extension (normalised `email`,
+`name`, `isActive`, `isAdmin`), `signInChallenges` (normalised address, hashed code,
+expiry, attempt counter) and `signInAttempts` (per the spec's *attempt record* — keyed on
+identifier+outcome+window with a `count`, length-capped identifier). `convex/authGate.ts`:
+the one normaliser + shape validator, shared by the registration write and the callback
+read. Challenge helpers: crypto-random code ≥8 digits, hash, constant-time compare.
+Verifiability: typecheck; no behaviour yet. Risks: index shape must serve both the budget
+count and the prune range.
+
+**Phase 2 — the gate and the request action.**
+Scope: `convex/signInGate.ts` (verdict, attempt recording, per-address budget, cooldown,
+deployment-wide ceiling); `convex/signIn.ts` (`requestSignInCode` public action, the
+internal mutations behind it, the `sendCode` seam + dev logger default). **Every refusal
+class returns the same value by the same path doing the same work** — the constant-shape
+discipline recorded above, with the closed-model constant-latency half in force.
+Verifiability: typecheck. Risks: this is the file where the enumeration guarantee is won
+or lost.
+
+**Phase 3 — redemption and `auth.ts`.**
+Scope: `convex/otpRedeem.ts` — `ConvexCredentials` whose `authorize` consumes the
+challenge, counts failures per address, and returns `{ userId }` or `null`;
+`convex/auth.ts` — `convexAuth({ providers: [OtpRedeem], callbacks: { createOrUpdateUser } })`
+with the callback lookup-only and `resolveIdentity` as the single named membership seam.
+No `afterUserCreatedOrUpdated` anywhere. Verifiability: typecheck.
+
+**Phase 4 — gates, crons, erase path.**
+Scope: `convex/gates.ts` — `memberMutation` / `adminQuery` / `systemMutation`, exported as
+the single vocabulary everything routes through (T037 consumes these). `convex/crons.ts` —
+prunes for `signInChallenges`, `signInAttempts` and `authRateLimits`, each with its
+retention stated beside the table. The erase-member path, walking `users` and every
+library row keyed on it. Verifiability: typecheck.
+
+**Phase 5 — structural tests.** *Gated on the test-runner dependency approval.*
+Scope: the spec's own structural tests plus `gates.test.ts`, modelled on
+`offansk/src/sign-in-invariants.test.ts`. The inputs are the ones that would succeed if the
+gate were missing: a **registered** address posted straight at the library's `store`
+mutation leaves `users`/`authAccounts`/`authVerificationCodes` at prior counts; a valid
+code with no app challenge mints no session; `auth.ts` contains no
+`afterUserCreatedOrUpdated` and no `ctx.db.insert("users"`. Risks: this phase is what makes
+the contract enforced rather than documented — the three drifted projects are exactly the
+ones with no such test.
+
+**Phase 6 — the harness login route.**
+Scope: mount `AppProviders` in the harness tree (`src/main.tsx` / `src/routes/__root.tsx`),
+add `/login` with a form that **does not** carry `noValidate` and validates before calling
+the request action. Constraint from the baseline: with no `.env*`, no `convex.json` and no
+Convex sidecar for my-shell in `projects.toml`, **this cannot be run-verified in this
+repo** — it typechecks and is read for correctness only. Named as a limitation in the
+final report rather than papered over.
+
+**Phase 7 — docs.**
+Scope: the eight superseded prose passages from the kill-list (led by
+`docs/guides/auth.md:98-100`, plus `docs/concept.md:57,97-98,216-219`, `README.md:15`,
+`docs/guides/new-projects.md:33-46`); the three contract defects recorded above amended
+into `docs/specifications/sign-in-identity.md`; and a guide section stating the two things
+a copier must not plan around — `createOrUpdateUser`/`afterUserCreatedOrUpdated` mutual
+exclusivity, and that the `users` table name is fixed by the library.
 
 ## Implementation Status
 
 | Phase | Status | Agent | Summary | Detail |
 |-------|--------|-------|---------|--------|
 | 1b Baseline | done | code-investigator | Spec's 0.0.94 citations all verified; offansk is the reference, not mini-competitions; 4 blocking constraints | [`baseline-review.md`](baseline-review.md) |
+| 1 Schema + challenge core | not started | — | — | `implementation/phase-1-schema.md` |
+| 2 Gate + request action | not started | — | — | `implementation/phase-2-gate.md` |
+| 3 Redemption + auth.ts | not started | — | — | `implementation/phase-3-auth.md` |
+| 4 Gates, crons, erase | not started | — | — | `implementation/phase-4-gates.md` |
+| 5 Structural tests | blocked — dependency approval | — | — | `implementation/phase-5-tests.md` |
+| 6 Harness login route | not started | — | — | `implementation/phase-6-harness.md` |
+| 7 Docs | not started | — | — | `implementation/phase-7-docs.md` |
 
 ## Follow-ups
 
