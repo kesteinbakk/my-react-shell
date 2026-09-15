@@ -80,7 +80,7 @@ Canonical rules live in `docs/guides/read-by-all/code-craft.md` — you are the 
 - Copy that explains the obvious — a sentence telling the reader what a button, label, title, or main content is.
 - "Are you sure?" on a reversible action (correct pattern: act, then undo toast; confirm dialogs only for the irreversible).
 - Commit semantics wrong for the audience: a save button on a private field that could save itself, or a field others will see (chat, published content) that autosaves with no Send/Publish action. Draft vs published not stated on screen.
-- A save indicator that shouts — a success toast on every autosave, or an indicator that reflows content as it fades in.
+- A save indicator that shouts — a success toast on every autosave, or an indicator that reflows content as it fades in. One edit lighting up several fields' indicators is the same defect one layer down: the form, not the field, is the save unit.
 - Typed input lost on reload, navigation, or accidental close.
 - A pick-from-list surface — select, dropdown, card grid — carrying ~6 or more options with no free-text filter to narrow them.
 
