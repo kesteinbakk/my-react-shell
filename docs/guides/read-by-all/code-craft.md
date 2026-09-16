@@ -55,6 +55,22 @@ data with no recovery, putting something into force). A reversible action is nev
 guarded with "Are you sure?" — that's a defect, not caution. If it needs a safety
 net at all, the pattern is **act, then offer undo**: a toast "Deleted X. [Undo]".
 
+## Creating a thing takes you to the thing
+
+A create action is a request to **work on** the new item, not to add a row to a list
+somewhere. On success the app opens the new item and focuses the control it exists
+for — the composer in a new chat, the first empty field in a new record — so the
+cursor is already where the next keystroke belongs.
+
+Leaving the reader on the screen they were already looking at while the new chat,
+group, or record lands at the bottom of a list (or out of view entirely) is a defect,
+not a neutral choice: they now have to go and find the thing they just made, and
+whether it was created at all is something they have to check. Navigating there but
+focusing nothing is the same defect one notch smaller.
+
+The exception is a **bulk create** — the reader is plainly adding several in a row
+(tags, rows, invitees). Stay put, and show the new item arriving where it landed.
+
 ## What commits a write — who else will see it decides
 
 The fork is **who sees the result**, not what the widget is. Settle it before

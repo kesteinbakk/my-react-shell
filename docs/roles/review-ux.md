@@ -83,6 +83,7 @@ Canonical rules live in `docs/guides/read-by-all/code-craft.md` — you are the 
 - A save indicator that shouts — a success toast on every autosave, or an indicator that reflows content as it fades in. One edit lighting up several fields' indicators is the same defect one layer down: the form, not the field, is the save unit.
 - Typed input lost on reload, navigation, or accidental close.
 - A pick-from-list surface — select, dropdown, card grid — carrying ~6 or more options with no free-text filter to narrow them.
+- **Creating something leaves you where you were.** A new chat, group or record appears at the bottom of a list — or out of view — while the screen stays on whatever was open. Creating it is the request to work on it: the app opens the new item with the cursor in the control it exists for (the composer, the first empty field). Arriving with nothing focused is the same finding one notch smaller. Bulk adds (tags, rows, invitees) are the exception, and then the new item has to be visibly there.
 
 ### 5. Reach — can the user actually do it
 
