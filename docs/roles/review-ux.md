@@ -46,7 +46,7 @@ Against the kit:
 
 - **A primary create/add action drawn as a plain button.** "New X" is the kit's action-button shape, not a `<Button>`.
 - **An empty region carrying "no items yet" prose.** The kit's empty-state add button *replaces* that sentence — it is never kept above, beside, or below it. Prose plus button is the defect, not the fix.
-- **An empty header action zone with the actions loose in the body.** Page headers and dialogs both expose one; a create action sitting in the content while that zone is empty is misplaced, not merely styled differently.
+- **An empty header action zone with the actions somewhere else.** Page headers and dialogs both expose one. Loose in the body is the obvious version; the near-miss is a row of the writer's own directly above or below the header, holding the action that belongs in the slot — which both spends a row and leaves the kit's slot visibly empty. If an action sits on a line the kit did not put there, that is the finding.
 
 Against the rest of the app — **same function, different clothes**:
 
@@ -71,6 +71,7 @@ Judge these across the **whole view at once**, never one container at a time —
 - **Unbalanced weight.** Items piled up one side or bunched into one corner while the opposite side stays thin — a view that would tip if you balanced it on its centre line.
 - **Density** — over-packed containers with no breathing room; large dead gaps.
 - **Heading rhythm** — titles crowding, or floating free of, what they head.
+- **A row spent on one item.** A lone control or label holding a full-width row with the rest of it empty. Count the rows between the top of the view and the content the route exists for, and say what each one earns — the cost is highest inside an overlay, where the whole budget is a few hundred pixels. Where the kit already exposes a slot for it, that is a group-1 finding and a direct fix; where it is just a row that could fold into the line above, flag it.
 - **Prime real estate** — upper-left, the main column, and the top of a view belong to what the route exists to show. An explanatory block sitting there, above the actual content, is a finding on a full page and a worse one inside an overlay, where the whole budget is a few hundred pixels. If such copy has to exist at all it goes at the bottom.
 
 ### 4. Interaction — patterns

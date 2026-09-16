@@ -55,6 +55,19 @@ data with no recovery, putting something into force). A reversible action is nev
 guarded with "Are you sure?" — that's a defect, not caution. If it needs a safety
 net at all, the pattern is **act, then offer undo**: a toast "Deleted X. [Undo]".
 
+## A row is expensive — spend it on a row's worth of content
+
+Vertical space is the scarcest thing on a screen, and the rows at the top cost the
+most: each one pushes what the reader came for further down, and inside a dialog the
+entire budget is a few hundred pixels. A single control alone on a full-width line,
+the rest of it empty, is a row spent on nothing.
+
+So use the rows that already exist before adding one. A kit's page header and dialog
+header each expose an **action slot** beside the title and the close button — that is
+where a header action goes. Building a row of your own above or below that header
+spends the space *and* leaves the kit's slot visibly empty. The same holds without a
+kit: a lone control above a table or list belongs on the heading line.
+
 ## Creating a thing takes you to the thing
 
 A create action is a request to **work on** the new item, not to add a row to a list
