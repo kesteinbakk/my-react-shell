@@ -575,22 +575,40 @@ when `callbacks.createOrUpdateUser` is undefined (`users.js:14-20`). Defining th
 callback replaces it wholesale — which is why the rule is a callback and not only a
 provider flag.
 
-**The rule: never key account linking on an e-mail address.** Both halves, together:
+**The rule: never key account linking on an address nobody has verified.** The defect
+above is not that an address was used — it is that an address *no provider vouched for*
+was trusted, because the library's fallback manufactures the verification claim it then
+relies on. Both halves close it, together:
 
 - Set `allowDangerousEmailAccountLinking: false` on every OAuth and OIDC provider.
-  Alone this only removes the fallback — a custom `profile()` that passes
-  `email_verified` through re-enables linking — so it is necessary and not sufficient.
-- **And** define `createOrUpdateUser` keyed on `(provider, providerAccountId)`. The
-  library has already done that lookup: `existingUserId` is derived from the
-  `providerAndAccountId` index on `authAccounts` (`userOAuth.js:15-18` →
-  `users.js:3,13`). So the callback is *return `existingUserId` when it is non-null,
-  otherwise insert a row from the profile* — and it never reads `users` by e-mail.
+  Alone this only removes the fallback — so it is necessary and not sufficient.
+- **And** define `createOrUpdateUser`, which replaces the library's user handling
+  wholesale and is therefore the only place the decision is actually yours. Key the
+  account on `(provider, providerAccountId)`: the library has already done that lookup —
+  `existingUserId` is derived from the `providerAndAccountId` index on `authAccounts`
+  (`userOAuth.js:15-18` → `users.js:3,13`).
 
-**The cost, stated honestly: one person who uses two providers gets two accounts**,
-and nothing joins them. They sign in with the other button and find an empty app, with
-no way to merge it themselves. That is still the correct trade, because the
-alternative on offer is not "one account" — it is an address anybody can claim being
-an escalation path into somebody else's.
+**Whether that callback may also adopt an existing row on a matching address is a
+separate decision, and it is legitimate — under one condition.** Adoption requires proof
+on **both** sides: the existing row carries an `emailVerificationTime` your own
+`profile()` stamped from a claim the provider actually makes, *and* the incoming profile
+carries the same. A provider that asserts nothing about the address (Facebook; Microsoft
+Entra, which publishes no verification claim at all) can never satisfy it, which is
+exactly the attack above, refused.
+
+**Why the condition is not optional.** Adoption joins two `authAccounts` rows to one
+`users` row, and **either door then opens that account**. So adopting on a matching
+address alone lets an unverified claim planted *first* be absorbed by the real owner's
+later, genuine sign-in — handing the planter a live door into the account the proof
+belonged to. The claim never has to be true; it only has to be there first. Two proofs,
+or no join.
+
+**The cost, stated honestly, is now conditional rather than universal.** An app that
+declines adoption — or one whose providers cannot verify — gives a person who uses two
+buttons two accounts, with nothing joining them and no way to merge them. That remains
+the right trade wherever the condition above cannot be met, because the alternative is
+not "one account": it is an address anybody can claim being an escalation path into
+somebody else's.
 
 **Closed membership inherits a sharper version of this.** There the address the
 provider asserts is the *eligibility* key, matched against the registry, so a provider
@@ -602,8 +620,12 @@ claim is false or absent.
 
 ### Deliberate linking cannot be built on the callback in 0.0.94
 
-The obvious answer to that cost — let a signed-in person add a second provider from
-settings — cannot be built through the supported seam in this version. The library
+**This is about the *other* answer to that cost, not the one above.** Adoption on two
+verified addresses is available and is the ordinary way to avoid the second account.
+What cannot be built here is the stronger, address-independent form — let a signed-in
+person add a second provider from settings, proving both sides by session rather than by
+address. It is the only route open to an app whose providers cannot verify an address,
+and it cannot be built through the supported seam in this version. The library
 does stash the signed-in session on the verifier
 (`dist/server/implementation/mutations/verifier.js:3-6`) and read it back at
 `userOAuth.js:26`, but it passes it on only as a parameter of the *default* handler
