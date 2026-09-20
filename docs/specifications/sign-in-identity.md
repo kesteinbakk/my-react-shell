@@ -16,7 +16,7 @@ applies_to: >
   the answer where a person is created by an operator rather than by signing up.
   *OAuth and social providers* is the mechanism narrowing: most of the one-time-code
   machinery drops out there, and a live account-takeover default takes its place.
-last_updated: 2026-09-15
+last_updated: 2026-09-20
 ---
 
 # Sign-in identity
@@ -439,20 +439,44 @@ Open sign-up has no such gate. A `users` row there costs one delivered e-mail pl
 one redemption, which means **the mail budget is the `users` budget** — whatever
 bounds sending is what bounds the table, and nothing else does.
 
-- **A server-verified, fail-closed bot gate at the request step.** This is the only
-  measure that raises the attacker's cost *per distinct address*; everything below
-  is per-address or per-deployment, and a script simply spreads across addresses.
-  Server-verified, because a client-side score is a suggestion; fail-closed, because
-  a gate that admits the request when the verifier is unreachable is not a gate
-  ([code-craft](../guides/read-by-all/code-craft.md) § *Auth and access checks fail
-  closed*).
 - **A per-address budget and a cooldown between sends** — a few sends per hour per
   address and a minimum interval, so one address cannot be used to mail-bomb a
   person who never asked.
 - **A deployment-wide ceiling per window** — and say plainly what it is: a self-DoS
-  lever. Once it trips, nobody can sign in. That is why it sits *above* the bot gate
-  as a last resort rather than instead of it, and why tripping it has to alert a
+  lever. Once it trips, nobody can sign in. That is why tripping it has to alert a
   human rather than quietly refusing everybody until somebody notices.
+- **An operator alert at half the daily ceiling.** Not decoration, and not optional:
+  it is the whole early-warning system, and it is also the **trigger condition** for
+  the bot gate below. Without it the first evidence of abuse is a member saying the
+  code never came, by which point the budget is spent.
+- **A sending identity that is not the mailbox the business answers on.** A dedicated
+  subdomain with its own DKIM. The blast radius of a reputation problem on an open
+  door is not sign-in — it is whatever address the business actually corresponds
+  from, and bounces accrue against the identity, not the feature.
+- **A bot gate — but not yet, and this is a decision rather than a deferral.** A
+  server-verified, fail-closed challenge is the only measure that raises the
+  attacker's cost *per distinct address*; everything above is per-address or
+  per-deployment, and a script spreads across addresses. It is still the right
+  answer to reach for **once the alert above fires**, and the wrong one to build
+  before it, for three reasons that hold on every project of this size:
+
+  1. **The deployment ceiling is already the bound, and the gate barely moves it.**
+     At a ceiling of a few hundred sends a day, a challenge sized to cost a reader a
+     fraction of a second costs an attacker a couple of minutes of CPU to exhaust the
+     whole day. That is not a different order of magnitude from free.
+  2. **Real bots drive real browsers**, and solve a browser challenge like anybody
+     else. What a gate stops is the naive script, which the cooldown and the
+     per-address caps already stop.
+  3. **It is security code, and under a shared contract it is copied everywhere at
+     once.** An unaudited gate in five repositories is a worse exposure than the
+     traffic it was built for.
+
+  When it does land: server-verified, because a client-side score is a suggestion;
+  fail-closed, because a gate that admits the request when the verifier is
+  unreachable is not a gate ([code-craft](../guides/read-by-all/code-craft.md) §
+  *Auth and access checks fail closed*). A hosted challenge needs no npm package —
+  its server half is one `fetch` — so **a bot gate is a decision, not a dependency**,
+  and must not be queued behind an approval it does not need.
 - **Retention on unredeemed challenges.** A challenge whose code has expired serves
   no further purpose and is an address a stranger typed. It is deleted on a schedule
   declared with the table.
