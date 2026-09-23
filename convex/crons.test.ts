@@ -1,0 +1,107 @@
+// @vitest-environment edge-runtime
+//
+// THE PRUNES, EXERCISED — the retentions `convex/crons.ts` promises.
+//
+// Nothing here runs on the cron schedule: `convex-test` does not fire crons, so each
+// prune is called directly, and its self-scheduled continuation is driven with
+// `finishAllScheduledFunctions`. `Date` is faked, so an expiry or a recovery hour is
+// crossed by moving the clock rather than by waiting — and `_creationTime`, which the
+// rate-limit prune ranges on, is stamped from the same clock.
+//
+// That the three prunes are actually SCHEDULED is a structural pin, in
+// `signInInvariants.test.ts`.
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { internal } from './_generated/api'
+import {
+  AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION,
+  PRUNE_ROWS_PER_TRANSACTION,
+  RATE_LIMIT_FULL_RECOVERY_MS,
+} from './crons'
+import { SIGN_IN_CODE_TTL_MS } from './signInChallengeCore'
+import { FIXED_NOW, all, newBackend, storeChallenge, useBackendClock, type Backend } from './test.helpers'
+
+const CODE = '31415926'
+
+beforeEach(() => {
+  useBackendClock()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+/** `count` rate-limit rows as the library writes them after one failed attempt each,
+ *  keyed on strings a stranger chose. */
+async function seedRateLimits(t: Backend, count: number): Promise<void> {
+  await t.run(async (ctx) => {
+    for (let n = 0; n < count; n++) {
+      await ctx.db.insert('authRateLimits', {
+        identifier: `stranger-${n}@example.test`,
+        attemptsLeft: 9,
+        lastAttemptTime: Date.now(),
+      })
+    }
+  })
+}
+
+describe('pruneSignInChallenges', () => {
+  it('deletes a challenge at its expiry and leaves a live one', async () => {
+    const t = newBackend()
+    const expiresAt = await storeChallenge(t, 'expiring@example.test', CODE)
+    vi.setSystemTime(FIXED_NOW + SIGN_IN_CODE_TTL_MS / 2)
+    await storeChallenge(t, 'live@example.test', CODE)
+
+    vi.setSystemTime(expiresAt)
+    expect(await t.mutation(internal.crons.pruneSignInChallenges, {})).toEqual({ deleted: 1, isDone: true })
+    expect((await all(t, 'signInChallenges')).map((row) => row.email)).toEqual(['live@example.test'])
+  })
+})
+
+describe('pruneAuthRateLimits', () => {
+  it('pages at its own constant, not the shared one, and drains the rest by continuation', async () => {
+    const t = newBackend()
+    const rows = AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION + 1
+    // One page and one row over — and still under the shared page, so a prune that
+    // used PRUNE_ROWS_PER_TRANSACTION would take every row at once and be done.
+    expect(rows).toBeLessThan(PRUNE_ROWS_PER_TRANSACTION)
+    await seedRateLimits(t, rows)
+
+    vi.setSystemTime(FIXED_NOW + RATE_LIMIT_FULL_RECOVERY_MS + 1)
+    expect(await t.mutation(internal.crons.pruneAuthRateLimits, {})).toEqual({
+      examined: AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION,
+      deleted: AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION,
+      isDone: false,
+    })
+    expect(await all(t, 'authRateLimits')).toHaveLength(1)
+
+    await t.finishAllScheduledFunctions(vi.runAllTimers)
+    expect(await all(t, 'authRateLimits')).toEqual([])
+  })
+
+  it('keeps rows that have not recovered, and its cursor still ends the walk', async () => {
+    const t = newBackend()
+    const rows = AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION + 1
+    await seedRateLimits(t, rows)
+
+    // Created over an hour ago — inside the candidate range — but failed a moment ago,
+    // so every row is still short of its allowance and must stay.
+    vi.setSystemTime(FIXED_NOW + RATE_LIMIT_FULL_RECOVERY_MS + 1)
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query('authRateLimits').collect()) {
+        await ctx.db.patch(row._id, { lastAttemptTime: Date.now() - 1000 })
+      }
+    })
+
+    expect(await t.mutation(internal.crons.pruneAuthRateLimits, {})).toEqual({
+      examined: AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION,
+      deleted: 0,
+      isDone: false,
+    })
+    // A full page of skipped rows is the case that loops forever without a cursor:
+    // the continuation would re-read the same page. This finishes only because it
+    // does not.
+    await t.finishAllScheduledFunctions(vi.runAllTimers)
+    expect(await all(t, 'authRateLimits')).toHaveLength(rows)
+  })
+})

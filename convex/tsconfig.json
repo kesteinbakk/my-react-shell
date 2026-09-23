@@ -22,7 +22,9 @@
 
     // `node`: required for Convex under TS 6.0 — without it the Convex server
     // types fail to resolve their Node globals.
-    "types": ["node"]
+    // `vite/client`: the convex-test harness (`test.helpers.ts`) builds its module
+    // map with `import.meta.glob`.
+    "types": ["node", "vite/client"]
   },
   "include": ["./**/*"]
 }

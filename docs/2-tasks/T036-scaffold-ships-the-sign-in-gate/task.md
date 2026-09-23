@@ -429,7 +429,7 @@ ticket design and pinned the wrong file.
 - No `insert("users"` anywhere under `convex/` except the registration module.
 - `auth:signIn({ provider: "otp-redeem", params: { email, code } })` with no challenge row
   mints no session and inserts no `users` row.
-- `auth:signIn({ params: { code } })` with no provider throws.
+- `auth:signIn({ params: { code } })` with no provider returns `{ tokens: null }` and inserts no `users` row.
 - One normaliser serves both the registration write and the redemption read — asserted, not
   trusted.
 - `gates.test.ts`: no unauthenticated write endpoint; a deactivated member's session fails
@@ -502,8 +502,16 @@ known, single-site change rather than an excavation.
 - **Not proven: the flow in a browser.** Request → code → session needs a Convex
   deployment with a registered person, and this repo has none (no `.env*`, no sidecar in
   `projects.toml`, no `.claude/launch.json`). Nothing here has run against a live backend.
-- **Not proven: the structural invariants by test.** Phase 6 awaits the test-runner
-  dependency. Until then the provider-list invariant and the rest are held by comments.
+- **Tests: `pnpm test` green — 58 tests in 7 files**, structural pins plus `convex-test`
+  behaviour suites. Mutation-checked: removing the single-use delete, the expiry check or
+  the attempt cap, or registering a library e-mail provider, each fails the suite by a test
+  named for what broke. Test-only support modules use two-dot names
+  (`convex/test.*.ts`), which Convex's bundler skips (verified in
+  `convex/dist/cjs/bundler/index.js` → `entryPoints`: any base name with more than one
+  dot), so they never deploy.
+- **Not proven by test: a successful `auth:signIn`.** Minting a session needs
+  `JWT_PRIVATE_KEY`; every `auth:signIn` test is a refusal, and the success path is proven
+  at the consume mutation where every decision is made.
 
 ## Open decisions — the user's
 
@@ -544,7 +552,7 @@ Every phase below is committed on `main`. "Verified" means the forced full typec
 | 4 Redemption + auth.ts | done — verified | code | One atomic consume mutation; `createOrUpdateUser` an unconditional throw; `auth.config.ts` + `http.ts` | [`phase-4-redemption.md`](implementation/phase-4-redemption.md) |
 | 5a Gate builders | done — verified | code | Each gated builder re-reads `users` per call; `publicQuery` / `publicAction` / `systemAction` added after | [`phase-5a-gates.md`](implementation/phase-5a-gates.md) |
 | 5b Crons + erase | done — verified | code | Three prunes plus the enumeration of what is not pruned; two-key erase; `revokeMemberAccess` | [`phase-5b-crons-erase.md`](implementation/phase-5b-crons-erase.md) |
-| 6 Structural tests | in progress — dependency approved | — | — | `implementation/phase-6-tests.md` |
+| 6 Structural tests | done — verified | code + TM | 58 tests in 7 files: nine structural pins (provider list, one `users` insert, builder vocabulary, unauthenticated set, one normaliser, no code-hash index, `api.d.ts` = codegen, no `noValidate`, no server code in `src/`) and behaviour suites for redemption, the request path (fake clock over the 1 s floor), gates, erasure and prunes. Mutation-checked: breaking single use, expiry, the cap, or the provider list each fails the suite | [`phase-6-tests.md`](implementation/phase-6-tests.md) |
 | 7 Harness login route | done — verified | code + TM | `SignInForm` + `/login`; provider id moved to a function-free module so the browser value-imports it | [`phase-7-harness.md`](implementation/phase-7-harness.md) |
 | 8a Spec amendments | done | code-investigator + TM | Four defects, three additions; later corrected to name two latency mechanisms | [`phase-8a-spec-amendments.md`](implementation/phase-8a-spec-amendments.md) |
 | 8b Docs | done | code | `auth.md` rewritten as the copier's guide; concept, README, new-projects updated | [`phase-8b-docs.md`](implementation/phase-8b-docs.md) |

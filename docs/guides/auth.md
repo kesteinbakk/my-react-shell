@@ -85,9 +85,9 @@ write (`adminMutation`) are not defined yet — each is one line over `requireMe
 
 A builder answers *who*, never *which row*: scope per-person data on `ctx.user._id` in
 the handler. No query under any builder returns a `signInChallenges` row — its hash is
-equivalent to the code — and `signInAttempts` is read only through `adminQuery`. If the
-project pins its unauthenticated set in a test, the pin must cover action builders, since
-that is where the one unauthenticated endpoint is.
+equivalent to the code — and `signInAttempts` is read only through `adminQuery`. The
+unauthenticated set is pinned in `convex/gates.test.ts` (`PINNED_UNAUTHENTICATED`), action
+builders included: a new public endpoint is an entry there, with its argument.
 
 ## The provider list is load-bearing
 
@@ -128,9 +128,8 @@ in the same change:
   `/api/auth/callback/*` on the HTTP router.
 - For OAuth, `users.email` goes back to optional — a provider profile may carry no address.
 
-Nothing pins the list: this repo has no test runner. The first structural test a copied
-project should write asserts that the `providers` array in `convex/auth.ts` holds only
-credentials providers, with a failure message naming the list above.
+`convex/signInInvariants.test.ts` pins the list, and its failure message names the
+changes above. A copier who registers a provider edits that test in the same change.
 
 ## Closed membership, and switching to open
 

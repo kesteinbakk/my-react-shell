@@ -35,7 +35,8 @@
   // program. The backend is ALSO checked by `convex/tsconfig.json`, but a file in
   // this program is checked under THIS project's flags too (`noUnused*`,
   // `verbatimModuleSyntax`), so a Convex file can pass its own project and fail
-  // here. Convex's test suites are excluded: they belong to the backend alone.
+  // here. Convex's test suites and their two-dot support modules (`test.*.ts`) are
+  // excluded: they belong to the backend alone.
   "include": ["src", "convex"],
-  "exclude": ["convex/**/*.test.ts"]
+  "exclude": ["convex/**/*.test.ts", "convex/**/test.*.ts"]
 }
