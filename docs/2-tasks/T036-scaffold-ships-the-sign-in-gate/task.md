@@ -562,7 +562,7 @@ Every phase below is committed on `main`. "Verified" means the forced full typec
   first work likely to need a member-side read.
 - **The spec still presents "library e-mail provider + ticket" as *the* recommended
   shape**, though it now makes the credentials shape correct and findable. Promoting it is
-  a rewrite of four sections plus *Key code*. `deferred → its own task`, reserved at Finish.
+  a rewrite of four sections plus *Key code*. `deferred → T038`.
 - **The synced `react-framework` skill** still tells a copier to wire sign-in from scratch
   through a lookup-only `createOrUpdateUser`, which never runs on the shape a copy now
   inherits. `deferred → ~/Developer/dev-docs/proposals/2026-09-23-sign-in-ships-in-the-scaffold.md`
