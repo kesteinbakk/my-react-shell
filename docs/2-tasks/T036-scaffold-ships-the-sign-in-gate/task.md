@@ -15,11 +15,18 @@ row into `users`.
 
 *Maintained throughout the task — every clarification the user voices is folded in here.*
 
-- Do T036 as scoped in this document.
+- Do T036 as scoped in this document. — **delivered**, with two scoped items recorded as
+  deliberate choices rather than silently dropped: no ticket and no never-verified sweep
+  (the door they guard is never built), and no per-IP limit (see *Assumptions taken*).
 - **"Ship it"** — a live, working `convex/auth.ts` on the pure-credentials shape, closed
-  membership by default. Not a template.
+  membership by default. Not a template. — **delivered**: twelve backend modules, the form
+  and `/login`, the docs.
 - **Communicate to offansk to test and use it** — raised with the offansk session before
-  building, including the one divergence from their shape.
+  building (it confirmed the divergence is sound and supplied the address-match
+  criterion); it can test only after its production cutover. — **delivered** once the
+  final commit is announced to it.
+- **"Continue and try to finish this"** — everything not gated on a decision is built,
+  reviewed and committed. Two decisions remain the user's (see *Open decisions*).
 
 ## Why
 
@@ -87,7 +94,7 @@ hardcodes `insert("users", …)`. A project wanting a separate people registry k
 > second code-request front door, and the Plan registers no library e-mail provider, so that
 > door is never built. (c) The spec's recommended *lookup-only `callbacks.createOrUpdateUser`*
 > does not work here at all — the design and security reviews both established that the
-> callback is **never invoked** on a pure-credentials path (`server/types.d.ts:144-145`: for
+> callback is **never invoked** on a pure-credentials path (`server/types.d.ts:143-144`: for
 > credentials providers it runs only when `createAccount` is called). The membership decision
 > moves into `authorize`; the callback ships as an unconditional throw so the library's
 > account-takeover default stays unreachable. `per-IP` limiting is an open decision below.
@@ -98,11 +105,11 @@ hardcodes `insert("users", …)`. A project wanting a separate people registry k
 Plan. Live scaffold source, closed membership by default, mailed one-time code with the
 send behind a seam, no library e-mail provider registered.
 
-**Still open:** whether `kons-ev`, `ikomm-aksjer`, `keels-react` and `mini-competitions`
-migrate onto the shipped shape. `offansk` is answered — the user asked that it test and
-adopt it, and that has been raised with the offansk session. Migrating any of them is
-another repo's work and needs that repo's own approval; this task produces the shape and
-a migration note, not the migrations.
+**The copied projects:** `offansk` is asked to test and adopt the shipped shape, per the
+user. `kons-ev`, `ikomm-aksjer`, `keels-react` and `mini-competitions` are not migrated —
+that is each repo's own work and approval. What this task ships for them is the shape and
+a generic migration section in `docs/guides/auth.md` (*Moving an existing project onto
+this shape*).
 
 ## Substrate T037 is blocked on — name it, don't widen for it
 
@@ -230,23 +237,21 @@ Three items, none of which changes the spec's recommended shape:
    gives a banned-user check as the example. The spec's shape does not need it, but a
    contract that enumerates the library's seams should say it considered this one.
 
-## Blocking constraints — this task cannot finish without decisions
+## Constraints from the baseline
 
-From the baseline, §5:
+From the baseline, §5, and how each resolved:
 
-- **No test runner exists here.** No `vitest`, no `convex-test`, no `test` script, zero
-  `*.test.*` files. The spec's structural tests are the mechanism that makes this contract
-  *enforced* rather than merely documented — they are what offansk has and the three
-  drifted projects do not. Adding a runner is a dependency change → user approval.
-- **No mail transport is installed.** A one-time-code path needs a send; an OAuth-only
-  path needs none.
-- **The harness never mounts Convex.** `AppProviders` is not in the route tree
-  (`src/main.tsx:19,44-48`, `src/routes/__root.tsx:12-18`), there is no `.env*` of any
-  kind, no `convex.json`, and `projects.toml:556-576` gives my-shell no port and no Convex
-  sidecar. Nothing shipped here can be run-verified in this repo as it stands.
-- **No `next-release-queue.md` and no release runbook exist** — `docs/guides/new-projects.md:30-31`
-  lists both as things the *copy* creates. Anything production would need by hand has
-  nowhere to be queued.
+- **No test runner exists here.** Still true — adding one is a dependency change awaiting
+  the user. It gates Phase 6 only.
+- **No mail transport is installed.** Resolved by design: the send is a seam
+  (`convex/signIn.ts` → `sendCode`), and no mail package ships.
+- **The harness never mounts Convex.** Resolved: the Convex client is created under
+  `/login` only, so `/` still boots with no `VITE_CONVEX_URL`. Running the sign-in flow in a
+  browser still needs a deployment, which this repo has none of — see *Verification*.
+- **No `next-release-queue.md` exists here, and none is needed** — this repo is never
+  deployed. What a *copied* project must do by hand before sign-in works in production is
+  the first-deploy checklist in `docs/guides/auth.md`, and `docs/guides/new-projects.md`
+  makes those the copy's first queue rows.
 
 ## Decisions log
 
@@ -478,123 +483,101 @@ known, single-site change rather than an excavation.
   What *code-craft* forbids is dropping scope **silently** — this is the deliberate,
   written version, and it belongs in the Phase 8b guide as well as here.
 
-## Known limitation — Phases 2, 4, 5b and 7 cannot be typechecked in this repo
+## Verification — what is and is not proven
 
-Established empirically in Phase 0: `convex codegen` refuses without `CONVEX_DEPLOYMENT`
-and fails on project access with a placeholder — it contacts the deployment and has no
-offline flag. `_generated/api.d.ts` is committed with `fullApi = { release }`, so any
-`internal.*` / `api.*` reference will not resolve here. These phases are therefore written
-and reviewed for correctness but **not** verified by `pnpm typecheck`, and the final report
-says so plainly rather than implying a green check covers them. Resolving it needs a Convex
-dev deployment for my-shell — an env change plus a `projects.toml` entry, and
-`projects.toml` belongs to another repo — which is still the user's call.
+- **Typecheck: green over the whole solution, forced from scratch** (`tsc -b --force`,
+  0 errors). `convex codegen` cannot run here (it needs a deployment), so
+  `convex/_generated/api.d.ts` was brought in line with `convex/` by hand to codegen's own
+  template — for an app with no components that file is one import and one `fullApi` key
+  per top-level module, ASCII-sorted, excluding `schema.ts`, `auth.config.ts` and tests
+  (rules read off offansk's file at the same Convex version). The security code review
+  confirmed it lists exactly the modules codegen would. A copy's first `convex dev` rewrites
+  it identically.
+- **Build: `vite build` clean**, and the `/login` chunk verified to carry no server code.
+- **Reviews:** design + security before building; code + security after. The final
+  security review found no Critical and no High; every design-review finding landed with
+  file:line proof.
+- **Not proven: the flow in a browser.** Request → code → session needs a Convex
+  deployment with a registered person, and this repo has none (no `.env*`, no sidecar in
+  `projects.toml`, no `.claude/launch.json`). Nothing here has run against a live backend.
+- **Not proven: the structural invariants by test.** Phase 6 awaits the test-runner
+  dependency. Until then the provider-list invariant and the rest are held by comments.
 
-## Open decisions — still genuinely blocking
+## Open decisions — the user's
 
-
-0. **Can this repo verify its own backend at all?** *(new — Phase 0 established it
-   empirically, and the answer is no past Phase 1.)* `convex/tsconfig.json` + the root
-   `references` entry are in and `pnpm typecheck` passes with `convex/` in the solution. But
-   **`pnpm exec convex codegen` cannot run here**: without `CONVEX_DEPLOYMENT` it refuses
-   outright, and with a placeholder it fails on project access — it contacts the deployment,
-   there is no offline flag, and `--init` would overwrite the considered `convex/tsconfig.json`.
-   Since `_generated/api.d.ts` is committed with `fullApi = { release }`, every phase from 2
-   on references modules absent from it and **will not typecheck in this repo**. Either wire a
-   Convex dev deployment for my-shell (an env + `projects.toml` change, both needing approval,
-   and `projects.toml` is another repo's file), or accept that Phases 2-8 ship read-for-
-   correctness only and say so plainly in the report. The design review predicted this as the
-   second, independent reason "each phase is independently typecheckable" was false.
-
-
-1. **The test-runner dependency** (`vitest`, `convex-test`, `@edge-runtime/vm`). Escalated
-   by the security review: Phase 6 is the only thing that makes any of this *enforced*, and
-   it is the only phase that is blocked. Shipping Phases 0-5, 7, 8 without it produces "a
-   documented contract with nothing pinning it" — the exact artefact this task's *Why*
-   section says failed five times. Either approve it before Phase 1, or Phase 6 becomes a
-   hard gate on committing the rest.
-2. **Which constant-latency mechanism.** (a) **Pad to a fixed deadline** in the request
-   action — no new storage, no new personal data; needs `setTimeout` confirmed available in
-   the Convex action runtime. (b) **Always write the challenge and always schedule**, moving
-   the send decision into the scheduled action — genuinely equal work, but it makes
-   `signInChallenges` stranger-growable, holding addresses nobody registered: new personal
-   data with its own retention. (c) **Drop the claim** and document the residual leak.
-   Security review's default is (a); it says the trade in (b) should be ratified, not
-   inherited.
-3. **Per-IP limiting.** Scope asks for "per-address **and** per-IP"; the spec calls it
-   optional and notes it needs an `httpAction`, since an action ctx carries no client IP.
-   Both reviews default to recording the drop with the spec's own reasoning (real users
-   share virtual IPs). Dropping it silently is what *code-craft* forbids; dropping it
-   deliberately is fine.
-
-**Taken as decided, without asking** (defaults the reviews supplied, all low-risk): the
-registration write ships in this task (Phase 3) — without it the scaffold admits nobody;
-`convex/tsconfig.json` plus the root `references` entry is config rather than a dependency
-(Phase 0); **no env file is touched** — Phase 8 documents what a copier must provision
-(`JWT_PRIVATE_KEY`, `JWKS`, `CONVEX_SITE_URL`, `SITE_URL`) and the task reports the gap;
-Phase 7 mounts Convex under `/login` only.
+1. **The test-runner dependency** (`vitest`, `convex-test`, `@edge-runtime/vm`) for
+   Phase 6. Every review has named it as the one thing that turns the contract from
+   documented into enforced — the highest-value test pins the provider list to
+   credentials-only, because four security properties depend on it and a copier adding
+   `ResendOTP` flips all four silently.
+2. **Ratify the fixed latency floor with its cost in view — or switch mechanism.** The
+   final security review found a cost the earlier choice was made without: the 1 s floor
+   holds a concurrent-action permit per unauthenticated request (64 on Convex
+   Free/Starter), so a few dozen concurrent requests starve sign-in *and* session refresh
+   deployment-wide, 10–20× more cheaply than without the floor. Options: keep the floor
+   and accept it (now documented beside the constant and in `auth.md`); or move to the
+   branch-free shape where the request action writes the attempt row, schedules the
+   decision by row id, and returns — no permit held, and no raw address in
+   `_scheduled_functions`. The second is a Phase 2 redesign, so it is the user's call.
 
 ## Implementation Status
 
+Every phase below is committed on `main`. "Verified" means the forced full typecheck and
+`vite build` both pass over the tree containing it.
+
 | Phase | Status | Agent | Summary | Detail |
 |-------|--------|-------|---------|--------|
-| 1b Baseline | done | code-investigator | Spec's 0.0.94 citations all verified; offansk is the reference, not mini-competitions; 4 blocking constraints | [`baseline-review.md`](baseline-review.md) |
-| 2 Design review | done — Needs Changes | code-investigator | Divergence holds; 8 major — `createOrUpdateUser` never runs, `convex/` is typechecked by nothing, registration/`auth.config.ts`/`http.ts` in no phase | [design review](../../4-reports/reviews/2026-09-15-T036-scaffold-ships-the-sign-in-gate-design-review.md) |
-| 2 Security review | done — 5 High, blocking | review-security | Shape right, mechanisms unnamed: latency, redemption atomicity, `sendCode` gate, gate builders, dead callback | [security review](../../4-reports/security/2026-09-15-T036-scaffold-ships-the-sign-in-gate-security-design-review.md) |
-| 0 Typecheck wiring | not started | — | — | `implementation/phase-0-tsconfig.md` |
-| 1 Schema + challenge core | done — unverified | code | `...authTables` first + `users` override (`email`/`isActive`/`isAdmin` required), `signInChallenges` address-keyed with no code-hash index and the failure counter on the row, `signInAttempts`, the one normaliser, the challenge core | [`implementation/phase-1-schema.md`](implementation/phase-1-schema.md) |
-| 2 Gate + request + send seam | done — unverified | code | Constant shape (`{ send }` only, `v.optional(v.any())` so the validator cannot refuse on the address, no throw reachable); **constant latency by padding to a 1 s floor — the timer precondition verified** (`AsyncOpRequest::Sleep` in the isolate's *action* environment + offansk's production use), so option (b) was not needed; `sendCode` required and gated on `SIGN_IN_CODE_LOG_ENABLED === 'true'`, absent → throws; ceiling counts **sends**, checked last so no stranger can reach it, and logs a greppable alert line; re-issue replaces the prior challenge; per-IP recorded as dropped. The code is minted in the **scheduled** action, never passed through `ctx.scheduler` (its args persist in `_scheduled_functions`) | [`implementation/phase-2-gate.md`](implementation/phase-2-gate.md) |
-| 3 Registration | done — unverified | code | `registerMember` (`systemMutation`) is the one `users` insert — one normaliser, `.take(2)` uniqueness refusal that also refuses an ambiguous pair; bootstrap answered as *no bootstrap case* (every registration runs on the deploy key, first row included), with the three alternatives and their failure modes; `setMemberActive` ships the flip half of revocation, the `invalidateSessions` half owed to 5b | [`implementation/phase-3-registration.md`](implementation/phase-3-registration.md) |
-| 4 Redemption + auth.ts | done — unverified | code | `consumeSignInChallenge` is **one `systemMutation`** doing read + expiry + compare + increment + delete + the membership re-check, called **exactly once** by `OtpRedeem.authorize` — which returns a verdict rather than throwing, so the `failedAttempts` increment commits; the cap (5) lives on the challenge row and **deletes** it when it trips, so single use and the cap share one enforcement point; window = the challenge's TTL, decay = the delete; the bound is the product with the send budget, stated in both files. No address-match comparison — the structural property is commented at the lookup in its exact form. `createOrUpdateUser` is an unconditional throw with the `users.js:21-27` account-takeover default named; `beforeSessionCreation` declined with both grounds and the millisecond residual recorded; `maxFailedAttempsPerHour` left unset rather than decorative. `auth.config.ts` + `http.ts` ship with the env contract in comments — and `SITE_URL` is verified **not** reached in this provider shape. No `.env*` touched | [`implementation/phase-4-redemption.md`](implementation/phase-4-redemption.md) |
-| 5a Gate builders | done — unverified | code | `memberMutation` / `adminQuery` / `systemMutation` hand-rolled (no `convex-helpers` dep), each loading the `users` row on every call and requiring `isActive === true`; `invalidateSessions` re-exported with the flip-then-invalidate ordering | [`implementation/phase-5a-gates.md`](implementation/phase-5a-gates.md) |
-| 5b Crons + erase | done — unverified | code | `crons.ts` prunes `signInChallenges` (expiry, 15-min), `signInAttempts` (`ATTEMPT_RETENTION_MS`, hourly) and `authRateLimits` (hourly), each bounded per transaction and self-continuing — an unauthenticated writer outruns a fixed page per *run*; the `authRateLimits` test is the **max-independent** form of the library's decay (`now − lastAttemptTime ≥ 1 h`), a deliberate departure from ikomm's recomputation because a local copy of `maxFailedAttempsPerHour` lower than the configured one deletes rows mid-lockout. **Eight unpruned tables enumerated** with their reason, three of them contingent on the *provider list*; `authSessions` / `authRefreshTokens` named-not-swept because `expirationTime` is unindexed. `memberRemoval.ts` ships the erase path on **both keys** (`users._id` + the normalised address, derived off the row it is about to delete), `eraseAddress` for somebody who was never registered, and `revokeMemberAccess` — the flip-then-invalidate ordering as code. The `_scheduled_functions` residual is stated, bounded by the platform's own retention, and carries no code. `gates.ts` gained `publicAction` + `systemAction` only | [`implementation/phase-5b-crons-erase.md`](implementation/phase-5b-crons-erase.md) |
-| 6 Structural tests | blocked — dependency approval | — | — | `implementation/phase-6-tests.md` |
-| 7 Harness login route | done — uncommitted, unverified | code | `src/auth/sign-in-form.tsx` (`SignInForm`) + `src/routes/login.tsx` (Convex client and `ConvexAuthDefaultProvider` under `/login` only, created lazily once per page; no URL → the route's error boundary). No `noValidate` anywhere in the tree; request moves to the code step unconditionally; every redemption failure renders one line. **Two deviations, both with defaults:** the fields are native `<input>`s on the kit's `inputVariants`, because the kit's `<Input>` never forwards native `required`; and the provider id is a literal **type-pinned** to `OTP_REDEEM_PROVIDER_ID` — a value import evaluates `otpRedeem.ts`'s Convex function definitions in the browser (Convex's `assertNotBrowser` error) — clean fix is moving the constant to a function-free `convex/` module. `tsconfig.app.json` takes keels-react's `include`/`exclude`/`types` shape; relative imports, no alias. Seven open questions; `docs/guides/auth.md:20` is now stale | [`implementation/phase-7-harness.md`](implementation/phase-7-harness.md) |
-| 8a Spec amendments | done | code-investigator | The four contract defects corrected in `sign-in-identity.md` — the open-model latency *reason*, its conditional form, `store` is internal not public, `beforeSessionCreation` unmentioned — plus the three additions: `createOrUpdateUser` never runs on a credentials path, the branch-free-action-plus-scheduler shape as *the* constant-latency mechanism, and the code-hash index as an anti-pattern. `last_updated` → 2026-09-15; one review line citation corrected (`types.d.ts:143-144`, not `144-145`) | [`implementation/phase-8a-spec-amendments.md`](implementation/phase-8a-spec-amendments.md) |
-| 8b Docs — superseded prose | done — uncommitted | code | All eight kill-list passages and `auth.md`'s stale `my-shell/*` paths gone. `auth.md` rewritten as the copier's guide, checked against `convex/` as shipped: what ships, the load-bearing provider list, closed-by-default with a **six-step open-membership list re-derived from the code** (no `resolveIdentity` exists; bot gate follows the amended spec's *not yet*; two new code-derived items — the ceiling's per-refusal log becomes a stranger-floodable line, and the suppression path), `createOrUpdateUser`, the OAuth rule, the guessing-bound product, per-IP drop, the env contract (`SITE_URL` not read — verified at `redirects.js` call sites), tsconfig/codegen, a four-row **First deploy** checklist (keys via the pinned `pnpm exec auth --prod`, `sendCode`, first admin, the exact alert strings), and a generic migration section. `new-projects.md` points its first `next-release-queue.md` rows at that checklist. `concept.md` and `README.md` state seam + backend. One owned-file factual fix: README's false "permanently `link:`-wired" section. Eight findings in files not owned (spec vs shipped latency mechanism, leftover task-process text in four `convex/` files, a stale `registration.ts` block, `react-framework` skill superseded) | [`implementation/phase-8b-docs.md`](implementation/phase-8b-docs.md) |
+| 1b Baseline | done | code-investigator | Spec's 0.0.94 citations all verified; offansk is the reference, not mini-competitions | [`baseline-review.md`](baseline-review.md) |
+| 2 Design review | done — Needs Changes | code-investigator | Divergence holds; 8 major, all folded into the Plan | [design review](../../4-reports/reviews/2026-09-15-T036-scaffold-ships-the-sign-in-gate-design-review.md) |
+| 2 Security review | done — 5 High | review-security | Shape right, mechanisms unnamed; all five folded into the Plan | [security review](../../4-reports/security/2026-09-15-T036-scaffold-ships-the-sign-in-gate-security-design-review.md) |
+| 0 Typecheck wiring | done — verified | TM | `convex/tsconfig.json` + root reference; `convex/` was in no TS project before | commit `9dfa540` |
+| 1 Schema + challenge core | done — verified | code | `...authTables` first, required `isActive`/`isAdmin`, no code-hash index, rejection-sampled codes | [`phase-1-schema.md`](implementation/phase-1-schema.md) |
+| 2 Gate + request + send seam | done — verified | code | Constant shape, 1 s floor, env-gated send seam, ceiling counts sends, code minted behind the scheduler | [`phase-2-gate.md`](implementation/phase-2-gate.md) |
+| 3 Registration | done — verified | code + TM | The one `users` insert, `.take(2)` uniqueness, `setMemberActive` / `setMemberAdmin` | [`phase-3-registration.md`](implementation/phase-3-registration.md) |
+| 4 Redemption + auth.ts | done — verified | code | One atomic consume mutation; `createOrUpdateUser` an unconditional throw; `auth.config.ts` + `http.ts` | [`phase-4-redemption.md`](implementation/phase-4-redemption.md) |
+| 5a Gate builders | done — verified | code | Each gated builder re-reads `users` per call; `publicQuery` / `publicAction` / `systemAction` added after | [`phase-5a-gates.md`](implementation/phase-5a-gates.md) |
+| 5b Crons + erase | done — verified | code | Three prunes plus the enumeration of what is not pruned; two-key erase; `revokeMemberAccess` | [`phase-5b-crons-erase.md`](implementation/phase-5b-crons-erase.md) |
+| 6 Structural tests | **awaiting the user** — test-runner dependency | — | — | — |
+| 7 Harness login route | done — verified | code + TM | `SignInForm` + `/login`; provider id moved to a function-free module so the browser value-imports it | [`phase-7-harness.md`](implementation/phase-7-harness.md) |
+| 8a Spec amendments | done | code-investigator + TM | Four defects, three additions; later corrected to name two latency mechanisms | [`phase-8a-spec-amendments.md`](implementation/phase-8a-spec-amendments.md) |
+| 8b Docs | done | code | `auth.md` rewritten as the copier's guide; concept, README, new-projects updated | [`phase-8b-docs.md`](implementation/phase-8b-docs.md) |
+| Post-impl code review | done — Pass with Notes | code-investigator | No logic defects; 17 files of comment/doc corrections applied | [code review](../../4-reports/reviews/2026-09-23-T036-scaffold-ships-the-sign-in-gate-code-review.md) |
+| Post-impl security review | done — no Critical/High | review-security | 1 Medium (floor holds action permits), 5 Low | [security code review](../../4-reports/security/2026-09-23-T036-scaffold-ships-the-sign-in-gate-security-code-review.md) |
+| Review follow-ups | in progress | code | The Medium's documentation, the five Lows, the form's two dead ends, role-doc staleness | [`review-followups.md`](implementation/review-followups.md) |
 
 ## Follow-ups
 
-*Populated as the task runs; every item ends `done` or `deferred → <destination>`.*
+*Every item ends `done` or `deferred → <destination>`.*
 
-- T037 (`scaffold-records-what-the-error-boundary-caught`) is **blocked on this task** — it
-  needs the `users` table, the gate builders, and `crons.ts` that T036 decides the shape of.
-  Sequence T037 after this.
-  **Unblocked on all four substrate pieces T036 owed it.** `convex/gates.ts` shipped in
-  Phase 5a with the `memberMutation` / `adminQuery` / `systemMutation` vocabulary T037 asked
-  for (plus `publicAction` / `systemAction` in 5b), `users` is confirmed as the only people
-  table so `clientErrors` keys on it, and Phase 5b shipped `convex/crons.ts` — T037 adds its
-  retention line to that file — and the erase path (`convex/memberRemoval.ts`). A
-  `clientErrors` row tied to a person is personal data, so T037's own work is to add that
-  table to `memberRemoval.eraseMemberRows`'s `users._id` walk. Only `gates.test.ts`
-  (Phase 6, dependency-blocked) remains. `done`
-- **The spec still recommends the shape this task diverged from.** Phase 8a's amendments make
-  the pure-`ConvexCredentials` shape correct and findable, but
-  `docs/specifications/sign-in-identity.md` still presents "library e-mail provider + ticket"
-  as *the* recommended shape. Promoting the credentials shape properly is a rewrite of four
-  sections plus the *Key code* table. `deferred → its own task`, to be reserved at Finish.
-- **`invalidateSessions` is wired only as a re-export.** Phase 3 shipped `setMemberActive`
-  (the half that actually revokes, since every gate re-reads the row); the action-side
-  invalidation needed a system-*action* builder `gates.ts` did not export, plus an
-  `internal.*` reference that cannot typecheck until codegen runs. **Phase 5b wired it:**
-  `memberRemoval.revokeMemberAccess` is a `systemAction` running `setMemberActive(false)`
-  then `invalidateSessions`, so the flip-then-invalidate order is code rather than a
-  docstring. The `internal.*` reference is still codegen-blocked, like the other 13. `done`
-- **Two of five builder audiences have no vocabulary yet** — unauthenticated public (Phase 2's
-  request action) and system action. `requireMember`/`requireAdmin` are exported so each is a
-  one-line addition. **Phase 2 did import raw `action` / `internalAction`**, because it does not
-  own `gates.ts` and a vocabulary defined in two files is two vocabularies; every *mutation* it
-  ships goes through `systemMutation`, and the two exceptions are documented at the point of use
-  with the exact shapes `gates.ts` should grow (`publicAction`, `systemAction`). **Phase 5b
-  added both**, with `publicAction` carrying the "real audience, not an escape hatch" docstring.
-  `done` — with one item handed on: **`signIn.ts` has not been migrated onto them** (that file
-  was not Phase 5b's). It is a two-line rename plus deleting the header block that explains the
-  deviation, and until it happens "every function routes through `gates.ts`" has exactly two
-  exceptions, both in `signIn.ts`. `deferred → Phase 8b`, or whichever phase next opens that file.
-- **Two builder audiences still have no name** — `memberQuery` (a signed-in person, reading)
-  and `adminMutation` (the operator, writing). Neither is needed by anything shipped;
-  `requireMember` / `requireAdmin` are exported, so each is a one-line addition at the point a
-  function needs it. `gates.ts`'s header records it as a gap rather than a decision.
-  `deferred → T037`, which is the first work likely to need a member-side read.
+- **T037 is unblocked.** Both of its blockers are clear: the installed kit (2.0.0) exposes
+  all four `core` exports it needs, and the substrate it asked for is committed — `users`
+  as the only people table, `memberMutation` / `adminQuery` / `systemMutation` in
+  `convex/gates.ts`, `convex/crons.ts`, and the erase path in `convex/memberRemoval.ts`
+  (T037 adds `clientErrors` to its `users._id` walk). Only its `gates.test.ts` entries wait,
+  on the same dependency as Phase 6. `done` — index row updated.
+- **Builder vocabulary.** Every function under `convex/` takes its builder from `gates.ts`,
+  including the pre-existing `release.ts` (via `publicQuery` / `systemMutation`). `done`
+- **`memberQuery` and `adminMutation` have no name yet** — nothing shipped needs them;
+  `requireMember` / `requireAdmin` make each a one-line addition. `deferred → T037`, the
+  first work likely to need a member-side read.
+- **The spec still presents "library e-mail provider + ticket" as *the* recommended
+  shape**, though it now makes the credentials shape correct and findable. Promoting it is
+  a rewrite of four sections plus *Key code*. `deferred → its own task`, reserved at Finish.
+- **The synced `react-framework` skill** still tells a copier to wire sign-in from scratch
+  through a lookup-only `createOrUpdateUser`, which never runs on the shape a copy now
+  inherits. `deferred → ~/Developer/dev-docs/proposals/2026-09-23-sign-in-ships-in-the-scaffold.md`
+  (written and committed there).
+- **The kit's `Input` never forwards native `required`**, so the form uses native inputs
+  on the kit's `inputVariants`. `deferred → ~/Developer/my-kit/docs/1-proposals/2026-09-23-input-cannot-opt-into-native-constraint-validation.md`
+  (written and committed there).
+- **The kit range lags the registry:** `package.json` pins `^2.0.0`, published is 3.5.0.
+  A dependency change, so `deferred → the user`; not part of this task.
+- **Stale docs outside this task's files** — `docs/guides/providers.md` and
+  `docs/maintainers/module-authoring.md` (pre-existing, from the package→scaffold
+  conversion). `deferred → T035`, whose scope names both.
+- **Production-by-hand items:** none for this repo, which is never deployed. A copy's are
+  the first-deploy checklist in `docs/guides/auth.md`, which `new-projects.md` makes the
+  copy's first `next-release-queue.md` rows. `done`
 
 ## References
 
