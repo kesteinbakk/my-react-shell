@@ -13,7 +13,7 @@
  * `ConvexCredentials.authorize` returns a `userId` the APP supplies, and
  * `callbacks.createOrUpdateUser` — the library's own insert site — is not called
  * on a credentials path at all (`@convex-dev/auth` 0.0.94,
- * `dist/server/types.d.ts:144-145`: for credentials providers it runs only when
+ * `dist/server/types.d.ts:143-144`: for credentials providers it runs only when
  * `createAccount` is called, and nothing here calls it). So there is no
  * fallback, no "they get a row when they first sign in", and no second door.
  * Without the function below the backend has a working gate, a working
@@ -354,27 +354,20 @@ export const registerMember = systemMutation({
  * own.
  *
  * ────────────────────────────────────────────────────────────────────────────
- * THE SECOND HALF IS OWED, AND IS NOT IN THIS FILE. `gates.ts` re-exports the
+ * THIS IS STEP 1 OF 2 — for a full revocation call
+ * `memberRemoval.revokeMemberAccess`, not this. `gates.ts` re-exports the
  * library's `invalidateSessions` with the ordering contract in its docstring:
- * **flip first, then invalidate.** This is step 1. Step 2 —
- * `invalidateSessions(ctx, { userId })`, which deletes the person's
- * `authSessions` and `authRefreshTokens` rows and so stops their client
- * refreshing itself — takes an **action** ctx and therefore cannot be called
- * from a mutation. Wiring it needs two things this module cannot have yet:
+ * **flip first, then invalidate.** Step 2 — `invalidateSessions`, which deletes
+ * the person's `authSessions` and `authRefreshTokens` rows and so stops their
+ * client refreshing itself — takes an **action** ctx and cannot run in this
+ * mutation, which is why `revokeMemberAccess` (a `systemAction`) runs this
+ * mutation and then the invalidation, in that order.
  *
- *   - a function reference (`ctx.scheduler.runAfter(0, internal.<module>.<fn>)`)
- *     — and `convex codegen` cannot run in this repo, so `_generated/api.d.ts`
- *     is stale and any `internal.*` reference fails to typecheck today;
- *   - a system *action* builder, which `gates.ts` does not export (it ships
- *     `memberMutation` / `adminQuery` / `systemMutation`, and names the missing
- *     audiences in its own notes).
- *
- * SO WHAT IS MISSING, EXACTLY, AND WHY FLIP-FIRST MAKES THE GAP SAFE: the gates
- * are already closed, so a deactivated person can do nothing. What survives is
- * their client believing it is signed in — the library's own
- * `auth:isAuthenticated` still answers yes and the session goes on refreshing —
- * against a shell where every gated call throws `not_active`. That is the
- * ordering contract's stated worst case, and it is the one that fails safe. The
+ * WHY FLIP-FIRST IS THE SAFE ORDER if step 2 fails or is skipped: the gates are
+ * already closed, so a deactivated person can do nothing. What survives is their
+ * client believing it is signed in — the library's own `auth:isAuthenticated`
+ * still answers yes and the session goes on refreshing — against a shell where
+ * every gated call throws `not_active`. That fails safe. The
  * reverse order fails the other way: sessions die, the flag never lands, and the
  * person simply signs in again against a row that still says they are allowed.
  * ────────────────────────────────────────────────────────────────────────────

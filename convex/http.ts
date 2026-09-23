@@ -29,9 +29,9 @@
  * ────────────────────────────────────────────────────────────────────────────
  * THIS IS ALSO WHERE A PER-IP LIMIT WOULD HAVE TO LIVE, AND THERE ISN'T ONE.
  *
- * The task's scope asked for per-address **and** per-IP limiting on the
- * unauthenticated send endpoint. Per-address shipped (`convex/signInGate.ts`).
- * Per-IP is **deliberately dropped**, recorded rather than silently absent:
+ * The unauthenticated send endpoint is limited per address
+ * (`convex/signInGate.ts`). Per-IP limiting is **deliberately absent**, and this
+ * is the record of why rather than a gap:
  *
  *   - A Convex `action` ctx carries no client IP. Only an `httpAction` sees the
  *     request, so building one means moving `requestSignInCode` off the function

@@ -132,7 +132,8 @@ and the library is made to refuse either step when it did not.
 3. **The action decides in constant shape.** It records the attempt, then refuses
    when the address is malformed, over its send budget, or — under closed membership
    — registered to nobody or to an inactive person. On a hit it mints a ticket and
-   **schedules** the send; it never awaits the mutation chain or the mail provider.
+   **schedules** the send; it never awaits the mail provider, and its latency is
+   made constant by one of the mechanisms in [Constant shape](#constant-shape-and-what-it-protects).
    Every branch returns the same information-free `null`, and everything thrown
    behind the boundary becomes a `send-failed` attempt row, never an error response.
    A failure to mint the ticket is the one thing not swallowed into "proceed
@@ -231,18 +232,26 @@ Under closed membership the request endpoint is protecting a fact: *this address
 a member*. Both halves of the defence serve that one fact — the same return value on
 every branch, and the same latency, so the branches cannot be timed apart.
 
-**Constant latency comes from a branch-free action, never from balancing the
-branches.** Equalising the work is not achievable: each refusal does strictly less
-than the next, the hit does strictly more than all of them, and levelling them means
-running the registry lookup against a garbage string and writing a challenge row for
-every probe — more surface, and a stranger's address put into retention on refusal.
-The mechanism that works is structural. The public action reads nothing and decides
-nothing: it hands the address to `ctx.scheduler.runAfter(0, …)` and returns. Latency
-is then independent of every branch **by construction**, the whole decision lives
-behind the scheduler, and a later reader cannot erode the property by adding a
-branch, because the measured path has none to add one to. An action that awaits its
-decision mutation does not have the property whatever its comment says, so the code
-names the mechanism it is using.
+**Constant latency never comes from balancing the branches.** Equalising the work
+is not achievable: each refusal does strictly less than the next, the hit does
+strictly more than all of them, and levelling them means running the registry lookup
+against a garbage string and writing a challenge row for every probe — more surface,
+and a stranger's address put into retention on refusal. Two mechanisms work, each
+with a cost, and the code names the one it uses:
+
+- **A branch-free action.** The public action reads nothing and decides nothing: it
+  hands the address to `ctx.scheduler.runAfter(0, …)` and returns, and the whole
+  decision runs behind the scheduler. Latency is independent of every branch **by
+  construction**, and a later reader cannot erode it by adding a branch. The cost:
+  the scheduler persists its arguments, so **every** address anybody types — a
+  stranger's included — lands in `_scheduled_functions`, a system table whose
+  retention the app does not control and its erase path cannot reach.
+- **A fixed floor.** The action awaits its decision and then sleeps out the rest of
+  a fixed deadline before returning. Nothing new is stored. The property holds
+  **only while every branch finishes inside the floor**: the branch that overruns it
+  — most likely the hit, which does the most work — is timeable again, and lowering
+  the floor toward measured request time gives the oracle back quietly. Every real
+  sign-in pays the floor.
 
 **Open sign-up narrows the fact; it does not remove one.** *This address already has
 an account here* is still a fact, and it is the ordinary account-enumeration leak
@@ -256,9 +265,10 @@ branches the open path does not have, and must be kept across the branches it do
 have.** `throttled` is one it has. Dropping the latency there reopens the budget
 probe with a stopwatch — `throttled → short-circuit, return` against `not throttled →
 write the challenge, hand off to the scheduler, return` are the same response and
-measurably different work — and suppression has the identical structure. Keep the
-scheduler hand-off in both models: it is the mechanism above, and it also keeps the
-mail provider's latency off the request path.
+measurably different work — and suppression has the identical structure. In both
+models the send stays behind the scheduler, which keeps the mail provider's latency
+off the request path, and whichever latency mechanism above is in use stays in
+force across the branches that remain.
 
 **An open request path that starts reading registration state gives the relaxation
 back.** Somebody will want to send *welcome back* rather than *confirm your address*.

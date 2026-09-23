@@ -12,8 +12,8 @@
  * `convex/gates.ts` throws `not_signed_in` — on a deployment where the login
  * form appears to work, because the redemption really did mint a real session.
  * That combination (sign-in succeeds, the app is empty) is what this file's
- * absence looks like from the outside, and it is why it ships in the same phase
- * as the redemption path rather than being left to the copier.
+ * absence looks like from the outside, and it is why it ships beside the
+ * redemption path rather than being left to the copier.
  *
  * ────────────────────────────────────────────────────────────────────────────
  * THE ENVIRONMENT CONTRACT — four variables, and they are NOT all the same kind

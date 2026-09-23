@@ -35,8 +35,8 @@
  * which is how the contract phrases it, and how anyone would implement it — is
  * an incomplete erasure that looks complete. It leaves the person's address in
  * `signInAttempts` for the full thirty-day retention, plus whatever is live in
- * the other two. That is exactly the join the task's own *"the erase path must
- * name the table it walks"* paragraph exists to force into the open.
+ * the other two. So this path names both keys it walks, and every table it
+ * reaches through each.
  *
  * **THE ADDRESS KEY IS A DELIBERATE EXCEPTION TO *References are IDs*, NOT AN
  * OVERSIGHT** (`docs/guides/read-by-all/code-craft.md`). That rule says a

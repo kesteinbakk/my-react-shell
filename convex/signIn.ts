@@ -200,7 +200,9 @@ const logSignInCodeToConvexLog: SendSignInCode = async ({ email, code, expiresAt
  * **Replace THIS constant to wire real mail**, e.g.
  *
  *     export const sendCode: SendSignInCode = async ({ email, code, expiresAt }) => {
- *       await new Resend(requireEnv('RESEND_API_KEY')).emails.send({ … })
+ *       const apiKey = process.env.RESEND_API_KEY
+ *       if (apiKey === undefined) throw new Error('RESEND_API_KEY is not set')
+ *       await new Resend(apiKey).emails.send({ … })
  *     }
  *
  * and delete the development sender above once the project has staging mail. The
@@ -314,7 +316,8 @@ export const dropSignInChallenge = systemMutation({
  * Minting inside the scheduled action satisfies both: it is an action runtime,
  * and the code never crosses a scheduler boundary. The address does — that is
  * unavoidable for any hand-off, it is already stored with a declared retention in
- * two app tables, and it is named as a residual in the phase report.
+ * two app tables, and `convex/memberRemoval.ts` names it as the one location its
+ * erase path cannot reach.
  * ────────────────────────────────────────────────────────────────────────────
  *
  * ORDER: hash stored BEFORE the mail leaves. A code that arrives with no row
