@@ -66,9 +66,9 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[\p{L}][\p{L}\p{N}-]+$/u
  * actually paste into a login box.
  *
  * `mailto:a@b.com` and `https://a@b.com` both satisfy `EMAIL_SHAPE` on their
- * own, parsing as the local parts `mailto:a` and `https://a`; both have reached
- * production `users` tables in projects copied from this scaffold. The colon
- * closes both. Angle brackets close the third paste, `Name <a@b.com>`.
+ * own, parsing as the local parts `mailto:a` and `https://a`, and both are what
+ * a pasted link puts in the field. The colon closes both. Angle brackets close
+ * the third paste, `Name <a@b.com>`.
  *
  * `/` is deliberately NOT here: it *is* valid `atext`, so banning it would make
  * this check stricter than what a mail provider will deliver to — and the

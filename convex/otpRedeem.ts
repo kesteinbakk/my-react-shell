@@ -360,8 +360,9 @@ export const consumeSignInChallenge = systemMutation({
  *
  * **What follows this return, and what does not.** The library inserts the
  * session row (`sessions.js:40-47`) and issues the JWT and the first refresh
- * token. `callbacks.beforeSessionCreation` would run between those two — and is
- * deliberately not wired; `convex/auth.ts` carries the reasoning.
+ * token. `callbacks.beforeSessionCreation` would run just before that insert
+ * (`sessions.js:41`) — and is deliberately not wired; `convex/auth.ts` carries
+ * the reasoning.
  */
 export const OtpRedeem: ConvexCredentialsConfig = ConvexCredentials<DataModel>({
   id: OTP_REDEEM_PROVIDER_ID,

@@ -5,9 +5,7 @@
  * Convex picks this file up by name: a default-exported `cronJobs()` in
  * `convex/crons.ts` is the whole registration, there is nothing else to wire.
  * The prune mutations live here too, beside the schedule, so a retention number
- * and the frequency that enforces it cannot be read apart. (`ikomm-aksjer`
- * splits the two across `crons.ts` and `authSweep.ts`; there is more sweeping
- * there than here, and the split earns its keep at that size.)
+ * and the frequency that enforces it cannot be read apart.
  *
  * ────────────────────────────────────────────────────────────────────────────
  * WHAT IS PRUNED, AND ITS RETENTION.
@@ -21,11 +19,10 @@
  *     has fully grown back, which is when it answers every question identically
  *     to no row at all. {@link pruneAuthRateLimits} carries the arithmetic.
  *
- * THE PRUNES ARE THE ONLY THING THAT MAKES THOSE RETENTIONS REAL. Until this
- * file existed, `signInGate.ATTEMPT_RETENTION_MS` was a constant nothing read —
- * a promise the code did not keep. Deleting a cron entry below deletes the
- * promise with it; deleting the constant's *use* leaves the promise in a
- * docstring and nowhere else.
+ * THE PRUNES ARE THE ONLY THING THAT MAKES THOSE RETENTIONS REAL. Nothing else
+ * reads `signInGate.ATTEMPT_RETENTION_MS`, so deleting a cron entry below
+ * deletes the promise with it; deleting the constant's *use* leaves the promise
+ * in a docstring and nowhere else.
  *
  * EVERY PRUNE IS BOUNDED PER TRANSACTION and continues itself when the page was
  * full ({@link PRUNE_ROWS_PER_TRANSACTION}). That matters because two of the
@@ -212,10 +209,11 @@ export const pruneSignInChallenges = systemMutation({
  * unauthenticated caller. The necessity ends when the counter bucket it
  * describes is long over.
  *
- * Measured from `windowStart`, which is the bucket's start rather than its last
- * activity — so a row is kept for the retention plus at most one
- * `ATTEMPT_WINDOW_MS`. Ranged on `by_window`; every candidate is deleted, so the
- * continuation terminates for the same reason as above.
+ * Measured from `windowStart`, the bucket's start rather than its last activity —
+ * so a row's newest entry is kept for the retention minus up to one
+ * `ATTEMPT_WINDOW_MS`, and the hourly schedule adds up to an hour on top. Ranged
+ * on `by_window`; every candidate is deleted, so the continuation terminates for
+ * the same reason as above.
  *
  * **It deletes the send ledger along with the audit log**, because they are one
  * table (`schema.ts`). That is harmless only while retention stays far above
@@ -288,15 +286,13 @@ export const pruneSignInAttempts = systemMutation({
  * behavioural change whatsoever. One that is still short of the max must be left
  * alone: deleting it hands a caller mid-lockout their attempts back.
  *
- * **THE TEST HERE IS THE MAX-INDEPENDENT FORM OF THAT CONDITION, AND THAT IS A
- * DELIBERATE DEPARTURE FROM THE REFERENCE IMPLEMENTATION.**
- * `~/Developer/ikomm-aksjer/convex/authSweep.ts:198-245` recomputes the
- * expression above from its own copy of the two constants. That works, and it
- * has a failure mode this scaffold cannot accept: `convex/auth.ts` deliberately
- * leaves `signIn.maxFailedAttempsPerHour` UNSET (the library default of 10 at
- * `rateLimit.js:1` applies), a copier may set it, and a local copy of that
- * number lower than the configured one deletes rows MID-LOCKOUT — silently, and
- * in the unsafe direction.
+ * **THE TEST HERE IS THE MAX-INDEPENDENT FORM OF THAT CONDITION, NOT A
+ * RECOMPUTATION OF IT.** Recomputing the expression above from a local copy of
+ * the two constants works, and it has a failure mode this scaffold cannot
+ * accept: `convex/auth.ts` deliberately leaves `signIn.maxFailedAttempsPerHour`
+ * UNSET (the library default of 10 at `rateLimit.js:1` applies), a copier may
+ * set it, and a local copy of that number lower than the configured one deletes
+ * rows MID-LOCKOUT — silently, and in the unsafe direction.
  *
  * The rate is `max per hour` whatever the max is, and `attemptsLeft` never falls
  * below zero (`recordFailedSignIn` only runs when the restored allowance was at
@@ -307,10 +303,10 @@ export const pruneSignInAttempts = systemMutation({
  *
  * One constant, no coupling to `auth.ts`, and wrong in the safe direction if it
  * is ever wrong at all — it keeps a recovered row for up to an hour longer than
- * strictly necessary, and never deletes one early. Do not "restore" the
- * recomputation: adding it back re-introduces the coupling and, since anything
- * an hour old is recovered by construction, the recomputed test would be dead
- * code that reads as load-bearing.
+ * strictly necessary, and never deletes one early. Do not add the recomputation
+ * on top: it re-introduces the coupling and, since anything an hour old is
+ * recovered by construction, the recomputed test would be dead code that reads
+ * as load-bearing.
  * ────────────────────────────────────────────────────────────────────────────
  *
  * **`lastAttemptTime` decides; `_creationTime` only finds candidates.** There is

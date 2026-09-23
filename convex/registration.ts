@@ -20,8 +20,9 @@
  * redemption, and no way to create the first person.
  *
  * THE ONE INSERT SITE. `ctx.db.insert('users', …)` appears exactly once in this
- * backend — in {@link registerMember} — and that is an invariant to be pinned by
- * a structural test, not a coincidence to be preserved by review: a second
+ * backend — in {@link registerMemberRow}, which {@link registerMember} wraps — and
+ * that is an invariant to be pinned by a structural test, not a coincidence to be
+ * preserved by review: a second
  * insert elsewhere would be a second answer to "who may become a person of this
  * app", and the second answer is always the one nobody reads. If something needs
  * a `users` row it calls this; if it needs a different shape of row, that is a
@@ -78,8 +79,7 @@
  *
  * A FOURTH OPTION IS LEGITIMATE AND SIMPLY NOT THE FIRST ROW'S DOOR: an in-app
  * admin registry screen. A copied project that wants one adds an `adminMutation`
- * builder to `gates.ts` (which ships `memberMutation` / `adminQuery` /
- * `systemMutation`; an admin *write* has no builder yet) and wraps
+ * builder to `gates.ts` (an admin *write* has no builder yet) and wraps
  * `registerMemberRow` — the file-local function below the CLI lane is built from
  * — in it, in this file. That is a few lines in two files, and the CLI lane
  * stays as the break-glass beneath it. What must not happen is the audience
@@ -92,8 +92,9 @@
  * every library row keyed on it, plus the normalised-address walk over
  * `signInAttempts` / `signInChallenges` / `authRateLimits` — is not here; a
  * person has two keys and erasure has to walk both, which is a bigger contract
- * than registration's. Promoting or demoting an admin is not here either; see
- * {@link setMemberActive} for what is, and why.
+ * than registration's. Promoting or demoting an admin is here only as the
+ * operator's recovery wrench, {@link setMemberAdmin}; an in-app role-management
+ * surface is not.
  */
 
 import { ConvexError, v } from 'convex/values'
@@ -151,10 +152,11 @@ export interface MemberLookup {
  * WHY EXACTLY-ONE-OR-NOTHING, and not "take the first". The spec's reason is the
  * library's, and it survives even though this shape never reaches the callback:
  * `createOrUpdateAccount` re-points an existing `authAccounts.userId` to
- * whatever the account lookup returns (`dist/server/implementation/users.js`),
- * so an ambiguous match moves a live account from one person to another. In this
- * provider shape the more immediate consequence is simpler and just as bad — two
- * rows on one address means a redemption either picks one arbitrarily, signing
+ * whatever `createOrUpdateUser` returns
+ * (`dist/server/implementation/users.js:117-120`), so an ambiguous match moves a
+ * live account from one person to another. In this provider shape the more
+ * immediate consequence is simpler and just as bad — two rows on one address
+ * means a redemption either picks one arbitrarily, signing
  * the code's owner in as whichever row sorted first, or it refuses. It refuses,
  * here, on both sides: this returns `user: null`, and the caller treats that as
  * "no such person".

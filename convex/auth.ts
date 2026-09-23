@@ -20,8 +20,8 @@
  * provider is registered**, and four separate properties of this backend rest on
  * that single fact:
  *
- *   1. **`users` cannot be inserted into by the library.** Every library insert
- *      site runs inside `upsertUserAndAccount`
+ *   1. **`users` cannot be inserted into by the library.** The library's one
+ *      `users` insert (`users.js:74`) runs inside `upsertUserAndAccount`
  *      (`dist/server/implementation/users.js:2-6`), whose four call sites are
  *      `createVerificationCode`, `verifyCodeAndSignIn`, `userOAuth` and
  *      `createAccountFromCredentials` — none of which is reachable with only a

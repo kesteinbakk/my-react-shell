@@ -18,10 +18,11 @@ import { OTP_REDEEM_PROVIDER_ID, SIGN_IN_CODE_DIGITS } from '../../convex/signIn
  * back, so three properties here are load-bearing:
  *
  *   1. **The browser's own address check runs.** Neither form carries `noValidate`, and
- *      the address is `type="email"` + `required`. Copied projects that shipped
- *      `noValidate` made `type="email"` inert, and production `users` rows exist for a
- *      pasted `mailto:` link and a pasted URL. The server check (`authGate.isValidEmail`)
- *      is the authority; this one stops a typo turning into a silent nothing.
+ *      the address is `type="email"` + `required`; `noValidate` would make `type="email"`
+ *      inert and let a pasted `mailto:` link or URL through as an address. The server
+ *      check (`authGate.isValidEmail`) is the authority, and it is stricter than the
+ *      browser's: `a@b` passes here and is refused there, as silently as every other
+ *      refusal.
  *
  *      That is also why both fields are native `<input>`s styled by the kit's
  *      `inputVariants`, not the kit's `<Input>`: `<Input>` consumes `required` for its

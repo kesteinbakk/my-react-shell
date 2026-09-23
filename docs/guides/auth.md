@@ -106,11 +106,11 @@ phone or OAuth provider. Four properties of this backend rest on that one fact:
    second code-request front door `auth:signIn` becomes once the library's e-mail or
    phone provider is registered. Here that door is not built.
 
-**Registering the library's `ResendOTP` — or any e-mail or phone provider — flips all
-four at once**, silently, in one line; an OAuth provider flips the first three and brings
-its own rule in place of the fourth. Real mail does not need any of them: delivery goes
-in [`sendCode`](#first-deploy). A project that does register one makes these changes in
-the same change:
+**Registering any e-mail or phone provider — the usual `ResendOTP` among them — flips
+all four at once**, silently, in one line; an OAuth provider flips the first three and
+brings its own rule in place of the fourth. Real mail does not need any of them: delivery
+goes in [`sendCode`](#first-deploy). A project that does register one makes these changes
+in the same change:
 
 - **An e-mail or phone provider makes the ticket mandatory**, on the request and the
   redemption step ([The ticket](../specifications/sign-in-identity.md#the-ticket)). An
@@ -329,7 +329,7 @@ environment, set per deployment.
 | `JWT_PRIVATE_KEY` | you | yes | the RS256 signing key. Absent, no sign-in completes |
 | `JWKS` | you | yes | the public half, served at `/.well-known/jwks.json`. Absent, no token validates |
 | `SIGN_IN_CODE_LOG_ENABLED` | you, on dev only | **never on production** | exactly `true` makes the shipped `sendCode` write each code to the Convex log instead of mailing it. Absent or any other value, `sendCode` throws, every code that would have gone out is recorded as `send-failed`, and nobody signs in |
-| `SITE_URL` | — | not in this shape | read only on the e-mail and phone code path and the OAuth callback route; a credentials sign-in never reaches it |
+| `SITE_URL` | the setup CLI ([First deploy](#first-deploy), step 1) | not in this shape | read only on the e-mail and phone code path and the OAuth callback route; a credentials sign-in never reaches it |
 
 `JWT_PRIVATE_KEY` and `JWKS` are a matched pair: generate them together, per deployment,
 and never copy another project's.
@@ -339,10 +339,12 @@ as required and its setup CLI asks for it. It becomes required the moment an e-m
 phone or OAuth provider is registered.
 
 To sign in on a dev deployment before real mail works, set the flag there — never with
-`--prod`:
+`--prod` — and register yourself there, since an unregistered address is refused
+silently and no code is ever minted for it:
 
 ```bash
 pnpm exec convex env set SIGN_IN_CODE_LOG_ENABLED true
+pnpm exec convex run registration:registerMember '{"email":"you@example.com","isAdmin":true}'
 ```
 
 Each code then appears in the dev deployment's log under `[sign-in] DEVELOPMENT SENDER`.
@@ -510,8 +512,9 @@ function MyAuth({ client, children }: AuthProviderProps) {
 ```
 
 The backend is Convex Auth too, so replacing auth replaces both halves:
-`src/auth/convex-auth.tsx`, and every `convex/` module built on `@convex-dev/auth` —
-`auth.ts`, `auth.config.ts`, `http.ts`, `otpRedeem.ts`, the `authTables` spread in
-`schema.ts`, `getAuthUserId` and `invalidateSessions` in `gates.ts`, and the library
-tables `memberRemoval.ts` walks. The specification's invariants still bind whatever
-takes their place.
+`src/auth/convex-auth.tsx` and `src/auth/sign-in-form.tsx` (with the `/login` route that
+hosts it), and every `convex/` module built on `@convex-dev/auth` — `auth.ts`,
+`auth.config.ts`, `http.ts`, `otpRedeem.ts`, the `authTables` spread in `schema.ts`,
+`getAuthUserId` and `invalidateSessions` in `gates.ts`, the library tables
+`memberRemoval.ts` walks, and the `authRateLimits` prune in `crons.ts`. The
+specification's invariants still bind whatever takes their place.

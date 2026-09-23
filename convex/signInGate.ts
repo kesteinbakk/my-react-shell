@@ -15,8 +15,8 @@
  * this file so the import graph cannot close into a cycle.
  *
  * ────────────────────────────────────────────────────────────────────────────
- * WHY THERE IS NO TICKET HERE, since every reference implementation this is
- * modelled on has one. A `signInTickets` row proves *the app's own action ran*,
+ * WHY THERE IS NO TICKET HERE, although the specification's recommended shape
+ * has one. A `signInTickets` row proves *the app's own action ran*,
  * and it is mandatory whenever the library's e-mail or phone provider is
  * registered — because `auth:signIn` is then a second, fully functional
  * code-request front door that reaches `createVerificationCode` (which inserts
@@ -439,9 +439,9 @@ export async function discardSignInChallenge(
  * for what that costs when the seam is broken.
  *
  * **It decides; it does not mint.** No code is generated and no challenge is
- * written in this transaction. The code comes from `crypto.getRandomValues` and
- * the hash from `crypto.subtle`, and `signInChallengeCore.ts` requires both to
- * run in the ACTION runtime rather than in the deterministic mutation runtime —
+ * written in this transaction. The code comes from `crypto.getRandomValues`,
+ * which `signInChallengeCore.ts` requires to run in the ACTION runtime rather
+ * than in the deterministic mutation runtime, and the hash is taken beside it —
  * so the challenge is written by a second, scheduled transaction. The cost is
  * that a `sent` row can exist for a moment with no challenge behind it; the
  * benefit is that a credential is never minted where its randomness is in

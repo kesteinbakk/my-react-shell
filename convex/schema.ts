@@ -201,8 +201,8 @@ export default defineSchema({
    *
    * ADMIN-ONLY TO READ. An address a stranger typed into a public login box is
    * personal data about somebody who may have no relationship with this app at
-   * all. Nothing reads this table today; if a read is ever added it goes
-   * through the admin gate.
+   * all. No query exposes this table; if one is ever added it goes through the
+   * admin gate.
    *
    * RETENTION IS PART OF THE TABLE: rows are deleted on a schedule by the
    * prune cron. The necessity ends when the window they describe is over.

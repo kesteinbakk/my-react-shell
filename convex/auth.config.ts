@@ -32,21 +32,22 @@
  *     and no token validates.
  *   - `SITE_URL` — **provisioned, and NOT reached in this provider shape.** The
  *     library reads it only from `redirectAbsoluteUrl`
- *     (`dist/server/implementation/redirects.js:38`), on the e-mail, phone and
- *     OAuth paths and when a caller passes `redirectTo`. A credentials-only
- *     sign-in never gets there. It becomes required the moment one of those
- *     providers is registered — which is the same line that re-arms the three
- *     other library defaults `convex/auth.ts` names.
+ *     (`dist/server/implementation/redirects.js:38`), which is called only on
+ *     the e-mail and phone code request (`signIn.js:71`) and the OAuth callback
+ *     route (`index.js:188`) — whether or not a caller passes `redirectTo`. A
+ *     credentials-only sign-in never gets there. It becomes required the moment
+ *     one of those providers is registered — which is the same line that flips
+ *     the four properties `convex/auth.ts` names.
  *
  * `JWT_PRIVATE_KEY` and `JWKS` are a matched pair and are generated together by
- * the library's own setup step (`npx @convex-dev/auth`, or a project script that
+ * the library's own setup step (`pnpm exec auth`, or a project script that
  * writes both). Generating one without the other produces a deployment that
  * signs tokens nothing can verify.
  *
  * **NO `.env*` FILE SHIPS WITH THIS SCAFFOLD, DELIBERATELY.** A project copied
  * from here provisions the two secrets into its own Convex deployment's
- * environment (`npx convex env set`, or the dashboard) — never into a file in
- * the repo, and never by copying another project's key. This file documents the
+ * environment (`pnpm exec convex env set`, or the dashboard) — never into a file
+ * in the repo, and never by copying another project's key. This file documents the
  * contract; it does not create it.
  * ────────────────────────────────────────────────────────────────────────────
  */

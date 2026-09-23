@@ -64,7 +64,7 @@
  * call a member function; it is not permission to touch a particular row.
  * Per-person data needs owner scoping on top of the builder — `ctx.user._id` in
  * the handler, or a named `requireOwn…` helper per relation called from the
- * handler. Never a fourth builder: two mechanisms for one question is how the
+ * handler. Never a builder for it: two mechanisms for one question is how the
  * second one gets forgotten.
  */
 
@@ -421,7 +421,7 @@ export const publicQuery = query
  * other way: sessions die, the flag never lands, and the person simply signs in
  * again against a row that still says they are allowed.
  *
- * BOTH STEPS NOW EXIST AS ONE CALL: `memberRemoval.revokeMemberAccess` is a
+ * BOTH STEPS EXIST AS ONE CALL: `memberRemoval.revokeMemberAccess` is a
  * {@link systemAction} that runs `registration.setMemberActive(false)` and then
  * this, in that order — so the contract above is enforced by the code rather
  * than by whoever reads this docstring next. `registration.setMemberActive` is

@@ -146,10 +146,10 @@ export type SendSignInCode = (mail: SignInCodeMail) => Promise<void>
  * The environment variable that selects the development logger, and the ONLY
  * thing that can select it.
  *
- * A POSITIVE ALLOW-SIGNAL COMPARED TO A LITERAL — `=== 'true'` — matching the
- * house pattern (`offansk/convex/auth.ts`, `kons-ev/convex/auth.ts`), where a
- * dev-only sign-in path is selected by exactly this shape and is an empty array
- * for every other value.
+ * A POSITIVE ALLOW-SIGNAL COMPARED TO A LITERAL — `=== 'true'` — the shape a
+ * dev-only sign-in path is gated with (`code-craft.md` → *Auth and access checks
+ * fail closed*): selected by exactly this comparison, and absent for every other
+ * value.
  *
  * WHY IT MUST BE THIS SHAPE AND NOT ANY OF THE OBVIOUS ONES. A Convex function
  * has no built-in dev/prod discriminator, so every implicit gate an implementer
@@ -215,8 +215,8 @@ const logSignInCodeToConvexLog: SendSignInCode = async ({ email, code, expiresAt
  * **The flag is read per call, not once at module load.** Both are fail-closed;
  * per call means an operator who unsets the variable has it take effect on the
  * next send rather than on the next isolate, and there is no module-evaluation
- * order to reason about. (The house pattern reads it at module level because it
- * selects a *provider array*, which `convexAuth()` must be handed at definition
+ * order to reason about. (A flag that selects a *provider array* has to be read
+ * at module level, because `convexAuth()` is handed the array at definition
  * time. A function seam has no such constraint.)
  */
 export const sendCode: SendSignInCode = async (mail) => {
@@ -246,9 +246,9 @@ export const openSignInAttempt = systemMutation({
 })
 
 /**
- * Write one attempt row from an action. The only writer outside the decision
- * mutation, and only for the outcomes an action discovers — `send-failed` here,
- * `redeem-failed` when the redemption path lands.
+ * Write one attempt row from an action — `send-failed`, the one outcome only an
+ * action discovers. The decision mutation and `otpRedeem.consumeSignInChallenge`
+ * write their rows inside their own transactions, not through this.
  */
 export const recordAttempt = systemMutation({
   args: { email: v.string(), outcome: signInOutcome },
@@ -305,8 +305,8 @@ export const dropSignInChallenge = systemMutation({
  *     Convex's query and mutation runtime is deterministic by design; whether
  *     `crypto.getRandomValues` is seeded there is a question a credential is the
  *     wrong place to answer, because the failure would be silent — the codes
- *     would still look random. `crypto.subtle.digest` is likewise an action-side
- *     API. So the mint cannot live in the decision mutation.
+ *     would still look random. The hash is taken beside it, in the same action.
+ *     So the mint cannot live in the decision mutation.
  *   - A code must never be passed through `ctx.scheduler`. Scheduler arguments
  *     are PERSISTED, in the `_scheduled_functions` system table, which this app
  *     neither gates nor prunes and whose retention it does not control. Minting
@@ -379,7 +379,7 @@ export const deliverSignInCode = systemAction({
  * mechanism, the verified precondition and the residual leak.
  *
  * One second. It has to sit far above the slowest branch — normalise, one indexed
- * `users` read, two indexed `signInAttempts` reads, one attempt write, one
+ * `users` read, three indexed `signInAttempts` reads, one attempt write, one
  * scheduler hand-off — not just above it, because the property survives only while
  * every branch finishes inside it. It may be RAISED freely; lowering it toward
  * measured request time gives the enumeration oracle back, quietly.
@@ -433,10 +433,10 @@ async function padToRequestFloor(startedAt: number): Promise<void> {
  * input.
  *
  * **The form is the other half of this.** The login form must not carry
- * `noValidate`, and must validate before calling here: production `users` rows
- * exist in copied projects for a pasted `mailto:` link and a pasted URL. The
- * server check (`authGate.isValidEmail`) is the authority; the client check is
- * what stops a typo becoming a silent nothing.
+ * `noValidate`, and must validate before calling here: with `noValidate`, a
+ * pasted `mailto:` link or URL reaches this endpoint as an address. The server
+ * check (`authGate.isValidEmail`) is the authority; the client check is what
+ * stops a typo becoming a silent nothing.
  */
 export const requestSignInCode = publicAction({
   args: {

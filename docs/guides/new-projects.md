@@ -57,8 +57,8 @@ and been read back, nobody can sign in there; the fourth is what tells you when 
 stops being true.
 
 To sign in on the dev deployment before mail works: generate the keys there with
-`pnpm exec auth`, and set `SIGN_IN_CODE_LOG_ENABLED` to `true` on dev only
-([Environment](auth.md#environment)).
+`pnpm exec auth`, set `SIGN_IN_CODE_LOG_ENABLED` to `true` on dev only, and register
+yourself there with `registration:registerMember` ([Environment](auth.md#environment)).
 
 ## Dev-only: silence `@convex-dev/auth`'s `beforeunload` dialog
 

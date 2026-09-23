@@ -79,8 +79,9 @@ const REJECT_BYTES_AT_OR_ABOVE = 250
  * the same result. Whether `crypto.getRandomValues` is seeded there is a
  * question this repo has not answered, and a credential is the wrong place to
  * find out — the failure would be silent, because the codes would still look
- * random. So the request action mints the code and hands it to the mutation
- * that stores it, where the randomness is unambiguous.
+ * random. So the scheduled deliver action (`signIn.deliverSignInCode`) mints
+ * the code, where the randomness is unambiguous, and hands only its HASH to the
+ * mutation that stores it.
  */
 export function generateSignInCode(): string {
   let code = ''

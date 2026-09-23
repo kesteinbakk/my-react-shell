@@ -759,5 +759,6 @@ on the find.
 - [`../guides/read-by-all/code-craft.md`](../guides/read-by-all/code-craft.md)
   § *A login field writes a challenge, never an identity* — the model-neutral rule
   this specification is derived from
-- [`../guides/auth.md`](../guides/auth.md) — the client seam this contract sits under
+- [`../guides/auth.md`](../guides/auth.md) — the scaffold's implementation of this
+  contract (the credentials-only shape) and the client seam above it
 - `mini-competitions/docs/specifications/sign-in-identity.md` — the same model in a running app's terms, and the security design review behind it (`docs/4-reports/security/2026-09-11-sign-in-identity-security-design-review.md` there)
