@@ -90,7 +90,7 @@ export const SEND_COOLDOWN_MS = 60_000
  *    here and bounds nothing. Each new code is a fresh cap, so the real bound on
  *    guessing one address is **the per-challenge cap MULTIPLIED BY this budget**.
  *    Raising either one relaxes it; neither may be raised without reading the
- *    other (the cap is Phase 4's, in the redemption mutation).
+ *    other (the cap is `MAX_REDEEM_ATTEMPTS_PER_CHALLENGE` in `convex/otpRedeem.ts`).
  * 2. **The `sent` attempt row is written BEFORE the send** — inside the decision
  *    mutation, while the mail leaves from a scheduled action afterwards. So a
  *    `sendCode` seam that throws consumes the budget for a mail that never went.

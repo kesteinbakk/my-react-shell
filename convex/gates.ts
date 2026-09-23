@@ -21,6 +21,8 @@
  *   - {@link publicAction} — THE UNAUTHENTICATED ONE. A real audience with one
  *     member in this backend, not an escape hatch; read its docstring before
  *     adding a second.
+ *   - {@link publicQuery} — an unauthenticated READ, with one member: the
+ *     build version a stale tab compares itself against. Same discipline.
  *
  * There is no gated QUERY for a member and no gated MUTATION for an admin yet,
  * and that is a gap rather than a decision — `requireMember` and `requireAdmin`
@@ -359,12 +361,28 @@ export const systemAction = internalAction
  *     make the pin match the ACTION builder — a pin written against query and
  *     mutation builders alone silently exempts every action, which is precisely
  *     where this one is.
- *   - **Do not add a `publicQuery` or `publicMutation` beside it without the
- *     same argument.** The absence of those two names is a statement: this
- *     backend has no unauthenticated read and no unauthenticated write, and
- *     Phase 6's `gates.test.ts` pins that.
+ *   - **Do not add a `publicMutation` beside it.** The absence of that name is
+ *     the statement: this backend has no unauthenticated write, and a function
+ *     that needs one is a webhook — an `httpAction` carrying a shared secret.
  */
 export const publicAction = action
+
+/**
+ * AN UNAUTHENTICATED READ, ON PURPOSE — the same audience as
+ * {@link publicAction}, for a query.
+ *
+ * **There is exactly one:** `release.getCurrentVersion`. It has to be public
+ * because a tab that crashed before anybody signed in still needs to learn a
+ * newer build exists and offer the reload out of it, and it is safe to be public
+ * because a version string and a commit hash are not personal data and are
+ * already visible in the served bundle.
+ *
+ * That pair of conditions is the bar for a second one: it must be needed by a
+ * caller who cannot sign in, and it must return nothing about any person. A read
+ * that fails either condition is an {@link adminQuery} or a member query.
+ * A plain alias of `query`, for {@link systemMutation}'s reason.
+ */
+export const publicQuery = query
 
 /* -------------------------------------------------------------------------- */
 /* Revocation — where deactivation belongs                                     */

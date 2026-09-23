@@ -5,14 +5,14 @@
  * tell it the deployment has moved on beneath it. One row, rewritten per release.
  *
  * Publishing is a **release** step, not something the app does — `setCurrentVersion`
- * is an `internalMutation`, so no authenticated client can reach it; only the CLI or
- * a deploy key can. Wire it into the deploy (see README → "Publishing a release"):
+ * is a `systemMutation` (an internal mutation), so no client can reach it; only the
+ * CLI or a deploy key can. Wire it into the deploy (see README → "Publishing a release"):
  *
  *   pnpm exec convex run --prod release:setCurrentVersion '{"version":"1.4.0","commit":"a1b2c3d"}'
  */
 
 import { v } from 'convex/values'
-import { internalMutation, query } from './_generated/server'
+import { publicQuery, systemMutation } from './gates'
 
 /**
  * The build a tab should be running. Public and unauthenticated on purpose: a
@@ -22,7 +22,7 @@ import { internalMutation, query } from './_generated/server'
  * `null` is the known-empty case — no release has been published yet — and the
  * footer treats it as "nothing to compare against", not as version zero.
  */
-export const getCurrentVersion = query({
+export const getCurrentVersion = publicQuery({
   args: {},
   handler: async (ctx) => {
     const row = await ctx.db.query('releaseMeta').first()
@@ -32,7 +32,7 @@ export const getCurrentVersion = query({
 })
 
 /** Record the build now being served. Release-time only — never client-reachable. */
-export const setCurrentVersion = internalMutation({
+export const setCurrentVersion = systemMutation({
   args: { version: v.string(), commit: v.optional(v.string()) },
   handler: async (ctx, { version, commit }) => {
     const existing = await ctx.db.query('releaseMeta').first()

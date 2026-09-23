@@ -111,8 +111,8 @@ import { systemMutation } from './gates'
  * browser branching on a code, so these are for legibility rather than for
  * control flow. They are still a closed union with `satisfies` at every throw
  * site, so a typo is a compile error rather than a string nobody ever matches.
- * If a copied project grows a client error registry (T037's `clientErrors`
- * shape), these three move into it rather than becoming a second vocabulary.
+ * If a copied project grows a shared error-code registry, these three move into
+ * it rather than becoming a second vocabulary.
  */
 export type RegistrationErrorCode = 'invalid_email' | 'email_taken' | 'not_found'
 
@@ -244,9 +244,8 @@ function registrationEmail(raw: string): string {
  * `users.email`, and Convex's optimistic concurrency control includes the index
  * ranges a transaction read in its read set — so a second registration of the
  * same address, committing between this read and the insert, invalidates this
- * transaction and it retries against the row that landed. This is the same
- * property `offansk`'s security review leaned on for its own registration writes
- * (its M3). It is worth naming because it is the *only* thing standing in for a
+ * transaction and it retries against the row that landed. It is worth naming
+ * because it is the *only* thing standing in for a
  * unique constraint here: a future "optimisation" that replaces the indexed read
  * with a full-table scan and a filter, or that moves the check into an action
  * before the mutation, removes it silently.

@@ -122,7 +122,7 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
      *     existing session row and enters no callback at all, so a person
      *     deactivated after signing in refreshes tokens past this seam for the
      *     session's full thirty days. The control that closes that is
-     *     `gates.requireMember`'s `users` read on EVERY call (Phase 5a), and
+     *     `gates.requireMember`'s `users` read on EVERY call, and
      *     nothing else can be.
      *   - **What it could cover is already covered.**
      *     `otpRedeem.consumeSignInChallenge` runs the same membership gate in
@@ -139,9 +139,8 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
      * revocation guarantee is stated as "from the next call onward" rather than
      * "immediately".
      *
-     * The pre-implementation design review asked for this seam (its M3). It was
-     * declined on the two grounds above; the residual window is the price, and
-     * it is named.
+     * Wiring it is the obvious move, and it is declined on the two grounds
+     * above; the residual window is the price, and it is named.
      */
   },
 

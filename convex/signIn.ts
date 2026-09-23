@@ -78,26 +78,16 @@
  * silently.
  * ────────────────────────────────────────────────────────────────────────────
  *
- * WHY TWO RAW BUILDERS APPEAR HERE, when `convex/gates.ts` exists precisely so
- * that choosing a builder is how a function declares its audience. `gates.ts`
- * ships three names — `memberMutation`, `adminQuery`, `systemMutation` — and this
- * module needs two audiences it does not have: **unauthenticated public action**
- * (there is exactly one in this backend, and it is below) and **system action**
- * (the scheduled deliver). Both are named as missing in `gates.ts`'s own notes.
- * They are raw `action` / `internalAction` here rather than invented locally,
- * because a vocabulary defined in two files is two vocabularies. The two
- * additions `gates.ts` should grow are a `publicAction` alias carrying the
- * "unauthenticated by design" comment and a `systemAction` alias of
- * `internalAction`, matching `systemMutation`; when they land, the two builders
- * below change name and nothing else. Every MUTATION in this file already goes
- * through `systemMutation`.
+ * EVERY FUNCTION HERE DECLARES ITS AUDIENCE THROUGH `convex/gates.ts`:
+ * `publicAction` for the one unauthenticated endpoint in this backend
+ * (`requestSignInCode`), `systemAction` for the scheduled deliver, and
+ * `systemMutation` for every mutation.
  */
 
 import { ConvexError, v } from 'convex/values'
-import { action, internalAction } from './_generated/server'
 import { internal } from './_generated/api'
 import { normalizeEmail } from './authGate'
-import { systemMutation } from './gates'
+import { publicAction, systemAction, systemMutation } from './gates'
 import { signInOutcome } from './schema'
 import { generateSignInCode, hashSignInCode } from './signInChallengeCore'
 import {
@@ -340,7 +330,7 @@ export const dropSignInChallenge = systemMutation({
  * NO ADDRESS IN THE LOG LINE: the address is the sensitive half. A real outage
  * still shows as a global run of these.
  */
-export const deliverSignInCode = internalAction({
+export const deliverSignInCode = systemAction({
   args: { email: v.string() },
   returns: v.null(),
   handler: async (ctx, { email }): Promise<null> => {
@@ -445,7 +435,7 @@ async function padToRequestFloor(startedAt: number): Promise<void> {
  * server check (`authGate.isValidEmail`) is the authority; the client check is
  * what stops a typo becoming a silent nothing.
  */
-export const requestSignInCode = action({
+export const requestSignInCode = publicAction({
   args: {
     /** See the docstring. `v.optional(v.any())` is the enumeration guarantee. */
     email: v.optional(v.any()),
