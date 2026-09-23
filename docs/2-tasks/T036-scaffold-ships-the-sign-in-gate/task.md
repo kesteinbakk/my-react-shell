@@ -27,6 +27,8 @@ row into `users`.
   final commit is announced to it.
 - **"Continue and try to finish this"** — everything not gated on a decision is built,
   reviewed and committed. Two decisions remain the user's (see *Open decisions*).
+- **Test-runner dependency approved** (2026-09-23): `vitest`, `convex-test` and
+  `@edge-runtime/vm` as devDependencies, for Phase 6.
 
 ## Why
 
@@ -542,7 +544,7 @@ Every phase below is committed on `main`. "Verified" means the forced full typec
 | 4 Redemption + auth.ts | done — verified | code | One atomic consume mutation; `createOrUpdateUser` an unconditional throw; `auth.config.ts` + `http.ts` | [`phase-4-redemption.md`](implementation/phase-4-redemption.md) |
 | 5a Gate builders | done — verified | code | Each gated builder re-reads `users` per call; `publicQuery` / `publicAction` / `systemAction` added after | [`phase-5a-gates.md`](implementation/phase-5a-gates.md) |
 | 5b Crons + erase | done — verified | code | Three prunes plus the enumeration of what is not pruned; two-key erase; `revokeMemberAccess` | [`phase-5b-crons-erase.md`](implementation/phase-5b-crons-erase.md) |
-| 6 Structural tests | **awaiting the user** — test-runner dependency | — | — | — |
+| 6 Structural tests | in progress — dependency approved | — | — | `implementation/phase-6-tests.md` |
 | 7 Harness login route | done — verified | code + TM | `SignInForm` + `/login`; provider id moved to a function-free module so the browser value-imports it | [`phase-7-harness.md`](implementation/phase-7-harness.md) |
 | 8a Spec amendments | done | code-investigator + TM | Four defects, three additions; later corrected to name two latency mechanisms | [`phase-8a-spec-amendments.md`](implementation/phase-8a-spec-amendments.md) |
 | 8b Docs | done | code | `auth.md` rewritten as the copier's guide; concept, README, new-projects updated | [`phase-8b-docs.md`](implementation/phase-8b-docs.md) |
