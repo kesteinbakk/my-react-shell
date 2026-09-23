@@ -85,7 +85,7 @@ import type { MutationCtx } from './_generated/server'
 import { capStoredEmail, isValidEmail, normalizeEmail } from './authGate'
 import { systemMutation } from './gates'
 import { findMemberByEmail } from './registration'
-import { hashSignInCode, signInCodeHashesMatch } from './signInChallengeCore'
+import { OTP_REDEEM_PROVIDER_ID, hashSignInCode, signInCodeHashesMatch } from './signInChallengeCore'
 import {
   ATTEMPT_WINDOW_MS,
   attemptWindowStart,
@@ -97,8 +97,6 @@ import {
 /* The knobs                                                                   */
 /* -------------------------------------------------------------------------- */
 
-/** The provider id the login form redeems through: `signIn('otp-redeem', …)`. */
-export const OTP_REDEEM_PROVIDER_ID = 'otp-redeem'
 
 /**
  * HOW MANY WRONG CODES ONE CHALLENGE TOLERATES BEFORE IT IS DESTROYED.

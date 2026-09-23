@@ -20,9 +20,22 @@
     "skipLibCheck": true,
     "noEmit": true,
 
+    // TS 6 no longer auto-includes @types/*: `node` for the Convex files'
+    // `process.env` (they are in this program too — see `include`), and
+    // `vite/client` for `import.meta.env`.
+    "types": ["node", "vite/client"],
+
     "paths": {
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src"]
+  // `convex` is listed alongside `src` because the app imports from it — the
+  // generated API, and the sign-in form's shared constants — and those pull in the
+  // backend's own module graph; a composite project must list every file in its
+  // program. The backend is ALSO checked by `convex/tsconfig.json`, but a file in
+  // this program is checked under THIS project's flags too (`noUnused*`,
+  // `verbatimModuleSyntax`), so a Convex file can pass its own project and fail
+  // here. Convex's test suites are excluded: they belong to the backend alone.
+  "include": ["src", "convex"],
+  "exclude": ["convex/**/*.test.ts"]
 }

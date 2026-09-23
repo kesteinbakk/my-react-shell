@@ -35,6 +35,17 @@
 export const SIGN_IN_CODE_DIGITS = 8
 
 /**
+ * The id of the `ConvexCredentials` provider that redeems a code — what the login
+ * form passes to `useAuthActions().signIn(…)`.
+ *
+ * It lives here rather than beside the provider because the browser imports it,
+ * and this module defines no Convex function: importing `convex/otpRedeem.ts`
+ * from the client would evaluate its function definitions there (Convex's
+ * `assertNotBrowser`) and ship the redemption handler in the login chunk.
+ */
+export const OTP_REDEEM_PROVIDER_ID = 'otp-redeem'
+
+/**
  * How long a minted code stays redeemable.
  *
  * Ten minutes is long enough for a mail to arrive and be read, and short

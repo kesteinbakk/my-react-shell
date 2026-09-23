@@ -5,9 +5,9 @@ import type { AuthProviderProps } from './seam'
  * The default auth provider: Convex Auth (`@convex-dev/auth`) — runs entirely in
  * Convex, with no auth server and no cross-domain cookies.
  *
- * This module is the ONLY place the app imports `@convex-dev/auth`: a project
- * wiring its own auth (Better Auth, SSO, …) replaces this file and drops the
- * dependency, touching nothing else.
+ * This module and the sign-in form beside it (`sign-in-form.tsx`) are the ONLY
+ * places the app imports `@convex-dev/auth`: a project wiring its own auth
+ * (Better Auth, SSO, …) replaces those two files and drops the dependency.
  *
  * Pass it to `<AppProviders>`:
  *

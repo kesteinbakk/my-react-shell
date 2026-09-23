@@ -18,7 +18,7 @@ the code comments of the file each section names.
 | Module | Holds |
 |---|---|
 | `src/auth/seam.ts` | `AuthProvider` / `AuthProviderProps` — the client contract ([below](#the-client-seam)) |
-| `src/auth/convex-auth.tsx` | `ConvexAuthDefaultProvider`, the only client module that imports `@convex-dev/auth` |
+| `src/auth/convex-auth.tsx` | `ConvexAuthDefaultProvider` — the client provider for `@convex-dev/auth` |
 | `src/auth/` · `/login` | the sign-in form, and the harness route that hosts it |
 | `convex/auth.ts` | `convexAuth({ providers: [OtpRedeem] })` and a `createOrUpdateUser` that always throws. The library addresses this module and its five exports (`auth`, `signIn`, `signOut`, `store`, `isAuthenticated`) by string — renaming either breaks sign-in with nothing failing to compile |
 | `convex/auth.config.ts` | accepts the tokens this deployment signs: issuer `CONVEX_SITE_URL`, audience `'convex'` |

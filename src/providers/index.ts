@@ -6,8 +6,9 @@
 // `VITE_CONVEX_URL`.
 //
 // The Convex Auth default provider is NOT exported here — it lives in
-// `src/auth/convex-auth.tsx`, the one module that imports `@convex-dev/auth`, so
-// a project swapping auth replaces that file alone.
+// `src/auth/convex-auth.tsx`, which with `src/auth/sign-in-form.tsx` is the only
+// code that imports `@convex-dev/auth`, so a project swapping auth replaces those
+// two files and nothing here.
 
 export { AppProviders } from './AppProviders'
 export type { AppProvidersProps } from './AppProviders'
