@@ -6,10 +6,11 @@
 # installing it — so the guard has a doubled job here: a committed link: breaks every
 # clone of this repo AND propagates into every project copied out of it.
 #
-# The committed spec here is the registry one (`"@kesteinbakk/my-kit": "^0.3.0"`) —
-# the same spec a copied project starts from. `link:../my-kit` is only ever a
-# temporary local dev redirect, and this guard blocks it from being committed, here
-# and in every project copied out of this repo. The hook is copy-safe as-is.
+# The committed spec here is the registry `^` range `package.json` commits for
+# `@kesteinbakk/my-kit` — the same spec a copied project starts from.
+# `link:../my-kit` is only ever a temporary local dev redirect, and this guard blocks
+# it from being committed, here and in every project copied out of this repo. The
+# hook is copy-safe as-is.
 #
 # The guard fails CLOSED: if it cannot verify what it protects, it blocks the commit
 # rather than warning and passing. Only `--no-verify` skips it.

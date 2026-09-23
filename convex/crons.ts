@@ -25,7 +25,9 @@
  * in a docstring and nowhere else.
  *
  * EVERY PRUNE IS BOUNDED PER TRANSACTION and continues itself when the page was
- * full ({@link PRUNE_ROWS_PER_TRANSACTION}). That matters because two of the
+ * full ({@link PRUNE_ROWS_PER_TRANSACTION}, and the far smaller
+ * {@link AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION} for the one table whose row
+ * size a stranger chooses). That matters because two of the
  * three tables are grown by an UNAUTHENTICATED endpoint: a fixed page per hour
  * cannot drain a table somebody filled at attack speed, and a prune that cannot
  * keep up is the same defect as no prune. Each continuation is argued for
@@ -137,8 +139,27 @@ import { ATTEMPT_RETENTION_MS } from './signInGate'
  * than this many per hour. That distinction is the whole point — `signInAttempts`
  * and `authRateLimits` are grown by callers nobody authenticated, so a prune
  * capped per *run* would fall permanently behind anyone who cared to fill them.
+ *
+ * It is safe as a page size only for tables whose rows are small whatever was
+ * typed: `signInChallenges` and `signInAttempts` store an address capped at
+ * `authGate.MAX_STORED_EMAIL_LENGTH`. `authRateLimits` is not such a table, and
+ * has its own page size below.
  */
 export const PRUNE_ROWS_PER_TRANSACTION = 256
+
+/**
+ * Rows one {@link pruneAuthRateLimits} transaction may read — its own page size,
+ * far below {@link PRUNE_ROWS_PER_TRANSACTION}, and not to be raised to meet it.
+ *
+ * `authRateLimits.identifier` is whatever a caller put in `params.email`, so its
+ * size is the attacker's choice, bounded only by Convex's 1 MiB document limit.
+ * Fifteen rows of 1 MiB stay under the 16 MiB a transaction may read, whatever
+ * was written. At the shared page size, a first page of oversized rows would
+ * exceed that read limit and fail the prune on every run — each cron restarts
+ * from the beginning of the range — so it would never advance, and the table's
+ * retention would stop for good while the cron errored every hour.
+ */
+export const AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION = 15
 
 /**
  * How long after its last failure an `authRateLimits` row is certainly spent.
@@ -266,9 +287,11 @@ export const pruneSignInAttempts = systemMutation({
  *     `authAccounts._id`, and that table is always empty in this provider shape.
  *
  * The identifier need not be an address, need not be normalised, and need not
- * belong to anybody. The library deletes a row only when a later attempt
- * SUCCEEDS (`resetSignInRateLimit`), and an identifier that never succeeds never
- * gets one. So without this prune the table grows one row per distinct string an
+ * belong to anybody — and its length is the caller's choice too, which is why
+ * this prune reads {@link AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION} rows at a
+ * time rather than the shared page. The library deletes a row only when a later
+ * attempt SUCCEEDS (`resetSignInRateLimit`), and an identifier that never
+ * succeeds never gets one. So without this prune the table grows one row per distinct string an
  * attacker feels like typing, forever.
  * ────────────────────────────────────────────────────────────────────────────
  *
@@ -346,7 +369,7 @@ export const pruneAuthRateLimits = systemMutation({
       .withIndex('by_creation_time', (q) =>
         q.gt('_creationTime', cursor).lt('_creationTime', cutoff),
       )
-      .take(PRUNE_ROWS_PER_TRANSACTION)
+      .take(AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION)
 
     let deleted = 0
     for (const row of page) {
@@ -355,7 +378,7 @@ export const pruneAuthRateLimits = systemMutation({
       deleted += 1
     }
 
-    const isDone = page.length < PRUNE_ROWS_PER_TRANSACTION
+    const isDone = page.length < AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION
     if (!isDone) {
       await ctx.scheduler.runAfter(0, internal.crons.pruneAuthRateLimits, {
         after: page[page.length - 1]._creationTime,

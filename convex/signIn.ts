@@ -75,7 +75,8 @@
  * users share virtual IPs; it is a coarse backstop at best. The per-address budget
  * and the deployment ceiling in `signInGate.ts` are NOT that limit and do not
  * stand in for it. Recorded as dropped, with its reasoning, rather than dropped
- * silently.
+ * silently — and with its cost, which the floor multiplies and which is written
+ * beside {@link SIGN_IN_REQUEST_FLOOR_MS}.
  * ────────────────────────────────────────────────────────────────────────────
  *
  * EVERY FUNCTION HERE DECLARES ITS AUDIENCE THROUGH `convex/gates.ts`:
@@ -299,7 +300,7 @@ export const dropSignInChallenge = systemMutation({
  * THE CODE IS MINTED HERE, NOT IN THE REQUEST ACTION, AND THAT IS THE POINT OF
  * THIS FUNCTION EXISTING AT ALL.
  *
- * Two constraints meet, and only this shape satisfies both.
+ * Three constraints meet, and only this shape satisfies all three.
  *
  *   - `signInChallengeCore.generateSignInCode` must run in an ACTION runtime.
  *     Convex's query and mutation runtime is deterministic by design; whether
@@ -312,9 +313,19 @@ export const dropSignInChallenge = systemMutation({
  *     neither gates nor prunes and whose retention it does not control. Minting
  *     in the request action and handing the code to a scheduled one would put a
  *     live credential in a table that outlives the ten-minute challenge by days.
+ *   - The send must not run inside a function the requester called. On a DEV
+ *     deployment Convex forwards a function's log lines to the client that
+ *     called it, and the development sender's entire output is a log line
+ *     holding the code. A scheduled function has no calling client, so that line
+ *     reaches the deployment's log and nobody's browser console. Awaiting
+ *     `sendCode` inside {@link requestSignInCode} — the obvious simplification of
+ *     this hand-off — would show every requester, in their own console, the code
+ *     for any member's address they typed, on every dev deployment with
+ *     {@link SIGN_IN_CODE_LOG_ENV_VAR} set: account takeover by typing an address.
  *
- * Minting inside the scheduled action satisfies both: it is an action runtime,
- * and the code never crosses a scheduler boundary. The address does — that is
+ * Minting and sending inside the scheduled action satisfies all three: it is an
+ * action runtime, the code never crosses a scheduler boundary, and no client is
+ * listening to its logs. The address does cross — that is
  * unavoidable for any hand-off, it is already stored with a declared retention in
  * two app tables, and `convex/memberRemoval.ts` names it as the one location its
  * erase path cannot reach.
@@ -381,11 +392,30 @@ export const deliverSignInCode = systemAction({
  * One second. It has to sit far above the slowest branch — normalise, one indexed
  * `users` read, three indexed `signInAttempts` reads, one attempt write, one
  * scheduler hand-off — not just above it, because the property survives only while
- * every branch finishes inside it. It may be RAISED freely; lowering it toward
- * measured request time gives the enumeration oracle back, quietly.
+ * every branch finishes inside it. It may be RAISED, at the price below growing
+ * with it; lowering it toward measured request time gives the enumeration oracle
+ * back, quietly.
  *
- * The cost is honest and small: a person asking for a sign-in code waits a second
+ * The cost to a person is small: whoever asks for a sign-in code waits a second
  * before a screen that then waits for an e-mail.
+ *
+ * **THE COST TO THE DEPLOYMENT IS NOT SMALL.** Every call to
+ * {@link requestSignInCode} — and anyone can make one — holds one of the
+ * deployment's concurrent-action permits for the whole floor, sleep included.
+ * Convex caps concurrent actions per deployment (64 on Free and Starter, 512 on
+ * Pro), and HTTP actions draw on the same pool. So a few dozen concurrent
+ * requests from one script keep the pool full, and while they do every other
+ * action waits for a permit and is then refused — sign-in AND session refresh
+ * among them, because `auth:signIn` is itself an action and a client refreshes
+ * its token through it. Members drop out as their one-hour access tokens expire.
+ * An unpadded request would release its permit in a small fraction of this
+ * second, so the floor makes that starvation 10–20× cheaper than it would be
+ * without it.
+ *
+ * **The remedy for a project expecting hostile traffic is a per-IP front end** —
+ * an `httpAction` in `convex/http.ts`, or Convex's rate-limiter component — that
+ * refuses a flood before it reaches this action. **Lowering the floor is not a
+ * remedy**: it gives the timing oracle back.
  */
 export const SIGN_IN_REQUEST_FLOOR_MS = 1_000
 

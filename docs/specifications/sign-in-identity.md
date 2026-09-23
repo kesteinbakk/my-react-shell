@@ -16,7 +16,7 @@ applies_to: >
   the answer where a person is created by an operator rather than by signing up.
   *OAuth and social providers* is the mechanism narrowing: most of the one-time-code
   machinery drops out there, and a live account-takeover default takes its place.
-last_updated: 2026-09-20
+last_updated: 2026-09-23
 ---
 
 # Sign-in identity
@@ -46,9 +46,11 @@ not bound code guessing.** It counts only failures that name an e-mail, and only
 the paths that return rather than throw — so a guess posted with no e-mail is never
 counted and never consumes the code. Redemption has to go through the app as well.
 
-Five projects copied from this scaffold wired sign-in five ways, two with no
-mitigation at all, because the scaffold shipped the client seam and no backend
-contract. This is the contract.
+This is the contract, and it exists so that no project meets those two defaults on its
+own: a project that wires sign-in from the library alone closes them its own way, or not
+at all, and nothing in the library says they are open. This scaffold's `convex/`
+implements it — the credentials-only shape, described in
+[`auth.md`](../guides/auth.md) — so a project copied from here starts with it in place.
 
 **Closed membership only — see the next section.** `users` holds real users of the
 app and nothing else. One row per person, created by **registration** — an admin's
@@ -761,4 +763,3 @@ on the find.
   this specification is derived from
 - [`../guides/auth.md`](../guides/auth.md) — the scaffold's implementation of this
   contract (the credentials-only shape) and the client seam above it
-- `mini-competitions/docs/specifications/sign-in-identity.md` — the same model in a running app's terms, and the security design review behind it (`docs/4-reports/security/2026-09-11-sign-in-identity-security-design-review.md` there)

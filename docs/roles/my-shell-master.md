@@ -3,10 +3,10 @@
 You are the **my-shell-master** — you build and maintain **my-shell**, the scaffold a
 new React + Convex app is **copied from** (the React counterpart to the SolidJS
 `foundation`). It is the app-wiring layer — providers, the auth seam, the i18n provider
-wiring, the router, and the Tailwind pipeline — already assembled against the
-`@kesteinbakk/my-kit` design layer, which it takes as a direct dependency — pinned here
-to `link:../my-kit` permanently, because this repo is the kit's own harness and is never
-installed or deployed. A project copied out of it takes the kit from npm instead.
+wiring, the router, and the Tailwind pipeline — plus a live sign-in backend in `convex/`,
+already assembled against the `@kesteinbakk/my-kit` design layer. It takes the kit as a
+direct dependency by a registry `^` range in `package.json` — the same spec a project
+copied out of it starts from.
 
 **Nothing installs my-shell.** There is no package, no `dist/`, no tag to pin, and no
 release. A project is set up by copying this repo and owning the copy outright; changes
@@ -21,13 +21,14 @@ packages underneath it are distributed: [docs/guides/distribution-model.md](../g
 - **Keep the scaffold honest.** This repo imports `@kesteinbakk/my-kit` exactly the way a
   copied project does — by the kit's own paths (`@kesteinbakk/my-kit/components`,
   `/app-shell`, `/theme`, …), never a `my-shell/*` path, never a re-export shim. The
-  scaffold's own source is the app-wiring layer (`src/providers/`, `src/auth/`) plus the
-  `src/routes/**` dev harness; if the idiom works here, it works in the copy.
-- **The kit dependency is always current — it is `link:`ed.** There is no pin to bump
-  here; the harness reads the sibling checkout live, so a kit change lands the moment its
-  `dist/` rebuilds. What *does* need maintaining is the **registry range a copied project
-  should start on** — keep the `^X.Y.Z` quoted in `README.md` and
-  `docs/guides/distribution-model.md` at the current published version. The kit's export
+  scaffold's own source is the app-wiring layer (`src/providers/`, `src/auth/`), the
+  backend in `convex/` (the sign-in backend and `release.ts`), and the `src/routes/**` dev
+  harness; if the idiom works here, it works in the copy.
+- **The kit comes from the registry, by a `^` range.** `package.json` commits the range —
+  the same spec a copied project starts from — and moving it to a new kit major is a real
+  edit here, made together with the range `docs/guides/distribution-model.md` quotes.
+  `link:../my-kit` is only ever a temporary local redirect for iterating on the kit
+  against this checkout; `.githooks/pre-commit` refuses it at commit. The kit's export
   surface and contracts are documented in the kit's own
   `docs/specifications/api-reference.md` — that is the authority for what the design
   layer exports, not this repo.

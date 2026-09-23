@@ -124,6 +124,14 @@ import {
  * may be raised without reading the other. The same sentence is written beside
  * the send budget, in the other file, for the reader who arrives from that side.
  *
+ * **ACROSS THE DEPLOYMENT THERE IS A THIRD FACTOR.** An attacker is not confined
+ * to one address — every registered, active member is a target with a budget of
+ * their own — so what caps the total is the deployment ceiling: at most
+ * `signInGate.DEPLOYMENT_MAX_SENDS_PER_WINDOW` codes per window across all
+ * members, each carrying this cap. Three hundred codes × five guesses, fifteen
+ * hundred wrong guesses an hour across the whole deployment. That is the number
+ * that moves when the ceiling is raised.
+ *
  * **The library's `signIn.maxFailedAttempsPerHour` is NOT a second bound here.**
  * It lives in `verifyCodeAndSignIn`, which this path never enters —
  * `convex/auth.ts` says so where it declines to set it.
@@ -140,6 +148,12 @@ export const MAX_REDEEM_ATTEMPTS_PER_CHALLENGE = 5
  * who is still admitted — the same fact `convex/signIn.ts` pads its latency to
  * protect on the request side. The login form renders one message for this code
  * and must not try to be more helpful.
+ *
+ * Constant LATENCY is a property of the request path only: a refusal here does
+ * one more write when a challenge exists than when none does, and that is not
+ * padded, because a caller gets at most {@link MAX_REDEEM_ATTEMPTS_PER_CHALLENGE}
+ * × `signInGate.MAX_SENDS_PER_ADDRESS_PER_WINDOW` samples an hour per address,
+ * and every one of them runs against a code that was mailed to the member.
  */
 export const OTP_REDEEM_REFUSED = 'otp_redeem_refused'
 

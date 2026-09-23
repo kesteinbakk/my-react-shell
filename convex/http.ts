@@ -31,7 +31,7 @@
  *
  * The unauthenticated send endpoint is limited per address
  * (`convex/signInGate.ts`). Per-IP limiting is **deliberately absent**, and this
- * is the record of why rather than a gap:
+ * is the record of why, and of what the absence costs:
  *
  *   - A Convex `action` ctx carries no client IP. Only an `httpAction` sees the
  *     request, so building one means moving `requestSignInCode` off the function
@@ -43,16 +43,34 @@
  *     limit tight enough to matter locks out members and one loose enough not to
  *     bounds nothing.
  *
- * A copied project that wants it adds an `httpAction` here and keeps the
- * app-layer budgets underneath it — never instead of them.
+ * **The cost is real, and the request floor multiplies it.** `requestSignInCode`
+ * pads every call to a one-second floor and holds one of the deployment's
+ * concurrent-action permits for all of it — a pool HTTP actions share. A few
+ * dozen concurrent requests from one script keep that pool full, and while they
+ * do, sign-in and session refresh stop across the whole deployment, because
+ * `auth:signIn` is an action too. `SIGN_IN_REQUEST_FLOOR_MS` in
+ * `convex/signIn.ts` carries the numbers. Nothing here stops it.
+ *
+ * A copied project expecting hostile traffic adds the per-IP front end here — an
+ * `httpAction` keyed on the client IP, or with Convex's rate-limiter component —
+ * and makes `requestSignInCode` internal behind it, since a public action can be
+ * called around any front end. It keeps the app-layer budgets underneath —
+ * never instead of them. Lowering the floor is not the remedy: it hands back the
+ * timing oracle the floor closes.
  * ────────────────────────────────────────────────────────────────────────────
  *
- * MOUNTING AN HTTP ROUTE IS THE ONE ACT IN THIS BACKEND THAT PUTS A FUNCTION ON
- * THE OPEN INTERNET. Everything else is reachable only through a Convex function
- * reference, where `convex/gates.ts` decides the audience. Anything added below
- * is unauthenticated until its own handler says otherwise — an `httpAction` ctx
- * has no `ctx.db`, so no builder can resolve a principal for it, and the check
- * has to be the first thing in the handler's body.
+ * EVERY PUBLIC FUNCTION IN THIS BACKEND IS ON THE OPEN INTERNET ALREADY, NOT
+ * ONLY WHAT IS MOUNTED HERE. The deployment URL ships in the client bundle, and
+ * any public `query`, `mutation` or `action` can be called at it by anyone, from
+ * anything — no browser, no form and no page of this app required. What keeps a
+ * function off that surface is being internal (every `system*` builder in
+ * `convex/gates.ts`); what decides who may call a public one is the builder it is
+ * defined with — `memberMutation` and `adminQuery` check the caller on every
+ * call, `publicAction` and `publicQuery` admit anyone. A route mounted here
+ * differs in one way: no builder can guard it. An `httpAction` ctx has no
+ * `ctx.db`, so no builder can resolve a principal for it — anything added below
+ * is unauthenticated until its own handler says otherwise, and the check has to
+ * be the first thing in the handler's body.
  */
 
 import { httpRouter } from 'convex/server'

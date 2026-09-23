@@ -22,7 +22,9 @@
  *   - **The guessing bound is a product, not a sum.** It is the per-challenge
  *     failure cap multiplied by the per-address send budget — each new code is
  *     a fresh cap. Relaxing either constant relaxes the brute-force bound, so
- *     neither can be raised without reading the other.
+ *     neither can be raised without reading the other. That product bounds one
+ *     address; across the deployment the third factor is the send ceiling, at
+ *     most that many codes per window across all members, each with the cap.
  */
 
 /**

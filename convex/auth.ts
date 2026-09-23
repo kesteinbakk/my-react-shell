@@ -155,7 +155,8 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
    * counts it as a control.
    *
    * The cap that does bound guessing is `otpRedeem.MAX_REDEEM_ATTEMPTS_PER_CHALLENGE`,
-   * multiplied by `signInGate.MAX_SENDS_PER_ADDRESS_PER_WINDOW`. A copier who
+   * multiplied by `signInGate.MAX_SENDS_PER_ADDRESS_PER_WINDOW` per address, and
+   * by `signInGate.DEPLOYMENT_MAX_SENDS_PER_WINDOW` across all members. A copier who
    * registers an e-mail provider must set this one too, at that point, tight.
    *
    * `session: { … }` is likewise unset: the library's defaults stand (one-hour

@@ -91,6 +91,9 @@ export const SEND_COOLDOWN_MS = 60_000
  *    guessing one address is **the per-challenge cap MULTIPLIED BY this budget**.
  *    Raising either one relaxes it; neither may be raised without reading the
  *    other (the cap is `MAX_REDEEM_ATTEMPTS_PER_CHALLENGE` in `convex/otpRedeem.ts`).
+ *    That is the bound per address. Across the deployment the third factor is
+ *    {@link DEPLOYMENT_MAX_SENDS_PER_WINDOW}: at most that many codes per window
+ *    across all members, each with the same per-challenge cap.
  * 2. **The `sent` attempt row is written BEFORE the send** — inside the decision
  *    mutation, while the mail leaves from a scheduled action afterwards. So a
  *    `sendCode` seam that throws consumes the budget for a mail that never went.
@@ -119,6 +122,12 @@ export const MAX_SENDS_PER_ADDRESS_PER_WINDOW = 5
  * last resort, and why tripping it has to ALERT A HUMAN rather than quietly
  * refuse everybody until somebody complains — see {@link withinDeploymentSendCeiling}
  * for what this scaffold can and cannot do about that.
+ *
+ * IT IS ALSO THE DEPLOYMENT-WIDE FACTOR OF THE GUESSING BOUND. Each code carries
+ * `MAX_REDEEM_ATTEMPTS_PER_CHALLENGE` (`convex/otpRedeem.ts`), so across all
+ * members at most this many codes × that cap wrong guesses land per window —
+ * three hundred × five, fifteen hundred an hour. The per-address product does
+ * not move when this is raised; this number does.
  *
  * IT ALSO BOUNDS ITS OWN READ, which is why it can be checked with a `.collect()`
  * at all: each `sent` row carries a count of at least one, so at most this many

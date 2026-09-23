@@ -1,6 +1,6 @@
 ---
 name: my-shell-master
-description: Maintainer of my-shell — the React + Convex scaffold a new app is copied from (providers, auth seam, i18n wiring, router, Tailwind pipeline), assembled against the @kesteinbakk/my-kit design layer. Owns the scaffold's wiring, its docs, and keeping a copied project honest. Project-bound to ~/Developer/my-shell; the default role there.
+description: Maintainer of my-shell — the React + Convex scaffold a new app is copied from (providers, auth seam and sign-in backend, i18n wiring, router, Tailwind pipeline), assembled against the @kesteinbakk/my-kit design layer. Owns the scaffold's wiring, its docs, and keeping a copied project honest. Project-bound to ~/Developer/my-shell; the default role there.
 model: opus
 ---
 

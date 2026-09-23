@@ -519,6 +519,11 @@ known, single-site change rather than an excavation.
    branch-free shape where the request action writes the attempt row, schedules the
    decision by row id, and returns — no permit held, and no raw address in
    `_scheduled_functions`. The second is a Phase 2 redesign, so it is the user's call.
+   **Independent of that choice**, scheduling the deliver by the `sent` attempt row's id
+   instead of the address would remove the one location the erase path cannot reach
+   (`_scheduled_functions`) — `convex/memberRemoval.ts` states it as viable and not
+   shipped. It is a small change to the request path's hand-off, and it is held for the
+   same decision because it touches the path both final reviews signed off on.
 
 ## Implementation Status
 
@@ -543,7 +548,7 @@ Every phase below is committed on `main`. "Verified" means the forced full typec
 | 8b Docs | done | code | `auth.md` rewritten as the copier's guide; concept, README, new-projects updated | [`phase-8b-docs.md`](implementation/phase-8b-docs.md) |
 | Post-impl code review | done — Pass with Notes | code-investigator | No logic defects; 17 files of comment/doc corrections applied | [code review](../../4-reports/reviews/2026-09-23-T036-scaffold-ships-the-sign-in-gate-code-review.md) |
 | Post-impl security review | done — no Critical/High | review-security | 1 Medium (floor holds action permits), 5 Low | [security code review](../../4-reports/security/2026-09-23-T036-scaffold-ships-the-sign-in-gate-security-code-review.md) |
-| Review follow-ups | in progress | code | The Medium's documentation, the five Lows, the form's two dead ends, role-doc staleness | [`review-followups.md`](implementation/review-followups.md) |
+| Review follow-ups | done — verified | code + TM | The Medium documented; the five Lows (incl. a jam-proof `authRateLimits` prune page of 15); the form validates with the server's own function and gains Back; role doc, hook comment and spec history corrected | [`review-followups.md`](implementation/review-followups.md) |
 
 ## Follow-ups
 

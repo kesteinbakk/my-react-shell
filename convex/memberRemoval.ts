@@ -66,18 +66,29 @@
  *
  * **`_scheduled_functions`**, a Convex system table, persists the ARGUMENTS of
  * every scheduled call. `signIn.requestSignInCode` schedules
- * `signIn.deliverSignInCode` with `{ email }`, so the address somebody typed is
- * written there as well — by the same unauthenticated endpoint, for any address
- * at all, member or stranger.
+ * `signIn.deliverSignInCode` with `{ email }`, so a member's address is written
+ * there as well. Only a member's: the schedule call sits behind the whole
+ * request decision (`decision.send` in `signIn.ts`), so an address reaches this
+ * table only once it has resolved to a registered, active, in-budget person. A
+ * stranger's address is refused before anything is scheduled and never lands
+ * here.
  *
  * No app code can delete a row in a system table. `ctx.db` cannot address one,
- * and there is no supported mutation that can. **Do not build a workaround** —
- * there is no legitimate one, and the shapes that look like one (stopping
- * scheduling, hashing the address into the argument, routing the hand-off
- * through a row this app owns) each cost more than the residual: the first
- * removes the constant-latency boundary's whole mechanism, the second makes the
- * mail undeliverable, and the third re-creates a stranger-growable table that
- * the design deliberately does not have.
+ * and there is no supported mutation that can, so the row cannot be erased —
+ * only kept out. Two ways of keeping it out cost more than the residual:
+ * stopping scheduling puts the send inside the request the caller is timing
+ * and, on a dev deployment, the development sender's code into the caller's
+ * own console (`convex/signIn.ts` → `deliverSignInCode`); hashing the address
+ * into the argument makes the mail undeliverable.
+ *
+ * One way does not, and is simply not the shape shipped: schedule the deliver
+ * by the id of the `sent` attempt row instead of the address. Only members
+ * reach that branch, the row already holds the address under a declared
+ * retention, and this erase path already walks it — so the argument would
+ * carry no personal data and this residual would disappear. It changes the
+ * request path's hand-off (the decision mutation returns the row id, the
+ * deliver reads the address from the row), which is why it is a deliberate
+ * change rather than a comment-level fix.
  *
  * **What bounds it is the scheduled function's own lifetime.** The row exists
  * while the call is pending and for as long afterwards as Convex keeps

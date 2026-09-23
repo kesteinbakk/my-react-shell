@@ -24,7 +24,7 @@ the code comments of the file each section names.
 | `convex/auth.config.ts` | accepts the tokens this deployment signs: issuer `CONVEX_SITE_URL`, audience `'convex'` |
 | `convex/http.ts` | `auth.addHttpRoutes` — the two public `.well-known` routes and nothing else |
 | `convex/schema.ts` | `...authTables` **first**, then `users` restated with `email`, `isActive` and `isAdmin` required; `signInChallenges`; `signInAttempts` |
-| `convex/authGate.ts` | `normalizeEmail` + `isValidEmail` — the one normaliser every path shares. Pure, so the form can import it too |
+| `convex/authGate.ts` | `normalizeEmail` + `isValidEmail` — the one normaliser every path shares. Pure and import-free, because the form imports it too |
 | `convex/signInChallengeCore.ts` | the code: eight digits from `crypto.getRandomValues` by rejection sampling, SHA-256 at rest, a ten-minute life (`SIGN_IN_CODE_TTL_MS`) |
 | `convex/signInGate.ts` | the request decision, the attempt record, the per-address budget, the deployment ceiling, the challenge write |
 | `convex/signIn.ts` | `requestSignInCode` — the one unauthenticated endpoint — the `sendCode` seam, and the scheduled action that mints and mails the code |
@@ -40,7 +40,8 @@ starts there.
 
 ## How a sign-in runs
 
-1. **Request.** The form validates the address — it carries no `noValidate` — and calls
+1. **Request.** The form validates the address — the browser's own check, since it
+   carries no `noValidate`, then the server's `isValidEmail` — and calls
    `requestSignInCode({ email })`. The action returns `null` on every branch, never
    throws, and never answers in under one second. Behind that boundary one mutation
    decides — shape, registry, `isActive`, per-address budget, deployment ceiling, in that
@@ -254,14 +255,17 @@ default](../specifications/sign-in-identity.md#the-account-takeover-default).
 
 ## Limits
 
-**The guessing bound is a product of two constants:**
+**The guessing bound is, per address, a product of two constants:**
 `MAX_REDEEM_ATTEMPTS_PER_CHALLENGE` (5, `otpRedeem.ts`) ×
 `MAX_SENDS_PER_ADDRESS_PER_WINDOW` (5, `signInGate.ts`). Each new code carries a fresh
 failure cap, so one address faces at most 25 wrong guesses an hour against 10⁸ codes.
 The fifth wrong guess deletes the challenge, as do expiry, a correct redemption and a
 re-issue. Raising either constant relaxes the bound, so neither is raised without reading
-the other. `signIn.maxFailedAttempsPerHour` is deliberately unset: it configures a library
-counter this redemption path never enters, and would bound nothing.
+the other. **Across the deployment the third factor is the send ceiling:** at most
+`DEPLOYMENT_MAX_SENDS_PER_WINDOW` (300) codes an hour across all members, each with the
+same cap — 1,500 wrong guesses an hour in total. That is the number that moves when the
+ceiling is raised. `signIn.maxFailedAttempsPerHour` is deliberately unset: it configures
+a library counter this redemption path never enters, and would bound nothing.
 
 **Sends:** a 60-second cooldown and five codes per address per hour, and a deployment
 ceiling of 300 sends an hour (`DEPLOYMENT_MAX_SENDS_PER_WINDOW`). The ceiling counts
@@ -276,17 +280,26 @@ window.
 pads to `SIGN_IN_REQUEST_FLOOR_MS` (one second). Its `email` argument is
 `v.optional(v.any())` on purpose — a narrower validator answers a malformed address with
 a validation error and a well-formed one with `null`, which is an oracle. The floor may be
-raised freely and never lowered toward measured request time: a branch that runs past it
-is timed at its own length.
+raised — each raise lengthens the permit hold described below — and is never lowered
+toward measured request time: a branch that runs past it is timed at its own length.
 
 **Per-IP limiting is deliberately absent.** IP is a coarse backstop, never the key a
 budget is kept on: real users share virtual IPs — an office, a campus or a mobile
 carrier's NAT is one address for hundreds of people — so a limit tight enough to matter
 locks members out, and one loose enough not to bounds nothing. It would also need an
 `httpAction`, because an action context carries no client IP, which means moving the
-request endpoint onto the HTTP router and rebuilding its constant-shape boundary there. A
-project that wants one adds it in `http.ts`, on top of the per-address budget and the
-ceiling, never instead of them.
+request endpoint onto the HTTP router and rebuilding its constant-shape boundary there.
+
+**The drop has a cost, and the floor multiplies it.** Every call to `requestSignInCode`
+holds one of the deployment's concurrent-action permits for the whole one-second floor —
+64 on Convex Free and Starter, 512 on Pro, a pool HTTP actions share. A few dozen
+concurrent requests from one script keep that pool full, and while they do every other
+action waits and is refused: sign-in and session refresh stop across the deployment,
+because `auth:signIn` is itself an action, and members drop out as their access tokens
+expire. Without the floor the same starvation would need 10–20× the call rate. A project
+expecting hostile traffic adds a per-IP front end — an `httpAction` in `http.ts`, or
+Convex's rate-limiter component — on top of the per-address budget and the ceiling, never
+instead of them. **Lowering the floor is not a remedy:** it gives the timing oracle back.
 
 ## Operating it
 

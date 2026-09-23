@@ -19,8 +19,14 @@
  *
  * Both functions are pure string predicates with no ctx and no database
  * access, so the Convex query, mutation and action runtimes can all reach
- * them, and so the shape check can also run on the client before the form
- * submits.
+ * them — and so can the browser: the login form (`src/auth/sign-in-form.tsx`)
+ * runs this exact check before it submits.
+ *
+ * **THAT BROWSER IMPORT IS WHY THIS MODULE HAS NO IMPORTS AND DEFINES NO CONVEX
+ * FUNCTION, AND IT MUST STAY THAT WAY.** Whatever this file imports ships in the
+ * login chunk, and a Convex function defined here would be evaluated in the
+ * browser (Convex's `assertNotBrowser`). Anything that needs a ctx belongs in
+ * the module that calls these.
  */
 
 /**
@@ -71,9 +77,9 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[\p{L}][\p{L}\p{N}-]+$/u
  * the third paste, `Name <a@b.com>`.
  *
  * `/` is deliberately NOT here: it *is* valid `atext`, so banning it would make
- * this check stricter than what a mail provider will deliver to — and the
- * refusal a stranger and a real person both get is identical and silent, so
- * somebody locked out this way could never find out why.
+ * this check stricter than what a mail provider will deliver to — and a person
+ * whose real address it refused would be locked out, told by the login form
+ * that their own address is not a valid one.
  */
 const NOT_AN_ADDRESS = /[:;,<>"\\]/
 
