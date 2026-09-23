@@ -32,18 +32,33 @@ The scaffold's own task/bug history stays behind. The copy carries:
 
 ## Sign-in
 
-Wire it from [`sign-in-identity.md`](../specifications/sign-in-identity.md), never from
-the library quickstart. Two decisions come first, and the spec forks on both.
+The copy starts with a working sign-in under `convex/`, built to
+[`sign-in-identity.md`](../specifications/sign-in-identity.md): a mailed one-time code,
+closed membership, the gates, the prunes and the erase path. [`auth.md`](auth.md) is the
+guide to it. Two decisions are already made, and both can be revisited:
 
-**Is membership open or closed?** Closed, and redemption *finds* a `users` row an
-operator created; open, and redemption *creates* it once control is proved. Don't copy
-another project's `convex/auth.ts` until you know which answer it was written for.
+**Membership is closed.** Only an operator registers a person; sign-in finds the row and
+never creates one. Opening sign-up is an [enumerated change
+list](auth.md#closed-membership-and-switching-to-open), not a flag.
 
-**Which mechanism — a one-time code, an OAuth / social provider, or both?** An OAuth app
-drops most of the one-time-code machinery and inherits an account-takeover default in its
-place: Convex Auth links a new provider account to an existing `users` row on an
-unverified e-mail address unless you stop it. See [OAuth and social
-providers](../specifications/sign-in-identity.md#oauth-and-social-providers).
+**The mechanism is a mailed code, and mail is a seam.** Real delivery goes into
+`sendCode` in `convex/signIn.ts`. Registering the library's own e-mail provider instead —
+or any e-mail, phone or OAuth provider — silently flips properties this backend rests on;
+read [the provider list is load-bearing](auth.md#the-provider-list-is-load-bearing)
+first. An OAuth provider also brings [the account-takeover
+rule](auth.md#adding-an-oauth-provider).
+
+**The first rows of `next-release-queue.md`.** The copy creates that file (see *Docs
+tree* above); nothing here ships one. Its first four rows are [First
+deploy](auth.md#first-deploy) in `auth.md` — provision the signing keys, wire
+`sendCode`, register the first admin, alert on the sign-in log lines — each marked
+*before deploy* or *after deploy* there. Until the first three have run on production
+and been read back, nobody can sign in there; the fourth is what tells you when that
+stops being true.
+
+To sign in on the dev deployment before mail works: generate the keys there with
+`pnpm exec auth`, and set `SIGN_IN_CODE_LOG_ENABLED` to `true` on dev only
+([Environment](auth.md#environment)).
 
 ## Dev-only: silence `@convex-dev/auth`'s `beforeunload` dialog
 

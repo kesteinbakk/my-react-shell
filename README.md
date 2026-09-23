@@ -12,8 +12,10 @@ doesn't own:
 
 - **providers** — `AppProviders` (composes theme + Convex + optional auth + i18n) and
   the Convex client provider.
-- **auth** — a pluggable auth **seam** (a TypeScript contract) plus the Convex Auth
-  default implementation, with a bring-your-own path.
+- **auth** — a pluggable client **seam** (a TypeScript contract) plus the Convex Auth
+  default, with a bring-your-own path — and the sign-in **backend** under `convex/`: a
+  mailed one-time code, closed membership, the gate builders, the retention prunes and the
+  erase path. See [`docs/guides/auth.md`](docs/guides/auth.md).
 - a working **Vite + TanStack Router + Tailwind v4** app skeleton, already wired to the
   kit's stylesheet and theme provider.
 
@@ -45,6 +47,11 @@ Wrap your router in `AppProviders` and pass an auth provider:
 ```tsx
 <AppProviders authProvider={ConvexAuthDefaultProvider}>{/* … */}</AppProviders>
 ```
+
+Sign-in is wired end to end: the backend under `convex/`, the form under `src/auth/`, and
+the harness route `/login`. On a deployment it needs signing keys, a mail transport
+behind `sendCode` and a first registered person before anyone can sign in —
+[`docs/guides/auth.md`](docs/guides/auth.md) → *First deploy*.
 
 The design layer is imported from the kit directly — that is the idiom to keep:
 
@@ -118,25 +125,14 @@ The theme module's full CSS / token contract — palettes, the
 `.theme-<name>-{light,dark}` classes, and how to define your own palette — is
 documented in the kit's [`theme.md`](../my-kit/docs/guides/theme.md) guide.
 
-## The kit is `link:`-wired here — permanently
+## The kit comes from the registry
 
-This repo is the kit's own scaffold/harness: it is never installed and never deployed,
-so it always reads the sibling checkout rather than a published version.
-
-```jsonc
-"@kesteinbakk/my-kit": "link:../my-kit"
-```
-
-That spec is **committed on purpose** — the exception the committed-link guard below
-allows by name. Kit edits show up here with no release: the kit's own `rk:watch` sidecar
-rebuilds its `dist/` on save and Vite hot-reloads. The mechanics, and the
-`resolve.dedupe` React fix a `link:` loop requires, are in
+This repo depends on `@kesteinbakk/my-kit` by a registry range — the same spec a project
+copied from it starts with. `link:../my-kit` is only ever a temporary local redirect for
+iterating on the kit against this checkout; the committed-link guard below refuses it at
+commit, here and in every copy. The mechanics, and the `resolve.dedupe` React fix a
+`link:` loop requires, are in
 [`docs/guides/distribution-model.md`](docs/guides/distribution-model.md).
-
-**A project copied out of this scaffold does not inherit that.** It takes the kit from
-the registry (`"@kesteinbakk/my-kit": "^0.5.1"`) and uses `link:../my-kit` only as a
-local dev redirect that must be stripped before committing — so a copied project keeps
-the guard but **deletes the allowance**.
 
 ## Repo setup (contributors)
 
@@ -147,9 +143,8 @@ pnpm setup:hooks   # sets core.hooksPath to .githooks
 ```
 
 This installs the **committed-link guard** (`.githooks/pre-commit`), which rejects any
-staged `package.json` carrying a `link:` / `file:` dependency specifier — except this
-repo's own permanent `"@kesteinbakk/my-kit": "link:../my-kit"`, which the hook allows by
-exact name+spec. Bypass intentionally with `git commit --no-verify`.
+staged `package.json` carrying a `link:` / `file:` dependency specifier. Bypass
+intentionally with `git commit --no-verify`.
 
 **pnpm only** — never `npm install` (it desyncs the lockfile and Convex dev then
 crash-loops).

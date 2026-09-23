@@ -6,8 +6,8 @@ Default role: my-shell-master
 
 **my-shell is the scaffold a new React + Convex app is copied from** — the opinionated,
 batteries-included starting base under `~/Developer/`. Pick it up, and the providers,
-auth seam, i18n wiring, router, and Tailwind pipeline are already assembled against the
-`my-kit` design layer, so building a real app goes fast.
+auth seam and sign-in backend, i18n wiring, router, and Tailwind pipeline are already
+assembled against the `my-kit` design layer, so building a real app goes fast.
 
 **It is not a package and nothing installs it.** A project is set up by **copying this
 repo**, then owning the copy outright — its own remote, its own Convex deployment, its
@@ -54,7 +54,7 @@ scaffold owns the **app wiring**:
 | `my-kit` — the design system | `my-shell` — app-wiring scaffold, depends on the kit |
 |---|---|
 | **components** — the complete component surface (primitives + composites, card family, grids) | **providers** — `AppProviders`, the Convex client provider |
-| **app-shell** — the router-coupled chrome + page-header/tab system, incl. the footer band + the build comparison | **auth** — the auth seam + Convex-auth default |
+| **app-shell** — the router-coupled chrome + page-header/tab system, incl. the footer band + the build comparison | **auth** — the client seam + Convex-auth default, and the sign-in backend in `convex/` |
 | **theme** — `ThemeProvider` / `useTheme` / `BUILT_IN_THEMES` (the React provider over the shared `themes` tokens) | the i18n **provider wiring** (`AppProviders` composes `<I18nProvider>`) |
 | | **release** — the build identity (`vite` `define` → `src/lib/appVersion.ts`), `convex/release.ts`, and the `AppVersionFooter` that reads it |
 | **icons** — the icons↔emojis display-mode seam | |
@@ -94,8 +94,15 @@ Each is one capability an app can opt into:
 - **providers** — the Convex client provider and the single `AppProviders` wrapper that
   composes theme + Convex + (optional) auth + (optional) i18n. Lives in `src/providers/`
   — this is scaffold source a project copies and owns, not an imported module.
-- **auth** — a pluggable auth **seam** (a TypeScript contract) plus the Convex Auth
-  default implementation, in `src/auth/`. Same deal: copied source, not a dependency.
+- **auth** — two halves, both copied source rather than a dependency. The **client
+  seam**, in `src/auth/`: a pluggable `AuthProvider` contract, the Convex Auth default
+  implementation, and a sign-in form. And the **backend**, in `convex/`: a live sign-in
+  on `@convex-dev/auth` built to
+  [`sign-in-identity.md`](specifications/sign-in-identity.md) — a mailed one-time code
+  redeemed through a credentials provider, closed membership by default, registration as
+  the only `users` insert, the gate builders every function is defined with, the
+  retention prunes, and the erase path. The one piece a copy must fill in is the mail
+  transport behind the `sendCode` seam. Guide: [`guides/auth.md`](guides/auth.md).
 - **i18n** — the `t()` seam at `@kesteinbakk/my-kit/i18n`: `<I18nProvider>` +
   `useTranslation`, a central-key catalog, `{{param}}` interpolation, opt-in
   compile-time typed keys (`createTypedI18n`, defaulting to `string` so it stays
@@ -194,8 +201,8 @@ single demo for `my-kit`. Since the kit owns every component, the demo pairs wit
 kit's demo. (`my-shell-demo` is retired — it imported nothing my-shell owned.)
 
 The scaffold's own `src/routes/**` harness is for development and behavior verification
-only — a theme smoke-test that catches what typecheck can't. It is not where anything is
-shown off.
+only — a theme smoke-test that catches what typecheck can't, and the `/login` route that
+hosts the sign-in form. It is not where anything is shown off.
 
 ## Distribution — there isn't one
 
@@ -214,10 +221,11 @@ with the SolidJS `@kesteinbakk/my-kit-solid` — is documented in the kit's own
 ## Stack
 
 Vite SPA + TanStack Router + Convex (`eu-west-1`). **Auth is project-owned:** the `auth`
-source ships the **Convex Auth (`@convex-dev/auth`) default** behind the seam; a project
+source ships **Convex Auth (`@convex-dev/auth`)** end to end — the client default behind
+the seam, and a closed-membership, one-time-code sign-in backend in `convex/`. A project
 needing Better Auth (`@convex-dev/better-auth`, crossDomain, Convex ≥ 1.25) or SSO / MFA
-implements the seam itself. pnpm · React 19 · TS 6 · Tailwind v4. Full framework
-rationale in the
+implements the seam itself and replaces the backend with it. pnpm · React 19 · TS 6 ·
+Tailwind v4. Full framework rationale in the
 [react-framework guide](../.claude/skills/react-framework/react-framework-notes.md).
 
 **The design-system family is one project for the working contract's cross-project
