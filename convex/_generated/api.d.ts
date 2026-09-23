@@ -8,7 +8,18 @@
  * @module
  */
 
+import type * as auth from "../auth.js";
+import type * as authGate from "../authGate.js";
+import type * as crons from "../crons.js";
+import type * as gates from "../gates.js";
+import type * as http from "../http.js";
+import type * as memberRemoval from "../memberRemoval.js";
+import type * as otpRedeem from "../otpRedeem.js";
+import type * as registration from "../registration.js";
 import type * as release from "../release.js";
+import type * as signIn from "../signIn.js";
+import type * as signInChallengeCore from "../signInChallengeCore.js";
+import type * as signInGate from "../signInGate.js";
 
 import type {
   ApiFromModules,
@@ -17,7 +28,18 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  auth: typeof auth;
+  authGate: typeof authGate;
+  crons: typeof crons;
+  gates: typeof gates;
+  http: typeof http;
+  memberRemoval: typeof memberRemoval;
+  otpRedeem: typeof otpRedeem;
+  registration: typeof registration;
   release: typeof release;
+  signIn: typeof signIn;
+  signInChallengeCore: typeof signInChallengeCore;
+  signInGate: typeof signInGate;
 }>;
 
 /**
