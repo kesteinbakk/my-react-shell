@@ -16,7 +16,7 @@ applies_to: >
   the answer where a person is created by an operator rather than by signing up.
   *OAuth and social providers* is the mechanism narrowing: most of the one-time-code
   machinery drops out there, and a live account-takeover default takes its place.
-last_updated: 2026-09-23
+last_updated: 2026-09-25
 ---
 
 # Sign-in identity
@@ -101,20 +101,24 @@ decides whether a stranger can become a user.
 
 ## How it works
 
-### Four records, four tables — and the library's own
+### Five records, five tables — and the library's own
 
 | Record | What it is | Table | Written by | Lives |
 |---|---|---|---|---|
 | **Identity** | a real person of the app | `users` | registration (closed) · redemption (open) | until erased |
 | **Challenge** | the one-time code somebody asked for at an address | `authAccounts` + `authVerificationCodes` (the library's), or a table the app owns | the code request — for a registered address only, under closed membership | the code's lifetime; deleted on redemption |
 | **Attempt** | what somebody typed into a sign-in field, and what became of it | `signInAttempts` | every request and every redemption | a fixed retention, pruned by a cron |
+| **Request** | a code request waiting for its decision, handed to the scheduler by its id | `signInRequests` | every request, where the request path is branch-free and schedules by id ([Constant shape](#constant-shape-and-what-it-protects)) | seconds; deleted by its decision, pruned past a short retention whatever became of it |
 | **Ticket** | proof that a request or a redemption came through the app's own action | `signInTickets` | the app's sign-in actions | seconds; consumed on use, pruned |
 
 Every table the login surface can grow is named, and each has a prune: the library
 also writes `authRateLimits` (one row per identifier a failed redemption named) and
 `authVerifiers`. `authRateLimits` deserves its own line — it is inserted on failure
 and deleted only by a later success, so a stranger grows it and nothing prunes it by
-itself. That prune is the app's, in every design.
+itself. That prune is the app's, in every design. The request table is stranger-grown
+too, and unlike the attempt record it is not aggregated — one row per call — so what
+bounds it is its decision, which deletes the row, and a prune by age; like every table
+keyed on what was typed, the erase path walks it by address.
 
 ### Sign-in goes through the app's two actions
 
@@ -131,13 +135,16 @@ and the library is made to refuse either step when it did not.
    unauthenticated action, allowlisted as such wherever the project pins its
    unauthenticated set — and if that pin is a source scan, the scan must match
    the action builder, not only query and mutation builders.
-3. **The action decides in constant shape.** It records the attempt, then refuses
-   when the address is malformed, over its send budget, or — under closed membership
-   — registered to nobody or to an inactive person. On a hit it mints a ticket and
-   **schedules** the send; it never awaits the mail provider, and its latency is
-   made constant by one of the mechanisms in [Constant shape](#constant-shape-and-what-it-protects).
-   Every branch returns the same information-free `null`, and everything thrown
-   behind the boundary becomes a `send-failed` attempt row, never an error response.
+3. **The request is decided in constant shape.** The decision records the attempt,
+   then refuses when the address is malformed, over its send budget, or — under closed
+   membership — registered to nobody or to an inactive person. On a hit it mints a
+   ticket and **schedules** the send, so nothing the caller waits on awaits the mail
+   provider. Where the decision runs is set by the latency mechanism in [Constant
+   shape](#constant-shape-and-what-it-protects): behind the scheduler, handed over by
+   an action that returns before anything is decided, or inside the action, awaited and
+   padded to a fixed floor. Every branch returns the same information-free `null`, and
+   nothing thrown behind the boundary becomes an error response: a send that fails is a
+   `send-failed` attempt row, and a scheduled decision that throws is a failed job.
    A failure to mint the ticket is the one thing not swallowed into "proceed
    anyway": it refuses.
 4. **The library asks the app for the user.** `callbacks.createOrUpdateUser`
@@ -242,18 +249,42 @@ and a stranger's address put into retention on refusal. Two mechanisms work, eac
 with a cost, and the code names the one it uses:
 
 - **A branch-free action.** The public action reads nothing and decides nothing: it
-  hands the address to `ctx.scheduler.runAfter(0, …)` and returns, and the whole
+  hands the request to `ctx.scheduler.runAfter(0, …)` and returns, and the whole
   decision runs behind the scheduler. Latency is independent of every branch **by
-  construction**, and a later reader cannot erode it by adding a branch. The cost:
-  the scheduler persists its arguments, so **every** address anybody types — a
-  stranger's included — lands in `_scheduled_functions`, a system table whose
-  retention the app does not control and its erase path cannot reach.
+  construction**, and a later reader cannot erode it by adding a branch. What it
+  costs depends on what the scheduler is handed, because the scheduler persists its
+  arguments in `_scheduled_functions`, a system table whose retention the app does
+  not control and its erase path cannot reach:
+  - **Scheduled by address**, **every** address anybody types — a stranger's
+    included — lands in that table.
+  - **Scheduled by an app-owned row id**, none does. The request path inserts a
+    short-lived request row holding the address and schedules the decision with the
+    row's id; the decision reads the row back and deletes it, and hands the send on
+    the same way — as the id of the row that authorised it, never as the address. The
+    price is that row: one more table the login surface grows, with its own
+    retention, prune and place in the erase path's address walk. It is inserted on
+    every request and never upserted, because an upsert reads first, and *a row for
+    this address already exists* is a fact about somebody else.
+
+  Either way, what remains under a flood is the scheduler queue, not an action
+  permit. The action holds its permit only for the hand-off, but every request is one
+  scheduled job until it is decided, and the platform runs a fixed number of those at
+  once — 8 on Convex Free and Starter. A flood that outpaces that builds a first-in,
+  first-out backlog: every legitimate code waits behind it, the wait outlasts the
+  flood, and, sustained, the backlog reaches the deployment's cap on outstanding
+  scheduled functions, after which nothing in the deployment can schedule. The
+  remedy is a per-IP front end, not a return to deciding on the request path.
 - **A fixed floor.** The action awaits its decision and then sleeps out the rest of
   a fixed deadline before returning. Nothing new is stored. The property holds
   **only while every branch finishes inside the floor**: the branch that overruns it
   — most likely the hit, which does the most work — is timeable again, and lowering
   the floor toward measured request time gives the oracle back quietly. Every real
-  sign-in pays the floor.
+  sign-in pays the floor. **And the sleeping action holds a concurrent-action permit
+  for the whole floor.** That pool is deployment-wide — 64 on Convex Free and Starter
+  — and shared with HTTP actions and with the library's `auth:signIn`, through which
+  every client refreshes its session. A few dozen requests a second keep it full, and
+  sign-in and session refresh then stop across the deployment; without the floor the
+  same starvation would take 10–20× the call rate.
 
 **Open sign-up narrows the fact; it does not remove one.** *This address already has
 an account here* is still a fact, and it is the ordinary account-enumeration leak
@@ -751,9 +782,10 @@ on the find.
 | Symbol | Module | Role |
 |--------|--------|------|
 | `createOrUpdateUser` | `convex/auth.ts` | The membership answer wherever the callback runs: lookup-only (closed) or an unconditional throw at request (open); consumes the ticket; never inserts at request time. Under OAuth it is also the one place linking is kept off the e-mail address — keyed on `(provider, providerAccountId)`. On a credentials-only shape it is not called at all and the answer lives in `authorize` — [Request without a library write](#request-without-a-library-write) |
-| `requestSignInCode` | `convex/signIn.ts` | The public request action: validate, record, gate, ticket, schedule the send, return the same result on every branch |
+| `requestSignInCode` | `convex/signIn.ts` | The public request action: return the same result on every branch. The decision — validate, record, gate, ticket, schedule the send — runs behind the scheduler or inside the action, per the [latency mechanism](#constant-shape-and-what-it-protects) |
 | `redeemSignInCode` | `convex/signIn.ts` | The app's redemption path: ticket, count failures — the session is installed through `useAuthActions().signIn`, never by returning tokens to the client |
 | `signInAttempts` | `convex/schema.ts` | The bounded attempt record with its retention |
+| `signInRequests` | `convex/schema.ts` | The request row a branch-free request path hands to the scheduler by id — deleted by its decision, pruned by age, walked by erasure |
 | `signInTickets` | `convex/schema.ts` | One-shot proof that a step came through the front door |
 
 ## Related

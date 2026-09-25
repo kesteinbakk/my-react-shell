@@ -23,16 +23,16 @@ the code comments of the file each section names.
 | `convex/auth.ts` | `convexAuth({ providers: [OtpRedeem] })` and a `createOrUpdateUser` that always throws. The library addresses this module and its five exports (`auth`, `signIn`, `signOut`, `store`, `isAuthenticated`) by string — renaming either breaks sign-in with nothing failing to compile |
 | `convex/auth.config.ts` | accepts the tokens this deployment signs: issuer `CONVEX_SITE_URL`, audience `'convex'` |
 | `convex/http.ts` | `auth.addHttpRoutes` — the two public `.well-known` routes and nothing else |
-| `convex/schema.ts` | `...authTables` **first**, then `users` restated with `email`, `isActive` and `isAdmin` required; `signInChallenges`; `signInAttempts` |
+| `convex/schema.ts` | `...authTables` **first**, then `users` restated with `email`, `isActive` and `isAdmin` required; `signInChallenges`; `signInAttempts`; `signInRequests` |
 | `convex/authGate.ts` | `normalizeEmail` + `isValidEmail` — the one normaliser every path shares. Pure and import-free, because the form imports it too |
 | `convex/signInChallengeCore.ts` | the code: eight digits from `crypto.getRandomValues` by rejection sampling, SHA-256 at rest, a ten-minute life (`SIGN_IN_CODE_TTL_MS`) |
-| `convex/signInGate.ts` | the request decision, the attempt record, the per-address budget, the deployment ceiling, the challenge write |
-| `convex/signIn.ts` | `requestSignInCode` — the one unauthenticated endpoint — the `sendCode` seam, and the scheduled action that mints and mails the code |
+| `convex/signInGate.ts` | the request decision, the attempt record, the per-address budget, the deployment ceiling, the challenge write, the request row's retention |
+| `convex/signIn.ts` | `requestSignInCode` — the one unauthenticated endpoint — the `sendCode` seam, and the scheduled functions that decide a request and mint and mail the code |
 | `convex/otpRedeem.ts` | the `otp-redeem` credentials provider, and `consumeSignInChallenge`, the whole redemption in one transaction |
 | `convex/registration.ts` | `registerMember` — the only `users` insert — `setMemberActive`, `setMemberAdmin`, and `findMemberByEmail`, the one address-to-person lookup |
 | `convex/gates.ts` | the builder vocabulary every function is defined with |
 | `convex/memberRemoval.ts` | `revokeMemberAccess`, `eraseMember`, `eraseAddress` |
-| `convex/crons.ts` | the three prunes, and the enumeration of every table deliberately left unpruned |
+| `convex/crons.ts` | the four prunes, and the enumeration of every table deliberately left unpruned |
 
 **`users` is the only people table.** A row is a registered person and nothing else;
 there is no registry beside it, so everything user-keyed keys on `users._id` and erasure
@@ -42,12 +42,14 @@ starts there.
 
 1. **Request.** The form validates the address — the browser's own check, since it
    carries no `noValidate`, then the server's `isValidEmail` — and calls
-   `requestSignInCode({ email })`. The action returns `null` on every branch, never
-   throws, and never answers in under one second. Behind that boundary one mutation
-   decides — shape, registry, `isActive`, per-address budget, deployment ceiling, in that
-   order — writes one attempt row, and returns only `{ send }`. On `send`, a scheduled
-   action mints the code, stores its hash (replacing any earlier challenge for the
-   address) and hands the code to `sendCode`.
+   `requestSignInCode({ email })`. The action records the request as one
+   `signInRequests` row, schedules its decision with the row's id, and returns `null` —
+   for every input, before anything is decided, and without ever throwing. The
+   scheduled decision deletes the row and decides — shape, registry, `isActive`,
+   per-address budget, deployment ceiling, in that order — writing one attempt row. On
+   a send it schedules an action with the id of the `sent` attempt row; that action
+   mints the code, stores its hash against the address it reads back from the row
+   (replacing any earlier challenge for the address) and hands the code to `sendCode`.
 2. **Redeem.** The form calls `useAuthActions().signIn('otp-redeem', { email, code })`.
    `authorize` hashes the code and calls `consumeSignInChallenge` exactly once: read,
    expiry, compare, failure count, delete, and the membership check again, in one
@@ -85,7 +87,8 @@ write (`adminMutation`) are not defined yet — each is one line over `requireMe
 
 A builder answers *who*, never *which row*: scope per-person data on `ctx.user._id` in
 the handler. No query under any builder returns a `signInChallenges` row — its hash is
-equivalent to the code — and `signInAttempts` is read only through `adminQuery`. The
+equivalent to the code — or a `signInRequests` row, and `signInAttempts` is read only
+through `adminQuery`. The
 unauthenticated set is pinned in `convex/gates.test.ts` (`PINNED_UNAUTHENTICATED`), action
 builders included: a new public endpoint is an entry there, with its argument.
 
@@ -143,16 +146,15 @@ redemption gets no session.
 
 **Switching to open sign-up is an enumerated change list, not a one-function swap:**
 
-1. **The request path stops consulting registration state.** In `decideSignInRequest`,
+1. **The decision stops consulting registration state.** In `decideSignInRequest`,
    delete the registry step (`findMemberByEmail` and its `ambiguous` / `null` branches)
-   and the `signInGateVerdict` step, leaving shape → budget → ceiling → send. The open
-   request path must *never* read registration state. Under open sign-up *this address
-   already has an account here* is still a fact — the ordinary account-enumeration leak —
-   and any branch keyed on it is an oracle for it. The specification relaxes constant
-   latency for open sign-up on exactly one condition: the open request path has no such
-   branch. The read someone will want to add, to mail *welcome back* instead of a plain
-   code, hands the oracle back in an app whose contract says timing no longer matters
-   there.
+   and the `signInGateVerdict` step, leaving shape → budget → ceiling → send. Under open
+   sign-up *this address already has an account here* is still a fact — the ordinary
+   account-enumeration leak — so no read of it goes back in, not even one to mail
+   *welcome back* instead of a plain code. Behind the scheduler such a read is off the
+   caller's clock; it is an oracle again the moment the decision runs where a caller can
+   time it, and the specification lets open sign-up relax constant latency only while the
+   request path never reads registration state.
 2. **The attempt outcomes narrow.** Delete `not-registered` and `inactive` from
    `signInOutcome` in `schema.ts`. They are closed-membership outcomes, and step 1
    removes their only writers.
@@ -179,20 +181,22 @@ redemption gets no session.
    suppression table the request decision checks before `send`. The webhook is an
    `httpAction` in `http.ts` that checks a shared secret before anything else — `gates.ts`
    has no unauthenticated write builder, by design. A suppressed address is refused like
-   every other branch:
-   same `null`, same floor. The table holds addresses, so it gets a retention, a prune and
-   a place in `memberRemoval`'s address walk. Send from a dedicated subdomain, and send
-   nothing but the code ([Mail
+   every other branch, inside the scheduled decision: the request path still reads
+   nothing, and the caller gets the same `null`. The table holds addresses, so it gets a
+   retention, a prune and a place in `memberRemoval`'s address walk. Send from a
+   dedicated subdomain, and send nothing but the code ([Mail
    deliverability](../specifications/sign-in-identity.md#mail-deliverability-is-a-security-property)).
 6. **`users` needs a dormancy rule.** A self-registered row is a verified person and is
    never swept as junk. State how long a dormant account is kept and what warning precedes
    deletion, and delete through `eraseMember`. `users` has no activity timestamp today,
    so the rule needs one.
 
-What stays: constant shape on every branch; the one-second floor, because open sign-up
+What stays: constant shape on every branch; the request path that decides nothing —
+the `signInRequests` row, its prune and its erase walk included — because open sign-up
 may drop constant latency only for branches it lacks, and it still has the throttle and
-the suppression check; the per-address budget and cooldown; the attempt record; and
-`registerMember` as the operator's lane.
+the suppression check, which that path keeps off the caller's clock by construction; the
+per-address budget and cooldown; the attempt record; and `registerMember` as the
+operator's lane.
 
 ## `createOrUpdateUser`
 
@@ -275,12 +279,21 @@ is written before the mail leaves, so a broken `sendCode` spends a member's budg
 mail that never went: it throttles rather than opens, and locks that member out for the
 window.
 
-**Constant shape and latency:** `requestSignInCode` returns `null` on every branch and
-pads to `SIGN_IN_REQUEST_FLOOR_MS` (one second). Its `email` argument is
+**Constant shape and latency:** `requestSignInCode` returns `null` on every branch, and
+returns it before anything has been decided. It makes one call, `enqueueSignInRequest`,
+which inserts one `signInRequests` row and schedules the decision with the row's id. That
+path reads nothing — no `users` row, no attempt record, no earlier request — so its work
+is the same whatever was typed and there is no branch on it to time. The row is always
+inserted, never upserted: an upsert reads first, and *a row for this address already
+exists* is a fact about somebody else. `convex/signInInvariants.test.ts` pins both
+handlers' use of `ctx` to exactly those calls. The action's `email` argument is
 `v.optional(v.any())` on purpose — a narrower validator answers a malformed address with
-a validation error and a well-formed one with `null`, which is an oracle. The floor may be
-raised — each raise lengthens the permit hold described below — and is never lowered
-toward measured request time: a branch that runs past it is timed at its own length.
+a validation error and a well-formed one with `null`, which is an oracle. Do not add a
+read to the request path "to check first", and do not trade the hand-off for a fixed
+delay: padding every request to a floor equalises the branches only while each one
+finishes inside it, and the sleep holds one of the deployment's concurrent-action
+permits for its whole length — 64 on Convex Free and Starter, shared with HTTP actions
+and with `auth:signIn`, through which every client refreshes its session.
 
 **Per-IP limiting is deliberately absent.** IP is a coarse backstop, never the key a
 budget is kept on: real users share virtual IPs — an office, a campus or a mobile
@@ -289,16 +302,34 @@ locks members out, and one loose enough not to bounds nothing. It would also nee
 `httpAction`, because an action context carries no client IP, which means moving the
 request endpoint onto the HTTP router and rebuilding its constant-shape boundary there.
 
-**The drop has a cost, and the floor multiplies it.** Every call to `requestSignInCode`
-holds one of the deployment's concurrent-action permits for the whole one-second floor —
-64 on Convex Free and Starter, 512 on Pro, a pool HTTP actions share. A few dozen
-concurrent requests from one script keep that pool full, and while they do every other
-action waits and is refused: sign-in and session refresh stop across the deployment,
-because `auth:signIn` is itself an action, and members drop out as their access tokens
-expire. Without the floor the same starvation would need 10–20× the call rate. A project
-expecting hostile traffic adds a per-IP front end — an `httpAction` in `http.ts`, or
-Convex's rate-limiter component — on top of the per-address budget and the ceiling, never
-instead of them. **Lowering the floor is not a remedy:** it gives the timing oracle back.
+**A flood still has a cost, and it sits in the scheduler:**
+
+1. **A request holds an action permit for one mutation round trip** — what `auth:signIn`
+   holds for its own `auth:store` call — and no longer.
+2. **Every request is one scheduled job until it is decided**, and the scheduler runs at
+   most the plan's concurrent-scheduled-job limit at once: 8 on Convex Free and Starter,
+   256 on Pro. On Free and Starter a flood can outpace it.
+3. **The queue is first in, first out.** A legitimate code waits behind the backlog
+   twice — once for its decision, once for its send — and the wait lasts until the queue
+   drains, not until the flood stops.
+4. **At 1,000,000 outstanding scheduled functions Convex refuses more**, and every
+   mutation in the deployment that schedules then fails: sign-in (the caller still gets
+   `null`, and the request is lost), the prunes' continuations, and any scheduled work
+   the project adds.
+5. **Nothing on the request path throttles the tables a stranger grows.**
+   `signInAttempts` (30-day retention) grows at the request rate, and every request
+   leaves a completed `_scheduled_functions` row — ids only — which Convex keeps for 7
+   days. `signInRequests` holds the backlog, bounded by its prune.
+6. **The remedy for hostile traffic is a per-IP front end** — an `httpAction` in
+   `http.ts`, or Convex's rate-limiter component — on top of the per-address budget and
+   the ceiling, never instead of them. To recover from a backlog, cancel the pending
+   `signIn:processSignInRequest` runs in the dashboard's Schedules view; their request
+   rows then fall to the prune.
+
+The mail limits hold exactly under a flood: every code follows a `sent` row written by a
+decision that read the address's and the deployment's send ledger in the same
+transaction, so the cooldown, the per-address budget and the ceiling still bound what
+leaves.
 
 ## Operating it
 
@@ -316,16 +347,23 @@ production.
 | Erase an address nobody registered | `pnpm exec convex run memberRemoval:eraseAddress '{"email":"…"}'` — refuses `member_exists` |
 
 **A person has two keys.** `users._id` reaches their sessions, refresh tokens and
-accounts; their normalised address reaches `signInChallenges`, `signInAttempts` and
-`authRateLimits`, which hold what was typed and which no `users._id` join can see.
-`eraseMember` walks both. A fourth place holds an address and no app code can reach it:
-`_scheduled_functions`, where Convex keeps the arguments of the scheduled send
-(`{ email }`, never a code) for as long as the platform retains completed jobs. A copied
-project's privacy policy names it.
+accounts; their normalised address reaches `signInChallenges`, `signInAttempts`,
+`signInRequests` and `authRateLimits`, which hold what was typed and which no `users._id`
+join can see. `eraseMember` walks both. `_scheduled_functions`, where Convex keeps each
+finished job for 7 days and no app code can delete a row, holds no address. Every call
+this backend schedules carries ids (the request row's, then the `sent` attempt row's),
+and each scheduled function reads the address back from its row. Erasing the rows also
+stops a sign-in already under way: the decision or the send finds its row gone, and
+writes and mails nothing. A copied project that schedules its own work keeps to ids for
+the same reason.
 
 **Retention:** `signInChallenges` until the code expires, pruned every 15 minutes;
-`signInAttempts` for 30 days (`ATTEMPT_RETENTION_MS`), pruned hourly; `authRateLimits`
-until a row has fully recovered, an hour after its last failure, pruned hourly.
+`signInAttempts` for 30 days (`ATTEMPT_RETENTION_MS`), pruned hourly; `signInRequests`
+for at most an hour from the request (`SIGN_IN_REQUEST_RETENTION_MS`), pruned every 15
+minutes — the decision deletes each row within seconds, and the prune deletes a row by
+age whatever became of it, so a request still queued after an hour is dropped;
+`authRateLimits` until a row has fully recovered, an hour after its last failure, pruned
+hourly.
 `authSessions` and `authRefreshTokens` grow per member and are not swept, because
 neither indexes its expiry; `crons.ts` says what to add if they accumulate, and
 enumerates every other table it leaves alone and why.
@@ -417,9 +455,11 @@ the timing given here.
    - `[sign-in] the code could not be sent` — `sendCode` threw; a run of these is a mail
      outage.
 
-   Worth matching too: `[sign-in] request refused behind the constant boundary` and
-   `[sign-in] the code did not redeem` — the request decision or the redemption could not
-   run at all. Then update the paragraph above `withinDeploymentSendCeiling` in
+   Worth matching too: `[sign-in] request not enqueued` — a request could not be
+   recorded or scheduled, which at the scheduler's outstanding-job cap is every request —
+   and `[sign-in] the code did not redeem` — the redemption could not run at all. A
+   decision that throws writes no `[sign-in]` line: it shows as a failed
+   `signIn:processSignInRequest` run in the dashboard. Then update the paragraph above `withinDeploymentSendCeiling` in
    `convex/signInGate.ts`, which says the log line is not yet an alert, to name where the
    rule lives. *Check:* the rules are live on the production stream.
 
@@ -450,7 +490,7 @@ satisfy the new schema, from the first call.
    holding an address `users` lacks — or merge it in. Stamping the old after-hook did
    moves into `registration.ts` or the redemption transaction.
 5. **Swap the backend.** Bring over the modules in [What ships](#what-ships), merging
-   where the project already has one: `crons.ts` (one per deployment — add the three
+   where the project already has one: `crons.ts` (one per deployment — add the four
    prunes), `http.ts` (keep `auth.addHttpRoutes`), `schema.ts` (the spread stays first),
    `gates.ts` (one vocabulary; reconcile rather than run two). Remove the old provider,
    the ticket and sweep that guarded it, and the old request action. The old provider's

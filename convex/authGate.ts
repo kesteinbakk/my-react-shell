@@ -3,8 +3,9 @@
  *
  * Every path that touches a typed-in address goes through `normalizeEmail`:
  * the registration write that creates a `users` row, the request path that
- * writes a challenge, the redemption path that looks one up, the attempt
- * record, and the erase path's address walk. There is exactly one definition
+ * queues a `signInRequests` row, the decision that files the attempt record —
+ * whose `sent` row keys the challenge — the redemption path that looks the
+ * challenge up, and the erase path's address walk. There is exactly one definition
  * and nothing re-implements it, because the *sharing* is the security
  * property, not the normalisation:
  *

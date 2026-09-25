@@ -145,13 +145,13 @@ export const MAX_REDEEM_ATTEMPTS_PER_CHALLENGE = 5
  * path, carrying nothing about which branch produced it.
  *
  * A redemption that answered *why* would be an oracle over who is registered and
- * who is still admitted — the same fact `convex/signIn.ts` pads its latency to
- * protect on the request side. The login form renders one message for this code
- * and must not try to be more helpful.
+ * who is still admitted — the same fact `convex/signIn.ts` keeps off the request
+ * side's clock by answering before anything is decided. The login form renders
+ * one message for this code and must not try to be more helpful.
  *
  * Constant LATENCY is a property of the request path only: a refusal here does
- * one more write when a challenge exists than when none does, and that is not
- * padded, because a caller gets at most {@link MAX_REDEEM_ATTEMPTS_PER_CHALLENGE}
+ * one more write when a challenge exists than when none does, and nothing
+ * equalises that, because a caller gets at most {@link MAX_REDEEM_ATTEMPTS_PER_CHALLENGE}
  * × `signInGate.MAX_SENDS_PER_ADDRESS_PER_WINDOW` samples an hour per address,
  * and every one of them runs against a code that was mailed to the member.
  */

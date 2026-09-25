@@ -208,7 +208,7 @@ Binding for the build:
 | 2 Design review | done — Needs Changes | code-investigator | Fits the code; 5 majors folded in above | [design review](../../4-reports/reviews/2026-09-25-T039-sign-in-request-returns-without-waiting-design-review.md) |
 | 2 Security review | done — **ENDORSE WITH CONDITIONS** | review-security | "Build it"; no Critical/High; 4 conditions folded in above | [security review](../../4-reports/security/2026-09-25-T039-sign-in-request-returns-without-waiting-security-design-review.md) |
 | 3 Build — schema, request path, retention/erasure, tests | built — awaiting verification | code | Four hops by id; floor, pad, `openSignInAttempt`, `recordAttempt`, `dropSignInChallenge`, `settle` gone; `signInRequests` + prune + erase walk; pins 10–11 and the C1–C3 checks as tests | [`implementation/build.md`](implementation/build.md) |
-| 4 Docs | not started | — | — | `implementation/docs.md` |
+| 4 Docs | done — uncommitted | code | `auth.md` (request flow, open-model list, *Limits* with the six-point flood residual, `signInRequests` in every table list, `_scheduled_functions` corrected, stale alert string and prune count); spec *Constant shape* (by address vs by id, fixed-floor permit cost), step 3, records table, *Key code*; comments in `http.ts`, `otpRedeem.ts`, `authGate.ts`, `sign-in-form.tsx` | [`implementation/docs.md`](implementation/docs.md) |
 | Cross-project survey | done | code-investigator | 4 redesign · 2 targeted fixes · 1 sound (+2 inherit offansk's) | [survey](../../4-reports/research/2026-09-25-sign-in-implementations-survey.md) |
 
 ## Follow-ups

@@ -37,7 +37,7 @@ import { OTP_REDEEM_PROVIDER_ID, SIGN_IN_CODE_DIGITS } from '../../convex/signIn
  *   2. **The request step does not branch on the response.** `requestSignInCode` returns
  *      `null` on every path, so after any request the form moves to the code step and
  *      says the same thing. A "no account found" here would reopen the membership oracle
- *      the server pads its latency to close.
+ *      the server closes by answering before anything is decided.
  *   3. **Every redemption failure reads the same** — wrong, expired, spent or capped code,
  *      unregistered or deactivated address, a dropped connection. One message, whichever.
  *      The code step's way back to the address step keeps the typed address, so a

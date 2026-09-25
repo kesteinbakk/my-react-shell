@@ -43,20 +43,22 @@
  *     limit tight enough to matter locks out members and one loose enough not to
  *     bounds nothing.
  *
- * **The cost is real, and the request floor multiplies it.** `requestSignInCode`
- * pads every call to a one-second floor and holds one of the deployment's
- * concurrent-action permits for all of it — a pool HTTP actions share. A few
- * dozen concurrent requests from one script keep that pool full, and while they
- * do, sign-in and session refresh stop across the whole deployment, because
- * `auth:signIn` is an action too. `SIGN_IN_REQUEST_FLOOR_MS` in
- * `convex/signIn.ts` carries the numbers. Nothing here stops it.
+ * **The cost is real, and it lands on the scheduler.** `requestSignInCode`
+ * returns after one short write, but every call is one scheduled job until its
+ * decision runs, and the scheduler runs no more of those at once than the plan's
+ * concurrent-scheduled-job limit. A script that outpaces it builds a backlog:
+ * every legitimate code waits behind it, the wait outlasts the flood, and at the
+ * platform's cap on outstanding scheduled functions every mutation in the
+ * deployment that schedules fails. `convex/signIn.ts` → *What a flood costs*
+ * carries the numbers. Nothing here stops it.
  *
  * A copied project expecting hostile traffic adds the per-IP front end here — an
  * `httpAction` keyed on the client IP, or with Convex's rate-limiter component —
  * and makes `requestSignInCode` internal behind it, since a public action can be
  * called around any front end. It keeps the app-layer budgets underneath —
- * never instead of them. Lowering the floor is not the remedy: it hands back the
- * timing oracle the floor closes.
+ * never instead of them — and keeps the request path deciding nothing: a
+ * decision moved back in front of the reply hands back the timing oracle the
+ * scheduler hand-off closes.
  * ────────────────────────────────────────────────────────────────────────────
  *
  * EVERY PUBLIC FUNCTION IN THIS BACKEND IS ON THE OPEN INTERNET ALREADY, NOT
