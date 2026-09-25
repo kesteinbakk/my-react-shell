@@ -119,6 +119,70 @@ branch-free mechanism, and carrying an id makes its stated cost — addresses in
 actions*, and the comment sites in `signIn.ts`, `signInGate.ts`, `gates.ts`,
 `gates.test.ts`, `http.ts`, `otpRedeem.ts`, `signInChallengeCore.ts`, `sign-in-form.tsx`.
 
+### Revised after the reviews — these override anything above they contradict
+
+**Security verdict: ENDORSE WITH CONDITIONS** ("Build it"; no Critical/High) —
+[security design review](../../4-reports/security/2026-09-25-T039-sign-in-request-returns-without-waiting-security-design-review.md).
+The user's condition for building ("continue if the security review is for it") is met.
+**Design review: Needs Changes**, five majors, none reversing the plan —
+[design review](../../4-reports/reviews/2026-09-25-T039-sign-in-request-returns-without-waiting-design-review.md).
+
+Binding for the build:
+
+1. **The request path is exactly two calls, pinned by an allowlist** (security C1).
+   `requestSignInCode`: coerce + normalise, one `runMutation(enqueueSignInRequest)`,
+   `return null`; its `catch` logs a line with **no address** and **makes no call** —
+   today's `recordAttempt(send-failed)` there goes. `enqueueSignInRequest`: one
+   `db.insert('signInRequests', …)` and one `scheduler.runAfter(0, processSignInRequest,
+   { requestId })`, nothing else. The pin scans each handler's masked source and requires
+   every use of `ctx` to be one of those member calls (a denylist of reads misses helpers,
+   `runQuery`, `db.system`). Its check: restoring today's catch write fails it.
+2. **No address reaches the scheduler, pinned by behaviour** (security C2). Scheduled
+   targets validate ids only: `processSignInRequest({ requestId: v.id('signInRequests') })`,
+   `deliverSignInCode({ sentAttemptId: v.id('signInAttempts') })`. A `convex-test` runs the
+   full chain for a member and for a stranger (each typed with capitals and surrounding
+   spaces) and once with the development sender off, then reads every `_scheduled_functions`
+   row via `ctx.db.system` and asserts neither the typed nor the normalised address appears
+   in its args or state. It must fail against today's `deliverSignInCode({ email })`.
+3. **The deliver refuses a non-`sent` row** (security Low): the storing mutation mints
+   nothing unless the row it is handed is a `sent` attempt row — `recordSignInAttempt`
+   now returns an id for every outcome.
+4. **The decision's return widens** to `{ send: false } | { send: true; sentAttemptId }`
+   (design M1); `openSignInAttempt` loses its caller and goes.
+5. **One failure mutation keyed on the id** — `abandonSignInSend({ sentAttemptId,
+   codeHash | null })` records `send-failed` and drops the challenge (design M2);
+   `recordAttempt` and `dropSignInChallenge` lose their production callers and go.
+6. **The stored cap is `MAX_STORED_EMAIL_LENGTH + 1`**, one derivation shared by the
+   enqueue and the erase walk (design M3), so an overlong input is still refused as
+   `invalid-address` rather than truncated into a valid-shaped address.
+7. **`signInRequests` carries only `email`**; the prune ranges the built-in
+   `by_creation_time` below `now − retention` (design default; this *is* security C3's
+   "by request age"). Retention is a named constant stated as the maximum age of any row,
+   processed or not. The prune deletes every row it reads, pages at
+   `PRUNE_ROWS_PER_TRANSACTION`, continues itself, and runs at least as often as the
+   retention. The erase walk deletes by `by_email`; `AddressErasureCounts` and both erase
+   `returns` validators gain a `requests` count. A processor that finds its row gone
+   returns with no write and no schedule. Tests: a straggler is pruned; an erase between
+   request and processor leaves no attempt row, job or mail; an erase between processor
+   and deliver leaves no challenge and no mail (security C3).
+8. **The flood residual replaces the permit text** (security C4) in `convex/signIn.ts`
+   and `docs/guides/auth.md` → *Limits*, carrying all six points of the security review's
+   Condition 4 — one mutation round trip per request; one scheduled job per request,
+   drained at the plan's concurrent-scheduled-job limit (8 Free/Starter, 256 Pro); FIFO,
+   so a legitimate code waits behind the backlog twice; the 1,000,000 outstanding-job cap
+   stops every scheduling mutation in the deployment; `signInAttempts` and
+   `_scheduled_functions` (ids only, 7 days) grow at the request rate; the remedy is a
+   per-IP front end, and recovery is cancelling pending `signIn:processSignInRequest`
+   runs in the dashboard.
+9. **Every table the login surface grows is named** (design M5): the retention pin's list,
+   the table lists in `crons.ts`, `memberRemoval.ts`, `auth.md` and the spec.
+10. **Tests move with the code that forces them** (design M4): the build is one unit
+    (schema, request path, retention/erasure, tests) because `convex/tsconfig.json`
+    includes the tests. Request-path tests use a plain `await t.action(...)` under the
+    fake clock, and `runOnlyPendingTimers` + `finishInProgressScheduledFunctions` to run
+    one hop — not `settle`, which can fire the processor before the "before" snapshot.
+    Structural pins list what is allowed rather than what is forbidden.
+
 ### Questions for the reviews
 
 1. **Keep the endpoint a `publicAction` that calls one mutation, or make it a public
@@ -141,9 +205,11 @@ actions*, and the comment sites in `signIn.ts`, `signInGate.ts`, `gates.ts`,
 | Phase | Status | Agent | Summary | Detail |
 |-------|--------|-------|---------|--------|
 | 1b Baseline | done | code-investigator | Request path, `signInAttempts`, the full kill-list, scheduler and `convex-test` facts; `publicMutation` is pinned out | [`baseline-review.md`](baseline-review.md) |
-| 2 Design review | in-progress | code-investigator | — | `docs/4-reports/reviews/` |
-| 2 Security review | in-progress | review-security | — | `docs/4-reports/security/` |
-| Cross-project survey | in-progress | code-investigator | — | `docs/4-reports/research/` |
+| 2 Design review | done — Needs Changes | code-investigator | Fits the code; 5 majors folded in above | [design review](../../4-reports/reviews/2026-09-25-T039-sign-in-request-returns-without-waiting-design-review.md) |
+| 2 Security review | done — **ENDORSE WITH CONDITIONS** | review-security | "Build it"; no Critical/High; 4 conditions folded in above | [security review](../../4-reports/security/2026-09-25-T039-sign-in-request-returns-without-waiting-security-design-review.md) |
+| 3 Build — schema, request path, retention/erasure, tests | in-progress | code | — | `implementation/build.md` |
+| 4 Docs | not started | — | — | `implementation/docs.md` |
+| Cross-project survey | done | code-investigator | 4 redesign · 2 targeted fixes · 1 sound (+2 inherit offansk's) | [survey](../../4-reports/research/2026-09-25-sign-in-implementations-survey.md) |
 
 ## Follow-ups
 
