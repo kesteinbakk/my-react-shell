@@ -1,6 +1,6 @@
 # T036 — the scaffold ships the sign-in gate
 
-Status: in-progress
+Status: finished — awaiting the archive decision
 Worktree: (primary — this repo works on `main`)
 
 ## Main goal
@@ -465,6 +465,7 @@ Two of the four open decisions had defaults the security review marked as needin
 ratification. Taken rather than waited on; both are flagged here so reversing either is a
 known, single-site change rather than an excavation.
 
+- **Superseded by T039:** the request path no longer pads; it enqueues and returns, constant-time by construction (see T039). What follows records the choice as first made.
 - **Constant latency: option (a), pad to a fixed deadline.** Measure at entry, sleep the
   remainder before returning. Chosen because it is the only option that adds **no new
   personal data** — the review said option (b) (always write the challenge, always
