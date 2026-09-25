@@ -520,7 +520,7 @@ known, single-site change rather than an excavation.
    documented into enforced — the highest-value test pins the provider list to
    credentials-only, because four security properties depend on it and a copier adding
    `ResendOTP` flips all four silently.
-2. **Ratify the fixed latency floor with its cost in view — or switch mechanism.** The
+2. **Answered 2026-09-25: redesign, as its own task → T039** (proceeds if its security design review endorses it). ~~Ratify the fixed latency floor with its cost in view — or switch mechanism.~~ The
    final security review found a cost the earlier choice was made without: the 1 s floor
    holds a concurrent-action permit per unauthenticated request (64 on Convex
    Free/Starter), so a few dozen concurrent requests starve sign-in *and* session refresh
