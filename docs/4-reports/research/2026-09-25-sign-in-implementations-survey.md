@@ -265,7 +265,7 @@ Only (2) is undocumented as a trade; it needs a self-continuing prune. **Adopt o
 
 ## Recommendations
 
-1. **Upgrading the library to 0.0.95 is the one change that helps the most projects at once.** It closes L1 in `offansk` (and so `konk-offansk` and `evaluation`), `keels-react`, `kons-ev` and `husplan`. `ikomm-aksjer` shows the upgrade is small. It is a dependency change, so each project needs its owner's approval. It does nothing for L2 or L3's timing and row problems.
+1. **Upgrading the library to 0.0.95 is the one change that helps the most projects at once.** It closes L1 in `offansk` (and so `konk-offansk` and `evaluation`), `keels-react` and `kons-ev`. **Not `husplan`:** its provider has no `authorize`, and 0.0.95 still runs the address check only when one is defined (`verifyCodeAndSignIn.js:108-109` at 0.0.95) and still counts no guess that names no address — so there a matching code with no address signs in on either version. It needs the address-matching `authorize` first (its own section, fix 1). `ikomm-aksjer` shows the upgrade is small. It is a dependency change, so each project needs its owner's approval. It does nothing for L2 or L3's timing and row problems.
 2. **Do not copy the scaffold into any project until T039 lands.** Its current request path pads to 1 s (`convex/signIn.ts:420`). That holds an action permit per call — the denial-of-service cost C describes — and none of the surveyed projects has that cost today. Once T039 lands, the scaffold's credentials-only closed shape is the port target for `keels-react`, `ikomm-aksjer` and `kons-ev`, and for `offansk`'s redemption half.
 3. **Order of work, by severity:**
    - `keels-react` (live, 6 digits, nothing pruned)
