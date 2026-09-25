@@ -1,6 +1,6 @@
 # T039 — the sign-in request returns without waiting
 
-Status: in-progress
+Status: archived — delivered, verified and reviewed
 Worktree: (primary — this repo works on `main`)
 
 ## Main goal
@@ -29,6 +29,14 @@ data lands in `_scheduled_functions` — the one location T036's erase path cann
 - "List to me which projects need a redesign after you finish." — a cross-project survey
   of every sign-in implementation copied from or modelled on this scaffold, reported at
   the end.
+
+**Delivered:** the task was created; the security design review returned **ENDORSE WITH
+CONDITIONS** ("Build it"), which met the user's condition, so it was built; every
+condition landed with a test that fails on regression (four mutation-checked by hand);
+the post-implementation security review passed with no Critical/High and the code review
+passed with notes. The project list is in the
+[survey](../../4-reports/research/2026-09-25-sign-in-implementations-survey.md) and was
+reported to the user.
 
 ## Baseline
 
@@ -207,13 +215,32 @@ Binding for the build:
 | 1b Baseline | done | code-investigator | Request path, `signInAttempts`, the full kill-list, scheduler and `convex-test` facts; `publicMutation` is pinned out | [`baseline-review.md`](baseline-review.md) |
 | 2 Design review | done — Needs Changes | code-investigator | Fits the code; 5 majors folded in above | [design review](../../4-reports/reviews/2026-09-25-T039-sign-in-request-returns-without-waiting-design-review.md) |
 | 2 Security review | done — **ENDORSE WITH CONDITIONS** | review-security | "Build it"; no Critical/High; 4 conditions folded in above | [security review](../../4-reports/security/2026-09-25-T039-sign-in-request-returns-without-waiting-security-design-review.md) |
-| 3 Build — schema, request path, retention/erasure, tests | built — awaiting verification | code | Four hops by id; floor, pad, `openSignInAttempt`, `recordAttempt`, `dropSignInChallenge`, `settle` gone; `signInRequests` + prune + erase walk; pins 10–11 and the C1–C3 checks as tests | [`implementation/build.md`](implementation/build.md) |
-| 4 Docs | done — uncommitted | code | `auth.md` (request flow, open-model list, *Limits* with the six-point flood residual, `signInRequests` in every table list, `_scheduled_functions` corrected, stale alert string and prune count); spec *Constant shape* (by address vs by id, fixed-floor permit cost), step 3, records table, *Key code*; comments in `http.ts`, `otpRedeem.ts`, `authGate.ts`, `sign-in-form.tsx` | [`implementation/docs.md`](implementation/docs.md) |
+| 3 Build — schema, request path, retention/erasure, tests | done — verified | code + TM | Enqueue-and-return request path; ids only through the scheduler; `signInRequests` with retention, prune and erase; 73 tests; each security condition mutation-checked | [`build.md`](implementation/build.md) |
+| 4 Docs | done | code | `auth.md` request flow and six-point flood residual; spec *Constant shape*, step 3, records table, *Key code*; four comment sites | [`docs.md`](implementation/docs.md) |
+| Post-impl security review | done — Pass, no Critical/High | review-security | Conditions 1–4 and all Lows landed; one new Low (a flood aimed at one address can delay that address's erasure until the queue drains), accepted and stated in code | [security code review](../../4-reports/security/2026-09-25-T039-sign-in-request-returns-without-waiting-security-code-review.md) |
+| Post-impl code review | done — Pass with notes | code-investigator | No logic errors, kill-list clear, no dead code; twelve statements the new shape made false corrected | [code review](../../4-reports/reviews/2026-09-25-T039-sign-in-request-returns-without-waiting-code-review.md) |
 | Cross-project survey | done | code-investigator | 4 redesign · 2 targeted fixes · 1 sound (+2 inherit offansk's) | [survey](../../4-reports/research/2026-09-25-sign-in-implementations-survey.md) |
 
 ## Follow-ups
 
 *Every item ends `done` or `deferred → <destination>`.*
+
+- **A flood aimed at one address can hold off that address's erasure** until the queue
+  drains (about an hour at most). Revocation is a separate path and unaffected; nothing
+  is exposed. Accepted residual, stated in `convex/memberRemoval.ts`; the operator re-runs
+  the erase. `done`
+- **An erase can still let one mail go** if it lands between the challenge being stored
+  and the send leaving; that code can no longer be redeemed. Stated in
+  `convex/memberRemoval.ts` and `docs/guides/auth.md`. `done`
+- **Two checks have no failing test**, both judged harmless by the security code review:
+  `abandonSignInSend`'s `sent`-row requirement (nothing can reach it with another row), and
+  the erase walk's overlong-address key (a regression would leave only overlong junk
+  strings, pruned within the hour). `done` — accepted as stated.
+- **Other projects' sign-in** — four need a redesign, two need targeted fixes, one is
+  sound; each is that repository's own work and approval. `deferred → the owning projects`,
+  per the [survey](../../4-reports/research/2026-09-25-sign-in-implementations-survey.md).
+- **Production-by-hand:** none. This repo is never deployed, and the new prune ships as a
+  cron with the code. `done`
 
 ## References
 
