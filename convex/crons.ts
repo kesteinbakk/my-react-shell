@@ -15,25 +15,30 @@
  *     row as `expiresAt`. Rows at or past it are deleted.
  *   - `signInAttempts` — `signInGate.ATTEMPT_RETENTION_MS` (thirty days),
  *     measured from the counter bucket's start.
+ *   - `signInRequests` — `signInGate.SIGN_IN_REQUEST_RETENTION_MS` (one hour),
+ *     measured from the row's creation, whatever became of the request. The
+ *     scheduled decision deletes each row within seconds; this sweeps the rest.
  *   - `authRateLimits` — no time retention: a row is deleted once its allowance
  *     has fully grown back, which is when it answers every question identically
  *     to no row at all. {@link pruneAuthRateLimits} carries the arithmetic.
  *
  * THE PRUNES ARE THE ONLY THING THAT MAKES THOSE RETENTIONS REAL. Nothing else
- * reads `signInGate.ATTEMPT_RETENTION_MS`, so deleting a cron entry below
- * deletes the promise with it; deleting the constant's *use* leaves the promise
- * in a docstring and nowhere else.
+ * reads `signInGate.ATTEMPT_RETENTION_MS` or `SIGN_IN_REQUEST_RETENTION_MS`, so
+ * deleting a cron entry below deletes the promise with it; deleting the
+ * constant's *use* leaves the promise in a docstring and nowhere else.
  *
  * EVERY PRUNE IS BOUNDED PER TRANSACTION and continues itself when the page was
  * full ({@link PRUNE_ROWS_PER_TRANSACTION}, and the far smaller
  * {@link AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION} for the one table whose row
- * size a stranger chooses). That matters because two of the
- * three tables are grown by an UNAUTHENTICATED endpoint: a fixed page per hour
+ * size a stranger chooses). That matters because three of the
+ * four tables are grown by an UNAUTHENTICATED endpoint: a fixed page per hour
  * cannot drain a table somebody filled at attack speed, and a prune that cannot
  * keep up is the same defect as no prune. Each continuation is argued for
  * termination at its own function — a self-scheduling mutation that can skip
  * rows will loop forever if the skipped rows stay in range, and one of these
- * three skips rows.
+ * four skips rows. The continuations are scheduled jobs like any other, so under
+ * a flood of sign-in requests they wait in the same queue as the flood
+ * (`convex/signIn.ts` → *What a flood costs*).
  *
  * Two consequences of continuing, both benign and both easier to read here than
  * to rediscover: a chain still draining when the next cron fires simply overlaps
@@ -111,12 +116,15 @@
  * ── Not ours to delete ─────────────────────────────────────────────────────
  *
  *   - **`_scheduled_functions`** — a Convex system table. It persists the
- *     arguments of every scheduled call, which for `signIn.deliverSignInCode`
- *     includes the address somebody typed. No app code can delete a row in it;
- *     its lifetime is Convex's. It is the fourth place a person's address
- *     lives, and `convex/memberRemoval.ts` states what that means for erasure.
- *     **It never holds a code** — the code is minted inside the scheduled
- *     action precisely so that no credential crosses that boundary.
+ *     arguments of every scheduled call, and it GROWS WITH EVERY SIGN-IN REQUEST:
+ *     each one leaves a completed decision job, and each send a completed deliver
+ *     job, which Convex keeps for seven days after they finish. No app code can
+ *     delete a row in it; its lifetime is Convex's. What keeps that harmless is
+ *     what the rows hold: every call this backend schedules carries ids or
+ *     numbers and nothing else — the request row's id, the `sent` attempt row's
+ *     id, the prunes' `{}` and `{ after }` — pinned in
+ *     `convex/signInInvariants.test.ts`. **It holds no address and no code**;
+ *     `convex/memberRemoval.ts` states the one residual.
  *   - **`releaseMeta`** — one row, rewritten on each release. Nothing to prune.
  * ════════════════════════════════════════════════════════════════════════════
  */
@@ -125,7 +133,7 @@ import { cronJobs } from 'convex/server'
 import { v } from 'convex/values'
 import { internal } from './_generated/api'
 import { systemMutation } from './gates'
-import { ATTEMPT_RETENTION_MS } from './signInGate'
+import { ATTEMPT_RETENTION_MS, SIGN_IN_REQUEST_RETENTION_MS } from './signInGate'
 
 /* -------------------------------------------------------------------------- */
 /* The knobs                                                                   */
@@ -136,13 +144,15 @@ import { ATTEMPT_RETENTION_MS } from './signInGate'
  *
  * It bounds the transaction, not the run: a full page schedules a continuation,
  * so a backlog drains at this many rows per transaction back-to-back rather
- * than this many per hour. That distinction is the whole point — `signInAttempts`
- * and `authRateLimits` are grown by callers nobody authenticated, so a prune
- * capped per *run* would fall permanently behind anyone who cared to fill them.
+ * than this many per hour. That distinction is the whole point — `signInAttempts`,
+ * `signInRequests` and `authRateLimits` are grown by callers nobody
+ * authenticated, so a prune capped per *run* would fall permanently behind anyone
+ * who cared to fill them.
  *
  * It is safe as a page size only for tables whose rows are small whatever was
  * typed: `signInChallenges` and `signInAttempts` store an address capped at
- * `authGate.MAX_STORED_EMAIL_LENGTH`. `authRateLimits` is not such a table, and
+ * `authGate.MAX_STORED_EMAIL_LENGTH`, and `signInRequests` one character above it
+ * (`signInGate.signInRequestEmail`). `authRateLimits` is not such a table, and
  * has its own page size below.
  */
 export const PRUNE_ROWS_PER_TRANSACTION = 256
@@ -170,6 +180,15 @@ export const AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION = 15
  * and a copier may set tomorrow.
  */
 export const RATE_LIMIT_FULL_RECOVERY_MS = 60 * 60 * 1000
+
+/**
+ * How often {@link pruneSignInRequests} runs. It must run more often than
+ * `signInGate.SIGN_IN_REQUEST_RETENTION_MS` — the retention is only a bound if a
+ * run comes round inside it — and `crons.test.ts` holds it to that. A quarter of
+ * an hour against an hour: no request row outlives the retention by more than
+ * this, outside a flood.
+ */
+export const SIGN_IN_REQUEST_PRUNE_EVERY = { minutes: 15 }
 
 /* -------------------------------------------------------------------------- */
 /* The prunes                                                                  */
@@ -259,6 +278,45 @@ export const pruneSignInAttempts = systemMutation({
     const isDone = page.length < PRUNE_ROWS_PER_TRANSACTION
     if (!isDone) {
       await ctx.scheduler.runAfter(0, internal.crons.pruneSignInAttempts, {})
+    }
+    return { deleted: page.length, isDone }
+  },
+})
+
+/**
+ * Delete request rows older than `signInGate.SIGN_IN_REQUEST_RETENTION_MS`,
+ * WHATEVER BECAME OF THEM.
+ *
+ * A row is normally deleted within seconds by the decision it was queued for
+ * (`signIn.processSignInRequest`). What reaches this is the rest: a row whose
+ * decision threw and rolled back, and — under a backlog — a row whose decision is
+ * still waiting in the scheduler. Deleting the second kind is the retention
+ * working, not a casualty of it: the age bound is the promise, and the decision
+ * that later finds its row gone returns without writing anything, so the backlog
+ * drains faster. The constant's docstring says what that costs a person.
+ *
+ * **What is being deleted matters more than the number.** Every row is an address
+ * somebody typed into a public login box, written by an unauthenticated caller.
+ *
+ * Ranged on the built-in `by_creation_time`; every row the range returns is
+ * deleted, so the candidate set strictly shrinks and the continuation terminates.
+ */
+export const pruneSignInRequests = systemMutation({
+  args: {},
+  returns: v.object({ deleted: v.number(), isDone: v.boolean() }),
+  handler: async (ctx): Promise<{ deleted: number; isDone: boolean }> => {
+    const cutoff = Date.now() - SIGN_IN_REQUEST_RETENTION_MS
+
+    const page = await ctx.db
+      .query('signInRequests')
+      .withIndex('by_creation_time', (q) => q.lt('_creationTime', cutoff))
+      .take(PRUNE_ROWS_PER_TRANSACTION)
+
+    for (const row of page) await ctx.db.delete(row._id)
+
+    const isDone = page.length < PRUNE_ROWS_PER_TRANSACTION
+    if (!isDone) {
+      await ctx.scheduler.runAfter(0, internal.crons.pruneSignInRequests, {})
     }
     return { deleted: page.length, isDone }
   },
@@ -418,6 +476,17 @@ crons.hourly(
   'prune aged sign-in attempt rows',
   { minuteUTC: 20 },
   internal.crons.pruneSignInAttempts,
+  {},
+)
+
+/**
+ * {@link SIGN_IN_REQUEST_PRUNE_EVERY}, inside the one-hour retention — see there.
+ * Most runs find nothing: the decision deletes its own row within seconds.
+ */
+crons.interval(
+  'prune aged sign-in request rows',
+  SIGN_IN_REQUEST_PRUNE_EVERY,
+  internal.crons.pruneSignInRequests,
   {},
 )
 

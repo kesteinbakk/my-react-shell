@@ -1,6 +1,7 @@
 /**
  * THE PUBLIC REQUEST PATH — the one unauthenticated endpoint this backend has,
- * the send seam behind it, and the scheduled action that mints and mails a code.
+ * the send seam behind it, and the scheduled functions that decide, mint and
+ * mail.
  *
  * Spec: `docs/specifications/sign-in-identity.md`. The decision itself is in
  * `convex/signInGate.ts`; this module is the plumbing around it — the Convex
@@ -8,13 +9,30 @@
  * has to fill.
  *
  * ────────────────────────────────────────────────────────────────────────────
+ * FOUR HOPS, AND THE PUBLIC ONE DECIDES NOTHING.
+ *
+ *   1. {@link requestSignInCode} — the public action. Coerces and normalises its
+ *      argument, makes ONE call, and returns `null`.
+ *   2. {@link enqueueSignInRequest} — inserts one `signInRequests` row and
+ *      schedules {@link processSignInRequest} with that row's id. It reads
+ *      nothing.
+ *   3. {@link processSignInRequest} — scheduled, so no client awaits it. Takes the
+ *      row, runs the whole decision (`signInGate.decideSignInRequest`), and on a
+ *      send schedules {@link deliverSignInCode} with the id of the `sent` attempt
+ *      row.
+ *   4. {@link deliverSignInCode} — mints the code, stores its hash against the
+ *      address it reads back from that `sent` row, and mails it.
+ *
+ * Hops 1 and 2 are THE REQUEST PATH: everything a caller's clock can measure.
+ * Hops 3 and 4 run behind the scheduler, where nobody is timing them. And the
+ * scheduler is handed an id at both hand-offs, never an address — so no personal
+ * data lands in `_scheduled_functions`, the one table the erase path cannot reach
+ * (`convex/memberRemoval.ts`).
+ *
  * CONSTANT SHAPE. {@link requestSignInCode} returns `null` for a registered,
  * unregistered, deactivated, throttled or mistyped address alike — identically in
- * value and in never throwing. Everything behind the boundary that fails becomes
- * a `send-failed` attempt ROW rather than an error RESPONSE.
- *
- * Two conditions make that true rather than merely intended, and both are easy to
- * break by accident:
+ * value and in never throwing. Two conditions make that true rather than merely
+ * intended, and both are easy to break by accident:
  *
  *   1. **The argument validator cannot refuse where the handler would not.** A
  *      Convex validator narrower than the handler answers a bad address with a
@@ -26,47 +44,83 @@
  *      leaks nothing — the caller chose that shape and learns only what they
  *      already knew.)
  *   2. **A throw escaping the handler is impossible, not merely unlikely.** Every
- *      statement that can fail is inside the `try`; the `catch` does only
- *      best-effort work wrapped in its own `try`; the pad cannot throw by
- *      construction; and the handler's last statement is `return null`.
+ *      statement that can fail is inside the `try`; the `catch` only logs; and
+ *      the handler's last statement is `return null`.
  *
- * CONSTANT LATENCY, AND THE MECHANISM IT IS BOUGHT WITH — the single most misread
- * property in this whole contract, so the code names the mechanism it uses.
+ * CONSTANT TIME, BY CONSTRUCTION — the single most misread property in this whole
+ * contract, so the code names the mechanism it uses.
  *
- * Equalising the branches is NOT achievable: each refusal below does strictly
+ * Equalising the DECISION's branches is not achievable: each refusal does strictly
  * less work than the next and the success branch does strictly more than all of
- * them, so an attacker calibrates on a known-registered address and reads the
- * membership roll of a closed app off the clock, unauthenticated and for free.
- * The mechanism here is **padding to a fixed floor**: the entry instant is taken
- * before any work and {@link padToRequestFloor} sleeps the remainder of
- * {@link SIGN_IN_REQUEST_FLOOR_MS} on the way out, on every path including the
- * one that caught.
+ * them, so an attacker who could time the decision would calibrate on a
+ * known-registered address and read the membership roll of a closed app off the
+ * clock, unauthenticated and for free. So the request path does not contain the
+ * decision. It reads NOTHING — no `users` row, no attempt record, no budget, no
+ * earlier request for the same address — so there is no branch in it to time: its
+ * work is one insert and one scheduler call, whatever was typed. The row is always
+ * inserted and never upserted for the same reason: an upsert reads first, and
+ * "a row for this address already exists" is a fact about somebody else.
  *
- * **Why padding and not the other two options.** The alternative that gives
- * genuinely equal work — always write a challenge row and always hand off to the
- * scheduler, moving the send decision behind it — turns `signInChallenges` into a
- * stranger-growable table holding addresses nobody registered: new personal data,
- * with its own retention, created by anyone who can type. That trade needs
- * ratifying, not inheriting. Padding adds no storage and no personal data. The
- * third option, documenting the leak and dropping the claim, is what this falls
- * back to if the floor is ever removed.
+ * Both halves are pinned (`convex/signInInvariants.test.ts`): the two handlers may
+ * use `ctx` for exactly the calls named above and call nothing else, and every
+ * scheduled function in this backend validates its arguments as ids or numbers.
  *
- * **The precondition, verified rather than assumed.** Padding needs a timer, and
- * a timer is not free in Convex: `setTimeout` is implemented in the shared UDF
- * runtime on top of an async `sleep` op that lives in the **action** environment
- * of the isolate (`crates/isolate/src/environment/action/task_executor.rs` in
- * `convex-backend` handles `AsyncOpRequest::Sleep`). Queries and mutations are the
- * deterministic environment and have no such op — which is a second, independent
- * reason the pad lives in the action and not in the decision mutation.
+ * **Why not pad every request out to a fixed floor instead**, decision included.
+ * A floor equalises the branches only while every one of them finishes inside
+ * it, and it holds one of the deployment's concurrent-action permits for its whole
+ * length — 64 on Free/Starter, shared with HTTP actions and with `auth:signIn`,
+ * through which every client refreshes its session. A few dozen requests a second
+ * would starve sign-in and session refresh across the deployment. Do not add one,
+ * and do not add a read to the request path "to check first".
  *
- * **The residual leak, stated so nobody reads the floor as a guarantee.** Padding
- * equalises the branches only while every branch finishes INSIDE the floor. A
- * branch that overruns is measured at its own length, and the branch most likely
- * to overrun is `sent` — the one doing the most work and the one worth hiding. So
- * the floor is set far above the slowest expected branch, it may never be lowered
- * toward it, and a deployment whose p99 request time approaches it has lost this
- * property and needs the floor raised. A global slowdown is not hidden by it at
- * all, and does not need to be: it moves every branch together.
+ * WHAT A FAILURE BEHIND THE BOUNDARY LEAVES — never an error response, and not
+ * always a row:
+ *
+ *   - the send fails (no transport, a provider outage) → a `send-failed` attempt
+ *     row and a log line, from {@link deliverSignInCode};
+ *   - the decision throws (a code defect) → a failed scheduled job in the
+ *     dashboard, and the request row waits for the prune; no attempt row;
+ *   - the enqueue fails (the platform refused the write or the schedule) → the
+ *     request action's log line, and nothing else.
+ *
+ * The request action's `catch` records nothing. A record written there would be a
+ * second, address-keyed write on the request path — and the attempt record reads
+ * before it writes, so its timing says whether the address was asked for this
+ * hour.
+ *
+ * WHAT A FLOOD COSTS — the residual of this shape, stated so nobody reads "the
+ * request returns at once" as "a flood costs nothing":
+ *
+ *   1. A request holds an action permit for one mutation round trip — what
+ *      `auth:signIn` holds for its own `auth:store` call.
+ *   2. Every request is one scheduled job until it is processed, and the rate
+ *      those jobs are processed at is capped by the plan's concurrent
+ *      scheduled-job limit: 8 on Free/Starter, 256 on Pro. On Free/Starter a
+ *      flood can outpace it.
+ *   3. The queue is first in, first out. A legitimate code waits behind the
+ *      backlog twice — once for its decision, once for its send — and the wait
+ *      lasts until the queue drains, not until the flood stops.
+ *   4. At 1,000,000 outstanding scheduled functions the platform refuses more,
+ *      and every mutation in the deployment that schedules then fails: sign-in
+ *      (the enqueue fails, the caller still gets `null`, and the request is
+ *      lost), the prunes' continuations, and any scheduled work the copied app
+ *      adds.
+ *   5. Nothing on the request path throttles the tables a stranger can grow.
+ *      `signInAttempts` (thirty-day retention) grows at the request rate,
+ *      `signInRequests` is bounded by the drain and its prune, and every request
+ *      leaves a completed `_scheduled_functions` row — ids only — which Convex
+ *      keeps for seven days.
+ *   6. The remedy for hostile traffic is a per-IP front end — an `httpAction` in
+ *      `convex/http.ts`, or Convex's rate-limiter component — that refuses a
+ *      flood before it reaches this action. To recover from a backlog, cancel
+ *      the pending `signIn:processSignInRequest` runs in the dashboard's
+ *      Schedules view; their request rows then fall to the prune.
+ *
+ * The mail limits hold exactly under a flood. Every mail follows a `sent` row
+ * written by a decision that read the address's and the deployment's send ledger
+ * in the same serializable transaction (`signInGate.ts`), so five codes per
+ * address per hour, a minute apart, and three hundred per deployment per hour
+ * still bound what leaves.
  *
  * PER-IP LIMITING IS DELIBERATELY ABSENT, not forgotten. A Convex action ctx
  * carries no client IP — only an `httpAction` does — so building one means moving
@@ -75,8 +129,7 @@
  * users share virtual IPs; it is a coarse backstop at best. The per-address budget
  * and the deployment ceiling in `signInGate.ts` are NOT that limit and do not
  * stand in for it. Recorded as dropped, with its reasoning, rather than dropped
- * silently — and with its cost, which the floor multiplies and which is written
- * beside {@link SIGN_IN_REQUEST_FLOOR_MS}.
+ * silently — and with its cost, which is the flood residual above.
  * ────────────────────────────────────────────────────────────────────────────
  *
  * EVERY FUNCTION HERE DECLARES ITS AUDIENCE THROUGH `convex/gates.ts`:
@@ -89,13 +142,13 @@ import { ConvexError, v } from 'convex/values'
 import { internal } from './_generated/api'
 import { normalizeEmail } from './authGate'
 import { publicAction, systemAction, systemMutation } from './gates'
-import { signInOutcome } from './schema'
 import { generateSignInCode, hashSignInCode } from './signInChallengeCore'
 import {
   decideSignInRequest,
   discardSignInChallenge,
   recordSignInAttempt,
   replaceSignInChallenge,
+  signInRequestEmail,
 } from './signInGate'
 
 /* ════════════════════════════════════════════════════════════════════════════ */
@@ -110,7 +163,8 @@ import {
  * address had asked before.
  */
 export interface SignInCodeMail {
-  /** The normalised address, as `authGate.normalizeEmail` produced it. */
+  /** The normalised address, as `authGate.normalizeEmail` produced it — read back
+   *  from the `sent` attempt row the send is carried by. */
   email: string
   /**
    * The code in plaintext. This is the ONLY place it exists outside the person's
@@ -138,8 +192,8 @@ export interface SignInCodeMail {
  *
  * Throwing is the correct refusal, and it costs the enumeration guarantee
  * nothing: the throw is caught by {@link deliverSignInCode}, becomes a
- * `send-failed` attempt row, and the caller — who was answered `null` a second
- * ago by an action that never awaited this — cannot tell.
+ * `send-failed` attempt row, and the caller — who was answered `null` before the
+ * request was even decided — cannot tell.
  */
 export type SendSignInCode = (mail: SignInCodeMail) => Promise<void>
 
@@ -229,218 +283,39 @@ export const sendCode: SendSignInCode = async (mail) => {
 }
 
 /* ════════════════════════════════════════════════════════════════════════════ */
-/*  The decision, and the writes behind the boundary                            */
+/*  The request path — everything a caller's clock can measure                  */
 /* ════════════════════════════════════════════════════════════════════════════ */
 
 /**
- * The whole request decision in one transaction — see
- * `signInGate.decideSignInRequest` for the check order and why it is what it is.
+ * RECORD THE REQUEST AND HAND IT TO THE SCHEDULER — the request path's whole
+ * server-side work, and the only thing {@link requestSignInCode} calls.
  *
- * Returning `{ send }` rather than a reason is the point: the action above has
- * nothing to leak even if a later reader wanted it to.
+ * One insert and one `runAfter`, and NOTHING ELSE: no read of any kind, no
+ * branch, no helper that takes `ctx`. That is what makes its work the same for
+ * every input by construction rather than by measurement — and, with an empty
+ * read set, no concurrent commit can invalidate it, so OCC never retries it and
+ * contention on one address never reaches the caller's clock. The insert and the
+ * schedule commit together or not at all.
+ *
+ * The scheduler is handed the ROW'S ID, never the address. Returns `null`, so the
+ * id stops here: it never reaches the action, let alone the caller — a later "did
+ * my code go out?" read keyed on it would rebuild the oracle this path exists to
+ * close.
+ *
+ * Malformed input is enqueued like any other. Refusing it here would leak
+ * nothing — it is the caller's own input — but it would put a branch on the path
+ * and buy nothing: well-formed addresses cost an attacker nothing to generate.
  */
-export const openSignInAttempt = systemMutation({
-  args: { email: v.string() },
-  returns: v.object({ send: v.boolean() }),
-  handler: async (ctx, { email }): Promise<{ send: boolean }> =>
-    decideSignInRequest(ctx, email),
-})
-
-/**
- * Write one attempt row from an action — `send-failed`, the one outcome only an
- * action discovers. The decision mutation and `otpRedeem.consumeSignInChallenge`
- * write their rows inside their own transactions, not through this.
- */
-export const recordAttempt = systemMutation({
-  args: { email: v.string(), outcome: signInOutcome },
-  returns: v.null(),
-  handler: async (ctx, { email, outcome }): Promise<null> => {
-    await recordSignInAttempt(ctx, email, outcome)
-    return null
-  },
-})
-
-/**
- * Store the challenge for an address, replacing whatever stood there, and return
- * the expiry it wrote.
- *
- * It takes a HASH and never a code: the plaintext exists only in the deliver
- * action's local scope and in the mail. Returning the expiry rather than
- * recomputing it in the caller is what keeps the mailed deadline and the enforced
- * deadline the same number.
- */
-export const storeSignInChallenge = systemMutation({
-  args: { email: v.string(), codeHash: v.string() },
-  returns: v.number(),
-  handler: async (ctx, { email, codeHash }): Promise<number> =>
-    replaceSignInChallenge(ctx, email, codeHash),
-})
-
-/** Retire a challenge whose code was never delivered. Matched on the hash — see
- *  `signInGate.discardSignInChallenge` for why address alone would be wrong. */
-export const dropSignInChallenge = systemMutation({
-  args: { email: v.string(), codeHash: v.string() },
-  returns: v.null(),
-  handler: async (ctx, { email, codeHash }): Promise<null> => {
-    await discardSignInChallenge(ctx, email, codeHash)
-    return null
-  },
-})
-
-/* ════════════════════════════════════════════════════════════════════════════ */
-/*  The send — scheduled, never awaited by the request                          */
-/* ════════════════════════════════════════════════════════════════════════════ */
-
-/**
- * MINT THE CODE, STORE ITS HASH, MAIL IT. Scheduled by
- * {@link requestSignInCode} and never awaited by it, so neither the mail
- * provider's latency nor a delivery failure is observable in the response.
- *
- * ────────────────────────────────────────────────────────────────────────────
- * THE CODE IS MINTED HERE, NOT IN THE REQUEST ACTION, AND THAT IS THE POINT OF
- * THIS FUNCTION EXISTING AT ALL.
- *
- * Three constraints meet, and only this shape satisfies all three.
- *
- *   - `signInChallengeCore.generateSignInCode` must run in an ACTION runtime.
- *     Convex's query and mutation runtime is deterministic by design; whether
- *     `crypto.getRandomValues` is seeded there is a question a credential is the
- *     wrong place to answer, because the failure would be silent — the codes
- *     would still look random. The hash is taken beside it, in the same action.
- *     So the mint cannot live in the decision mutation.
- *   - A code must never be passed through `ctx.scheduler`. Scheduler arguments
- *     are PERSISTED, in the `_scheduled_functions` system table, which this app
- *     neither gates nor prunes and whose retention it does not control. Minting
- *     in the request action and handing the code to a scheduled one would put a
- *     live credential in a table that outlives the ten-minute challenge by days.
- *   - The send must not run inside a function the requester called. On a DEV
- *     deployment Convex forwards a function's log lines to the client that
- *     called it, and the development sender's entire output is a log line
- *     holding the code. A scheduled function has no calling client, so that line
- *     reaches the deployment's log and nobody's browser console. Awaiting
- *     `sendCode` inside {@link requestSignInCode} — the obvious simplification of
- *     this hand-off — would show every requester, in their own console, the code
- *     for any member's address they typed, on every dev deployment with
- *     {@link SIGN_IN_CODE_LOG_ENV_VAR} set: account takeover by typing an address.
- *
- * Minting and sending inside the scheduled action satisfies all three: it is an
- * action runtime, the code never crosses a scheduler boundary, and no client is
- * listening to its logs. The address does cross — that is
- * unavoidable for any hand-off, it is already stored with a declared retention in
- * two app tables, and `convex/memberRemoval.ts` names it as the one location its
- * erase path cannot reach.
- * ────────────────────────────────────────────────────────────────────────────
- *
- * ORDER: hash stored BEFORE the mail leaves. A code that arrives with no row
- * behind it is a person told to type something that cannot work; a row with no
- * mail behind it is a challenge that expires unused. Only the second is
- * recoverable, so it is the one this risks.
- *
- * ANYTHING THROWN HERE — a missing transport, a provider outage, a malformed
- * template — becomes a `send-failed` attempt row and a log line, never an error
- * response. The challenge it wrote is retired, because nothing was requested from
- * the caller's point of view and nothing should stand.
- *
- * NO ADDRESS IN THE LOG LINE: the address is the sensitive half. A real outage
- * still shows as a global run of these.
- */
-export const deliverSignInCode = systemAction({
+export const enqueueSignInRequest = systemMutation({
   args: { email: v.string() },
   returns: v.null(),
   handler: async (ctx, { email }): Promise<null> => {
-    let codeHash: string | null = null
-    try {
-      const code = generateSignInCode()
-      codeHash = await hashSignInCode(code)
-      const expiresAt: number = await ctx.runMutation(internal.signIn.storeSignInChallenge, {
-        email,
-        codeHash,
-      })
-      await sendCode({ email, code, expiresAt })
-    } catch (err) {
-      console.error('[sign-in] the code could not be sent', {
-        reason: err instanceof ConvexError ? err.data : undefined,
-        error: err instanceof Error ? err.message : String(err),
-      })
-      try {
-        await ctx.runMutation(internal.signIn.recordAttempt, { email, outcome: 'send-failed' })
-      } catch {
-        // Best effort. The record is worth having; nothing downstream depends on
-        // it, and a failure here must not replace the one already logged above.
-      }
-      if (codeHash !== null) {
-        try {
-          await ctx.runMutation(internal.signIn.dropSignInChallenge, { email, codeHash })
-        } catch {
-          // Likewise. A surviving challenge expires on its own in minutes and
-          // nobody holds its code.
-        }
-      }
-    }
+    const key = signInRequestEmail(normalizeEmail(email))
+    const requestId = await ctx.db.insert('signInRequests', { email: key })
+    await ctx.scheduler.runAfter(0, internal.signIn.processSignInRequest, { requestId })
     return null
   },
 })
-
-/* ════════════════════════════════════════════════════════════════════════════ */
-/*  The public endpoint                                                         */
-/* ════════════════════════════════════════════════════════════════════════════ */
-
-/**
- * The fixed floor every request is padded out to. See the module header for the
- * mechanism, the verified precondition and the residual leak.
- *
- * One second. It has to sit far above the slowest branch — normalise, one indexed
- * `users` read, three indexed `signInAttempts` reads, one attempt write, one
- * scheduler hand-off — not just above it, because the property survives only while
- * every branch finishes inside it. It may be RAISED, at the price below growing
- * with it; lowering it toward measured request time gives the enumeration oracle
- * back, quietly.
- *
- * The cost to a person is small: whoever asks for a sign-in code waits a second
- * before a screen that then waits for an e-mail.
- *
- * **THE COST TO THE DEPLOYMENT IS NOT SMALL.** Every call to
- * {@link requestSignInCode} — and anyone can make one — holds one of the
- * deployment's concurrent-action permits for the whole floor, sleep included.
- * Convex caps concurrent actions per deployment (64 on Free and Starter, 512 on
- * Pro), and HTTP actions draw on the same pool. So a few dozen concurrent
- * requests from one script keep the pool full, and while they do every other
- * action waits for a permit and is then refused — sign-in AND session refresh
- * among them, because `auth:signIn` is itself an action and a client refreshes
- * its token through it. Members drop out as their one-hour access tokens expire.
- * An unpadded request would release its permit in a small fraction of this
- * second, so the floor makes that starvation 10–20× cheaper than it would be
- * without it.
- *
- * **The remedy for a project expecting hostile traffic is a per-IP front end** —
- * an `httpAction` in `convex/http.ts`, or Convex's rate-limiter component — that
- * refuses a flood before it reaches this action. **Lowering the floor is not a
- * remedy**: it gives the timing oracle back.
- */
-export const SIGN_IN_REQUEST_FLOOR_MS = 1_000
-
-/**
- * Sleep out the remainder of {@link SIGN_IN_REQUEST_FLOOR_MS}.
- *
- * **Cannot throw, by construction.** A rejection here would escape the constant
- * boundary and become the one response shape that tells a caller something, so
- * the timer call is wrapped: if `setTimeout` is ever absent from the runtime this
- * resolves immediately, losing constant LATENCY (the weaker of the two
- * properties, and the one that is conditional on the membership model) rather
- * than constant SHAPE (which holds in both models and protects the budget probe
- * and the suppression oracle as well as membership).
- */
-async function padToRequestFloor(startedAt: number): Promise<void> {
-  const remaining = SIGN_IN_REQUEST_FLOOR_MS - (Date.now() - startedAt)
-  if (remaining <= 0) return
-  await new Promise<void>((resolve) => {
-    try {
-      setTimeout(resolve, remaining)
-    } catch {
-      resolve()
-    }
-  })
-}
 
 /**
  * ASK FOR A SIGN-IN CODE. The one unauthenticated, public endpoint in this
@@ -449,8 +324,9 @@ async function padToRequestFloor(startedAt: number): Promise<void> {
  * not only query and mutation builders.
  *
  * Returns `null` for a registered, unregistered, deactivated, throttled or
- * mistyped address alike. There is no enumeration oracle here, and there is none
- * on the direct path either: `auth:signIn` has no code-request path to reach,
+ * mistyped address alike, and returns it before anything has been decided — see
+ * the module header. There is no enumeration oracle here, and there is none on
+ * the direct path either: `auth:signIn` has no code-request path to reach,
  * because no e-mail or phone provider is registered.
  *
  * **`email` is `v.optional(v.any())` deliberately, and it is the one line in this
@@ -459,8 +335,12 @@ async function padToRequestFloor(startedAt: number): Promise<void> {
  * validation error while a well-formed one returns `null` — the constant shape,
  * defeated at the argument boundary rather than in the handler, by a change that
  * reads like an improvement. The coercion below is where a non-string becomes the
- * empty string and takes the `invalid-address` branch like every other unusable
- * input.
+ * empty string and, once decided, takes the `invalid-address` branch like every
+ * other unusable input.
+ *
+ * **The catch logs, and does nothing else.** No address in the line — on a dev
+ * deployment it reaches the calling client — and no call: a write from here would
+ * be a second, address-keyed write on the request path (see the module header).
  *
  * **The form is the other half of this.** The login form must not carry
  * `noValidate`, and must validate before calling here: with `noValidate`, a
@@ -475,39 +355,210 @@ export const requestSignInCode = publicAction({
   },
   returns: v.null(),
   handler: async (ctx, args): Promise<null> => {
-    // Taken before any work, so the pad measures the whole handler.
-    const startedAt = Date.now()
-
-    // Hoisted out of the `try` so the `catch` can still file the attempt against
-    // the address that was typed.
-    let email = ''
-
     try {
       const submitted: unknown = args.email
-      email = normalizeEmail(typeof submitted === 'string' ? submitted : '')
-
-      const decision: { send: boolean } = await ctx.runMutation(
-        internal.signIn.openSignInAttempt,
-        { email },
-      )
-
-      if (decision.send) {
-        await ctx.scheduler.runAfter(0, internal.signIn.deliverSignInCode, { email })
-      }
+      const email = normalizeEmail(typeof submitted === 'string' ? submitted : '')
+      await ctx.runMutation(internal.signIn.enqueueSignInRequest, { email })
     } catch (err) {
-      console.error('[sign-in] request refused behind the constant boundary', {
+      console.error('[sign-in] request not enqueued', {
+        reason: err instanceof ConvexError ? err.data : undefined,
+        error: err instanceof Error ? err.message : String(err),
+      })
+    }
+    return null
+  },
+})
+
+/* ════════════════════════════════════════════════════════════════════════════ */
+/*  Behind the scheduler — the decision, the send, and the writes around them   */
+/* ════════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * DECIDE ONE REQUEST — scheduled by {@link enqueueSignInRequest}, awaited by
+ * nobody. The check order, and why it is what it is, is
+ * `signInGate.decideSignInRequest`.
+ *
+ * The request row is read, deleted, decided and — on a send — handed to the
+ * deliver in ONE transaction, and a scheduled mutation runs exactly once. So a
+ * request is decided at most once, and a send is counted in the `sent` row only
+ * in the transaction that schedules it: nothing is counted that was not also
+ * handed on.
+ *
+ * **A missing row means stop, with no write and no schedule.** It is gone because
+ * the erase path deleted it (`convex/memberRemoval.ts`) or the prune reached it
+ * (`crons.ts` → `pruneSignInRequests`); either way nothing may be written about
+ * the address after that. A decision that throws rolls its delete back with
+ * everything else, so the row stays for the prune — that failure leaves a failed
+ * job in the dashboard and no attempt row.
+ *
+ * The deliver is handed the id of the `sent` attempt row, never the address.
+ */
+export const processSignInRequest = systemMutation({
+  args: { requestId: v.id('signInRequests') },
+  returns: v.null(),
+  handler: async (ctx, { requestId }): Promise<null> => {
+    const request = await ctx.db.get(requestId)
+    if (request === null) return null
+    await ctx.db.delete(requestId)
+
+    const decision = await decideSignInRequest(ctx, request.email)
+    if (decision.send) {
+      await ctx.scheduler.runAfter(0, internal.signIn.deliverSignInCode, {
+        sentAttemptId: decision.sentAttemptId,
+      })
+    }
+    return null
+  },
+})
+
+/**
+ * Store the challenge for the address a `sent` attempt row holds, replacing
+ * whatever stood there, and return that address with the expiry it wrote.
+ *
+ * **It mints nothing unless the row it is handed exists AND is a `sent` row** — a
+ * positive check. The id always comes from {@link processSignInRequest}, and only
+ * on a send, but this is where a wrong id would become a code in somebody's inbox
+ * outside the send budget, so it is where the refusal lives. A row that is gone —
+ * erased between the decision and the send — returns `null`, and the deliver
+ * sends nothing.
+ *
+ * It takes a HASH and never a code: the plaintext exists only in the deliver
+ * action's local scope and in the mail. Returning the expiry rather than
+ * recomputing it in the caller is what keeps the mailed deadline and the enforced
+ * deadline the same number; returning the address is how the deliver learns where
+ * to send without the scheduler ever carrying it.
+ */
+export const storeSignInChallenge = systemMutation({
+  args: { sentAttemptId: v.id('signInAttempts'), codeHash: v.string() },
+  returns: v.union(v.null(), v.object({ email: v.string(), expiresAt: v.number() })),
+  handler: async (
+    ctx,
+    { sentAttemptId, codeHash },
+  ): Promise<{ email: string; expiresAt: number } | null> => {
+    const attempt = await ctx.db.get(sentAttemptId)
+    if (attempt !== null && attempt.outcome === 'sent') {
+      const expiresAt = await replaceSignInChallenge(ctx, attempt.email, codeHash)
+      return { email: attempt.email, expiresAt }
+    }
+    return null
+  },
+})
+
+/**
+ * A SEND THAT FAILED: record `send-failed` and retire the challenge it wrote, in
+ * one transaction, keyed on the `sent` row the send was carried by.
+ *
+ * Keyed on the id rather than an address because the deliver may not hold one:
+ * it learns the address only from {@link storeSignInChallenge}'s reply, and a
+ * mint, a hash or a store that throws leaves it with none. The row does, so every
+ * one of those failures is still recorded.
+ *
+ * `codeHash` is `null` when the failure came before the hash existed — then there
+ * is no challenge of this send's to retire. The challenge is matched on its hash,
+ * never retired by address alone (`signInGate.discardSignInChallenge` says why).
+ *
+ * A row that is gone, or is not a `sent` row, means stop: nothing is recorded
+ * about an address after its erasure, and nothing is filed against a row this
+ * send was not carried by.
+ */
+export const abandonSignInSend = systemMutation({
+  args: {
+    sentAttemptId: v.id('signInAttempts'),
+    codeHash: v.union(v.string(), v.null()),
+  },
+  returns: v.null(),
+  handler: async (ctx, { sentAttemptId, codeHash }): Promise<null> => {
+    const attempt = await ctx.db.get(sentAttemptId)
+    if (attempt !== null && attempt.outcome === 'sent') {
+      await recordSignInAttempt(ctx, attempt.email, 'send-failed')
+      if (codeHash !== null) await discardSignInChallenge(ctx, attempt.email, codeHash)
+    }
+    return null
+  },
+})
+
+/**
+ * MINT THE CODE, STORE ITS HASH, MAIL IT. Scheduled by
+ * {@link processSignInRequest} and awaited by nobody, so neither the mail
+ * provider's latency nor a delivery failure is observable by whoever asked.
+ *
+ * ────────────────────────────────────────────────────────────────────────────
+ * THE CODE IS MINTED HERE, AND THE ADDRESS IS READ HERE — NEITHER CROSSES THE
+ * SCHEDULER.
+ *
+ * Four constraints meet, and only this shape satisfies all four.
+ *
+ *   - `signInChallengeCore.generateSignInCode` must run in an ACTION runtime.
+ *     Convex's query and mutation runtime is deterministic by design; whether
+ *     `crypto.getRandomValues` is seeded there is a question a credential is the
+ *     wrong place to answer, because the failure would be silent — the codes
+ *     would still look random. The hash is taken beside it, in the same action.
+ *     So the mint cannot live in the decision mutation.
+ *   - A code must never be passed through `ctx.scheduler`. Scheduler arguments
+ *     are PERSISTED, in the `_scheduled_functions` system table, which this app
+ *     can neither gate nor prune and whose retention it does not control.
+ *     Minting before the hand-off and passing the code along would put a live
+ *     credential in a table that outlives the ten-minute challenge by days.
+ *   - An address must not be passed through it either, for the same reason: it
+ *     would be personal data in the one table the erase path cannot reach. So
+ *     this is handed the id of the `sent` attempt row, and
+ *     {@link storeSignInChallenge} reads the address back from that row inside
+ *     its own transaction. That also puts the send inside erasure's reach: an
+ *     erased row stops the send before a code exists.
+ *   - The send must not run inside a function the requester called. On a DEV
+ *     deployment Convex forwards a function's log lines to the client that
+ *     called it, and the development sender's entire output is a log line
+ *     holding the code. A scheduled function has no calling client, so that line
+ *     reaches the deployment's log and nobody's browser console. Awaiting
+ *     `sendCode` inside {@link requestSignInCode} — the obvious simplification of
+ *     this hand-off — would show every requester, in their own console, the code
+ *     for any member's address they typed, on every dev deployment with
+ *     {@link SIGN_IN_CODE_LOG_ENV_VAR} set: account takeover by typing an address.
+ * ────────────────────────────────────────────────────────────────────────────
+ *
+ * ORDER: hash stored BEFORE the mail leaves. A code that arrives with no row
+ * behind it is a person told to type something that cannot work; a row with no
+ * mail behind it is a challenge that expires unused. Only the second is
+ * recoverable, so it is the one this risks.
+ *
+ * ANYTHING THROWN HERE — a missing transport, a provider outage, a malformed
+ * template, a mint or a store that failed — becomes a `send-failed` attempt row
+ * and a log line through {@link abandonSignInSend}, never an error. The challenge
+ * it wrote is retired, because nothing was requested from the caller's point of
+ * view and nothing should stand.
+ *
+ * NO ADDRESS IN THE LOG LINE: the address is the sensitive half. A real outage
+ * still shows as a global run of these.
+ */
+export const deliverSignInCode = systemAction({
+  args: { sentAttemptId: v.id('signInAttempts') },
+  returns: v.null(),
+  handler: async (ctx, { sentAttemptId }): Promise<null> => {
+    let codeHash: string | null = null
+    try {
+      const code = generateSignInCode()
+      codeHash = await hashSignInCode(code)
+      const stored: { email: string; expiresAt: number } | null = await ctx.runMutation(
+        internal.signIn.storeSignInChallenge,
+        { sentAttemptId, codeHash },
+      )
+      // The `sent` row is gone — erased since the decision — or was never a send.
+      // Nothing was minted into a row, so there is nothing to mail or retire.
+      if (stored === null) return null
+      await sendCode({ email: stored.email, code, expiresAt: stored.expiresAt })
+    } catch (err) {
+      console.error('[sign-in] the code could not be sent', {
         reason: err instanceof ConvexError ? err.data : undefined,
         error: err instanceof Error ? err.message : String(err),
       })
       try {
-        await ctx.runMutation(internal.signIn.recordAttempt, { email, outcome: 'send-failed' })
+        await ctx.runMutation(internal.signIn.abandonSignInSend, { sentAttemptId, codeHash })
       } catch {
-        // The RECORD is best effort. The RESPONSE is not: a caller must never be
-        // able to tell this branch from any other, so nothing may escape here.
+        // Best effort. The record is worth having and a surviving challenge
+        // expires on its own in minutes with nobody holding its code; a failure
+        // here must not replace the one already logged above.
       }
     }
-
-    await padToRequestFloor(startedAt)
     return null
   },
 })

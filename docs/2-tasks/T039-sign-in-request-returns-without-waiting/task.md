@@ -207,7 +207,7 @@ Binding for the build:
 | 1b Baseline | done | code-investigator | Request path, `signInAttempts`, the full kill-list, scheduler and `convex-test` facts; `publicMutation` is pinned out | [`baseline-review.md`](baseline-review.md) |
 | 2 Design review | done — Needs Changes | code-investigator | Fits the code; 5 majors folded in above | [design review](../../4-reports/reviews/2026-09-25-T039-sign-in-request-returns-without-waiting-design-review.md) |
 | 2 Security review | done — **ENDORSE WITH CONDITIONS** | review-security | "Build it"; no Critical/High; 4 conditions folded in above | [security review](../../4-reports/security/2026-09-25-T039-sign-in-request-returns-without-waiting-security-design-review.md) |
-| 3 Build — schema, request path, retention/erasure, tests | in-progress | code | — | `implementation/build.md` |
+| 3 Build — schema, request path, retention/erasure, tests | built — awaiting verification | code | Four hops by id; floor, pad, `openSignInAttempt`, `recordAttempt`, `dropSignInChallenge`, `settle` gone; `signInRequests` + prune + erase walk; pins 10–11 and the C1–C3 checks as tests | [`implementation/build.md`](implementation/build.md) |
 | 4 Docs | not started | — | — | `implementation/docs.md` |
 | Cross-project survey | done | code-investigator | 4 redesign · 2 targeted fixes · 1 sound (+2 inherit offansk's) | [survey](../../4-reports/research/2026-09-25-sign-in-implementations-survey.md) |
 

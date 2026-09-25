@@ -9,10 +9,10 @@
  * appear then either — registration made it first (`convex/registration.ts`).
  *
  * This module holds no Convex function definitions. `convex/signIn.ts` wraps
- * these in the one decision mutation, the scheduled deliver action and the public
- * request action; keeping the two apart is what lets the decision be read as a
- * decision rather than as a request handler, and it keeps `_generated/api` out of
- * this file so the import graph cannot close into a cycle.
+ * these in the scheduled decision mutation, the scheduled deliver action and the
+ * mutations around it; keeping the two apart is what lets the decision be read as
+ * a decision rather than as a request handler, and it keeps `_generated/api` out
+ * of this file so the import graph cannot close into a cycle.
  *
  * ────────────────────────────────────────────────────────────────────────────
  * WHY THERE IS NO TICKET HERE, although the specification's recommended shape
@@ -32,9 +32,9 @@
  * ────────────────────────────────────────────────────────────────────────────
  */
 
-import type { Doc } from './_generated/dataModel'
+import type { Doc, Id } from './_generated/dataModel'
 import type { MutationCtx, QueryCtx } from './_generated/server'
-import { capStoredEmail, isValidEmail, normalizeEmail } from './authGate'
+import { MAX_STORED_EMAIL_LENGTH, capStoredEmail, isValidEmail, normalizeEmail } from './authGate'
 import { findMemberByEmail } from './registration'
 import type { SignInOutcome } from './schema'
 import { SIGN_IN_CODE_TTL_MS } from './signInChallengeCore'
@@ -69,6 +69,67 @@ export const ATTEMPT_WINDOW_MS = 60 * 60 * 1000
  * the one the code keeps.
  */
 export const ATTEMPT_RETENTION_MS = 30 * 24 * 60 * 60 * 1000
+
+/**
+ * THE MAXIMUM AGE OF A `signInRequests` ROW — processed, failed or still queued.
+ *
+ * A request row normally lives for the seconds between the public endpoint writing
+ * it and the scheduled decision deleting it. This bounds the rest: a decision that
+ * threw (its transaction rolled back, so the row stayed), and a request still
+ * waiting behind a backlog.
+ *
+ * **So it has two jobs, and the second one is easy to miss.** It sweeps
+ * stragglers, and it is also the LONGEST WAIT THE REQUEST PATH HONOURS: the prune
+ * deletes a row by age whatever became of it, the decision still queued for that
+ * row then finds nothing and returns, and the request is dropped without a trace.
+ * One hour, because a person who asked for a code an hour ago has stopped waiting
+ * for it — and every row here holds an address somebody typed into a public login
+ * box, personal data whose necessity ends once the request is decided.
+ *
+ * **Enforced by `crons.ts` → `pruneSignInRequests`**, which ranges on this
+ * constant, on a cron that runs more often than it — so no row outlives this plus
+ * one cron interval, except while a flood holds the prune's own continuations in
+ * the scheduler's queue (`convex/signIn.ts` → *What a flood costs*).
+ */
+export const SIGN_IN_REQUEST_RETENTION_MS = 60 * 60 * 1000
+
+/**
+ * What an overlong request address is stored with in place of its tail. Any
+ * character works that `normalizeEmail` leaves alone — not whitespace, and its
+ * own lowercase.
+ */
+const OVERLONG_ADDRESS_MARK = '…'
+
+/**
+ * THE FORM A `signInRequests` ROW STORES AN ADDRESS IN, and the key the erase
+ * walk looks it up by — one derivation, so the two cannot disagree. Takes an
+ * already-normalised string.
+ *
+ * **Capped at {@link MAX_STORED_EMAIL_LENGTH} + 1, never at the cap itself.** The
+ * decision runs later, on what this stored, and it must see what the caller sent:
+ * an address over the cap is `invalid-address`. Truncated to the cap, it would be
+ * decided as its first 254 characters instead — a valid-shaped string, looked up
+ * in the registry, and mailed a code if a member's registered address is exactly
+ * that prefix. So an overlong address keeps its first 254 characters and gains
+ * {@link OVERLONG_ADDRESS_MARK}: 255 characters, which `isValidEmail` refuses.
+ *
+ * **A mark, not the 255th character.** The decision normalises again, and
+ * `normalizeEmail` trims: had the 255th character been a space, truncation would
+ * leave it last, the trim would remove it, and the decision would see the
+ * 254-character prefix after all. The mark is neither trimmed nor lowercased, so
+ * normalising a stored value changes nothing.
+ *
+ * The attempt row the decision files is keyed exactly as a direct request would
+ * key it — `recordSignInAttempt` caps to the first 254 characters itself.
+ *
+ * It branches on the length of the caller's own input and on nothing else, so it
+ * tells a caller nothing they did not send.
+ */
+export function signInRequestEmail(normalized: string): string {
+  return normalized.length > MAX_STORED_EMAIL_LENGTH
+    ? normalized.slice(0, MAX_STORED_EMAIL_LENGTH) + OVERLONG_ADDRESS_MARK
+    : normalized
+}
 
 /**
  * The minimum gap between two codes sent to one address.
@@ -194,8 +255,14 @@ export function attemptWindowStart(at: number): number {
  * It normalises and caps its own input rather than trusting the caller to have
  * done it. `normalizeEmail` is idempotent, so the second call on an
  * already-normalised string costs nothing — and it means this function is correct
- * for whoever calls it next, including the action-side writer that only ever sees
- * what a stranger typed.
+ * for whoever calls it next, whatever form of the address they hold.
+ *
+ * **Returns the id of the row it counted into — the HOUR BUCKET'S row**, shared by
+ * every attempt with this address and outcome in this window, not a row per
+ * attempt. For a `sent` row that id is what the send is carried by: the scheduled
+ * deliver is handed it instead of the address, and reads the address back from the
+ * row. `email` is part of the row's key, so no patch ever changes it, and the
+ * address read back is exactly the one the decision keyed.
  *
  * `.first()` rather than `.unique()` deliberately: a duplicate bucket (which
  * Convex's OCC should make impossible) must not turn the record-keeping into the
@@ -206,7 +273,7 @@ export async function recordSignInAttempt(
   emailRaw: string,
   outcome: SignInOutcome,
   now: number = Date.now(),
-): Promise<void> {
+): Promise<Id<'signInAttempts'>> {
   const email = capStoredEmail(normalizeEmail(emailRaw))
   const windowStart = attemptWindowStart(now)
 
@@ -219,10 +286,10 @@ export async function recordSignInAttempt(
 
   if (existing !== null) {
     await ctx.db.patch(existing._id, { count: existing.count + 1, lastAt: now })
-    return
+    return existing._id
   }
 
-  await ctx.db.insert('signInAttempts', {
+  return await ctx.db.insert('signInAttempts', {
     email,
     outcome,
     windowStart,
@@ -390,7 +457,7 @@ export async function replaceSignInChallenge(
 
 /**
  * Retire a challenge whose code was never delivered — the deliver action's
- * cleanup when the send throws.
+ * cleanup when the send throws (`signIn.abandonSignInSend`).
  *
  * **Matched on the hash, not merely on the address.** A blind delete-by-address
  * would let a failing send retire a *newer* challenge that a later request had
@@ -423,10 +490,17 @@ export async function discardSignInChallenge(
 /**
  * THE REQUEST DECISION, top to bottom, in one transaction.
  *
- * Returns `{ send }` and NOTHING ELSE — no reason, no verdict, no normalised
- * address echoed back. The action above it cannot leak what it was never given,
- * and a later reader cannot widen this return "just for logging" without the
- * change being visible at the type.
+ * It runs inside `signIn.processSignInRequest`, a scheduled mutation: no client
+ * awaits it, so nothing in it — the registry read, the budget reads, the ceiling's
+ * log line — is on a path a caller can time.
+ *
+ * Returns whether to send and, on a send, the id of the `sent` attempt row the
+ * send is carried by — NOTHING ELSE: no reason, no verdict, no normalised address
+ * echoed back. The id is there so the scheduled deliver can be handed an id rather
+ * than an address (`convex/signIn.ts` → `deliverSignInCode`); a refusal carries
+ * none, so nothing downstream can be pointed at a row that is not a send. A later
+ * reader cannot widen this return "just for logging" without the change being
+ * visible at the type.
  *
  * THE ORDER OF THE CHECKS IS LOAD-BEARING, and not for the usual reason of doing
  * cheap work first:
@@ -451,16 +525,20 @@ export async function discardSignInChallenge(
  * written in this transaction. The code comes from `crypto.getRandomValues`,
  * which `signInChallengeCore.ts` requires to run in the ACTION runtime rather
  * than in the deterministic mutation runtime, and the hash is taken beside it —
- * so the challenge is written by a second, scheduled transaction. The cost is
+ * so the challenge is written by a later, scheduled transaction. The cost is
  * that a `sent` row can exist for a moment with no challenge behind it; the
  * benefit is that a credential is never minted where its randomness is in
  * question.
+ *
+ * `now` is the moment the decision runs, not the moment the request arrived, so
+ * the cooldown compares sends as they actually happen: a resend clicked while a
+ * backlog held the first request is throttled rather than mailed twice.
  */
 export async function decideSignInRequest(
   ctx: MutationCtx,
   submittedEmail: string,
   now: number = Date.now(),
-): Promise<{ send: boolean }> {
+): Promise<{ send: false } | { send: true; sentAttemptId: Id<'signInAttempts'> }> {
   const email = normalizeEmail(submittedEmail)
 
   if (email === '' || !isValidEmail(email)) {
@@ -493,6 +571,6 @@ export async function decideSignInRequest(
     return { send: false }
   }
 
-  await recordSignInAttempt(ctx, email, 'sent', now)
-  return { send: true }
+  const sentAttemptId = await recordSignInAttempt(ctx, email, 'sent', now)
+  return { send: true, sentAttemptId }
 }

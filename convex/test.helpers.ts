@@ -8,10 +8,10 @@
  * it is renamed.
  *
  * Fixtures go through the backend's own writers wherever one exists —
- * `registration.registerMember` for a person, `signIn.storeSignInChallenge` for a
- * challenge — so a test exercises the row shape production writes rather than one
- * the test invented. Only what no function in this backend writes (session rows,
- * library tables) is inserted directly.
+ * `registration.registerMember` for a person, `signInGate.replaceSignInChallenge`
+ * for a challenge — so a test exercises the row shape production writes rather
+ * than one the test invented. Only what no function in this backend writes
+ * (session rows, library tables) is inserted directly.
  */
 
 import { convexTest } from 'convex-test'
@@ -20,6 +20,7 @@ import { internal } from './_generated/api'
 import type { Doc, Id, TableNames } from './_generated/dataModel'
 import schema from './schema'
 import { hashSignInCode } from './signInChallengeCore'
+import { replaceSignInChallenge } from './signInGate'
 
 /**
  * The function modules `convex-test` resolves a function path against. The
@@ -52,58 +53,21 @@ export const FIXED_NOW = Date.UTC(2026, 8, 23, 12, 10, 0)
  * Fake `setTimeout` and `Date`, with the clock at {@link FIXED_NOW}.
  *
  * `setTimeout` faked holds every scheduled function — `convex-test` schedules with
- * it — until a test advances timers, and it holds the request action's latency pad
- * too. `Date` faked makes expiry, windows and `_creationTime` deterministic.
- * `MessageChannel` and `setImmediate` stay real: they are how {@link settle} and
- * `convex-test` itself yield to the event loop. The caller restores real timers in
- * its `afterEach`.
+ * it — until a test advances timers. So a plain `await t.action(…)` comes back with
+ * everything it scheduled still pending, which is how a suite observes one hop on
+ * its own: `vi.runOnlyPendingTimers()` then `t.finishInProgressScheduledFunctions()`
+ * runs the jobs already queued and leaves the ones they queue parked, and
+ * `t.finishAllScheduledFunctions(vi.runAllTimers)` runs the whole chain. Never a
+ * pump that fires timers while the call is still in flight: it can run what the
+ * call scheduled before the test has looked at what the call did.
+ *
+ * `Date` faked makes expiry, windows and `_creationTime` deterministic.
+ * `MessageChannel` and `setImmediate` stay real: they are how `convex-test` yields
+ * to the event loop. The caller restores real timers in its `afterEach`.
  */
 export function useBackendClock(): void {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   vi.setSystemTime(FIXED_NOW)
-}
-
-/** One full turn of the real event loop — `MessageChannel`, which no fake replaces. */
-export async function nextMacrotask(): Promise<void> {
-  await new Promise<void>((resolve) => {
-    const { port1, port2 } = new MessageChannel()
-    port2.onmessage = () => {
-      port1.close()
-      port2.close()
-      resolve()
-    }
-    port1.postMessage(null)
-  })
-}
-
-const MAX_PUMPS = 10_000
-
-/**
- * Drive a function call that sleeps on a faked `setTimeout` to completion.
- *
- * Each pump fires the timers already pending and then yields one real macrotask, so
- * module loading and Web Crypto — which resolve on the real event loop — make
- * progress between pumps. Only pending timers fire, so the fake clock moves exactly
- * as far as the timers the call set: a call padded to a one-second floor comes back
- * with the clock exactly one second later, which is what lets a suite compare
- * latencies.
- */
-export async function settle<T>(pending: Promise<T>): Promise<T> {
-  let settled = false
-  pending.then(
-    () => {
-      settled = true
-    },
-    () => {
-      settled = true
-    },
-  )
-  for (let pump = 0; pump < MAX_PUMPS; pump++) {
-    if (settled) return await pending
-    vi.runOnlyPendingTimers()
-    await nextMacrotask()
-  }
-  throw new Error(`settle: the call did not complete after ${MAX_PUMPS} timer pumps`)
 }
 
 /* -------------------------------------------------------------------------- */
@@ -145,13 +109,12 @@ export async function signedInAs(t: Backend, userId: Id<'users'>) {
 /* Challenges and reads                                                        */
 /* -------------------------------------------------------------------------- */
 
-/** Store a challenge for `code` at `email` through the request path's own writer.
- *  Returns the expiry it stamped. */
+/** Store a challenge for `code` at `email` through the challenge's own writer — the
+ *  one `signIn.storeSignInChallenge` calls once it has read the address off a
+ *  `sent` row. Returns the expiry it stamped. */
 export async function storeChallenge(t: Backend, email: string, code: string): Promise<number> {
-  return await t.mutation(internal.signIn.storeSignInChallenge, {
-    email,
-    codeHash: await hashSignInCode(code),
-  })
+  const codeHash = await hashSignInCode(code)
+  return await t.run(async (ctx) => await replaceSignInChallenge(ctx, email, codeHash))
 }
 
 /** The challenge rows for one address, read by the only index a caller has. */
@@ -168,6 +131,12 @@ export async function challengesFor(t: Backend, email: string): Promise<Doc<'sig
 /** Every row of a table. */
 export async function all<Table extends TableNames>(t: Backend, table: Table): Promise<Doc<Table>[]> {
   return await t.run(async (ctx) => await ctx.db.query(table).collect())
+}
+
+/** Every job the scheduler holds, in the order they were scheduled — the persisted
+ *  arguments and state included, which is what a scan for personal data reads. */
+export async function scheduledJobs(t: Backend) {
+  return await t.run(async (ctx) => await ctx.db.system.query('_scheduled_functions').collect())
 }
 
 /* -------------------------------------------------------------------------- */

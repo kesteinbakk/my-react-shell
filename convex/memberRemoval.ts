@@ -27,15 +27,16 @@
  *      `authAccounts` and (through an account) `authVerificationCodes` all hang
  *      off it. A walk from the `users` row reaches every one of them.
  *   2. **The normalised address string** — the pre-identity key.
- *      `signInChallenges`, `signInAttempts` and `authRateLimits` hold what the
- *      person TYPED, keyed on the string itself. **A `users._id` join cannot
- *      see any of them.** Not "might miss them": there is no column to join on.
+ *      `signInChallenges`, `signInAttempts`, `signInRequests` and
+ *      `authRateLimits` hold what the person TYPED, keyed on the string itself.
+ *      **A `users._id` join cannot see any of them.** Not "might miss them":
+ *      there is no column to join on.
  *
  * So an erase path that walks `users` and "every library row keyed on it" —
  * which is how the contract phrases it, and how anyone would implement it — is
  * an incomplete erasure that looks complete. It leaves the person's address in
  * `signInAttempts` for the full thirty-day retention, plus whatever is live in
- * the other two. So this path names both keys it walks, and every table it
+ * the other three. So this path names both keys it walks, and every table it
  * reaches through each.
  *
  * **THE ADDRESS KEY IS A DELIBERATE EXCEPTION TO *References are IDs*, NOT AN
@@ -61,49 +62,43 @@
  * ════════════════════════════════════════════════════════════════════════════
  *
  * ════════════════════════════════════════════════════════════════════════════
- * AND THERE IS A FOURTH LOCATION THIS PATH CANNOT REACH. STATED, NOT WORKED
- * AROUND.
+ * AND ONE LOCATION THIS PATH CANNOT REACH — WHICH IS WHY NOTHING PERSONAL IS
+ * PUT THERE.
  *
  * **`_scheduled_functions`**, a Convex system table, persists the ARGUMENTS of
- * every scheduled call. `signIn.requestSignInCode` schedules
- * `signIn.deliverSignInCode` with `{ email }`, so a member's address is written
- * there as well. Only a member's: the schedule call sits behind the whole
- * request decision (`decision.send` in `signIn.ts`), so an address reaches this
- * table only once it has resolved to a registered, active, in-budget person. A
- * stranger's address is refused before anything is scheduled and never lands
- * here.
+ * every scheduled call, and keeps a completed job for seven days. No app code
+ * can delete a row in a system table: `ctx.db` cannot address one, and there is
+ * no supported mutation that can. So a row there cannot be erased — only kept
+ * free of personal data in the first place.
  *
- * No app code can delete a row in a system table. `ctx.db` cannot address one,
- * and there is no supported mutation that can, so the row cannot be erased —
- * only kept out. Two ways of keeping it out cost more than the residual:
- * stopping scheduling puts the send inside the request the caller is timing
- * and, on a dev deployment, the development sender's code into the caller's
- * own console (`convex/signIn.ts` → `deliverSignInCode`); hashing the address
- * into the argument makes the mail undeliverable.
+ * It is. Every call this backend schedules carries ids or numbers and nothing
+ * else: the sign-in request travels to its decision as the id of its
+ * `signInRequests` row, and the send travels to the deliver as the id of its
+ * `sent` attempt row, which reads the address back inside its own transaction
+ * (`convex/signIn.ts`). Both rows are walked below, so once a person is erased
+ * the ids left in the scheduler point at nothing. `convex/signInInvariants.test.ts`
+ * holds every scheduled function's argument validator to ids and numbers, and
+ * `convex/signIn.test.ts` reads the table after a full sign-in to show no address
+ * is in it.
  *
- * One way does not, and is simply not the shape shipped: schedule the deliver
- * by the id of the `sent` attempt row instead of the address. Only members
- * reach that branch, the row already holds the address under a declared
- * retention, and this erase path already walks it — so the argument would
- * carry no personal data and this residual would disappear. It changes the
- * request path's hand-off (the decision mutation returns the row id, the
- * deliver reads the address from the row), which is why it is a deliberate
- * change rather than a comment-level fix.
+ * **The residual is a failed job's error text.** Convex keeps a failed job's
+ * error in the row, and an error whose message embeds a document — a
+ * schema-validation failure on an insert, which is a code defect — could put an
+ * address there for the job's seven days. Nothing on the sign-in path throws
+ * such an error by design: the decision refuses by returning, and the deliver
+ * catches everything. So the claim is "the arguments carry ids only", never "no
+ * personal data can ever reach it".
  *
- * **What bounds it is the scheduled function's own lifetime.** The row exists
- * while the call is pending and for as long afterwards as Convex keeps
- * completed jobs; that retention is the platform's and this app neither sets nor
- * queries it. It is seconds-to-days rather than the thirty days of the attempt
- * record, and it holds no more than the attempt record already holds with a
- * declared retention.
+ * **It never holds a CODE either, and that is not luck.** The code is minted
+ * inside the scheduled deliver, specifically so that no credential ever crosses
+ * the scheduler boundary.
  *
- * **It never holds a CODE, and that is not luck.** `deliverSignInCode` takes
- * `{ email }` and mints the code inside itself, specifically so that no
- * credential ever crosses the scheduler boundary (`convex/signIn.ts`). The
- * residual here is an address; had the obvious shape been taken — mint in the
- * request action, pass the code to the scheduled one — it would be a live
- * credential in a table nobody can prune. That decision is why this paragraph
- * is about an address and nothing worse.
+ * ERASURE AND AN IN-FLIGHT SIGN-IN. The ids are also what puts a sign-in that is
+ * already under way inside erasure's reach. Erased between the request and its
+ * decision, the request row is gone, so the decision finds nothing and writes
+ * nothing. Erased between the decision and the send, the `sent` row is gone, so
+ * the deliver finds nothing and mints nothing. Either way, nothing about the
+ * person is written after the erasure, and no code is mailed.
  * ════════════════════════════════════════════════════════════════════════════
  *
  * ── WHAT THE OPERATOR RUNS ─────────────────────────────────────────────────
@@ -134,6 +129,7 @@ import type { MutationCtx } from './_generated/server'
 import { capStoredEmail, normalizeEmail } from './authGate'
 import { invalidateSessions, systemAction, systemMutation } from './gates'
 import { findMemberByEmail } from './registration'
+import { signInRequestEmail } from './signInGate'
 
 /**
  * What this module throws. Distinct from `gates.GateErrorCode` (may this caller
@@ -155,6 +151,7 @@ export type RemovalErrorCode = 'not_found' | 'member_exists'
 export interface AddressErasureCounts {
   challenges: number
   attempts: number
+  requests: number
   rateLimits: number
 }
 
@@ -193,6 +190,16 @@ export interface MemberErasureCounts extends AddressErasureCounts {
  * The key is derived the way the WRITERS derived it — `capStoredEmail(normalizeEmail(…))`
  * — rather than by an argument about why an already-normalised address needs
  * neither. Both are idempotent, so this costs nothing and removes the argument.
+ * `signInRequests` has a writer of its own and so a derivation of its own,
+ * `signInGate.signInRequestEmail`: it keeps an overlong address one character
+ * above the cap, and the 254-character key would miss exactly those rows.
+ *
+ * **`signInRequests` is the one table here a stranger can fill for one address
+ * without bound** — a row per request, deleted by the decision within seconds or
+ * by the prune within the hour. A flood aimed at one address while its decisions
+ * are still queued can therefore hand this walk more rows than one transaction
+ * may read. The erase then fails whole, having deleted nothing, and succeeds when
+ * re-run once the backlog has drained.
  *
  * **`authRateLimits` is only reached on an exact match, and that is a real
  * limit.** Its `identifier` is whatever the caller put in `params.email`
@@ -202,20 +209,23 @@ export interface MemberErasureCounts extends AddressErasureCounts {
  * the table is `identifier`, so finding it would mean scanning. What bounds that
  * residual is `crons.pruneAuthRateLimits`: every row in that table is fully
  * recovered within an hour of its last failure and is deleted on the next run.
- * The address-keyed rows this app itself writes — `signInChallenges` and
- * `signInAttempts` — are always normalised, because this app has one normaliser.
+ * The address-keyed rows this app itself writes — `signInChallenges`,
+ * `signInAttempts` and `signInRequests` — are always normalised, because this app
+ * has one normaliser.
  *
- * **THE EMPTY STRING IS A REAL KEY HERE AND IS NOT GUARDED AGAINST.**
- * `signInGate.decideSignInRequest` files a caller who sent no address at all as
- * an `invalid-address` attempt keyed on `''`, so rows with that key exist. A
- * `key === ''` early return would look like defensive tidiness and would make
- * exactly those rows unreachable by the only path that can delete them.
+ * **THE EMPTY STRING IS A REAL KEY HERE AND IS NOT GUARDED AGAINST.** A caller
+ * who sent no address at all is queued as a request row keyed on `''`, and
+ * `signInGate.decideSignInRequest` files it as an `invalid-address` attempt keyed
+ * on `''`, so rows with that key exist. A `key === ''` early return would look
+ * like defensive tidiness and would make exactly those rows unreachable by the
+ * only path that can delete them.
  */
 async function eraseAddressKeyedRows(
   ctx: MutationCtx,
   email: string,
 ): Promise<AddressErasureCounts> {
-  const key = capStoredEmail(normalizeEmail(email))
+  const normalized = normalizeEmail(email)
+  const key = capStoredEmail(normalized)
 
   const challenges = await ctx.db
     .query('signInChallenges')
@@ -232,6 +242,14 @@ async function eraseAddressKeyedRows(
     .collect()
   for (const row of attempts) await ctx.db.delete(row._id)
 
+  // Deleting a queued request is what stops its decision: it finds the row gone
+  // and writes nothing (`signIn.processSignInRequest`).
+  const requests = await ctx.db
+    .query('signInRequests')
+    .withIndex('by_email', (q) => q.eq('email', signInRequestEmail(normalized)))
+    .collect()
+  for (const row of requests) await ctx.db.delete(row._id)
+
   const rateLimits = await ctx.db
     .query('authRateLimits')
     .withIndex('identifier', (q) => q.eq('identifier', key))
@@ -241,6 +259,7 @@ async function eraseAddressKeyedRows(
   return {
     challenges: challenges.length,
     attempts: attempts.length,
+    requests: requests.length,
     rateLimits: rateLimits.length,
   }
 }
@@ -369,6 +388,7 @@ export const eraseMember = systemMutation({
     verificationCodes: v.number(),
     challenges: v.number(),
     attempts: v.number(),
+    requests: v.number(),
     rateLimits: v.number(),
   }),
   handler: async (ctx, { userId }): Promise<MemberErasureCounts> =>
@@ -400,6 +420,7 @@ export const eraseAddress = systemMutation({
   returns: v.object({
     challenges: v.number(),
     attempts: v.number(),
+    requests: v.number(),
     rateLimits: v.number(),
   }),
   handler: async (ctx, { email }): Promise<AddressErasureCounts> => {

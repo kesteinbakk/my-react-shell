@@ -232,6 +232,46 @@ export default defineSchema({
     .index('by_window', ['windowStart']),
 
   /**
+   * THE REQUEST QUEUE — one row per call to the public sign-in endpoint, carrying
+   * the address to the scheduled decision by the row's id.
+   *
+   * It exists so that the scheduler is handed an id and never an address:
+   * `_scheduled_functions` persists the arguments of every scheduled call, and no
+   * app code can delete a row there. The public endpoint inserts one row and
+   * schedules `signIn.processSignInRequest` with its id; that decision deletes the
+   * row as its first write (`convex/signIn.ts`).
+   *
+   * **ONE ROW PER REQUEST, ALWAYS INSERTED, NEVER UPSERTED.** An upsert reads
+   * before it writes, and whether a row for this address already exists is a fact
+   * about somebody else's activity — the request path's timing would then say
+   * "this address was asked for recently". That is also why this is not the
+   * attempt record: `signInAttempts` aggregates per (address, outcome, hour), so
+   * writing there is an insert the first time and a patch after.
+   *
+   * **Bounded by drain, not by structure** — unlike `signInAttempts`, whose
+   * aggregation bounds it. The decision deletes each row within seconds; what
+   * bounds the rest is the prune, at `signInGate.SIGN_IN_REQUEST_RETENTION_MS`
+   * (`crons.ts` → `pruneSignInRequests`), measured from the built-in
+   * `_creationTime` and applied whatever became of the row. Under a flood the
+   * table holds the backlog.
+   *
+   * PERSONAL DATA, AND NO QUERY EVER RETURNS IT: every row is an address somebody
+   * typed into a public login box. The erase path walks it by address
+   * (`convex/memberRemoval.ts`).
+   */
+  signInRequests: defineTable({
+    /**
+     * The address as normalised by `authGate.normalizeEmail`, in the form
+     * `signInGate.signInRequestEmail` gives it: whole, or — when longer than
+     * `authGate.MAX_STORED_EMAIL_LENGTH` — capped one character above it, so the
+     * decision still refuses it as overlong.
+     */
+    email: v.string(),
+  })
+    // The erase path's address walk. The prune ranges on the built-in `by_creation_time`.
+    .index('by_email', ['email']),
+
+  /**
    * The build the deployment is currently serving — one row, rewritten on each
    * release. A tab compares its own baked-in build against this to notice that it
    * has been overtaken; nothing else reads or writes it.

@@ -8,18 +8,20 @@
 // crossed by moving the clock rather than by waiting — and `_creationTime`, which the
 // rate-limit prune ranges on, is stamped from the same clock.
 //
-// That the three prunes are actually SCHEDULED is a structural pin, in
+// That the four prunes are actually SCHEDULED is a structural pin, in
 // `signInInvariants.test.ts`.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { internal } from './_generated/api'
+import { api, internal } from './_generated/api'
 import {
   AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION,
   PRUNE_ROWS_PER_TRANSACTION,
   RATE_LIMIT_FULL_RECOVERY_MS,
+  SIGN_IN_REQUEST_PRUNE_EVERY,
 } from './crons'
 import { SIGN_IN_CODE_TTL_MS } from './signInChallengeCore'
-import { FIXED_NOW, all, newBackend, storeChallenge, useBackendClock, type Backend } from './test.helpers'
+import { SIGN_IN_REQUEST_RETENTION_MS } from './signInGate'
+import { FIXED_NOW, all, newBackend, scheduledJobs, storeChallenge, useBackendClock, type Backend } from './test.helpers'
 
 const CODE = '31415926'
 
@@ -55,6 +57,49 @@ describe('pruneSignInChallenges', () => {
     vi.setSystemTime(expiresAt)
     expect(await t.mutation(internal.crons.pruneSignInChallenges, {})).toEqual({ deleted: 1, isDone: true })
     expect((await all(t, 'signInChallenges')).map((row) => row.email)).toEqual(['live@example.test'])
+  })
+})
+
+describe('pruneSignInRequests', () => {
+  it('deletes a request older than the retention whatever became of it — and its queued decision then does nothing', async () => {
+    const t = newBackend()
+    // A request whose decision is still queued: the backlog a flood leaves behind.
+    expect(await t.action(api.signIn.requestSignInCode, { email: 'queued@example.test' })).toBeNull()
+    vi.setSystemTime(FIXED_NOW + SIGN_IN_REQUEST_RETENTION_MS / 2)
+    await t.run(async (ctx) => await ctx.db.insert('signInRequests', { email: 'young@example.test' }))
+
+    vi.setSystemTime(FIXED_NOW + SIGN_IN_REQUEST_RETENTION_MS + 1)
+    expect(await t.mutation(internal.crons.pruneSignInRequests, {})).toEqual({ deleted: 1, isDone: true })
+    expect((await all(t, 'signInRequests')).map((row) => row.email)).toEqual(['young@example.test'])
+
+    // The decision finds its row gone: no attempt row, and nothing handed on.
+    await t.finishAllScheduledFunctions(vi.runAllTimers)
+    expect(await all(t, 'signInAttempts')).toEqual([])
+    expect((await scheduledJobs(t)).map((job) => job.state.kind)).toEqual(['success'])
+  })
+
+  it('pages, and drains the rest by continuation', async () => {
+    const t = newBackend()
+    await t.run(async (ctx) => {
+      for (let n = 0; n <= PRUNE_ROWS_PER_TRANSACTION; n++) {
+        await ctx.db.insert('signInRequests', { email: `stranger-${n}@example.test` })
+      }
+    })
+
+    vi.setSystemTime(FIXED_NOW + SIGN_IN_REQUEST_RETENTION_MS + 1)
+    expect(await t.mutation(internal.crons.pruneSignInRequests, {})).toEqual({
+      deleted: PRUNE_ROWS_PER_TRANSACTION,
+      isDone: false,
+    })
+    expect(await all(t, 'signInRequests')).toHaveLength(1)
+
+    await t.finishAllScheduledFunctions(vi.runAllTimers)
+    expect(await all(t, 'signInRequests')).toEqual([])
+  })
+
+  it('runs inside the retention it enforces', () => {
+    // A retention is a bound only if a run comes round inside it.
+    expect(SIGN_IN_REQUEST_PRUNE_EVERY.minutes * 60 * 1000).toBeLessThan(SIGN_IN_REQUEST_RETENTION_MS)
   })
 })
 

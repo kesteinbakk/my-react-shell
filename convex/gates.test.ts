@@ -59,7 +59,7 @@ const PINNED_UNAUTHENTICATED = new Map<string, { builder: string; why: string }>
     'signIn.ts:requestSignInCode',
     {
       builder: 'publicAction',
-      why: 'the sign-in code request — a person who is not signed in yet is its only caller; it answers every address identically and is padded to a fixed floor',
+      why: 'the sign-in code request — a person who is not signed in yet is its only caller; it reads nothing, queues the request for a scheduled decision, and answers every address identically',
     },
   ],
   [

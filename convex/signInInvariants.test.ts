@@ -9,12 +9,19 @@
 //   pin 1 — the provider list is credentials-only (the highest-value pin here);
 //   pin 2 — sign-in never inserts: one `users` insert, no after-hook, a callback
 //           that throws;
-//   pin 5 — one normaliser, called by the registration write and the redemption read;
+//   pin 5 — one normaliser, called by the registration write, the request path and
+//           the redemption read;
 //   pin 6 — no index on the challenge's code hash;
 //   pin 7 — `_generated/api.d.ts` lists exactly what codegen would;
 //   pin 8 — no `noValidate` in the browser code;
 //   pin 9 — the browser loads no server code;
+//   pin 10 — the sign-in request path is two calls and reads nothing;
+//   pin 11 — every scheduled function takes ids and numbers only, so no address
+//            reaches `_scheduled_functions`;
 //   and the retention crons exist.
+//
+// Pins 10 and 11 are ALLOWLISTS — what the code may do, not what it may not — and
+// each carries a case showing it fails on the shape it exists to refuse.
 //
 // Pins 3 and 4 — the gate vocabulary — are `convex/gates.test.ts`. The behaviour
 // these pins protect is exercised by the `convex-test` suites beside this one.
@@ -68,6 +75,20 @@ function declaration(masked: string, name: string): string {
   const chunk = topLevelChunks(masked).find((candidate) => candidate.name === name)
   if (chunk === undefined) throw new Error(`no top-level declaration named ${name}`)
   return masked.slice(chunk.start, chunk.end)
+}
+
+/** The named top-level declaration of a source, three ways: as written, with
+ *  comments masked, and with comments and literals masked. The masks keep length,
+ *  so one span serves all three. */
+function declarationViews(src: string, name: string): { raw: string; text: string; code: string } {
+  const code = maskNonCode(src)
+  const chunk = topLevelChunks(code).find((candidate) => candidate.name === name)
+  if (chunk === undefined) throw new Error(`no top-level declaration named ${name}`)
+  return {
+    raw: src.slice(chunk.start, chunk.end),
+    text: maskComments(src).slice(chunk.start, chunk.end),
+    code: code.slice(chunk.start, chunk.end),
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -346,11 +367,17 @@ describe('pin 5 — one normaliser', () => {
     expect(callsBefore(provider, 'normalizeEmail', /\bconsumeSignInChallenge\b/), ONE_NORMALISER).toBe(true)
   })
 
-  it('the request path normalises through it before the decision', () => {
+  it('the request path normalises through it before it enqueues, and the enqueue before it stores', () => {
     const request = backendModule('signIn.ts')
     expect(importsNormaliser(request), ONE_NORMALISER).toBe(true)
-    const action = declaration(maskNonCode(request.src), 'requestSignInCode')
-    expect(callsBefore(action, 'normalizeEmail', /\bopenSignInAttempt\b/), ONE_NORMALISER).toBe(true)
+    const code = maskNonCode(request.src)
+    expect(
+      callsBefore(declaration(code, 'requestSignInCode'), 'normalizeEmail', /\benqueueSignInRequest\b/),
+      ONE_NORMALISER,
+    ).toBe(true)
+    expect(callsBefore(declaration(code, 'enqueueSignInRequest'), 'normalizeEmail', /\.insert\s*\(/), ONE_NORMALISER).toBe(
+      true,
+    )
   })
 })
 
@@ -499,13 +526,230 @@ describe('pin 9 — the browser loads no server code', () => {
 })
 
 /* -------------------------------------------------------------------------- */
+/* Pin 10                                                                      */
+/* -------------------------------------------------------------------------- */
+
+const REQUEST_PATH_READS = [
+  'The sign-in request path is exactly two calls, and it reads NOTHING — that is what makes it constant-time by construction rather than by measurement:',
+  '  requestSignInCode: coerce and normalise its argument, ONE ctx.runMutation(internal.signIn.enqueueSignInRequest, …), return null; its catch logs a line with no address and makes no call.',
+  "  enqueueSignInRequest: ONE ctx.db.insert('signInRequests', …) and ONE ctx.scheduler.runAfter(0, internal.signIn.processSignInRequest, { requestId }), no branch, return null.",
+  'A read of any kind — a query, a get, a runQuery, db.system, a helper handed ctx, a second write — gives a caller a branch to time, or an upsert whose cost says the address was asked for recently.',
+  'Whatever the decision needs to know it reads in processSignInRequest, behind the scheduler, where nobody is timing it. See the header of convex/signIn.ts.',
+].join('\n')
+
+/** Every `ctx` token with up to two member accesses (`ctx`, `ctx.runMutation`,
+ *  `ctx.db.insert`) — so a bare `ctx` handed to a helper or destructured shows as
+ *  one more `ctx`, and `ctx.db.system` or `ctx.db.query` as what it is. */
+function ctxUses(code: string): string[] {
+  return [...code.matchAll(/\bctx\b(?:\s*\.\s*[\w$]+){0,2}/g)].map((use) => use[0].replace(/\s+/g, ''))
+}
+
+/** Every name called — `normalizeEmail(`, `.insert(`, and `catch (`, `if (` too. */
+function callNames(code: string): string[] {
+  return [...new Set([...code.matchAll(/([\w$]+)\s*\(/g)].map((call) => call[1]))].sort()
+}
+
+/** What every `return` in the code returns. */
+function returned(code: string): string[] {
+  return [...code.matchAll(/\breturn\b\s*([^\s;}]*)/g)].map((value) => value[1])
+}
+
+const ACTION_CTX_USES = ['ctx', 'ctx.runMutation']
+const ACTION_CALLS = ['String', 'any', 'async', 'catch', 'error', 'normalizeEmail', 'null', 'optional', 'publicAction', 'runMutation']
+/** Every name the action's `catch` may mention: the error and how it is logged. No address, no `ctx`. */
+const ACTION_CATCH_NAMES = ['ConvexError', 'Error', 'String', 'console', 'data', 'err', 'error', 'instanceof', 'message', 'reason', 'undefined']
+
+const ENQUEUE_CTX_USES = ['ctx', 'ctx.db.insert', 'ctx.scheduler.runAfter']
+const ENQUEUE_CALLS = ['async', 'insert', 'normalizeEmail', 'null', 'runAfter', 'signInRequestEmail', 'string', 'systemMutation']
+
+/** What is wrong with `requestSignInCode` in this source — empty when it is the one call it must be. */
+function requestActionViolations(src: string): string[] {
+  const { code } = declarationViews(src, 'requestSignInCode')
+  const out: string[] = []
+  if (!/\bhandler\s*:\s*async\s*\(\s*ctx\s*,/.test(code)) out.push('its handler does not call its context `ctx`, so its uses cannot be read')
+  const uses = ctxUses(code)
+  if (uses.join() !== ACTION_CTX_USES.join()) out.push(`uses ctx as [${uses.join(', ')}] — allowed: exactly [${ACTION_CTX_USES.join(', ')}]`)
+  if (!/\bctx\.runMutation\(\s*internal\.signIn\.enqueueSignInRequest\s*,/.test(code)) {
+    out.push('its one runMutation is not internal.signIn.enqueueSignInRequest')
+  }
+  const strayCalls = callNames(code).filter((name) => !ACTION_CALLS.includes(name))
+  if (strayCalls.length > 0) out.push(`calls ${strayCalls.join(', ')} — allowed: ${ACTION_CALLS.join(', ')}`)
+
+  const caught = code.search(/\bcatch\s*\(\s*err\s*\)/)
+  const body = caught === -1 ? null : enclosedSpan(code, caught, '{', '}')
+  if (body === null) {
+    out.push('has no `catch (err) { … }` — a throw must never escape the handler')
+  } else {
+    const names = [...code.slice(body.start, body.end).matchAll(/[A-Za-z_$][\w$]*/g)].map((name) => name[0])
+    const stray = [...new Set(names.filter((name) => !ACTION_CATCH_NAMES.includes(name)))]
+    if (stray.length > 0) out.push(`its catch mentions ${stray.join(', ')} — it may log the error and nothing else`)
+  }
+
+  if (!/\breturns\s*:\s*v\.null\(\s*\)/.test(code)) out.push('does not declare `returns: v.null()`')
+  const values = returned(code)
+  if (values.length === 0 || values.some((value) => value !== 'null')) out.push(`returns [${values.join(', ')}] — every return is \`return null\``)
+  return out
+}
+
+/** What is wrong with `enqueueSignInRequest` in this source — empty when it is one insert and one schedule. */
+function enqueueViolations(src: string): string[] {
+  const { text, code } = declarationViews(src, 'enqueueSignInRequest')
+  const out: string[] = []
+  if (!/\bhandler\s*:\s*async\s*\(\s*ctx\s*,/.test(code)) out.push('its handler does not call its context `ctx`, so its uses cannot be read')
+  const uses = ctxUses(code)
+  if (uses.join() !== ENQUEUE_CTX_USES.join()) out.push(`uses ctx as [${uses.join(', ')}] — allowed: exactly [${ENQUEUE_CTX_USES.join(', ')}]`)
+  const strayCalls = callNames(code).filter((name) => !ENQUEUE_CALLS.includes(name))
+  if (strayCalls.length > 0) out.push(`calls ${strayCalls.join(', ')} — allowed: ${ENQUEUE_CALLS.join(', ')}`)
+  // The same work for every input: nothing to branch on, and nothing that branches.
+  const branch = /\b(?:if|else|switch|case|for|while|do|try|catch)\b|\?|&&|\|\|/.exec(code)
+  if (branch !== null) out.push(`branches (\`${branch[0]}\`) — its work must not depend on its input`)
+  if (!/\bctx\.db\.insert\(\s*(['"`])signInRequests\1\s*,/.test(text)) out.push("its insert is not into 'signInRequests'")
+  if (!/\bctx\.scheduler\.runAfter\(\s*0\s*,\s*internal\.signIn\.processSignInRequest\s*,\s*\{\s*requestId\s*\}\s*\)/.test(code)) {
+    out.push('its schedule is not runAfter(0, internal.signIn.processSignInRequest, { requestId })')
+  }
+  if (!/\breturns\s*:\s*v\.null\(\s*\)/.test(code)) out.push('does not declare `returns: v.null()` — the request id must not leave it')
+  const values = returned(code)
+  if (values.length === 0 || values.some((value) => value !== 'null')) out.push(`returns [${values.join(', ')}] — every return is \`return null\``)
+  return out
+}
+
+describe('pin 10 — the sign-in request path is two calls and reads nothing', () => {
+  it('requestSignInCode makes one call, to the enqueue, and returns null on every path', () => {
+    expect(requestActionViolations(backendModule('signIn.ts').src), REQUEST_PATH_READS).toEqual([])
+  })
+
+  it('enqueueSignInRequest is one insert and one schedule, and returns null', () => {
+    expect(enqueueViolations(backendModule('signIn.ts').src), REQUEST_PATH_READS).toEqual([])
+  })
+
+  it('fails on a write restored to the action’s catch', () => {
+    // The shape this pin exists to refuse: an attempt row filed from the catch, which
+    // is a read-then-write keyed on the address, on the path a caller times.
+    const { raw } = declarationViews(backendModule('signIn.ts').src, 'requestSignInCode')
+    const restored = raw.replace(
+      /\}\s*catch\s*\(\s*err\s*\)\s*\{/,
+      (opening) =>
+        `${opening}\n      try {\n        await ctx.runMutation(internal.signIn.recordAttempt, { email, outcome: 'send-failed' })\n      } catch {}\n`,
+    )
+    expect(restored).not.toBe(raw)
+    expect(requestActionViolations(restored)).toEqual([
+      expect.stringMatching(/^uses ctx as \[ctx, ctx\.runMutation, ctx\.runMutation\]/),
+      expect.stringMatching(/^its catch mentions .*\bemail\b/),
+    ])
+  })
+
+  it('fails on a read in the enqueue, however it is reached', () => {
+    const { raw } = declarationViews(backendModule('signIn.ts').src, 'enqueueSignInRequest')
+    for (const read of [
+      "await ctx.db.query('signInRequests').first()",
+      'await ctx.db.system.get(requestId)',
+      'await ctx.runQuery(internal.signIn.anything, {})',
+      'await lookUp(ctx)',
+    ]) {
+      const withRead = raw.replace(/\breturn null\b/, `${read}\n    return null`)
+      expect(withRead).not.toBe(raw)
+      expect(enqueueViolations(withRead), read).not.toEqual([])
+    }
+  })
+})
+
+/* -------------------------------------------------------------------------- */
+/* Pin 11                                                                      */
+/* -------------------------------------------------------------------------- */
+
+const SCHEDULER_CARRIES_AN_ADDRESS = [
+  '`_scheduled_functions` persists the arguments of every scheduled call for days, and no app code can delete a row in it — the erase path cannot reach it.',
+  'So every function this backend schedules validates its arguments as ids or numbers ONLY — v.id(…), v.number(), v.optional(v.number()) — none of which can hold an address; and v.id makes passing one a type error at every call site.',
+  'Hand the scheduled function the id of a row that holds the value, and read it back inside — as processSignInRequest({ requestId }) and deliverSignInCode({ sentAttemptId }) do. See convex/memberRemoval.ts.',
+  'Schedule only as ctx.scheduler.runAfter(…) / runAt(…) with an internal.<module>.<function> target and an object literal, so this pin can read what is scheduled.',
+].join('\n')
+
+/** An argument entry a scheduled function may declare. Read off `maskNonCode`
+ *  output, where `v.id('table')` has become `v.id(   …   )`. */
+const SCHEDULABLE_ARG = /^[\w$]+\s*:\s*(?:v\.id\(\s*\)|v\.number\(\s*\)|v\.optional\(\s*v\.number\(\s*\)\s*\))$/
+
+/** The entries of an `args` validator that could hold anything but an id or a number. */
+function unschedulableArgs(entries: string[]): string[] {
+  return entries.map((entry) => entry.replace(/\s+/g, ' ').trim()).filter((entry) => !SCHEDULABLE_ARG.test(entry))
+}
+
+describe('pin 11 — no scheduled function can be handed an address', () => {
+  it('every function this backend schedules validates ids and numbers only', () => {
+    const modules = convexRuntimeModules()
+    const targets = new Set<string>()
+    const offenders: string[] = []
+
+    for (const module of modules) {
+      const code = maskNonCode(module.src)
+      const references = [...code.matchAll(/\bscheduler\b/g)].length
+      const calls = [...code.matchAll(/\bctx\s*\.\s*scheduler\s*\.\s*(?:runAfter|runAt)\s*\(/g)]
+      if (calls.length !== references) {
+        offenders.push(
+          `convex/${module.file}: ${references} uses of the scheduler, ${calls.length} of them ctx.scheduler.runAfter/runAt calls — an alias or a helper hides what is scheduled`,
+        )
+      }
+      for (const call of calls) {
+        const where = `convex/${module.file}:${lineOf(module.src, call.index)}`
+        const span = enclosedSpan(code, call.index, '(', ')')
+        const entries = span === null ? [] : topLevelEntries(code, code, span.start, span.end)
+        const target = entries.length === 3 ? /^internal\.([\w$]+)\.([\w$]+)$/.exec(entries[1].replace(/\s+/g, '')) : null
+        if (target === null || !/^\{[\s\S]*\}$/.test(entries[2])) {
+          offenders.push(`${where}: not (delay, internal.<module>.<function>, { … })`)
+          continue
+        }
+        const [, moduleName, functionName] = target
+        targets.add(`${moduleName}.${functionName}`)
+
+        const home = modules.find((candidate) => candidate.file === `${moduleName}.ts`)
+        if (home === undefined) {
+          offenders.push(`${where}: schedules ${moduleName}.${functionName}, and convex/${moduleName}.ts is not a backend module`)
+          continue
+        }
+        const definition = declaration(maskNonCode(home.src), functionName)
+        const args = /\bargs\s*:\s*\{/.exec(definition)
+        const argSpan = args === null ? null : enclosedSpan(definition, args.index, '{', '}')
+        if (argSpan === null) {
+          offenders.push(`${where}: ${moduleName}.${functionName} declares no args validator object`)
+          continue
+        }
+        for (const entry of unschedulableArgs(topLevelEntries(definition, definition, argSpan.start, argSpan.end))) {
+          offenders.push(`${where}: ${moduleName}.${functionName} takes \`${entry}\``)
+        }
+      }
+    }
+
+    // The scan found the hand-offs it is about, or its silence means nothing.
+    expect([...targets]).toEqual(
+      expect.arrayContaining([
+        'signIn.processSignInRequest',
+        'signIn.deliverSignInCode',
+        'crons.pruneSignInChallenges',
+        'crons.pruneSignInAttempts',
+        'crons.pruneSignInRequests',
+        'crons.pruneAuthRateLimits',
+      ]),
+    )
+    expect(offenders, SCHEDULER_CARRIES_AN_ADDRESS).toEqual([])
+  })
+
+  it('fails on a scheduled function that takes an address', () => {
+    // The deliver's argument when it was handed the address itself.
+    const structure = maskNonCode('args: { email: v.string() }')
+    const span = enclosedSpan(structure, 0, '{', '}')
+    if (span === null) throw new Error('unreadable fixture')
+    expect(unschedulableArgs(topLevelEntries(structure, structure, span.start, span.end))).toEqual(['email: v.string()'])
+    expect(unschedulableArgs(['sentAttemptId: v.id(      )', 'after: v.optional(v.number())'])).toEqual([])
+  })
+})
+
+/* -------------------------------------------------------------------------- */
 /* Retention                                                                   */
 /* -------------------------------------------------------------------------- */
 
 describe('retention is scheduled, not only declared', () => {
   it('crons.ts schedules a prune for each table a stranger can grow', () => {
     const code = maskNonCode(backendModule('crons.ts').src)
-    for (const prune of ['pruneSignInChallenges', 'pruneSignInAttempts', 'pruneAuthRateLimits']) {
+    for (const prune of ['pruneSignInChallenges', 'pruneSignInAttempts', 'pruneSignInRequests', 'pruneAuthRateLimits']) {
       expect(
         code,
         `convex/crons.ts must schedule internal.crons.${prune}. A retention in this backend is real only while its cron entry exists — delete the entry and the table keeps what strangers typed for as long as it lives.`,
