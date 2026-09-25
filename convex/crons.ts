@@ -123,8 +123,8 @@
  *     what the rows hold: every call this backend schedules carries ids or
  *     numbers and nothing else — the request row's id, the `sent` attempt row's
  *     id, the prunes' `{}` and `{ after }` — pinned in
- *     `convex/signInInvariants.test.ts`. **It holds no address and no code**;
- *     `convex/memberRemoval.ts` states the one residual.
+ *     `convex/signInInvariants.test.ts`. **Its arguments hold no address and no
+ *     code**; `convex/memberRemoval.ts` states the one residual.
  *   - **`releaseMeta`** — one row, rewritten on each release. Nothing to prune.
  * ════════════════════════════════════════════════════════════════════════════
  */

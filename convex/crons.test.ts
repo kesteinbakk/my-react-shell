@@ -6,7 +6,7 @@
 // prune is called directly, and its self-scheduled continuation is driven with
 // `finishAllScheduledFunctions`. `Date` is faked, so an expiry or a recovery hour is
 // crossed by moving the clock rather than by waiting — and `_creationTime`, which the
-// rate-limit prune ranges on, is stamped from the same clock.
+// rate-limit and request prunes range on, is stamped from the same clock.
 //
 // That the four prunes are actually SCHEDULED is a structural pin, in
 // `signInInvariants.test.ts`.

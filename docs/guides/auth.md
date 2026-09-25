@@ -88,9 +88,9 @@ write (`adminMutation`) are not defined yet — each is one line over `requireMe
 A builder answers *who*, never *which row*: scope per-person data on `ctx.user._id` in
 the handler. No query under any builder returns a `signInChallenges` row — its hash is
 equivalent to the code — or a `signInRequests` row, and `signInAttempts` is read only
-through `adminQuery`. The
-unauthenticated set is pinned in `convex/gates.test.ts` (`PINNED_UNAUTHENTICATED`), action
-builders included: a new public endpoint is an entry there, with its argument.
+through `adminQuery`. The unauthenticated set is pinned in `convex/gates.test.ts`
+(`PINNED_UNAUTHENTICATED`), action builders included: a new public endpoint is an entry
+there, with its argument.
 
 ## The provider list is load-bearing
 
@@ -350,12 +350,13 @@ production.
 accounts; their normalised address reaches `signInChallenges`, `signInAttempts`,
 `signInRequests` and `authRateLimits`, which hold what was typed and which no `users._id`
 join can see. `eraseMember` walks both. `_scheduled_functions`, where Convex keeps each
-finished job for 7 days and no app code can delete a row, holds no address. Every call
-this backend schedules carries ids (the request row's, then the `sent` attempt row's),
-and each scheduled function reads the address back from its row. Erasing the rows also
-stops a sign-in already under way: the decision or the send finds its row gone, and
-writes and mails nothing. A copied project that schedules its own work keeps to ids for
-the same reason.
+finished job for 7 days and no app code can delete a row, is handed no address: every
+call this backend schedules carries ids (the request row's, then the `sent` attempt
+row's), and each scheduled function reads the address back from its row. Erasing the
+rows also stops a sign-in already under way: the decision or the deliver finds its row
+gone, and writes and mails nothing — unless the erase lands after the challenge is
+stored, when the mail still goes with a code that no longer redeems. A copied project
+that schedules its own work keeps to ids for the same reason.
 
 **Retention:** `signInChallenges` until the code expires, pruned every 15 minutes;
 `signInAttempts` for 30 days (`ATTEMPT_RETENTION_MS`), pruned hourly; `signInRequests`
@@ -459,9 +460,10 @@ the timing given here.
    recorded or scheduled, which at the scheduler's outstanding-job cap is every request —
    and `[sign-in] the code did not redeem` — the redemption could not run at all. A
    decision that throws writes no `[sign-in]` line: it shows as a failed
-   `signIn:processSignInRequest` run in the dashboard. Then update the paragraph above `withinDeploymentSendCeiling` in
-   `convex/signInGate.ts`, which says the log line is not yet an alert, to name where the
-   rule lives. *Check:* the rules are live on the production stream.
+   `signIn:processSignInRequest` run in the dashboard. Then update the paragraph above
+   `withinDeploymentSendCeiling` in `convex/signInGate.ts`, which says the log line is not
+   yet an alert, to name where the rule lives. *Check:* the rules are live on the
+   production stream.
 
 ## Moving an existing project onto this shape
 

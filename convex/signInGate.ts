@@ -1,6 +1,6 @@
 /**
- * THE SIGN-IN GATE — every decision the request path makes, and every write it
- * makes, as plain functions that run inside ONE transaction.
+ * THE SIGN-IN GATE — the decision behind every sign-in code request, and every
+ * write it makes, as plain functions that run inside ONE transaction.
  *
  * Spec: `docs/specifications/sign-in-identity.md`. The rule the whole model
  * exists for: **`users` holds registered people and nothing else.** A login

@@ -25,9 +25,9 @@
  *
  * Hops 1 and 2 are THE REQUEST PATH: everything a caller's clock can measure.
  * Hops 3 and 4 run behind the scheduler, where nobody is timing them. And the
- * scheduler is handed an id at both hand-offs, never an address — so no personal
- * data lands in `_scheduled_functions`, the one table the erase path cannot reach
- * (`convex/memberRemoval.ts`).
+ * scheduler is handed an id at both hand-offs, never an address — so no address
+ * lands in the arguments `_scheduled_functions` persists, the one table the erase
+ * path cannot reach (`convex/memberRemoval.ts`).
  *
  * CONSTANT SHAPE. {@link requestSignInCode} returns `null` for a registered,
  * unregistered, deactivated, throttled or mistyped address alike — identically in
@@ -291,11 +291,13 @@ export const sendCode: SendSignInCode = async (mail) => {
  * server-side work, and the only thing {@link requestSignInCode} calls.
  *
  * One insert and one `runAfter`, and NOTHING ELSE: no read of any kind, no
- * branch, no helper that takes `ctx`. That is what makes its work the same for
- * every input by construction rather than by measurement — and, with an empty
- * read set, no concurrent commit can invalidate it, so OCC never retries it and
- * contention on one address never reaches the caller's clock. The insert and the
- * schedule commit together or not at all.
+ * branch of its own, no helper that takes `ctx` — the one branch it reaches, in
+ * `signInGate.signInRequestEmail`, is on the length of the caller's own string.
+ * That is what makes its work depend on nothing but what was sent, by
+ * construction rather than by measurement — and, with an empty read set, no
+ * concurrent commit can invalidate it, so OCC never retries it and contention on
+ * one address never reaches the caller's clock. The insert and the schedule
+ * commit together or not at all.
  *
  * The scheduler is handed the ROW'S ID, never the address. Returns `null`, so the
  * id stops here: it never reaches the action, let alone the caller — a later "did
@@ -415,12 +417,12 @@ export const processSignInRequest = systemMutation({
  * Store the challenge for the address a `sent` attempt row holds, replacing
  * whatever stood there, and return that address with the expiry it wrote.
  *
- * **It mints nothing unless the row it is handed exists AND is a `sent` row** — a
- * positive check. The id always comes from {@link processSignInRequest}, and only
- * on a send, but this is where a wrong id would become a code in somebody's inbox
- * outside the send budget, so it is where the refusal lives. A row that is gone —
- * erased between the decision and the send — returns `null`, and the deliver
- * sends nothing.
+ * **It writes no challenge unless the row it is handed exists AND is a `sent`
+ * row** — a positive check. The id always comes from {@link processSignInRequest},
+ * and only on a send, but this is where a wrong id would become a code in
+ * somebody's inbox outside the send budget, so it is where the refusal lives. A
+ * row that is gone — erased between the decision and the send — returns `null`,
+ * and the deliver sends nothing.
  *
  * It takes a HASH and never a code: the plaintext exists only in the deliver
  * action's local scope and in the mail. Returning the expiry rather than
@@ -504,7 +506,7 @@ export const abandonSignInSend = systemMutation({
  *     this is handed the id of the `sent` attempt row, and
  *     {@link storeSignInChallenge} reads the address back from that row inside
  *     its own transaction. That also puts the send inside erasure's reach: an
- *     erased row stops the send before a code exists.
+ *     erased row stops it before a challenge is written.
  *   - The send must not run inside a function the requester called. On a DEV
  *     deployment Convex forwards a function's log lines to the client that
  *     called it, and the development sender's entire output is a log line
@@ -543,7 +545,7 @@ export const deliverSignInCode = systemAction({
         { sentAttemptId, codeHash },
       )
       // The `sent` row is gone — erased since the decision — or was never a send.
-      // Nothing was minted into a row, so there is nothing to mail or retire.
+      // No challenge was written, so there is nothing to mail or retire.
       if (stored === null) return null
       await sendCode({ email: stored.email, code, expiresAt: stored.expiresAt })
     } catch (err) {

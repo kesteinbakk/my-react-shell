@@ -332,7 +332,7 @@ export const consumeSignInChallenge = systemMutation({
 
     // THE MEMBERSHIP DECISION, run AGAIN on this side.
     //
-    // The request path already checked it, and that is not enough: somebody
+    // The request's decision already checked it, and that is not enough: somebody
     // deregistered or deactivated between the mail and the redemption would
     // otherwise mint a session against a decision that is minutes stale. Closed
     // membership means this is also the only thing standing between a correct

@@ -96,9 +96,12 @@
  * ERASURE AND AN IN-FLIGHT SIGN-IN. The ids are also what puts a sign-in that is
  * already under way inside erasure's reach. Erased between the request and its
  * decision, the request row is gone, so the decision finds nothing and writes
- * nothing. Erased between the decision and the send, the `sent` row is gone, so
- * the deliver finds nothing and mints nothing. Either way, nothing about the
- * person is written after the erasure, and no code is mailed.
+ * nothing. Erased between the decision and the challenge write, the `sent` row is
+ * gone, so the deliver stores nothing and mails nothing. Either way, nothing about
+ * the person is written after the erasure. The one window left is an erase that
+ * lands after the challenge write and before the mail leaves: that mail still
+ * goes, carrying a code whose challenge the erase has already deleted, so it
+ * cannot be redeemed.
  * ════════════════════════════════════════════════════════════════════════════
  *
  * ── WHAT THE OPERATOR RUNS ─────────────────────────────────────────────────

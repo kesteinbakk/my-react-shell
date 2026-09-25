@@ -366,8 +366,8 @@ function addressesIn(
 
 describe('no address reaches the scheduler', () => {
   it('the check finds an address where a hand-off by address would put one', () => {
-    // What `_scheduled_functions` held when the deliver was handed `{ email }`: the
-    // assertion below must be able to fail, and this is it failing.
+    // What `_scheduled_functions` would hold if the deliver were handed `{ email }`:
+    // the assertion below must be able to fail, and this is it failing.
     expect(addressesIn([{ name: DELIVER, args: [{ email: MEMBER }], state: { kind: 'success' } }], [MEMBER])).not.toEqual([])
   })
 
@@ -404,7 +404,7 @@ describe('no address reaches the scheduler', () => {
 /* -------------------------------------------------------------------------- */
 
 describe('deliverSignInCode', () => {
-  it('mints and mails nothing for an attempt row that is not a send', async () => {
+  it('stores and mails nothing for an attempt row that is not a send', async () => {
     vi.stubEnv(SIGN_IN_CODE_LOG_ENV_VAR, 'true')
     const t = newBackend()
     await register(t, MEMBER, { isAdmin: false })
@@ -481,7 +481,7 @@ describe('erasure reaches a sign-in already under way', () => {
     })
     await t.finishAllScheduledFunctions(vi.runAllTimers)
 
-    // The send found its `sent` row gone: nothing minted, nothing mailed, and nothing
+    // The send found its `sent` row gone: nothing stored, nothing mailed, and nothing
     // recorded about the address after its erasure.
     expect(await jobs(t)).toEqual([`${PROCESS} success`, `${DELIVER} success`])
     expect(await all(t, 'signInChallenges')).toEqual([])

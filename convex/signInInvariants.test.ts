@@ -622,7 +622,7 @@ describe('pin 10 — the sign-in request path is two calls and reads nothing', (
     expect(enqueueViolations(backendModule('signIn.ts').src), REQUEST_PATH_READS).toEqual([])
   })
 
-  it('fails on a write restored to the action’s catch', () => {
+  it('fails on a write added to the action’s catch', () => {
     // The shape this pin exists to refuse: an attempt row filed from the catch, which
     // is a read-then-write keyed on the address, on the path a caller times.
     const { raw } = declarationViews(backendModule('signIn.ts').src, 'requestSignInCode')
@@ -733,7 +733,7 @@ describe('pin 11 — no scheduled function can be handed an address', () => {
   })
 
   it('fails on a scheduled function that takes an address', () => {
-    // The deliver's argument when it was handed the address itself.
+    // The deliver's argument, were it handed the address itself.
     const structure = maskNonCode('args: { email: v.string() }')
     const span = enclosedSpan(structure, 0, '{', '}')
     if (span === null) throw new Error('unreadable fixture')

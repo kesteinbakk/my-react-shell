@@ -1,7 +1,7 @@
 /**
  * THE CHALLENGE CORE — minting a one-time code, hashing it, and comparing the
  * hashes. Pure functions only: no ctx, no database, no decisions about who may
- * sign in. The request path mints, the redemption path compares; both read
+ * sign in. The scheduled deliver mints, the redemption path compares; both read
  * their one shared definition from here so the two halves cannot drift into
  * different code lengths or different alphabets.
  *
@@ -52,7 +52,7 @@ export const OTP_REDEEM_PROVIDER_ID = 'otp-redeem'
  *
  * Ten minutes is long enough for a mail to arrive and be read, and short
  * enough that a code sitting in an unattended inbox is not a standing
- * credential. The request path stamps `expiresAt = now + this`; the redemption
+ * credential. The challenge write stamps `expiresAt = now + this`; the redemption
  * path refuses a row whose `expiresAt` has passed; the retention cron deletes
  * the rows after the fact. All three read this one constant.
  */
