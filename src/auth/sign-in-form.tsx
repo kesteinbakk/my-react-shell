@@ -1,10 +1,9 @@
-import { useId, useRef, useState } from 'react'
+import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useAction } from 'convex/react'
 import { ConvexError } from 'convex/values'
 import { useAuthActions } from '@convex-dev/auth/react'
-import { Button, Label, Text } from '@kesteinbakk/my-kit/components'
-import { inputVariants } from '@kesteinbakk/my-kit/core'
+import { Button, InputField, Text } from '@kesteinbakk/my-kit/components'
 import { api } from '../../convex/_generated/api'
 import { isValidEmail, normalizeEmail } from '../../convex/authGate'
 import { OTP_REDEEM_PROVIDER_ID, SIGN_IN_CODE_DIGITS } from '../../convex/signInChallengeCore'
@@ -30,10 +29,9 @@ import { OTP_REDEEM_PROVIDER_ID, SIGN_IN_CODE_DIGITS } from '../../convex/signIn
  *      server's check stays the authority. Saying so leaks nothing — a malformed address
  *      is the requester's own input, not a fact about any member.
  *
- *      That is also why both fields are native `<input>`s styled by the kit's
- *      `inputVariants`, not the kit's `<Input>`: `<Input>` consumes `required` for its
- *      asterisk and red border and deliberately never sets the native attribute, so the
- *      browser would submit an empty field.
+ *      That is also why both fields pass `nativeValidation`: the kit's `required` alone
+ *      is shell-managed and never sets the native attribute, so without it the browser
+ *      would submit an empty field.
  *   2. **The request step does not branch on the response.** `requestSignInCode` returns
  *      `null` on every path, so after any request the form moves to the code step and
  *      says the same thing. A "no account found" here would reopen the membership oracle
@@ -68,11 +66,7 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
   const requestSignInCode = useAction(api.signIn.requestSignInCode)
   const { signIn } = useAuthActions()
 
-  const emailId = useId()
-  const codeId = useId()
   const sentId = useId()
-  const emailInput = useRef<HTMLInputElement>(null)
-  const codeInput = useRef<HTMLInputElement>(null)
 
   const [step, setStep] = useState<Step>('request')
   const [email, setEmail] = useState('')
@@ -84,8 +78,10 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
     event.preventDefault()
     // The browser's own check has passed by the time this runs. Now the server's rule,
     // reported through the same native mechanism; the field's `onChange` clears it.
-    const field = emailInput.current
-    if (field === null) throw new Error('[sign-in] the address field is not mounted')
+    const field = event.currentTarget.elements.namedItem('email')
+    if (!(field instanceof HTMLInputElement)) {
+      throw new Error('[sign-in] the address field is not mounted')
+    }
     if (!isValidEmail(normalizeEmail(email))) {
       field.setCustomValidity(INVALID_ADDRESS_MESSAGE)
       field.reportValidity()
@@ -105,6 +101,7 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
 
   async function redeemCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const form = event.currentTarget
     setPending(true)
     setRefused(false)
     let signedIn = false
@@ -123,7 +120,8 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
       return
     }
     setRefused(true)
-    codeInput.current?.select()
+    const field = form.elements.namedItem('code')
+    if (field instanceof HTMLInputElement) field.select()
   }
 
   /** Back to the address step with the address as typed; the typed code is cleared. */
@@ -136,26 +134,22 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
   if (step === 'request') {
     return (
       <form className="flex flex-col gap-4" onSubmit={(event) => void requestCode(event)}>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={emailId}>Email</Label>
-          <input
-            ref={emailInput}
-            id={emailId}
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            autoFocus
-            value={email}
-            onChange={(event) => {
-              // A refusal from the server's rule holds only until the address changes.
-              event.target.setCustomValidity('')
-              setEmail(event.target.value)
-            }}
-            readOnly={pending}
-            className={inputVariants({ fullWidth: true })}
-          />
-        </div>
+        <InputField
+          label="Email"
+          name="email"
+          type="email"
+          required
+          nativeValidation
+          autoComplete="email"
+          autoFocus
+          value={email}
+          onChange={(event) => {
+            // A refusal from the server's rule holds only until the address changes.
+            event.target.setCustomValidity('')
+            setEmail(event.target.value)
+          }}
+          readOnly={pending}
+        />
         <Button type="submit" fullWidth disabled={pending}>
           Send code
         </Button>
@@ -168,29 +162,25 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
       <Text id={sentId} tone="secondary">
         If {email} can sign in here, a code is on its way.
       </Text>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={codeId}>Code</Label>
-        <input
-          ref={codeInput}
-          id={codeId}
-          name="code"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          pattern={CODE_PATTERN}
-          required
-          autoFocus
-          aria-describedby={sentId}
-          value={code}
-          // Digits only, capped at the code length — so a code pasted as "1234 5678"
-          // still lands whole.
-          onChange={(event) =>
-            setCode(event.target.value.replace(/\D/g, '').slice(0, SIGN_IN_CODE_DIGITS))
-          }
-          readOnly={pending}
-          className={inputVariants({ fullWidth: true })}
-        />
-      </div>
+      <InputField
+        label="Code"
+        name="code"
+        type="text"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern={CODE_PATTERN}
+        required
+        nativeValidation
+        autoFocus
+        aria-describedby={sentId}
+        value={code}
+        // Digits only, capped at the code length — so a code pasted as "1234 5678"
+        // still lands whole.
+        onChange={(event) =>
+          setCode(event.target.value.replace(/\D/g, '').slice(0, SIGN_IN_CODE_DIGITS))
+        }
+        readOnly={pending}
+      />
       {refused ? (
         <Text tone="danger" role="alert">
           That code didn&apos;t work.
