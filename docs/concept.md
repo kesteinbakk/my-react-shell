@@ -133,7 +133,7 @@ Each is one capability an app can opt into:
   — the comparison and the UI are the kit's, the transport is ours. Nothing reloads on
   its own.
 - **app-shell** — an optional, router-coupled shell: the chrome (header-or-sidebar +
-  mobile drawer + optional bottom nav + the single scrolling body), the URL-derived
+  a below-`screen` drawer + optional bottom nav + the single scrolling body), the URL-derived
   breadcrumb band, the `usePageHeader` hook for page chrome, and the page-tab
   primitives, at **`@kesteinbakk/my-kit/app-shell`** (it travels with the component surface it
   consumes). Never mandated, never the centerpiece.
