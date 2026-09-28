@@ -584,7 +584,7 @@ Every phase below is committed on `main`. "Verified" means the forced full typec
   inherits. `deferred → ~/Developer/dev-docs/proposals/2026-09-23-sign-in-ships-in-the-scaffold.md`
   (written and committed there).
 - **The kit's `Input` never forwards native `required`**, so the form uses native inputs
-  on the kit's `inputVariants`. `deferred → ~/Developer/my-kit/docs/1-proposals/2026-09-23-input-cannot-opt-into-native-constraint-validation.md`
+  on the kit's `inputVariants`. `deferred → ~/Developer/my-kit/docs/_archive/1-proposals/2026-09-23-input-cannot-opt-into-native-constraint-validation.md`
   (written and committed there).
 - **The kit range lags the registry:** `package.json` pins `^2.0.0`, published is 3.5.0.
   A dependency change, so `deferred → the user`; not part of this task.
