@@ -23,11 +23,11 @@
  */
 
 import { useQuery } from 'convex/react'
-import { AppVersionFooter as KitAppVersionFooter } from '@kesteinbakk/my-kit/app-shell'
+import { AppFooter } from '@kesteinbakk/my-kit/app-shell'
 import { api } from '../../convex/_generated/api'
 import { BUILD } from '../lib/appVersion'
 
 export function AppVersionFooter() {
   const released = useQuery(api.release.getCurrentVersion)
-  return <KitAppVersionFooter current={BUILD} latest={released} />
+  return <AppFooter version={{ current: BUILD, latest: released }} />
 }

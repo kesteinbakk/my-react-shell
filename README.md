@@ -75,7 +75,7 @@ exists. The scaffold ships that whole loop, wired:
   able to learn it is stale) and a `setCurrentVersion` **internal** mutation, reachable
   only by the CLI or a deploy key.
 - **`src/components/AppVersionFooter.tsx`** puts the two together in the kit's
-  `<AppVersionFooter>`. Mount it in the shell's `footer` slot:
+  `<AppFooter version>`. Mount it in the shell's `footer` slot:
 
   ```tsx
   <AppShell config={shellConfig} useMenu actions={actions}

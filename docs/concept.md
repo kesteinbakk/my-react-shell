@@ -129,7 +129,7 @@ Each is one capability an app can opt into:
   `vite.config.ts` inlines the version + commit; `convex/release.ts` records what the
   deployment serves (a public `getCurrentVersion` query, a release-only
   `setCurrentVersion` internal mutation); `src/components/AppVersionFooter.tsx` renders
-  the kit's `<AppVersionFooter>` against both. Scaffold source, like providers and auth
+  the kit's `<AppFooter version>` against both. Scaffold source, like providers and auth
   — the comparison and the UI are the kit's, the transport is ours. Nothing reloads on
   its own.
 - **app-shell** — an optional, router-coupled shell: the chrome (header-or-sidebar +
