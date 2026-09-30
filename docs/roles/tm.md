@@ -319,6 +319,13 @@ No file:line references yet — 1b produces those.
 
 **Commit semantics are settled in the same breath.** For every value the task stores, decide the regime before the Plan: private to the author → it saves itself; another user's screen can show it → an explicit Send/Publish action commits it, and say whether a self-saving draft sits behind that action. For a self-saving value the unit is the **field**, never the form — its own save state, its own indicator, a patch carrying only what it changed. The answer goes in the decisions log, and the mockup shows the draft-vs-published state. A brief that leaves this open gets guessed at by the worker (`docs/guides/read-by-all/code-craft.md` → *What commits a write*).
 
+**Shape the code so the work splits — always, asked or not.** A worker reads the files it works in and carries them on every turn, so a large file, or one mixing concerns several phases need, costs every task that touches it. While planning, look at the files the task touches:
+- **Split a file when that makes phases smaller or lets them run apart** — plan it as its own phase, first: behaviour-preserving, every caller moved, the old file deleted. Within the task's own files this is your call, recorded in the Plan; a split or refactor reaching files the task doesn't otherwise touch goes to the user as a choice in the plan dialog.
+- **Give each phase a small set of files it owns.** Phases with disjoint files and no dependency on each other's new API form a parallel group — spawn them together in the same worktree, each with its ownership border.
+- **Don't overdo it.** A split earns its place only by letting a phase touch fewer files or run in parallel with another; never split for tidiness, and never so fine that the handovers cost more than the reading they save.
+
+The same judgment runs during the build: when a worker's report or a review shows a file has grown hard to work in, add a split phase within the task's files, or put a wider one to the user.
+
 **Commit before reviews** — task creation + proposal removal + baseline + plan in one commit. This gives reviewers a clean diff to anchor against.
 
 **2. Review (Pre-Implementation)** — the second and third pre-impl reviews, both run against the **Plan** from 1c, not the goal-sketch outline. (The first, the Baseline review, ran in 1b — it grounds the Plan, so it precedes these.)
@@ -354,7 +361,7 @@ per-phase previews, commits — through to the merge gate. Never come back for a
 blessing on Phase 2 of 5.
 
 **3. Development**
-- Spawn order: Backend → State → UI → Frontend
+- Spawn order: Backend → State → UI → Frontend — a parallel group from the Plan spawns together
 - Per phase: spawn code agent (writes its `implementation/<phase>.md` + its Implementation Status row) → read its report → `pnpm typecheck` → **preview-verify the phase** (`browser-tools` — confirm the phase renders and behaves; skip only phases with no browser surface, e.g. pure backend. The approved plan authorizes these per-phase previews — no separate ask, but nothing beyond verifying the phase) → **commit phase to worktree** (one commit per phase, on `wt/<task-slug>`; TM commits in every repo the phase touched — workers never commit). A worktree preview self-links `.env.local`, so a phase on `wt/<task-slug>` previews without extra setup. A regression here folds into the next phase or a debug spawn — don't defer it.
 - **Convex:** the user's `npx convex dev` auto-deploys schema/function changes on save. After backend changes, confirm the project's Convex dev log (Zingularis: `~/Developer/zingularis/logs/<short>-cvx.log`) shows no build errors. **Do NOT run `npx convex deploy`** — that hits prod and belongs to release-flow only, never touched during development. Same for manual migration runs.
 - Fail → spawn code agent (debug mode)
