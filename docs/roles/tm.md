@@ -531,6 +531,7 @@ When creating a new module or feature area, follow the project's module/feature 
 - Spawn an agent without an explicit `subagent_type`, or spawn `tm` as a subagent — every spawn carries a worker role, never `tm`, never an omitted default
 - Spawn an agent without an explicit `model`, or on Fable — pin `model: "opus"` (or `"sonnet"` for translation or fully-specified mechanical work) on every spawn; an omitted model inherits TM's tier
 - Leave decisions undocumented
+- Report token or time usage from estimates or a worker's self-reported token count — run `dev usage <session-id>`.
 - Put verification or commit instructions in a spawn prompt beyond the verbatim verification line — no "run typecheck", no "commit your work", no "keep X passing".
 - Report a Feature task "done" before Phases 4 + 5 have both run. A committed task still in `docs/2-tasks/` is not done.
 - Archive a task or bug before `pnpm test:run && pnpm test:flows` passes. Tests run at the start of the Finish sequence (tasks) and at the verification gate (bugs).
