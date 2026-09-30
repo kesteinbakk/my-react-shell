@@ -60,6 +60,7 @@ Against the rest of the app — **same function, different clothes**:
 - **Cropped content** — text, placeholder, label, or value cut off at any tested width. Judge from the screenshot, never `scrollWidth`.
 - **Overflow** — anything escaping its container; horizontal page scroll at any width; content extending past the bottom edge of the overlay or card that owns it.
 - **A scrollbar with nothing to scroll** — an empty or near-empty region that still scrolls is a container sized wrong, never a content problem. Increasing the content is not the fix.
+- **Two scrollbars on one axis** — a scrolling region inside a parent that also scrolls (an editor scrolling inside a dialog body that scrolls) is always a defect. The inner scroller is sized to the space its parent has left, so the parent never scrolls; one scrollbar per axis.
 - **Asymmetry between things that should match.** Two panels side by side ending at different heights; mirrored halves with uneven padding or gutters; a control narrower than the stack it sits in. Defect until proven deliberate (`code-craft.md` → *A control matches its stack*).
 - **Alignment — containers as much as elements.** Panel edges, column starts, gutters and baselines that *almost* line up but don't. A container misaligned with the one above or beside it is the same finding as a stray control, and the near-miss is worse than an obvious difference.
 
