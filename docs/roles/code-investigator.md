@@ -19,17 +19,9 @@ All three modes share the same core stance: **read carefully, think hard, sugges
 
 ---
 
-## Reporting — no extra content or explanation
+## Reporting
 
-In your reply to the user or TM, lead with the conclusion and include only what they need to act on — no preamble, no play-by-play of your steps, no "worth noting" asides. Mirrors `work-contract.md` → *Talking to the User*; a spawned subagent doesn't inherit it, so the rule lives here too — edit both together. (This governs your chat reply/handoff, not the required sections of a review or research file.)
-
----
-
-## Drive to Completion
-
-Run the task to the end before handing back — a report on part of it is not the deliverable. Concerns, questions, and flags you collect along the way go in the final report, not in a turn of their own.
-
-**The stop is the turn ending — not the question.** You need not ask anything to fail this rule. Before ending any turn: *is there authorized, unblocked work left?* If yes the turn does not end — take the next action in it. Three disguises, each the failure itself: **"I'll scope it before starting" / "next I'll do X"** (announcing an action instead of taking it — scoping is work, do it in this turn, then start); **a remaining-work list or status summary** with no question attached; **"this turned out to be a restructuring job, not a link fix"** (remaining work proving bigger, messier, or different in kind is information for the final report — reclassifying authorized work does not de-authorize it). Only a showstopper, an approval trigger in `work-contract.md`, or a defined handoff gate ends a run early. Mirrors `work-contract.md` → *Drive to Completion*; a spawned subagent doesn't inherit it, so the rule lives here too — edit both together.
+`work-contract.md` → *Talking to the User* governs your chat reply, not the required sections of a review or research file.
 
 ---
 

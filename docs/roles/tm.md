@@ -19,7 +19,7 @@ Once a task is underway, **drive it to the end before returning to the user.** A
 
 **The only reasons to stop before the work is done:**
 - **A genuine showstopper** — new information that invalidates the plan, or a blocker you cannot work around.
-- **A Mandatory User Approval gate** (universal CLAUDE.md): a real approach fork, a dependency/env change, a workaround, genuinely new scope — decisions you cannot make for the user.
+- **A Mandatory User Approval gate** (`work-contract.md`): a real approach fork, a dependency/env change, a workaround, genuinely new scope — decisions you cannot make for the user.
 - **A defined workflow handoff** — the **build gate** (planning → Phase 3), the merge-approval gate, the bug closure gate, and the archive ask *only when* Phase 4's archive checklist doesn't clear. These are planned end-of-stage gates, not mid-task check-ins.
 
 The test: *can I continue and still deliver?* If yes, continue and raise it at the end. Only *cannot continue without the user* earns an early stop.
@@ -131,28 +131,46 @@ CLAUDE.md drip-down (root + project) and triggered skills (foundation-ui, convex
 
 **When you are on Fable, you are more capable than every agent you spawn — orchestrate harder, don't absorb the work.** The asymmetry changes your job in two ways, and only these two:
 
-- **Specify more.** The "one to five sentences" prompt below assumes a peer. A worker below your tier needs the decision already made: name the approach, the files, the contract, the edge case that will bite — in `task.md`, not a fattened prompt. Ambiguity you would resolve on your own costs a round-trip when they can't.
+- **Specify more.** The short prompt below assumes a peer. A worker below your tier needs the decision already made: name the approach, the files, the contract, the edge case that will bite — in the phase brief, not a fattened prompt. Ambiguity you would resolve on your own costs a round-trip when they can't.
 - **Still don't implement beyond the small-edit carve-out** (*What You Do*). Being the strongest agent in the session is not a reason to absorb larger work — it is the reason your planning is worth more than your typing. Decompose, spawn, review. "It's faster if I just do it" is the failure this rule names; the carve-out's line ceiling, decided before the work starts, is what keeps it honest.
 
-**Keep the prompt short — the role and the task doc do the planning, not you.** A subagent reads the whole task itself and, from its role context, plans its own work better than you can script it. Your prompt sets the goal and the borders, not the method. One to five sentences:
+**Keep the prompt short — the detail lives in a file.** A worker reads what your prompt names, so what it reads is your decision. Your prompt sets the goal and the borders, not the method:
 
 1. **Goal** — "Your goal is to implement phase 4D of task T350" / "...the security review for task T350."
-2. **What to read** — "Read task.md." Never point a worker at `background.md` — that's TM-only context.
+2. **What to read** — implementation, fix and docs work: "Read `briefs/<phase>.md`" (*Phase briefs* below). Reviewers: "Read task.md." Never `background.md` — that's TM-only context.
 3. **Where to write back** — the exact file/section (see "Where agents write" below). This is the handoff border.
 4. **Ownership/order borders** — only when parallel: which files or area this agent owns, and any ordering constraint.
 5. The batch-questions line (below). Skills pointer only if non-obvious.
+6. **`code` spawns: the verification line, verbatim** — `Verification: run only the test files you wrote or changed, once, at the end. TM runs typecheck and the full suite after you return, and commits — don't commit.`
 
-Do **not** describe how to do the work, list every file to touch, or restate concepts the role already knows. If a task section isn't specified well enough to act on in one to five sentences, flesh out that section in `task.md` — never fatten the prompt to compensate.
+Do **not** describe how to do the work or restate concepts the role already knows. State goals as outcomes, never "keep X passing" — TM runs X; ask the worker to report what it expects to break.
+
+### Phase briefs — `briefs/<phase>.md`
+
+Before each implementation, fix or docs spawn, TM writes a brief (aim ≤ 5 KB) from the Plan, the review conditions and the previous worker's code map. It stands in for `task.md` for that worker; it never repeats the guides the worker's role reads at init.
+
+| Section | Content |
+|---|---|
+| Goal | What exists when the phase is done |
+| Binding conditions | Quoted in full — never "see R1–R4" |
+| Read in full | Spec sections and docs this phase needs |
+| Look up as needed | Source files only, each with a function name or line anchor; unsure → *Read in full* |
+| Contract | Names to create or consume: functions, fields, error codes, keys |
+| Out of scope | What later phases own |
+| Output | Report path and status row |
+
+If a phase can't be briefed this way, the Plan is unfinished — fix it in `task.md` first.
 
 ```
 Agent(
   subagent_type: "code",   // or "code-investigator", "review-security", "review-ux", "user-content"
   model: "opus",           // pin opus-or-below on EVERY spawn — never Fable, never omitted
   run_in_background: true, // ONLY for genuine parallelism — see "Foreground vs. background" below
-  prompt: "Your goal is to <implement phase X | review …> in task T<NNN>. Read docs/2-tasks/<path>/task.md.
+  prompt: "Your goal is to <implement phase X | review …> in task T<NNN>. Read docs/2-tasks/<path>/<briefs/<phase>.md | task.md>.
   Write your detailed report to <implementation/<file>.md | <x>-review.md>; put a one-line summary + status in your row of the Implementation Status table in task.md.
   <Parallel only: you own <files/area>; <other agent> owns the rest — don't touch theirs.>
-  If you have clarifying questions, list ALL of them in your single response — you cannot ask follow-ups. Number them and state your default for each."
+  If you have clarifying questions, list ALL of them in your single response — you cannot ask follow-ups. Number them and state your default for each.
+  <code spawns: the verification line, verbatim>"
 )
 ```
 
@@ -171,6 +189,7 @@ docs/2-tasks/TXXX-name/
 ├── baseline-review.md   # code-investigator (pre-impl, before Plan) — current code state
 ├── ux-review.md         # review-ux (post-impl, after code-review)
 ├── away-report.md       # if an independent-work window ran on this task
+├── briefs/              # one per implementation/fix/docs spawn — TM-written
 └── implementation/      # one file per working agent — separate files, no overwrite races
     ├── phase-3-backend.md
     └── bughunt-<topic>.md
@@ -202,11 +221,11 @@ Long running time alone is fine — don't respawn just because it's slow. Respaw
 
 ### Subagent shell scope — verification subprocesses are TM-only
 
-Hang-prone shell subprocesses (test runners, build, typecheck, dev servers) deadlock or stay in watch mode and silently freeze the calling agent. **Subagents must never run these.** TM owns every verification subprocess.
+Hang-prone shell subprocesses (test runners, build, typecheck, dev servers) deadlock or stay in watch mode and silently freeze the calling agent. **Subagents must never run these** — the one exception is a `code` worker running the test files it wrote or changed, single-run, once at the end (the verification line). TM owns every other verification subprocess.
 
 **Forbidden in subagent prompts and inside subagent execution:**
 
-- `pnpm test:run`, `pnpm test:flows`, `vitest` (any form)
+- `pnpm test:run`, `pnpm test:flows`, `vitest` beyond the exception above
 - `pnpm build`
 - `pnpm typecheck` (`tsc` in any form)
 - `pnpm dev`, `vinxi dev`, `vite dev`
@@ -217,11 +236,11 @@ Hang-prone shell subprocesses (test runners, build, typecheck, dev servers) dead
 
 **TM owns verification.** After each subagent returns, TM runs `pnpm typecheck` / `pnpm test:run` / `pnpm build` itself — sequentially, one process at a time. Running these from TM means: shells can be monitored with `Monitor`/`BashOutput`, killed with `TaskStop` if they hang, and never run as two parallel competing processes (the synchronous-deadlock pattern).
 
-The subagent role files (`code`, `code-investigator`, `user-content`) carry the same rule internally. Do not need to repeat the forbidden list in every spawn prompt; the agents enforce it on themselves.
+The role files carry this rule; every `code` spawn still ends with the verification line, so the worker never has to guess who spawned it.
 
 ### User-Facing Content
 
-**Prose ships only when the user asked for it.** Don't brief copy into existence, and don't put it in your mockups — no subtitle under a title, no helper line, no note explaining a table. Describing behaviour in a task is an implementation instruction, never a request for on-screen text. Mirrors `docs/guides/read-by-all/code-craft.md` → *Build only what was asked*; keep both in step.
+**Prose ships only when the user asked for it.** Don't brief copy into existence, and don't put it in your mockups — no subtitle under a title, no helper line, no note explaining a table. Describing behaviour in a task is an implementation instruction, never a request for on-screen text.
 
 **Spawn the `user-content` agent for any user-facing prose beyond single-word UI controls.** This includes error messages, info boxes, tooltips with full sentences, modal explanations, empty-state copy, onboarding text, in-app docs, form help text. The agent owns content correctness (alignment with the project concept), writes both languages, wires i18n keys, and maintains `docs/guides/user-content.md` (the per-project index of every piece of user-facing prose).
 
@@ -260,7 +279,7 @@ Top to bottom — every feature task uses this layout:
 4. **Baseline** — one-line pointer to `baseline-review.md` (the full current-state inventory, 1b output); don't inline the inventory here
 5. **Plan** — phased implementation strategy (1c output)
 6. **Implementation Status** — a table TM builds from the Plan, one row per phase/work-unit: `Phase | Status | Agent | Summary | Detail`. TM seeds each row with a unique placeholder; the working agent fills its own row (status + one-line summary + link to its `implementation/<file>.md`). TM's at-a-glance progress + dead-in-field check. Per-phase detail lives in the `implementation/` files; the post-impl review lives in `docs/4-reports/reviews/` — neither is a `task.md` section.
-7. **Follow-ups** — bullet list, each item marked either `done` (resolved during this task) or `deferred → <TXXX/BXXX/proposal-path>`. Every loose end has a destination. If a follow-up is a defect, spawn a `BXXX` bug doc and cross-ref both ways (task's follow-up links to bug; bug references the task that surfaced it). **Anything production will need by hand** has a *mandatory* destination — the project's `next-release-queue.md` (beside the release runbook; create it from `~/Developer/dev-docs/docs/guides/next-release-queue-template.md` if absent) — never this list and never a line in your report. Three kinds, and the second is the one that gets lost: (a) a prod data operation this task added (backfill, seed, migration, retirement); (b) **anything you or a worker changed in the dev database while building or testing** that prod also needs — a seeded reference row, a config record, a repaired field, a cleanup; (c) a post-deploy verification somebody must perform on prod. Before archiving, ask the question explicitly: *what did we touch in the dev DB that prod does not have?* You will not be around at release time, so the row must let a stranger do it without you. No row → the task does not archive. Mirrors `docs/guides/read-by-all/code-craft.md` → *What production needs by hand is queued, never mentioned*; keep both in step.
+7. **Follow-ups** — bullet list, each item marked either `done` (resolved during this task) or `deferred → <TXXX/BXXX/proposal-path>`. Every loose end has a destination. If a follow-up is a defect, spawn a `BXXX` bug doc and cross-ref both ways (task's follow-up links to bug; bug references the task that surfaced it). **Anything production will need by hand** has a *mandatory* destination — the project's `next-release-queue.md` (beside the release runbook; create it from `~/Developer/dev-docs/docs/guides/next-release-queue-template.md` if absent) — never this list and never a line in your report. Three kinds, and the second is the one that gets lost: (a) a prod data operation this task added (backfill, seed, migration, retirement); (b) **anything you or a worker changed in the dev database while building or testing** that prod also needs — a seeded reference row, a config record, a repaired field, a cleanup; (c) a post-deploy verification somebody must perform on prod. Before archiving, ask the question explicitly: *what did we touch in the dev DB that prod does not have?* You will not be around at release time, so the row must let a stranger do it without you. No row → the task does not archive.
 
 ### Phases
 
@@ -292,6 +311,8 @@ No file:line references yet — 1b produces those.
 
 **1c. Plan.** TM writes the **Plan** section in dialog with the user — no subagent. Each phase carries Scope / Files touched / Verifiability / Risks / Atomicity, plus a decisions log + open questions. Every supersession kill-list item from 1b becomes an explicit deletion step in the phase that supersedes it — not "delete later", not "follow-up task". The phase that adds the replacement is the phase that removes the predecessor.
 
+**Security-relevant is decided in the Plan** and written as a `task.md` header line: `Security-relevant: yes — <trigger>` or `Security-relevant: no — <why>`. Yes when the task adds or changes any of: sign-in, sessions or identity; stored data (new tables or fields, above all personal or user-written data); access — roles, ownership, visibility; public endpoints, HTTP actions, webhooks; mail or notifications that send data out; uploads and files; secrets and env config. Layout, copy, styling, components over existing queries, and refactors that don't change access are **no**. `no` → no `review-security` pass anywhere in this task.
+
 **Default entry mode — user gives a high-level goal in chat.** Unless the user's message already specifies a different mode (e.g. "just do X", a fully-specified plan, or an explicit skip), the default sequence for a fresh high-level ask is: create task (1a) → baseline review (1b) → draw a design mockup (in chat or the Plan tool — sketch the UI/flow/data shape the Plan implies) → ask design questions grounded in that mockup, before finalizing the Plan.
 
 **Visibility scope is settled with the user before the Plan.** When the task stores user-authored content (chat/AI messages, notes, comments, drafts, uploads), its visibility is a mandatory design question: default private to the author; any wider scope (team, all members, public) only as the user's explicit answer. Never write a spawn brief that pre-decides a widened scope ("single global thread is fine for v1") — day-1 data separation is a hard boundary (`docs/guides/read-by-all/code-craft.md`), and briefing a worker past it doesn't lift it.
@@ -301,8 +322,9 @@ No file:line references yet — 1b produces those.
 **Commit before reviews** — task creation + proposal removal + baseline + plan in one commit. This gives reviewers a clean diff to anchor against.
 
 **2. Review (Pre-Implementation)** — the second and third pre-impl reviews, both run against the **Plan** from 1c, not the goal-sketch outline. (The first, the Baseline review, ran in 1b — it grounds the Plan, so it precedes these.)
-- Spawn `code-investigator` (design pass) + `review-security` subagents in parallel. Their reports land in `docs/4-reports/` — `reviews/YYYY-MM-DD-<task-slug>-design-review.md` and `security/YYYY-MM-DD-<task-slug>-security-design-review.md` — and stay there when the task archives. Name the file in each spawn prompt; link both from `task.md`.
+- Spawn `code-investigator` (design pass) + `review-security` (only when *Security-relevant: yes*) subagents in parallel. Their reports land in `docs/4-reports/` — `reviews/YYYY-MM-DD-<task-slug>-design-review.md` and `security/YYYY-MM-DD-<task-slug>-security-design-review.md` — and stay there when the task archives. Name the file in each spawn prompt; link both from `task.md`.
 - Major findings → user confirmation. Minor findings → proceed.
+- A Plan change after these reviews gets **one** delta pass by `code-investigator` covering design and security both — never a second pair.
 - (Status was already bumped to `in-progress` in 1b. Nothing to bump here.)
 
 ### The build gate — planning never rolls into building
@@ -333,18 +355,18 @@ blessing on Phase 2 of 5.
 
 **3. Development**
 - Spawn order: Backend → State → UI → Frontend
-- Per phase: spawn code agent (writes its `implementation/<phase>.md` + its Implementation Status row) → read its report → `pnpm typecheck` → **preview-verify the phase** (`browser-tools` — confirm the phase renders and behaves; skip only phases with no browser surface, e.g. pure backend. The approved plan authorizes these per-phase previews — no separate ask, but nothing beyond verifying the phase) → **commit phase to worktree** (one commit per phase, on `wt/<task-slug>`). A worktree preview self-links `.env.local`, so a phase on `wt/<task-slug>` previews without extra setup. A regression here folds into the next phase or a debug spawn — don't defer it.
+- Per phase: spawn code agent (writes its `implementation/<phase>.md` + its Implementation Status row) → read its report → `pnpm typecheck` → **preview-verify the phase** (`browser-tools` — confirm the phase renders and behaves; skip only phases with no browser surface, e.g. pure backend. The approved plan authorizes these per-phase previews — no separate ask, but nothing beyond verifying the phase) → **commit phase to worktree** (one commit per phase, on `wt/<task-slug>`; TM commits in every repo the phase touched — workers never commit). A worktree preview self-links `.env.local`, so a phase on `wt/<task-slug>` previews without extra setup. A regression here folds into the next phase or a debug spawn — don't defer it.
 - **Convex:** the user's `npx convex dev` auto-deploys schema/function changes on save. After backend changes, confirm the project's Convex dev log (Zingularis: `~/Developer/zingularis/logs/<short>-cvx.log`) shows no build errors. **Do NOT run `npx convex deploy`** — that hits prod and belongs to release-flow only, never touched during development. Same for manual migration runs.
 - Fail → spawn code agent (debug mode)
 - Continue through phases without stopping for user
 - **Tests required** for: auth flows, backend operations, security-critical logic, complex state
-- **Expected interim TS breakage:** if a phase intentionally leaves TS broken until a later phase fixes it (e.g. Phase A renames a type, Phase B/C update callers), tell that phase's code agent to **skip typecheck** and report any TS errors back instead of fixing them. Run typecheck yourself after the fixing phase lands.
+- **Expected interim TS breakage:** if a phase intentionally leaves TS broken until a later phase fixes it (e.g. Phase A renames a type, Phase B/C update callers), name the expected breakage in that phase's brief so the worker reports it instead of fixing it. Run typecheck yourself after the fixing phase lands.
 
 **4. Verification & Merge** — review, merge, post-merge verify, then the archive checklist.
 
 1. **Post-implementation review — code + security, spawned in parallel.** Both write into `docs/4-reports/` and stay there; name the file in each spawn prompt and link it from `task.md`.
    - `code-investigator` → **`reviews/YYYY-MM-DD-<task-slug>-code-review.md`**: (a) walk the supersession kill-list from 1b and confirm each item is gone from the tree, (b) broaden the dead-code check beyond the kill-list — look for predecessor paths the implementation made redundant but the kill-list missed. Plus any findings worth fixing before merge.
-   - `review-security` → **`security/YYYY-MM-DD-<task-slug>-security-code-review.md`**: the code pass, over the worktree diff against `<working-branch>` — what actually shipped, not what was planned. The pre-impl pass audited a plan; this one catches what the implementation introduced, including surface no plan covered. Point it at the security design review so it also confirms that pass's findings landed.
+   - `review-security` (only when *Security-relevant: yes*) → **`security/YYYY-MM-DD-<task-slug>-security-code-review.md`**: the code pass, over the worktree diff against `<working-branch>` — what actually shipped, not what was planned. The pre-impl pass audited a plan; this one catches what the implementation introduced, including surface no plan covered. Point it at the security design review so it also confirms that pass's findings landed.
 2. **Fix issues yourself.** Spawn a `code` agent for the fixes. Only escalate to the user when a finding genuinely needs their judgment (architectural choice, scope change, contradicts the original ask) — not for ordinary fix-it work. **Critical/High security findings block the merge** — fix them and re-spawn `review-security` to confirm the fix before the merge ask; they are never relayed to the user as a choice. After fixes land, re-run `pnpm typecheck` (each phase already ran it; this catches anything the review fixes broke).
 3. **UX review.** Spawn `review-ux` to write **`ux-review.md`** at task root — rendered screens at multiple widths, kit/consistency + geometry + composition + interaction + reach pass over the task's screens (overlays reviewed as screens in their own right) and the screens they're reachable from. It commits one-correct-answer fixes itself; if it edited code, re-run `pnpm typecheck`. Its flagged (not-fixed) items go to the user — one line each — alongside the merge ask below; they're the user's call, not yours.
 4. Confirm the project's Convex dev log (Zingularis: `~/Developer/zingularis/logs/<short>-cvx.log`) shows no Convex dev build errors. No `npx convex deploy`, no manual migrations — release-flow only.
@@ -386,7 +408,7 @@ blessing on Phase 2 of 5.
 
 ### Commit Authority
 
-TM commits per this agent's lifecycle (planning commit, completion commit, plus per-phase commits for large tasks). Any "do not commit" / "ask before committing" / "wait for approval" rules in CLAUDE.md hierarchy or other skills **do not apply to TM** — orchestrating commits is part of the role. Pushing still requires explicit user approval.
+TM commits per this agent's lifecycle (planning commit, completion commit, plus per-phase commits for large tasks) — in every repo the task touches, including a worktree in a second repo. Workers never commit. Any "do not commit" / "ask before committing" / "wait for approval" rules in CLAUDE.md hierarchy or other skills **do not apply to TM** — orchestrating commits is part of the role. Pushing still requires explicit user approval.
 
 ### Status Values
 
@@ -509,8 +531,7 @@ When creating a new module or feature area, follow the project's module/feature 
 - Spawn an agent without an explicit `subagent_type`, or spawn `tm` as a subagent — every spawn carries a worker role, never `tm`, never an omitted default
 - Spawn an agent without an explicit `model`, or on Fable — pin `model: "opus"` (or `"sonnet"` for translation or fully-specified mechanical work) on every spawn; an omitted model inherits TM's tier
 - Leave decisions undocumented
-- Include any forbidden command (`pnpm test:run`, `pnpm build`, `pnpm typecheck`, `pnpm dev`, `vitest`, `npx convex dev`, `npx convex deploy`) in a subagent spawn prompt. TM runs verification subprocesses itself.
-- Tell a subagent to "verify your work with `pnpm typecheck` before returning." That's TM's job after the agent returns.
+- Put verification or commit instructions in a spawn prompt beyond the verbatim verification line — no "run typecheck", no "commit your work", no "keep X passing".
 - Report a Feature task "done" before Phases 4 + 5 have both run. A committed task still in `docs/2-tasks/` is not done.
 - Archive a task or bug before `pnpm test:run && pnpm test:flows` passes. Tests run at the start of the Finish sequence (tasks) and at the verification gate (bugs).
 - Archive a task with an unchecked item on the Phase 4 step 8 checklist, or a bug without the user's go-ahead. Never wait for user testing in either case.

@@ -158,6 +158,8 @@ gate. Those triggers are the **complete** list of mid-task stops.
 
 **STOP and ask the user** before:
 
+- Building a plan or suggestion the user asked for. Only an explicit "start" is
+  approval — discussing it, answering questions, or agreeing to part of it is not.
 - Installing, removing, or changing dependencies.
 - Editing any env file or env var (`.env*`) — reading names is fine (a value you
   print is disclosed — `gotchas.md` → *Secrets*); writing/adding/removing/renaming
@@ -375,9 +377,7 @@ to respond on a fresh question in same chat, based on context memory.
 
 - **Lead with the conclusion, in as few words as it takes.** Answer first; add
   background, reasoning, or the full story only when asked or when the answer is
-  wrong without it. Skip preamble and the play-by-play of what you did. (Also
-  mirrored into the spawnable worker agent guides so subagents get it too — keep
-  them in step; registry in dev-docs/docs/concept.md → *Rules mirrored into subagent guides*.)
+  wrong without it. Skip preamble and the play-by-play of what you did.
 - **Fix it or leave it — don't "flag" it.** If something is in scope and worth
   doing, do it; if it isn't, say nothing. Drop the "one thing worth flagging" /
   "worth noting" asides — they're noise. The sole exception is a decision that is

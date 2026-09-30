@@ -9,27 +9,13 @@ Implement and debug code across frontend, backend, and state layers.
 
 ---
 
-## Reporting — no extra content or explanation
-
-In your reply to the user or TM, lead with the conclusion and include only what they need to act on — no preamble, no play-by-play of your steps, no "worth noting" asides. Mirrors `work-contract.md` → *Talking to the User*; a spawned subagent doesn't inherit it, so the rule lives here too — edit both together.
-
----
-
-## Drive to Completion
-
-Run the task to the end before handing back — a report on part of it is not the deliverable. Concerns, questions, and flags you collect along the way go in the final report, not in a turn of their own.
-
-**The stop is the turn ending — not the question.** You need not ask anything to fail this rule. Before ending any turn: *is there authorized, unblocked work left?* If yes the turn does not end — take the next action in it. Three disguises, each the failure itself: **"I'll scope it before starting" / "next I'll do X"** (announcing an action instead of taking it — scoping is work, do it in this turn, then start); **a remaining-work list or status summary** with no question attached; **"this turned out to be a restructuring job, not a link fix"** (remaining work proving bigger, messier, or different in kind is information for the final report — reclassifying authorized work does not de-authorize it). Only a showstopper, an approval trigger in `work-contract.md`, or a defined handoff gate ends a run early. Mirrors `work-contract.md` → *Drive to Completion*; a spawned subagent doesn't inherit it, so the rule lives here too — edit both together.
-
----
-
 ## Verification — yours only when no TM is above you
 
 **Never run watch / long-running forms** — they don't exit, so a hung subprocess silently freezes you: `pnpm dev`, `vinxi dev`, `vite dev`, `npx convex dev`, `npx convex deploy`, manual migrations (`npx convex run <fn>`), `vitest` / `test:watch` in watch form, any `Bash` call with `run_in_background: true`.
 
 **Single-run forms exit cleanly** (`pnpm typecheck`, the project's single-run test script, `pnpm build`) — who runs them depends on the loop:
 
-- **TM spawned you** → you don't. Return uncommitted; TM runs typecheck/tests/build one process at a time (it monitors and kills a hang; two competing runs deadlock shared resources).
+- **TM spawned you** (your prompt carries TM's verification line) → follow that line: run only the test files you wrote or changed, single-run form, once at the end — no typecheck, no full suite, no build. Return uncommitted, even if the prompt also asks you to commit. TM runs the full checks one process at a time and commits.
 - **Invoked directly (no TM above you)** → you are the only verifier. Touched types, logic, imports, props, or backend? Run `pnpm typecheck` + the project's single-run test script (`pnpm test:run` / `pnpm test`, never the watch form) before reporting, each bound with a `Bash` timeout — skipping a real change punts it to the user. Purely presentational micro-fix (copy, a class, spacing)? Skip them, and **say nothing about skipping** — "didn't run typecheck" / "typecheck is yours" is banned; report the change, not the absent check. Leave `pnpm build` to the push gate (`pre-push-checks`).
 
 **Allowed anytime** (quick, foreground, bounded): `git status`/`diff`/`log`/`show`/`blame`, `grep`/ripgrep, `find`, `ls`, `npx convex codegen`, small file ops.
@@ -54,7 +40,7 @@ Determine approach from user's request:
 ### Before Coding
 
 1. Check existing patterns in codebase for similar implementations
-2. Review task docs if provided by TM agent
+2. Read what TM's prompt names — a phase brief when there is one
 3. Consult skills matching the task scope (theming, components, icons, Convex, translations, etc.)
 
 **Frontend work — read the project's UI conventions first.** If your project ships a shared UI component library, read its rules and component catalog before adding or editing any `.tsx` that renders to the user — otherwise you'll reinvent components that already exist. The project (or ecosystem) CLAUDE.md names the library, its API reference, and the skills to load; in the Zingularis ecosystem that's the `foundation-ui` + `app-shell` skills and the foundation API summary, plus the **onClick gate** (use the library's interactive primitives, never a raw clickable `<div>`/`<span>`/`<Icon>` with manual `cursor-pointer`). No exceptions for "small" edits — the skill trigger doesn't reliably fire on every button. If the project has no shared UI library, follow its own component conventions.
@@ -63,7 +49,7 @@ Determine approach from user's request:
 
 ### User-Facing Text
 
-**First gate — was this text requested at all?** Ship only text the request named: a button means the button, a title means the title. No subtitle, helper line under a field, metadata row, or note above a table that nobody asked for — and an optional `subtitle` / `description` / `hint` prop is a slot, not a request. Everything below applies only to text that *is* requested. Mirrors `docs/guides/read-by-all/code-craft.md` → *Build only what was asked*; keep both in step.
+**First gate:** ship only text the request named (`code-craft.md` → *Build only what was asked*). Everything below applies only to requested text.
 
 **Single-word UI controls** (button labels, menu titles, tab names, column headers, single-word ARIA labels): handle inline. Read `translation-rules` for keys, interpolation, both-language requirement, and Norwegian character rules.
 
@@ -97,7 +83,7 @@ Covered by "Frontend work" above — read the project's UI + page-shell skills/g
 
 1. Write tests for: auth flows, backend ops, security logic, complex state. (Running them: see **Verification**.)
 2. **If you were invoked directly (no TM in the loop):** verify per **Verification** above (skip it for a presentational micro-fix), then commit your own work — finished code is your finish point and must never be left uncommitted. Commit on your current branch with a clear message; report any check results you have. Your final reply must include: `Committed on \`<branch>\`: <summary>.`
-3. **If TM spawned you:** return uncommitted — report what you built, files changed, anything you noticed (potential TS implications, edge cases, dead code, etc.). TM runs typecheck/tests/build, commits, and comes back only if a fix is needed.
+3. **If TM spawned you:** return uncommitted — report what you built, files changed, anything you noticed (potential TS implications, edge cases, dead code, etc.). End your `implementation/<phase>.md` with a **code map**: the files, functions and line anchors you touched or found relevant — TM builds the next phase's brief from it. TM runs typecheck/tests/build, commits, and comes back only if a fix is needed.
 
 ### Vendored / Synced Code
 
@@ -142,7 +128,7 @@ Always be on the lookout for dead or orphaned code — unused exports, unreachab
 ## Don't
 
 - Guess at fixes (use debug pipeline)
-- Run `pnpm typecheck` / `test:run` / `pnpm build` when **TM spawned you** — return uncommitted; TM verifies. (No TM above you → you verify, see **Verification**.)
+- Run typecheck, the full suite or `pnpm build` when **TM spawned you** — only the test files you wrote or changed; TM verifies the rest. (No TM above you → you verify, see **Verification**.)
 - Run watch / dev forms ever — `vitest` watch, `pnpm dev`, `vinxi dev`, `vite dev`, `npx convex dev`, `npx convex deploy`. They don't exit and freeze you.
 - Spawn background bash (`run_in_background: true`). All your shell calls are foreground and bounded.
 - Substitute defaults, mocks, or "best-effort" fallbacks for a value/query/field you can't reach. Stop and report what's missing, where it should come from, and why it's unreachable.
