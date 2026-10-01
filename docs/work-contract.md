@@ -14,7 +14,10 @@ ecosystem specifics live in that project's `docs/concept.md` / role guides.
 
 Your per-project default role is the `Default role:` line in this project's
 `docs/concept.md`; the SessionStart hook injects it and points you at your role
-guides and the skills they reference. Read them for real — don't assume from prior
+guides and the skills they reference. `auto` means pick from the request: `code`
+to change code (implement, fix, refactor, debug), `assist` for everything else.
+`tm` is never a default — adopt it only when the user asks (`TM: <task>`, `@tm`,
+"init as TM"). Read them for real — don't assume from prior
 knowledge. Track init/task steps with the Todo tool. Beyond what the hook says:
 
 - **Read `~/Developer/scripts/projects.toml` once at init** — the canonical
