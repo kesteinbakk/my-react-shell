@@ -81,6 +81,7 @@ Judge these across the **whole view at once**, never one container at a time —
 Canonical rules live in `docs/guides/read-by-all/code-craft.md` — you are the pass that catches violations on screen:
 
 - Copy that explains the obvious — a sentence telling the reader what a button, label, title, or main content is.
+- **A status that cannot vary.** A badge, chip or label naming a state every item in this view has and can't lose — "Open" on a card the view only ever shows open — tells the reader nothing. A value that changes ("Opened 12 Sep") is fine. Remove it when the view provably admits only that state; when in doubt, flag it as a question for the user.
 - "Are you sure?" on a reversible action (correct pattern: act, then undo toast; confirm dialogs only for the irreversible).
 - Commit semantics wrong for the audience: a save button on a private field that could save itself, or a field others will see (chat, published content) that autosaves with no Send/Publish action. Draft vs published not stated on screen.
 - A save indicator that shouts — a success toast on every autosave, or an indicator that reflows content as it fades in. One edit lighting up several fields' indicators is the same defect one layer down: the form, not the field, is the save unit.
