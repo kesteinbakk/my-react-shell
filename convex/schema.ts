@@ -272,6 +272,44 @@ export default defineSchema({
     .index('by_email', ['email']),
 
   /**
+   * THE PER-IP CEILING'S COUNTER — how many sign-in code requests one caller key
+   * made in one attempt window. Read and written on the request path BEFORE the
+   * request row, and the only thing that path reads (`convex/signInIpGuard.ts`).
+   *
+   * One row per (IP key, window), counting ADMITTED requests up to
+   * `signInGate.MAX_REQUESTS_PER_IP_PER_WINDOW` and no further: a refused request
+   * writes nothing, so a flood from one key stops changing its row at the ceiling.
+   *
+   * **AN IP KEY IS PERSONAL DATA, AND RETENTION IS THE WINDOW ITSELF.** Nothing
+   * reads a row once its hour has ended, so `crons.ts` → `pruneSignInIpCounters`
+   * deletes it then: no row outlives its window by more than the hourly run's
+   * offset. No query returns this table.
+   *
+   * **The erase path does not walk it, and has nothing to walk it by.** It holds
+   * neither of a person's two keys (`convex/memberRemoval.ts`): no `users._id` and
+   * no address. The request path never joins them — the key is written here, the
+   * address in `signInRequests`, and nothing links the two rows — so no erasure
+   * request names a row of this table. The one-hour retention is what bounds it.
+   */
+  signInIpCounters: defineTable({
+    /** `signInIpGuard.ipKey` of the caller's IP: an IPv4 address, or an IPv6 /64. */
+    ipKey: v.string(),
+    /** `signInGate.attemptWindowStart` — the hour this counter covers. */
+    windowStart: v.number(),
+    /** Requests admitted from this key in this window. Never above the ceiling. */
+    requests: v.number(),
+    /**
+     * When the first request over the ceiling arrived in this window. Stamped once,
+     * with the one log line a window gets, so later refusals write and log nothing.
+     */
+    refusedAt: v.optional(v.number()),
+  })
+    // The ceiling's read and write: this key, this window.
+    .index('by_ip_window', ['ipKey', 'windowStart'])
+    // The retention prune's range.
+    .index('by_window', ['windowStart']),
+
+  /**
    * The build the deployment is currently serving — one row, rewritten on each
    * release. A tab compares its own baked-in build against this to notice that it
    * has been overtaken; nothing else reads or writes it.

@@ -345,8 +345,8 @@ export const systemAction = internalAction
  * convenience: an unauthenticated endpoint is reachable by everyone forever, it
  * cannot be walked back once a client depends on it, and every property the
  * request path spends effort on (constant shape, constant latency, a send budget,
- * a deployment ceiling, an attempt record) is a property somebody had to build
- * because of this one.
+ * a deployment ceiling, a per-IP ceiling, an attempt record) is a property
+ * somebody had to build because of this one.
  *
  * **It is not the escape hatch for "this function does not fit a gate".** A
  * function that cannot say who may call it is not ready to be defined. If the

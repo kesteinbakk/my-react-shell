@@ -15,7 +15,9 @@
 //   pin 7 — `_generated/api.d.ts` lists exactly what codegen would;
 //   pin 8 — no `noValidate` in the browser code;
 //   pin 9 — the browser loads no server code;
-//   pin 10 — the sign-in request path is two calls and reads nothing;
+//   pin 10 — the sign-in request path reads nothing about the address: the
+//            caller's IP read at the entry point and nowhere else, one per-IP
+//            guard that touches only its own table, then two calls;
 //   pin 11 — every scheduled function takes ids and numbers only, so no address
 //            reaches `_scheduled_functions`;
 //   and the retention crons exist.
@@ -110,9 +112,11 @@ describe('the scans are not vacuous', () => {
         'otpRedeem.ts',
         'registration.ts',
         'schema.ts',
+        'requestIp.ts',
         'signIn.ts',
         'signInChallengeCore.ts',
         'signInGate.ts',
+        'signInIpGuard.ts',
       ]),
     )
     expect(srcModules().map((module) => module.file)).toEqual(
@@ -530,11 +534,23 @@ describe('pin 9 — the browser loads no server code', () => {
 /* -------------------------------------------------------------------------- */
 
 const REQUEST_PATH_READS = [
-  'The sign-in request path is exactly two calls, and it reads NOTHING — that is what makes it constant-time by construction rather than by measurement:',
-  '  requestSignInCode: coerce and normalise its argument, ONE ctx.runMutation(internal.signIn.enqueueSignInRequest, …), return null; its catch logs a line with no address and makes no call.',
-  "  enqueueSignInRequest: ONE ctx.db.insert('signInRequests', …) and ONE ctx.scheduler.runAfter(0, internal.signIn.processSignInRequest, { requestId }), no branch, return null.",
+  'The sign-in request path reads NOTHING about the address — that is what makes it constant-time by construction rather than by measurement:',
+  '  requestSignInCode: read the caller IP (requestIp(ctx)), coerce and normalise its argument, ONE ctx.runMutation(internal.signIn.enqueueSignInRequest, …), return null; its catch logs a line with no address and makes no call.',
+  '  enqueueSignInRequest: FIRST `if (!(await admitRequestFromIp(ctx, ip))) return null` — the per-IP ceiling, the one decision allowed, handed the IP and never the address —',
+  "  then ONE ctx.db.insert('signInRequests', …) and ONE ctx.scheduler.runAfter(0, internal.signIn.processSignInRequest, { requestId }), no other branch, return null.",
   'A read of any kind — a query, a get, a runQuery, db.system, a helper handed ctx, a second write — gives a caller a branch to time, or an upsert whose cost says the address was asked for recently.',
   'Whatever the decision needs to know it reads in processSignInRequest, behind the scheduler, where nobody is timing it. See the header of convex/signIn.ts.',
+].join('\n')
+
+const IP_GUARD_SCOPE = [
+  'The per-IP ceiling is allowed on the request path ONLY because it reads nothing keyed on an address: its one table is signInIpCounters, found by the caller IP key.',
+  'admitRequestFromIp takes (ctx, ip, now) and nothing else; it may query, insert into and patch signInIpCounters, and touch no other table; signInIpGuard.ts imports only types and signInGate constants.',
+  'A read of the registry, the attempt record or the request queue there is a timing oracle on the address, moved in front of the reply. See the header of convex/signInIpGuard.ts.',
+].join('\n')
+
+const IP_READ_AT_ENTRY_ONLY = [
+  'The caller IP is read by convex/requestIp.ts alone, and requestIp is called by requestSignInCode alone — the public entry point.',
+  'A function reached through runMutation inherits its parent request metadata and a scheduled one has none, so a read below the entry point is right only by accident. Pass the IP down as an argument.',
 ].join('\n')
 
 /** Every `ctx` token with up to two member accesses (`ctx`, `ctx.runMutation`,
@@ -554,13 +570,18 @@ function returned(code: string): string[] {
   return [...code.matchAll(/\breturn\b\s*([^\s;}]*)/g)].map((value) => value[1])
 }
 
-const ACTION_CTX_USES = ['ctx', 'ctx.runMutation']
-const ACTION_CALLS = ['String', 'any', 'async', 'catch', 'error', 'normalizeEmail', 'null', 'optional', 'publicAction', 'runMutation']
+const ACTION_CTX_USES = ['ctx', 'ctx', 'ctx.runMutation']
+const ACTION_CALLS = ['String', 'any', 'async', 'catch', 'error', 'normalizeEmail', 'null', 'optional', 'publicAction', 'requestIp', 'runMutation']
 /** Every name the action's `catch` may mention: the error and how it is logged. No address, no `ctx`. */
 const ACTION_CATCH_NAMES = ['ConvexError', 'Error', 'String', 'console', 'data', 'err', 'error', 'instanceof', 'message', 'reason', 'undefined']
 
+/** Past the guard: the same allowlist as a path with no guard at all. */
 const ENQUEUE_CTX_USES = ['ctx', 'ctx.db.insert', 'ctx.scheduler.runAfter']
-const ENQUEUE_CALLS = ['async', 'insert', 'normalizeEmail', 'null', 'runAfter', 'signInRequestEmail', 'string', 'systemMutation']
+const ENQUEUE_CALLS = ['async', 'insert', 'normalizeEmail', 'null', 'runAfter', 'signInRequestEmail', 'string', 'systemMutation', 'union']
+
+/** The handler's opening, then the one guard statement it may hold, as its FIRST statement. */
+const ENQUEUE_GUARD =
+  /\bhandler\s*:\s*async\s*\(\s*ctx\s*,[^)]*\)\s*(?::\s*Promise\s*<\s*null\s*>\s*)?=>\s*\{\s*(if\s*\(\s*!\s*\(\s*await\s+admitRequestFromIp\s*\(\s*ctx\s*,\s*ip\s*\)\s*\)\s*\)\s*return\s+null\b)/
 
 /** What is wrong with `requestSignInCode` in this source — empty when it is the one call it must be. */
 function requestActionViolations(src: string): string[] {
@@ -591,10 +612,23 @@ function requestActionViolations(src: string): string[] {
   return out
 }
 
-/** What is wrong with `enqueueSignInRequest` in this source — empty when it is one insert and one schedule. */
+/** What is wrong with `enqueueSignInRequest` in this source — empty when it is the guard, one insert and one schedule. */
 function enqueueViolations(src: string): string[] {
-  const { text, code } = declarationViews(src, 'enqueueSignInRequest')
+  const views = declarationViews(src, 'enqueueSignInRequest')
   const out: string[] = []
+  // The guard, first and once; then it is blanked, and the rest is held to the
+  // allowlist a path with no decision at all would be.
+  const guard = ENQUEUE_GUARD.exec(views.code)
+  const guardCalls = [...views.code.matchAll(/\badmitRequestFromIp\b/g)].length
+  if (guard === null) out.push('does not open with `if (!(await admitRequestFromIp(ctx, ip))) return null` — the per-IP ceiling must run first, before the row and the job exist')
+  if (guardCalls !== 1) out.push(`mentions admitRequestFromIp ${guardCalls} times — exactly one guard`)
+  const blank = (view: string): string => {
+    if (guard === null) return view
+    const start = guard.index + guard[0].length - guard[1].length
+    return view.slice(0, start) + ' '.repeat(guard[1].length) + view.slice(start + guard[1].length)
+  }
+  const text = blank(views.text)
+  const code = blank(views.code)
   if (!/\bhandler\s*:\s*async\s*\(\s*ctx\s*,/.test(code)) out.push('its handler does not call its context `ctx`, so its uses cannot be read')
   const uses = ctxUses(code)
   if (uses.join() !== ENQUEUE_CTX_USES.join()) out.push(`uses ctx as [${uses.join(', ')}] — allowed: exactly [${ENQUEUE_CTX_USES.join(', ')}]`)
@@ -613,12 +647,12 @@ function enqueueViolations(src: string): string[] {
   return out
 }
 
-describe('pin 10 — the sign-in request path is two calls and reads nothing', () => {
-  it('requestSignInCode makes one call, to the enqueue, and returns null on every path', () => {
+describe('pin 10 — the sign-in request path reads nothing about the address', () => {
+  it('requestSignInCode reads the caller IP, makes one call, to the enqueue, and returns null on every path', () => {
     expect(requestActionViolations(backendModule('signIn.ts').src), REQUEST_PATH_READS).toEqual([])
   })
 
-  it('enqueueSignInRequest is one insert and one schedule, and returns null', () => {
+  it('enqueueSignInRequest opens with the per-IP guard, then is one insert and one schedule, and returns null', () => {
     expect(enqueueViolations(backendModule('signIn.ts').src), REQUEST_PATH_READS).toEqual([])
   })
 
@@ -633,7 +667,7 @@ describe('pin 10 — the sign-in request path is two calls and reads nothing', (
     )
     expect(restored).not.toBe(raw)
     expect(requestActionViolations(restored)).toEqual([
-      expect.stringMatching(/^uses ctx as \[ctx, ctx\.runMutation, ctx\.runMutation\]/),
+      expect.stringMatching(/^uses ctx as \[ctx, ctx, ctx\.runMutation, ctx\.runMutation\]/),
       expect.stringMatching(/^its catch mentions .*\bemail\b/),
     ])
   })
@@ -646,10 +680,98 @@ describe('pin 10 — the sign-in request path is two calls and reads nothing', (
       'await ctx.runQuery(internal.signIn.anything, {})',
       'await lookUp(ctx)',
     ]) {
-      const withRead = raw.replace(/\breturn null\b/, `${read}\n    return null`)
+      // Before the LAST `return null` — past the guard, where the path must read nothing.
+      const at = raw.lastIndexOf('return null')
+      const withRead = `${raw.slice(0, at)}${read}\n    ${raw.slice(at)}`
       expect(withRead).not.toBe(raw)
       expect(enqueueViolations(withRead), read).not.toEqual([])
     }
+  })
+
+  it('fails on a guard that is moved, handed the address, doubled or removed', () => {
+    const { raw } = declarationViews(backendModule('signIn.ts').src, 'enqueueSignInRequest')
+    const GUARD = 'if (!(await admitRequestFromIp(ctx, ip))) return null'
+    expect(raw).toContain(GUARD)
+    const unguarded = raw.replace(GUARD, '')
+    const at = unguarded.lastIndexOf('return null')
+    for (const [shape, variant] of [
+      // Behind the insert: the row and the job already exist when it refuses.
+      ['moved after the insert', `${unguarded.slice(0, at)}${GUARD}\n    ${unguarded.slice(at)}`],
+      ['handed the address', raw.replace(GUARD, 'if (!(await admitRequestFromIp(ctx, email))) return null')],
+      ['doubled', raw.replace(GUARD, `${GUARD}\n    ${GUARD}`)],
+      ['removed', unguarded],
+    ]) {
+      expect(variant, shape).not.toBe(raw)
+      expect(enqueueViolations(variant), shape).not.toEqual([])
+    }
+  })
+})
+
+/** What is wrong with the per-IP guard module — empty when it touches only its own table. */
+function ipGuardViolations(src: string): string[] {
+  const out: string[] = []
+  const text = maskComments(src)
+  const code = maskNonCode(src)
+
+  const imports = moduleReferences(text).map((ref) => `${ref.specifier}${ref.typeOnly ? ' (type)' : ''}`)
+  const allowedImports = ['./_generated/server (type)', './signInGate']
+  const strayImports = imports.filter((ref) => !allowedImports.includes(ref))
+  if (strayImports.length > 0) out.push(`imports ${strayImports.join(', ')} — allowed: ${allowedImports.join(', ')}`)
+
+  const guard = declaration(code, 'admitRequestFromIp')
+  const params = /\badmitRequestFromIp\s*\(([^)]*)\)/.exec(guard)
+  const names = params === null ? [] : [...params[1].matchAll(/(?:^|,)\s*([\w$]+)\s*:/g)].map((m) => m[1])
+  if (names.join() !== 'ctx,ip,now') out.push(`takes (${names.join(', ')}) — allowed: exactly (ctx, ip, now)`)
+
+  const uses = [...new Set(ctxUses(code))].sort()
+  const allowedUses = ['ctx', 'ctx.db.insert', 'ctx.db.patch', 'ctx.db.query']
+  const strayUses = uses.filter((use) => !allowedUses.includes(use))
+  if (strayUses.length > 0) out.push(`uses ctx as ${strayUses.join(', ')} — allowed: ${allowedUses.join(', ')}`)
+
+  const tables = [...text.matchAll(/\bctx\.db\s*\.\s*(?:query|insert)\(\s*(['"`])([^'"`]*)\1/g)].map((m) => m[2])
+  const tableCalls = [...code.matchAll(/\bctx\.db\s*\.\s*(?:query|insert)\(/g)].length
+  if (tableCalls === 0) out.push('reads no table at all — the scan is not looking at the guard')
+  if (tables.length !== tableCalls) out.push('names a table by something other than a literal — the scan cannot read it')
+  const strayTables = [...new Set(tables.filter((table) => table !== 'signInIpCounters'))]
+  if (strayTables.length > 0) out.push(`touches ${strayTables.join(', ')} — allowed: signInIpCounters`)
+  return out
+}
+
+describe('pin 10 — the per-IP guard reads only its own table, and only the entry point reads the IP', () => {
+  it('signInIpGuard.ts touches signInIpCounters and nothing else', () => {
+    expect(ipGuardViolations(backendModule('signInIpGuard.ts').src), IP_GUARD_SCOPE).toEqual([])
+  })
+
+  it('fails on a guard that reads the registry, the attempt record or anything by id', () => {
+    const src = backendModule('signInIpGuard.ts').src
+    const ANCHOR = '  const windowStart = attemptWindowStart(now)'
+    expect(src).toContain(ANCHOR)
+    for (const [shape, variant] of [
+      ['a registry read', src.replace(ANCHOR, `  await ctx.db.query('users').first()\n${ANCHOR}`)],
+      ['an attempt-record read', src.replace(ANCHOR, `  await ctx.db.query('signInAttempts').first()\n${ANCHOR}`)],
+      ['a get by id', src.replace(ANCHOR, `  await ctx.db.get(someId)\n${ANCHOR}`)],
+      ['an import of the registry', src.replace('import type { MutationCtx }', "import { findMemberByEmail } from './registration'\nimport type { MutationCtx }")],
+      ['handed the address', src.replace('  ip: string | null,\n', '  ip: string | null,\n  email: string,\n')],
+    ]) {
+      expect(variant, shape).not.toBe(src)
+      expect(ipGuardViolations(variant), shape).not.toEqual([])
+    }
+  })
+
+  it('the request metadata is read in requestIp.ts alone, and requestIp is called by requestSignInCode alone', () => {
+    const readers: string[] = []
+    const callers: string[] = []
+    for (const module of convexRuntimeModules()) {
+      const code = maskNonCode(module.src)
+      if (/\bgetRequestMetadata\b/.test(code)) readers.push(module.file)
+      if (module.file === 'requestIp.ts') continue
+      for (const call of code.matchAll(/\brequestIp\s*\(/g)) {
+        const chunk = topLevelChunks(code).find((candidate) => candidate.start <= call.index && call.index < candidate.end)
+        callers.push(`${module.file}:${chunk === undefined ? '?' : chunk.name}`)
+      }
+    }
+    expect(readers, IP_READ_AT_ENTRY_ONLY).toEqual(['requestIp.ts'])
+    expect(callers, IP_READ_AT_ENTRY_ONLY).toEqual(['signIn.ts:requestSignInCode'])
   })
 })
 
@@ -726,6 +848,7 @@ describe('pin 11 — no scheduled function can be handed an address', () => {
         'crons.pruneSignInChallenges',
         'crons.pruneSignInAttempts',
         'crons.pruneSignInRequests',
+        'crons.pruneSignInIpCounters',
         'crons.pruneAuthRateLimits',
       ]),
     )
@@ -749,7 +872,13 @@ describe('pin 11 — no scheduled function can be handed an address', () => {
 describe('retention is scheduled, not only declared', () => {
   it('crons.ts schedules a prune for each table a stranger can grow', () => {
     const code = maskNonCode(backendModule('crons.ts').src)
-    for (const prune of ['pruneSignInChallenges', 'pruneSignInAttempts', 'pruneSignInRequests', 'pruneAuthRateLimits']) {
+    for (const prune of [
+      'pruneSignInChallenges',
+      'pruneSignInAttempts',
+      'pruneSignInRequests',
+      'pruneSignInIpCounters',
+      'pruneAuthRateLimits',
+    ]) {
       expect(
         code,
         `convex/crons.ts must schedule internal.crons.${prune}. A retention in this backend is real only while its cron entry exists — delete the entry and the table keeps what strangers typed for as long as it lives.`,

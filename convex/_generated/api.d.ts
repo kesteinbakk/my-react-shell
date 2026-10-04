@@ -17,9 +17,11 @@ import type * as memberRemoval from "../memberRemoval.js";
 import type * as otpRedeem from "../otpRedeem.js";
 import type * as registration from "../registration.js";
 import type * as release from "../release.js";
+import type * as requestIp from "../requestIp.js";
 import type * as signIn from "../signIn.js";
 import type * as signInChallengeCore from "../signInChallengeCore.js";
 import type * as signInGate from "../signInGate.js";
+import type * as signInIpGuard from "../signInIpGuard.js";
 
 import type {
   ApiFromModules,
@@ -37,9 +39,11 @@ declare const fullApi: ApiFromModules<{
   otpRedeem: typeof otpRedeem;
   registration: typeof registration;
   release: typeof release;
+  requestIp: typeof requestIp;
   signIn: typeof signIn;
   signInChallengeCore: typeof signInChallengeCore;
   signInGate: typeof signInGate;
+  signInIpGuard: typeof signInIpGuard;
 }>;
 
 /**

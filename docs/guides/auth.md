@@ -23,16 +23,18 @@ the code comments of the file each section names.
 | `convex/auth.ts` | `convexAuth({ providers: [OtpRedeem] })` and a `createOrUpdateUser` that always throws. The library addresses this module and its five exports (`auth`, `signIn`, `signOut`, `store`, `isAuthenticated`) by string — renaming either breaks sign-in with nothing failing to compile |
 | `convex/auth.config.ts` | accepts the tokens this deployment signs: issuer `CONVEX_SITE_URL`, audience `'convex'` |
 | `convex/http.ts` | `auth.addHttpRoutes` — the two public `.well-known` routes and nothing else |
-| `convex/schema.ts` | `...authTables` **first**, then `users` restated with `email`, `isActive` and `isAdmin` required; `signInChallenges`; `signInAttempts`; `signInRequests` |
+| `convex/schema.ts` | `...authTables` **first**, then `users` restated with `email`, `isActive` and `isAdmin` required; `signInChallenges`; `signInAttempts`; `signInRequests`; `signInIpCounters` |
 | `convex/authGate.ts` | `normalizeEmail` + `isValidEmail` — the one normaliser every path shares. Pure and import-free, because the form imports it too |
 | `convex/signInChallengeCore.ts` | the code: eight digits from `crypto.getRandomValues` by rejection sampling, SHA-256 at rest, a ten-minute life (`SIGN_IN_CODE_TTL_MS`) |
-| `convex/signInGate.ts` | the request decision, the attempt record, the per-address budget, the deployment ceiling, the challenge write, the request row's retention |
+| `convex/signInGate.ts` | the request decision, the attempt record, the per-address budget, the deployment ceiling, the per-IP ceiling's number, the challenge write, the request row's retention |
 | `convex/signIn.ts` | `requestSignInCode` — the one unauthenticated endpoint — the `sendCode` seam, and the scheduled functions that decide a request and mint and mail the code |
+| `convex/requestIp.ts` | `requestIp` — the one reader of the caller's IP (`ctx.meta.getRequestMetadata().ip`), in its own module so a test can replace it |
+| `convex/signInIpGuard.ts` | the per-IP ceiling on the request path: `ipKey` (IPv4 as is, IPv6 by its /64) and `admitRequestFromIp`, the one decision made before a request is queued |
 | `convex/otpRedeem.ts` | the `otp-redeem` credentials provider, and `consumeSignInChallenge`, the whole redemption in one transaction |
 | `convex/registration.ts` | `registerMember` — the only `users` insert — `setMemberActive`, `setMemberAdmin`, and `findMemberByEmail`, the one address-to-person lookup |
 | `convex/gates.ts` | the builder vocabulary every function is defined with |
 | `convex/memberRemoval.ts` | `revokeMemberAccess`, `eraseMember`, `eraseAddress` |
-| `convex/crons.ts` | the four prunes, and the enumeration of every table deliberately left unpruned |
+| `convex/crons.ts` | the five prunes, and the enumeration of every table deliberately left unpruned |
 
 **`users` is the only people table.** A row is a registered person and nothing else;
 there is no registry beside it, so everything user-keyed keys on `users._id` and erasure
@@ -42,9 +44,10 @@ starts there.
 
 1. **Request.** The form validates the address — the browser's own check, since it
    carries no `noValidate`, then the server's `isValidEmail` — and calls
-   `requestSignInCode({ email })`. The action records the request as one
-   `signInRequests` row, schedules its decision with the row's id, and returns `null` —
-   for every input, before anything is decided, and without ever throwing. The
+   `requestSignInCode({ email })`. The action reads the caller's IP; unless that IP has
+   used up its hourly ceiling, it records the request as one `signInRequests` row and
+   schedules its decision with the row's id. Either way it returns `null` — for every
+   input, before anything about the address is decided, and without ever throwing. The
    scheduled decision deletes the row and decides — shape, registry, `isActive`,
    per-address budget, deployment ceiling, in that order — writing one attempt row. On
    a send it schedules an action with the id of the `sent` attempt row; that action
@@ -182,7 +185,7 @@ redemption gets no session.
    `httpAction` in `http.ts` that checks a shared secret before anything else — `gates.ts`
    has no unauthenticated write builder, by design. A suppressed address is refused like
    every other branch, inside the scheduled decision: the request path still reads
-   nothing, and the caller gets the same `null`. The table holds addresses, so it gets a
+   nothing about the address, and the caller gets the same `null`. The table holds addresses, so it gets a
    retention, a prune and a place in `memberRemoval`'s address walk. Send from
    `no-reply@<domain>`, and send nothing but the code ([Mail
    deliverability](../specifications/sign-in-identity.md#mail-deliverability-is-a-security-property)).
@@ -191,8 +194,9 @@ redemption gets no session.
    deletion, and delete through `eraseMember`. `users` has no activity timestamp today,
    so the rule needs one.
 
-What stays: constant shape on every branch; the request path that decides nothing —
-the `signInRequests` row, its prune and its erase walk included — because open sign-up
+What stays: constant shape on every branch; the request path that decides nothing
+about the address — the per-IP ceiling, the `signInRequests` row, its prune and its
+erase walk included — because open sign-up
 may drop constant latency only for branches it lacks, and it still has the throttle and
 the suppression check, which that path keeps off the caller's clock by construction; the
 per-address budget and cooldown; the attempt record; and `registerMember` as the
@@ -280,13 +284,16 @@ mail that never went: it throttles rather than opens, and locks that member out 
 window.
 
 **Constant shape and latency:** `requestSignInCode` returns `null` on every branch, and
-returns it before anything has been decided. It makes one call, `enqueueSignInRequest`,
-which inserts one `signInRequests` row and schedules the decision with the row's id. That
-path reads nothing — no `users` row, no attempt record, no earlier request — so its work
-is the same whatever was typed and there is no branch on it to time. The row is always
-inserted, never upserted: an upsert reads first, and *a row for this address already
-exists* is a fact about somebody else. `convex/signInInvariants.test.ts` pins both
-handlers' use of `ctx` to exactly those calls. The action's `email` argument is
+returns it before anything about the address has been decided. It reads the caller's IP
+and makes one call, `enqueueSignInRequest`, which checks the per-IP ceiling, then inserts
+one `signInRequests` row and schedules the decision with the row's id. That path reads
+nothing keyed on the address — no `users` row, no attempt record, no earlier request — so
+its work is the same whatever was typed and there is no branch on it to time. Its one
+read is the caller's own counter row, which tells a caller only how many requests *they*
+made this hour. The row is always inserted, never upserted: an upsert reads first, and *a
+row for this address already exists* is a fact about somebody else.
+`convex/signInInvariants.test.ts` pins both handlers' use of `ctx` to exactly those
+calls, and the ceiling to its own table. The action's `email` argument is
 `v.optional(v.any())` on purpose — a narrower validator answers a malformed address with
 a validation error and a well-formed one with `null`, which is an oracle. Do not add a
 read to the request path "to check first", and do not trade the hand-off for a fixed
@@ -295,21 +302,30 @@ finishes inside it, and the sleep holds one of the deployment's concurrent-actio
 permits for its whole length — 64 on Convex Free and Starter, shared with HTTP actions
 and with `auth:signIn`, through which every client refreshes its session.
 
-**Per-IP limiting is deliberately absent.** IP is a coarse backstop, never the key a
-budget is kept on: real users share virtual IPs — an office, a campus or a mobile
-carrier's NAT is one address for hundreds of people — so a limit tight enough to matter
-locks members out, and one loose enough not to bounds nothing. Building one needs no new
-surface: the public action reads the caller's address from
-`ctx.meta.getRequestMetadata().ip` (`null` for scheduled work, so only the entry point can
-read it) — `offansk/convex/requestIp.ts` and `signInIpGuard.ts` are a worked example.
+**Per IP:** 60 requests an hour per caller key (`MAX_REQUESTS_PER_IP_PER_WINDOW`). The
+public action reads the caller's IP from `ctx.meta.getRequestMetadata().ip` — only there:
+scheduled work reads `null`, and a function reached through `runMutation` inherits its
+caller's — and hands it to `enqueueSignInRequest`, which refuses a key past the ceiling
+before its request row or its job exists. IPv4 is keyed as is, IPv6 by its /64 (one host
+normally holds a whole /64), and an IPv4-mapped address as its IPv4. A request with no IP,
+or one that is not an address, is refused the same way. Every refusal answers `null`.
 
-**A flood still has a cost, and it sits in the scheduler:**
+IP is a coarse backstop, never the key a budget is kept on: an office, a campus or a
+mobile carrier's NAT is one address for hundreds of people, so the number is set for a
+script, not a person, and the per-address budget and the deployment ceiling stay
+underneath it. They bound what is mailed; it bounds what one caller can queue. The
+ceiling's decision is the one the request path may hold, because it reads only the
+caller's own counter and is never handed the address.
+
+**A flood spread across many keys still has a cost, and it sits in the scheduler.** One
+key puts at most 60 jobs an hour into the queue; a botnet, or a caller holding many IPv6
+/64s, puts 60 per key:
 
 1. **A request holds an action permit for one mutation round trip** — what `auth:signIn`
-   holds for its own `auth:store` call — and no longer.
-2. **Every request is one scheduled job until it is decided**, and the scheduler runs at
-   most the plan's concurrent-scheduled-job limit at once: 8 on Convex Free and Starter,
-   256 on Pro. On Free and Starter a flood can outpace it.
+   holds for its own `auth:store` call — and no longer. A refused one too.
+2. **Every admitted request is one scheduled job until it is decided**, and the scheduler
+   runs at most the plan's concurrent-scheduled-job limit at once: 8 on Convex Free and
+   Starter, 256 on Pro. On Free and Starter a flood across enough keys can outpace it.
 3. **The queue is first in, first out.** A legitimate code waits behind the backlog
    twice — once for its decision, once for its send — and the wait lasts until the queue
    drains, not until the flood stops.
@@ -317,15 +333,13 @@ read it) — `offansk/convex/requestIp.ts` and `signInIpGuard.ts` are a worked e
    mutation in the deployment that schedules then fails: sign-in (the caller still gets
    `null`, and the request is lost), the prunes' continuations, and any scheduled work
    the project adds.
-5. **Nothing on the request path throttles the tables a stranger grows.**
-   `signInAttempts` (30-day retention) grows at the request rate, and every request
-   leaves a completed `_scheduled_functions` row — ids only — which Convex keeps for 7
-   days. `signInRequests` holds the backlog, bounded by its prune.
-6. **The remedy for hostile traffic is a per-IP limit** at `requestSignInCode`, keyed on
-   `ctx.meta.getRequestMetadata().ip` — on top of the per-address budget and the
-   ceiling, never instead of them. To recover from a backlog, cancel the pending
-   `signIn:processSignInRequest` runs in the dashboard's Schedules view; their request
-   rows then fall to the prune.
+5. **The tables a stranger grows grow at the admitted rate.** `signInAttempts` (30-day
+   retention) grows with every decision, and every admitted request leaves a completed
+   `_scheduled_functions` row — ids only — which Convex keeps for 7 days.
+   `signInRequests` holds the backlog, bounded by its prune, and `signInIpCounters` one
+   row per key per hour, pruned when the hour ends.
+6. **To recover from a backlog**, cancel the pending `signIn:processSignInRequest` runs
+   in the dashboard's Schedules view; their request rows then fall to the prune.
 
 The mail limits hold exactly under a flood: every code follows a `sent` row written by a
 decision that read the address's and the deployment's send ledger in the same
@@ -350,7 +364,9 @@ production.
 **A person has two keys.** `users._id` reaches their sessions, refresh tokens and
 accounts; their normalised address reaches `signInChallenges`, `signInAttempts`,
 `signInRequests` and `authRateLimits`, which hold what was typed and which no `users._id`
-join can see. `eraseMember` walks both. `_scheduled_functions`, where Convex keeps each
+join can see. `eraseMember` walks both. `signInIpCounters` holds neither key — an IP key
+and a count, linked to no address and no person — so no erasure reaches it, and its
+one-hour retention is what bounds it. `_scheduled_functions`, where Convex keeps each
 finished job for 7 days and no app code can delete a row, is handed no address: every
 call this backend schedules carries ids (the request row's, then the `sent` attempt
 row's), and each scheduled function reads the address back from its row. Erasing the
@@ -364,6 +380,7 @@ that schedules its own work keeps to ids for the same reason.
 for at most an hour from the request (`SIGN_IN_REQUEST_RETENTION_MS`), pruned every 15
 minutes — the decision deletes each row within seconds, and the prune deletes a row by
 age whatever became of it, so a request still queued after an hour is dropped;
+`signInIpCounters` until the hour it counts has ended, pruned hourly at five past;
 `authRateLimits` until a row has fully recovered, an hour after its last failure, pruned
 hourly.
 `authSessions` and `authRefreshTokens` grow per member and are not swept, because
@@ -449,17 +466,27 @@ the timing given here.
    erased. *Check:* sign in on production with that address — the code arrives, redeems,
    and `useConvexAuth().isAuthenticated` turns true. That last part is the proof that the
    deployment validates its own tokens: without the JWKS route or the trust config, the
-   code redeems and a session is minted while every gated call is refused.
+   code redeems and a session is minted while every gated call is refused. A code that
+   arrives is also the proof that production reports the caller's IP; if none arrives
+   and the log shows `[sign-in] request refused: no usable caller IP`, the per-IP ceiling
+   is refusing every request.
 4. **Alert on the lines that mean nobody can sign in** — *after deploy*. Add a Convex
    log stream (or exception reporting) with rules matching these exact strings:
    - `[sign-in] DEPLOYMENT SEND CEILING TRIPPED` — the ceiling refused a member, and
      every sign-in has stopped until the window rolls;
    - `[sign-in] the code could not be sent` — `sendCode` threw; a run of these is a mail
-     outage.
+     outage;
+   - `[sign-in] request refused: no usable caller IP` — a request arrived with no IP, or
+     one that is not an address. No caller can cause it, so any of these is a platform
+     change, and while it lasts it refuses every sign-in request.
 
-   Worth matching too: `[sign-in] request not enqueued` — a request could not be
-   recorded or scheduled, which at the scheduler's outstanding-job cap is every request —
-   and `[sign-in] the code did not redeem` — the redemption could not run at all. A
+   Worth matching too: `[sign-in] PER-IP REQUEST CEILING REACHED` — a caller key used up
+   its hourly ceiling, logged once per key per hour, so a run of them is a flood from many
+   keys or a shared address (a NAT) whose people are being refused; the key is on the
+   `signInIpCounters` row with `refusedAt` set, until the prune — `[sign-in] request not
+   enqueued` — a request could not be recorded or scheduled, which at the scheduler's
+   outstanding-job cap is every request — and `[sign-in] the code did not redeem` — the
+   redemption could not run at all. A
    decision that throws writes no `[sign-in]` line: it shows as a failed
    `signIn:processSignInRequest` run in the dashboard. Then update the paragraph above
    `withinDeploymentSendCeiling` in `convex/signInGate.ts`, which says the log line is not
@@ -493,7 +520,7 @@ satisfy the new schema, from the first call.
    holding an address `users` lacks — or merge it in. Stamping the old after-hook did
    moves into `registration.ts` or the redemption transaction.
 5. **Swap the backend.** Bring over the modules in [What ships](#what-ships), merging
-   where the project already has one: `crons.ts` (one per deployment — add the four
+   where the project already has one: `crons.ts` (one per deployment — add the five
    prunes), `http.ts` (keep `auth.addHttpRoutes`), `schema.ts` (the spread stays first),
    `gates.ts` (one vocabulary; reconcile rather than run two). Remove the old provider,
    the ticket and sweep that guarded it, and the old request action. The old provider's

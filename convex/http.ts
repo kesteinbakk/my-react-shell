@@ -27,36 +27,27 @@
  * together.
  *
  * ────────────────────────────────────────────────────────────────────────────
- * THERE IS NO PER-IP LIMIT, AND IT WOULD NOT LIVE HERE.
+ * THE PER-IP LIMIT DOES NOT LIVE HERE, AND MUST NOT.
  *
- * The unauthenticated send endpoint is limited per address
- * (`convex/signInGate.ts`). Per-IP limiting is **deliberately absent**, and this
- * is the record of why, and of what the absence costs:
+ * The unauthenticated send endpoint is limited per address and per deployment
+ * (`convex/signInGate.ts`), and per caller IP on the request path itself:
+ * `requestSignInCode` reads the caller's address from
+ * `ctx.meta.getRequestMetadata().ip` (`convex/requestIp.ts`), and
+ * `enqueueSignInRequest` refuses a key past
+ * `signInGate.MAX_REQUESTS_PER_IP_PER_WINDOW` before the request is recorded or
+ * scheduled (`convex/signInIpGuard.ts`). So the flood cost that lands on the
+ * scheduler — `convex/signIn.ts` → *What a flood costs* — is bounded per key
+ * without a router.
  *
- *   - It needs no router: `requestSignInCode` can read the caller's address from
- *     `ctx.meta.getRequestMetadata().ip`, so the choice is not forced by the
- *     platform.
- *   - The spec's own position is that IP is a coarse backstop and never the key
- *     a budget is kept on, because real users share virtual IPs: an office, a
- *     campus or a mobile carrier NAT is one key for hundreds of people, so a
- *     limit tight enough to matter locks out members and one loose enough not to
- *     bounds nothing.
+ * **A front end here would guard nothing.** `requestSignInCode` is a public
+ * action, callable at the deployment URL by anyone; a limit on a route in front
+ * of it is a limit a caller simply walks around by calling the action directly.
+ * The limit has to sit where every call passes, which is the action.
  *
- * **The cost is real, and it lands on the scheduler.** `requestSignInCode`
- * returns after one short write, but every call is one scheduled job until its
- * decision runs, and the scheduler runs no more of those at once than the plan's
- * concurrent-scheduled-job limit. A script that outpaces it builds a backlog:
- * every legitimate code waits behind it, the wait outlasts the flood, and at the
- * platform's cap on outstanding scheduled functions every mutation in the
- * deployment that schedules fails. `convex/signIn.ts` → *What a flood costs*
- * carries the numbers. Nothing here stops it.
- *
- * A copied project expecting hostile traffic adds a per-IP limit inside
- * `requestSignInCode`, keyed on `ctx.meta.getRequestMetadata().ip` — no front end
- * here, which a public action could be called around. It keeps the app-layer budgets underneath —
- * never instead of them — and keeps the request path deciding nothing: a
- * decision moved back in front of the reply hands back the timing oracle the
- * scheduler hand-off closes.
+ * IP stays a coarse backstop and never the key a budget is kept on: an office, a
+ * campus or a mobile carrier NAT is one key for hundreds of people, which is why
+ * the per-address budget and the deployment ceiling stay underneath it, never
+ * replaced by it.
  * ────────────────────────────────────────────────────────────────────────────
  *
  * EVERY PUBLIC FUNCTION IN THIS BACKEND IS ON THE OPEN INTERNET ALREADY, NOT

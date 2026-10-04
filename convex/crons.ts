@@ -18,25 +18,30 @@
  *   - `signInRequests` — `signInGate.SIGN_IN_REQUEST_RETENTION_MS` (one hour),
  *     measured from the row's creation, whatever became of the request. The
  *     scheduled decision deletes each row within seconds; this sweeps the rest.
+ *   - `signInIpCounters` — retention is the counter's own window,
+ *     `signInGate.ATTEMPT_WINDOW_MS` (one hour): a row is deleted once the hour
+ *     it counts has ended, because nothing reads it after that and an IP key is
+ *     personal data.
  *   - `authRateLimits` — no time retention: a row is deleted once its allowance
  *     has fully grown back, which is when it answers every question identically
  *     to no row at all. {@link pruneAuthRateLimits} carries the arithmetic.
  *
  * THE PRUNES ARE THE ONLY THING THAT MAKES THOSE RETENTIONS REAL. Nothing else
- * reads `signInGate.ATTEMPT_RETENTION_MS` or `SIGN_IN_REQUEST_RETENTION_MS`, so
- * deleting a cron entry below deletes the promise with it; deleting the
- * constant's *use* leaves the promise in a docstring and nowhere else.
+ * reads `signInGate.ATTEMPT_RETENTION_MS` or `SIGN_IN_REQUEST_RETENTION_MS`, and
+ * nothing else deletes a counter row whose hour is over, so deleting a cron entry
+ * below deletes the promise with it; deleting the constant's *use* leaves the
+ * promise in a docstring and nowhere else.
  *
  * EVERY PRUNE IS BOUNDED PER TRANSACTION and continues itself when the page was
  * full ({@link PRUNE_ROWS_PER_TRANSACTION}, and the far smaller
  * {@link AUTH_RATE_LIMIT_PRUNE_ROWS_PER_TRANSACTION} for the one table whose row
- * size a stranger chooses). That matters because three of the
- * four tables are grown by an UNAUTHENTICATED endpoint: a fixed page per hour
+ * size a stranger chooses). That matters because four of the
+ * five tables are grown by an UNAUTHENTICATED endpoint: a fixed page per hour
  * cannot drain a table somebody filled at attack speed, and a prune that cannot
  * keep up is the same defect as no prune. Each continuation is argued for
  * termination at its own function — a self-scheduling mutation that can skip
  * rows will loop forever if the skipped rows stay in range, and one of these
- * four skips rows. The continuations are scheduled jobs like any other, so under
+ * five skips rows. The continuations are scheduled jobs like any other, so under
  * a flood of sign-in requests they wait in the same queue as the flood
  * (`convex/signIn.ts` → *What a flood costs*).
  *
@@ -133,7 +138,7 @@ import { cronJobs } from 'convex/server'
 import { v } from 'convex/values'
 import { internal } from './_generated/api'
 import { systemMutation } from './gates'
-import { ATTEMPT_RETENTION_MS, SIGN_IN_REQUEST_RETENTION_MS } from './signInGate'
+import { ATTEMPT_RETENTION_MS, SIGN_IN_REQUEST_RETENTION_MS, attemptWindowStart } from './signInGate'
 
 /* -------------------------------------------------------------------------- */
 /* The knobs                                                                   */
@@ -145,15 +150,17 @@ import { ATTEMPT_RETENTION_MS, SIGN_IN_REQUEST_RETENTION_MS } from './signInGate
  * It bounds the transaction, not the run: a full page schedules a continuation,
  * so a backlog drains at this many rows per transaction back-to-back rather
  * than this many per hour. That distinction is the whole point — `signInAttempts`,
- * `signInRequests` and `authRateLimits` are grown by callers nobody
- * authenticated, so a prune capped per *run* would fall permanently behind anyone
- * who cared to fill them.
+ * `signInRequests`, `signInIpCounters` and `authRateLimits` are grown by callers
+ * nobody authenticated, so a prune capped per *run* would fall permanently behind
+ * anyone who cared to fill them.
  *
  * It is safe as a page size only for tables whose rows are small whatever was
  * typed: `signInChallenges` and `signInAttempts` store an address capped at
- * `authGate.MAX_STORED_EMAIL_LENGTH`, and `signInRequests` one character above it
- * (`signInGate.signInRequestEmail`). `authRateLimits` is not such a table, and
- * has its own page size below.
+ * `authGate.MAX_STORED_EMAIL_LENGTH`, `signInRequests` one character above it
+ * (`signInGate.signInRequestEmail`), and `signInIpCounters` an IP key the
+ * platform supplied and `signInIpGuard.ipKey` canonicalised — never anything the
+ * caller typed. `authRateLimits` is not such a table, and has its own page size
+ * below.
  */
 export const PRUNE_ROWS_PER_TRANSACTION = 256
 
@@ -317,6 +324,46 @@ export const pruneSignInRequests = systemMutation({
     const isDone = page.length < PRUNE_ROWS_PER_TRANSACTION
     if (!isDone) {
       await ctx.scheduler.runAfter(0, internal.crons.pruneSignInRequests, {})
+    }
+    return { deleted: page.length, isDone }
+  },
+})
+
+/**
+ * Delete per-IP counter rows whose hour has ended.
+ *
+ * **Retention is the counter's own window** — `signInGate.ATTEMPT_WINDOW_MS`,
+ * the hour each row's `windowStart` opens. The ceiling reads only the row for the
+ * CURRENT window (`signInIpGuard.admitRequestFromIp`), so a row from an earlier
+ * one answers nothing the moment its hour ends, and deleting it changes no
+ * decision. There is no second retention constant to drift from the first: the
+ * cutoff is the current window's start, derived from the same function the
+ * ceiling keys on.
+ *
+ * **What is being deleted matters more than the number.** Every row is an IP key:
+ * personal data about whoever was behind it, written by an unauthenticated caller,
+ * and of no use once its hour is over.
+ *
+ * Ranged on `by_window`, strictly below the current window's start — so the live
+ * hour is never touched; every row the range returns is deleted, so the candidate
+ * set strictly shrinks and the continuation terminates.
+ */
+export const pruneSignInIpCounters = systemMutation({
+  args: {},
+  returns: v.object({ deleted: v.number(), isDone: v.boolean() }),
+  handler: async (ctx): Promise<{ deleted: number; isDone: boolean }> => {
+    const currentWindow = attemptWindowStart(Date.now())
+
+    const page = await ctx.db
+      .query('signInIpCounters')
+      .withIndex('by_window', (q) => q.lt('windowStart', currentWindow))
+      .take(PRUNE_ROWS_PER_TRANSACTION)
+
+    for (const row of page) await ctx.db.delete(row._id)
+
+    const isDone = page.length < PRUNE_ROWS_PER_TRANSACTION
+    if (!isDone) {
+      await ctx.scheduler.runAfter(0, internal.crons.pruneSignInIpCounters, {})
     }
     return { deleted: page.length, isDone }
   },
@@ -487,6 +534,20 @@ crons.interval(
   'prune aged sign-in request rows',
   SIGN_IN_REQUEST_PRUNE_EVERY,
   internal.crons.pruneSignInRequests,
+  {},
+)
+
+/**
+ * Hourly, a few minutes past the hour: the attempt windows are aligned to the UTC
+ * hour (`signInGate.attemptWindowStart`), so each run finds the hour that has
+ * just ended and nothing else, and no counter row outlives its window by more
+ * than this offset. Offset from the other hourly prunes so they do not open
+ * transactions at the same instant.
+ */
+crons.hourly(
+  'prune per-IP counters whose hour has ended',
+  { minuteUTC: 5 },
+  internal.crons.pruneSignInIpCounters,
   {},
 )
 

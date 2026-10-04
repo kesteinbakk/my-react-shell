@@ -4,7 +4,8 @@
 // endpoint this app defines, and the scheduled decision and deliver behind it.
 //
 // What it promises: every caller gets the same answer (`null`) after the same work —
-// one request row and one queued decision, nothing read and nothing else written —
+// one count on the caller's own per-IP counter, one request row and one queued
+// decision, nothing about the address read and nothing else written —
 // whether the address is a member's, a stranger's, a deactivated person's, a
 // throttled one or not an address at all. The branches diverge only behind the
 // scheduler, only a registered, active member ends up with a challenge, and no
@@ -21,6 +22,11 @@
 // THE MAILED CODE is read from the development sender's log line — `SIGN_IN_CODE_LOG_ENABLED`
 // is stubbed to `'true'` where a test needs a code to arrive, and `console.info` is
 // spied. That line is the only place a plaintext code exists outside a mailbox.
+//
+// THE CALLER'S IP. `convex-test` builds contexts with no `meta`, so the one reader
+// (`convex/requestIp.ts`) is replaced with a fixed address. Every request here comes
+// from it, and none of these tests comes near the per-IP ceiling; the ceiling itself
+// is `convex/signInIpGuard.test.ts`.
 
 import { getFunctionName } from 'convex/server'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
@@ -39,6 +45,8 @@ import {
   useBackendClock,
   type Backend,
 } from './test.helpers'
+
+vi.mock('./requestIp', () => ({ requestIp: async () => '203.0.113.7' }))
 
 const MEMBER = 'member@example.test'
 const STRANGER = 'stranger@example.test'
@@ -104,6 +112,7 @@ async function backendState(t: Backend) {
     attempts: await all(t, 'signInAttempts'),
     challenges: await all(t, 'signInChallenges'),
     users: await all(t, 'users'),
+    ipRequests: (await all(t, 'signInIpCounters')).reduce((sum, row) => sum + row.requests, 0),
     mailed: mailed().length,
   }
 }
@@ -136,12 +145,14 @@ async function requestPathEffects(t: Backend, args: { email?: unknown }) {
     attemptRecordUntouched: JSON.stringify(after.attempts) === JSON.stringify(before.attempts),
     challengesUntouched: JSON.stringify(after.challenges) === JSON.stringify(before.challenges),
     usersUntouched: JSON.stringify(after.users) === JSON.stringify(before.users),
+    ipRequestsCounted: after.ipRequests - before.ipRequests,
     mailed: after.mailed - before.mailed,
   }
 }
 
-/** The request path's work, whatever was typed: one row, one queued decision
- *  carrying that row's id and nothing else, and not one other write. */
+/** The request path's work, whatever was typed: one count against the caller's IP,
+ *  one row, one queued decision carrying that row's id and nothing else, and not one
+ *  other write. */
 const REQUEST_PATH_EFFECTS = {
   result: null,
   newRequestRows: 1,
@@ -151,6 +162,7 @@ const REQUEST_PATH_EFFECTS = {
   attemptRecordUntouched: true,
   challengesUntouched: true,
   usersUntouched: true,
+  ipRequestsCounted: 1,
   mailed: 0,
 }
 

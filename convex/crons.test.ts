@@ -8,8 +8,12 @@
 // crossed by moving the clock rather than by waiting — and `_creationTime`, which the
 // rate-limit and request prunes range on, is stamped from the same clock.
 //
-// That the four prunes are actually SCHEDULED is a structural pin, in
+// That the five prunes are actually SCHEDULED is a structural pin, in
 // `signInInvariants.test.ts`.
+//
+// One test drives the public request endpoint, and `convex-test` builds contexts with
+// no `meta`, so the one reader of the caller's IP (`convex/requestIp.ts`) is replaced
+// with a fixed address.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, internal } from './_generated/api'
@@ -20,8 +24,10 @@ import {
   SIGN_IN_REQUEST_PRUNE_EVERY,
 } from './crons'
 import { SIGN_IN_CODE_TTL_MS } from './signInChallengeCore'
-import { SIGN_IN_REQUEST_RETENTION_MS } from './signInGate'
+import { ATTEMPT_WINDOW_MS, SIGN_IN_REQUEST_RETENTION_MS, attemptWindowStart } from './signInGate'
 import { FIXED_NOW, all, newBackend, scheduledJobs, storeChallenge, useBackendClock, type Backend } from './test.helpers'
+
+vi.mock('./requestIp', () => ({ requestIp: async () => '203.0.113.7' }))
 
 const CODE = '31415926'
 
@@ -100,6 +106,50 @@ describe('pruneSignInRequests', () => {
   it('runs inside the retention it enforces', () => {
     // A retention is a bound only if a run comes round inside it.
     expect(SIGN_IN_REQUEST_PRUNE_EVERY.minutes * 60 * 1000).toBeLessThan(SIGN_IN_REQUEST_RETENTION_MS)
+  })
+})
+
+describe('pruneSignInIpCounters', () => {
+  it('deletes counters whose hour has ended and keeps the current hour’s', async () => {
+    const t = newBackend()
+    const current = attemptWindowStart(FIXED_NOW)
+    await t.run(async (ctx) => {
+      await ctx.db.insert('signInIpCounters', { ipKey: '198.51.100.1', windowStart: current - 2 * ATTEMPT_WINDOW_MS, requests: 3 })
+      await ctx.db.insert('signInIpCounters', {
+        ipKey: '198.51.100.2',
+        windowStart: current - ATTEMPT_WINDOW_MS,
+        requests: 60,
+        refusedAt: FIXED_NOW - ATTEMPT_WINDOW_MS,
+      })
+      await ctx.db.insert('signInIpCounters', { ipKey: '198.51.100.3', windowStart: current, requests: 1 })
+    })
+
+    expect(await t.mutation(internal.crons.pruneSignInIpCounters, {})).toEqual({ deleted: 2, isDone: true })
+    expect((await all(t, 'signInIpCounters')).map((row) => row.ipKey)).toEqual(['198.51.100.3'])
+
+    // THE FALSIFICATION: the moment that hour ends, its counter goes too.
+    vi.setSystemTime(current + ATTEMPT_WINDOW_MS)
+    expect(await t.mutation(internal.crons.pruneSignInIpCounters, {})).toEqual({ deleted: 1, isDone: true })
+    expect(await all(t, 'signInIpCounters')).toEqual([])
+  })
+
+  it('pages, and drains the rest by continuation', async () => {
+    const t = newBackend()
+    const previous = attemptWindowStart(FIXED_NOW) - ATTEMPT_WINDOW_MS
+    await t.run(async (ctx) => {
+      for (let n = 0; n <= PRUNE_ROWS_PER_TRANSACTION; n++) {
+        await ctx.db.insert('signInIpCounters', { ipKey: `2001:db8:${n.toString(16)}::/64`, windowStart: previous, requests: 1 })
+      }
+    })
+
+    expect(await t.mutation(internal.crons.pruneSignInIpCounters, {})).toEqual({
+      deleted: PRUNE_ROWS_PER_TRANSACTION,
+      isDone: false,
+    })
+    expect(await all(t, 'signInIpCounters')).toHaveLength(1)
+
+    await t.finishAllScheduledFunctions(vi.runAllTimers)
+    expect(await all(t, 'signInIpCounters')).toEqual([])
   })
 })
 

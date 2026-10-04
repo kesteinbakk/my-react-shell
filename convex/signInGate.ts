@@ -198,6 +198,34 @@ export const MAX_SENDS_PER_ADDRESS_PER_WINDOW = 5
  */
 export const DEPLOYMENT_MAX_SENDS_PER_WINDOW = 300
 
+/**
+ * THE PER-IP CEILING — code REQUESTS one caller key may make inside
+ * {@link ATTEMPT_WINDOW_MS}. The sixty-first in a window is refused before it is
+ * recorded or scheduled (`convex/signInIpGuard.ts`).
+ *
+ * A COARSE BACKSTOP, AND NEVER THE KEY A BUDGET IS KEPT ON. An office, a campus or
+ * a mobile carrier's NAT puts hundreds of people behind one key, so this number is
+ * set for a script and not for a person: sixty is a code a minute for an hour, from
+ * one address, with the one-minute cooldown already making a single person's
+ * second request in that minute pointless. The per-address budget
+ * ({@link MAX_SENDS_PER_ADDRESS_PER_WINDOW}) and the deployment ceiling
+ * ({@link DEPLOYMENT_MAX_SENDS_PER_WINDOW}) stay underneath it and do not move when
+ * it does: they bound what is MAILED, this bounds what one caller can put into the
+ * scheduler's queue. Lowering it far enough to matter to a person locks members
+ * out; raising it far enough to stop mattering hands the flood back to the queue
+ * (`convex/signIn.ts` → *What a flood costs*).
+ *
+ * IT COUNTS REQUESTS, NOT SENDS — the count {@link DEPLOYMENT_MAX_SENDS_PER_WINDOW}
+ * must never keep, because a deployment-wide request count is a lockout any
+ * stranger can trip. This one is keyed on the caller, so tripping it refuses the
+ * caller who tripped it, and whoever shares their key, and nobody else.
+ *
+ * One fixed window, the attempt record's own, so a caller can fit two windows'
+ * worth across one boundary. That is the ordinary fixed-window trade, and twice a
+ * coarse backstop is still a backstop.
+ */
+export const MAX_REQUESTS_PER_IP_PER_WINDOW = 60
+
 /* -------------------------------------------------------------------------- */
 /* The eligibility gate                                                        */
 /* -------------------------------------------------------------------------- */

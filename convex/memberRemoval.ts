@@ -32,6 +32,11 @@
  *      **A `users._id` join cannot see any of them.** Not "might miss them":
  *      there is no column to join on.
  *
+ * (`signInIpCounters`, the per-IP ceiling's counter, holds NEITHER key — an IP
+ * key and a count, linked to no address and no person — so neither walk reaches
+ * it and no erasure request could name a row of it. Its one-hour retention is
+ * what bounds it; `convex/schema.ts` says so at the table.)
+ *
  * So an erase path that walks `users` and "every library row keyed on it" —
  * which is how the contract phrases it, and how anyone would implement it — is
  * an incomplete erasure that looks complete. It leaves the person's address in

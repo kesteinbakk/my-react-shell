@@ -9,13 +9,13 @@
  * has to fill.
  *
  * ────────────────────────────────────────────────────────────────────────────
- * FOUR HOPS, AND THE PUBLIC ONE DECIDES NOTHING.
+ * FOUR HOPS, AND THE PUBLIC ONES DECIDE NOTHING ABOUT THE ADDRESS.
  *
- *   1. {@link requestSignInCode} — the public action. Coerces and normalises its
- *      argument, makes ONE call, and returns `null`.
- *   2. {@link enqueueSignInRequest} — inserts one `signInRequests` row and
- *      schedules {@link processSignInRequest} with that row's id. It reads
- *      nothing.
+ *   1. {@link requestSignInCode} — the public action. Reads the caller's IP,
+ *      coerces and normalises its argument, makes ONE call, and returns `null`.
+ *   2. {@link enqueueSignInRequest} — checks the caller's per-IP ceiling, then
+ *      inserts one `signInRequests` row and schedules {@link processSignInRequest}
+ *      with that row's id. The ceiling's counter row is the one thing it reads.
  *   3. {@link processSignInRequest} — scheduled, so no client awaits it. Takes the
  *      row, runs the whole decision (`signInGate.decideSignInRequest`), and on a
  *      send schedules {@link deliverSignInCode} with the id of the `sent` attempt
@@ -55,15 +55,23 @@
  * them, so an attacker who could time the decision would calibrate on a
  * known-registered address and read the membership roll of a closed app off the
  * clock, unauthenticated and for free. So the request path does not contain the
- * decision. It reads NOTHING — no `users` row, no attempt record, no budget, no
- * earlier request for the same address — so there is no branch in it to time: its
- * work is one insert and one scheduler call, whatever was typed. The row is always
- * inserted and never upserted for the same reason: an upsert reads first, and
- * "a row for this address already exists" is a fact about somebody else.
+ * decision. It reads NOTHING KEYED ON THE ADDRESS — no `users` row, no attempt
+ * record, no budget, no earlier request for the same address — so there is no
+ * branch in it that depends on what was typed: its work is one insert and one
+ * scheduler call, whatever was typed. The row is always inserted and never upserted
+ * for the same reason: an upsert reads first, and "a row for this address already
+ * exists" is a fact about somebody else.
  *
- * Both halves are pinned (`convex/signInInvariants.test.ts`): the two handlers may
- * use `ctx` for exactly the calls named above and call nothing else, and every
- * scheduled function in this backend validates its arguments as ids or numbers.
+ * THE ONE DECISION ON THE PATH IS THE PER-IP CEILING, and it is allowed there for
+ * the reason the rest is not: it reads only the caller's own counter row, found by
+ * the caller's own IP key, and it is never handed the address. What it lets a
+ * caller time is whether THEY have made sixty requests this hour — which they know
+ * already. `convex/signInIpGuard.ts` carries the argument in full.
+ *
+ * All of it is pinned (`convex/signInInvariants.test.ts`): the two handlers may use
+ * `ctx` for exactly the calls named above and call nothing else, the ceiling may
+ * touch no table but its own, and every scheduled function in this backend
+ * validates its arguments as ids or numbers.
  *
  * **Why not pad every request out to a fixed floor instead**, decision included.
  * A floor equalises the branches only while every one of them finishes inside
@@ -71,7 +79,9 @@
  * length — 64 on Free/Starter, shared with HTTP actions and with `auth:signIn`,
  * through which every client refreshes its session. A few dozen requests a second
  * would starve sign-in and session refresh across the deployment. Do not add one,
- * and do not add a read to the request path "to check first".
+ * and do not add a read to the request path "to check first" — the ceiling's own
+ * row is the only read it may hold, because it is the only one about the caller
+ * rather than about the address.
  *
  * WHAT A FAILURE BEHIND THE BOUNDARY LEAVES — never an error response, and not
  * always a row:
@@ -81,7 +91,10 @@
  *   - the decision throws (a code defect) → a failed scheduled job in the
  *     dashboard, and the request row waits for the prune; no attempt row;
  *   - the enqueue fails (the platform refused the write or the schedule) → the
- *     request action's log line, and nothing else.
+ *     request action's log line, and nothing else;
+ *   - the per-IP ceiling refuses → no request row and no job; the first refusal
+ *     per key per window logs a line, and a request with no usable IP logs one
+ *     every time (`signInIpGuard.admitRequestFromIp` says why the two differ).
  *
  * The request action's `catch` records nothing. A record written there would be a
  * second, address-keyed write on the request path — and the attempt record reads
@@ -92,9 +105,9 @@
  * request returns at once" as "a flood costs nothing":
  *
  *   1. A request holds an action permit for one mutation round trip — what
- *      `auth:signIn` holds for its own `auth:store` call.
- *   2. Every request is one scheduled job until it is processed, and the rate
- *      those jobs are processed at is capped by the plan's concurrent
+ *      `auth:signIn` holds for its own `auth:store` call. A refused one too.
+ *   2. Every ADMITTED request is one scheduled job until it is processed, and the
+ *      rate those jobs are processed at is capped by the plan's concurrent
  *      scheduled-job limit: 8 on Free/Starter, 256 on Pro. On Free/Starter a
  *      flood can outpace it.
  *   3. The queue is first in, first out. A legitimate code waits behind the
@@ -105,30 +118,30 @@
  *      (the enqueue fails, the caller still gets `null`, and the request is
  *      lost), the prunes' continuations, and any scheduled work the copied app
  *      adds.
- *   5. Nothing on the request path throttles the tables a stranger can grow.
- *      `signInAttempts` (thirty-day retention) grows at the request rate,
- *      `signInRequests` is bounded by the drain and its prune, and every request
- *      leaves a completed `_scheduled_functions` row — ids only — which Convex
- *      keeps for seven days.
- *   6. The remedy for hostile traffic is a per-IP front end — an `httpAction` in
- *      `convex/http.ts`, or Convex's rate-limiter component — that refuses a
- *      flood before it reaches this action. To recover from a backlog, cancel
- *      the pending `signIn:processSignInRequest` runs in the dashboard's
- *      Schedules view; their request rows then fall to the prune.
+ *   5. The tables a stranger can grow grow at the admitted rate.
+ *      `signInAttempts` (thirty-day retention) grows with every decision,
+ *      `signInRequests` is bounded by the drain and its prune, every admitted
+ *      request leaves a completed `_scheduled_functions` row — ids only — which
+ *      Convex keeps for seven days, and `signInIpCounters` holds one row per key
+ *      per hour, pruned when the hour ends.
+ *   6. What bounds all of the above is the PER-IP CEILING
+ *      (`signInGate.MAX_REQUESTS_PER_IP_PER_WINDOW`, enforced in
+ *      {@link enqueueSignInRequest}): one key puts at most sixty jobs an hour into
+ *      the queue, and a request past that is refused before its row or its job
+ *      exists. A flood from one caller is therefore sixty jobs and a log line. A
+ *      flood spread across many keys — a botnet, or many IPv6 /64s — still costs
+ *      items 1–5 at sixty jobs per key per hour; that is the residual this shape
+ *      keeps. To recover from a backlog, cancel the pending
+ *      `signIn:processSignInRequest` runs in the dashboard's Schedules view; their
+ *      request rows then fall to the prune.
  *
  * The mail limits hold exactly under a flood. Every mail follows a `sent` row
  * written by a decision that read the address's and the deployment's send ledger
  * in the same serializable transaction (`signInGate.ts`), so five codes per
  * address per hour, a minute apart, and three hundred per deployment per hour
- * still bound what leaves.
- *
- * PER-IP LIMITING IS DELIBERATELY ABSENT, not forgotten. It would read the
- * caller's address from `ctx.meta.getRequestMetadata().ip` in this action.
- * Convex's own guidance rejects IP as the key a budget is kept on, because real
- * users share virtual IPs; it is a coarse backstop at best. The per-address budget
- * and the deployment ceiling in `signInGate.ts` are NOT that limit and do not
- * stand in for it. Recorded as dropped, with its reasoning, rather than dropped
- * silently — and with its cost, which is the flood residual above.
+ * still bound what leaves. The per-IP ceiling does not replace any of them, and
+ * none of them replaces it: they bound what is mailed, it bounds what one caller
+ * can queue.
  * ────────────────────────────────────────────────────────────────────────────
  *
  * EVERY FUNCTION HERE DECLARES ITS AUDIENCE THROUGH `convex/gates.ts`:
@@ -141,6 +154,7 @@ import { ConvexError, v } from 'convex/values'
 import { internal } from './_generated/api'
 import { normalizeEmail } from './authGate'
 import { publicAction, systemAction, systemMutation } from './gates'
+import { requestIp } from './requestIp'
 import { generateSignInCode, hashSignInCode } from './signInChallengeCore'
 import {
   decideSignInRequest,
@@ -149,6 +163,7 @@ import {
   replaceSignInChallenge,
   signInRequestEmail,
 } from './signInGate'
+import { admitRequestFromIp } from './signInIpGuard'
 
 /* ════════════════════════════════════════════════════════════════════════════ */
 /*                                                                              */
@@ -286,17 +301,31 @@ export const sendCode: SendSignInCode = async (mail) => {
 /* ════════════════════════════════════════════════════════════════════════════ */
 
 /**
- * RECORD THE REQUEST AND HAND IT TO THE SCHEDULER — the request path's whole
- * server-side work, and the only thing {@link requestSignInCode} calls.
+ * CHECK THE CALLER'S CEILING, RECORD THE REQUEST AND HAND IT TO THE SCHEDULER —
+ * the request path's whole server-side work, and the only thing
+ * {@link requestSignInCode} calls.
  *
- * One insert and one `runAfter`, and NOTHING ELSE: no read of any kind, no
- * branch of its own, no helper that takes `ctx` — the one branch it reaches, in
- * `signInGate.signInRequestEmail`, is on the length of the caller's own string.
- * That is what makes its work depend on nothing but what was sent, by
- * construction rather than by measurement — and, with an empty read set, no
- * concurrent commit can invalidate it, so OCC never retries it and contention on
- * one address never reaches the caller's clock. The insert and the schedule
- * commit together or not at all.
+ * ONE GUARD, THEN one insert and one `runAfter`, and NOTHING ELSE.
+ *
+ * **The guard is the per-IP ceiling** (`signInIpGuard.admitRequestFromIp`), and it
+ * runs FIRST, in the same transaction, so a caller over
+ * `signInGate.MAX_REQUESTS_PER_IP_PER_WINDOW` gets no row and no scheduled job —
+ * the point of the limit is to keep a flood out of the scheduler's queue, and a
+ * check behind the scheduler would already have paid for the job. It is handed
+ * `ctx` and the caller's IP, never the address, and it reads only the caller's own
+ * counter row: the one decision this path may hold, because what it decides is a
+ * fact about the caller and not about anybody they named (the module header has
+ * the argument). A null IP and one that is not an address are refused the same
+ * way. Every refusal returns `null`, like everything else here.
+ *
+ * **Past the guard, no read of any kind, no branch of its own, no helper that
+ * takes `ctx`** — the one branch it reaches, in `signInGate.signInRequestEmail`,
+ * is on the length of the caller's own string. That is what makes its work
+ * depend on nothing but what was sent, by construction rather than by
+ * measurement. Its read set is the caller's counter row and nothing else, so the
+ * only commit that can make OCC retry it is another request from the same key:
+ * contention on an ADDRESS never reaches the caller's clock. The count, the
+ * insert and the schedule commit together or not at all.
  *
  * The scheduler is handed the ROW'S ID, never the address. Returns `null`, so the
  * id stops here: it never reaches the action, let alone the caller — a later "did
@@ -308,9 +337,14 @@ export const sendCode: SendSignInCode = async (mail) => {
  * and buy nothing: well-formed addresses cost an attacker nothing to generate.
  */
 export const enqueueSignInRequest = systemMutation({
-  args: { email: v.string() },
+  args: {
+    email: v.string(),
+    /** From `requestIp` in the public action — the one reader. `null` is refused, never defaulted. */
+    ip: v.union(v.string(), v.null()),
+  },
   returns: v.null(),
-  handler: async (ctx, { email }): Promise<null> => {
+  handler: async (ctx, { email, ip }): Promise<null> => {
+    if (!(await admitRequestFromIp(ctx, ip))) return null
     const key = signInRequestEmail(normalizeEmail(email))
     const requestId = await ctx.db.insert('signInRequests', { email: key })
     await ctx.scheduler.runAfter(0, internal.signIn.processSignInRequest, { requestId })
@@ -325,10 +359,17 @@ export const enqueueSignInRequest = systemMutation({
  * not only query and mutation builders.
  *
  * Returns `null` for a registered, unregistered, deactivated, throttled or
- * mistyped address alike, and returns it before anything has been decided — see
- * the module header. There is no enumeration oracle here, and there is none on
- * the direct path either: `auth:signIn` has no code-request path to reach,
- * because no e-mail or phone provider is registered.
+ * mistyped address alike, and for a caller over the per-IP ceiling, and returns it
+ * before anything about the address has been decided — see the module header.
+ * There is no enumeration oracle here, and there is none on the direct path
+ * either: `auth:signIn` has no code-request path to reach, because no e-mail or
+ * phone provider is registered.
+ *
+ * **The caller's IP is read HERE and nowhere below** (`requestIp`), and handed to
+ * the enqueue as an argument. A function reached through `runMutation` inherits
+ * this call's request metadata, and a scheduled one has none, so the entry point
+ * is the only place the read is right by construction. It sits inside the `try`:
+ * a platform that cannot answer is a logged line and `null`, like any failure.
  *
  * **`email` is `v.optional(v.any())` deliberately, and it is the one line in this
  * file most likely to be "tidied" into `v.string()`.** Do not. A narrower
@@ -357,9 +398,10 @@ export const requestSignInCode = publicAction({
   returns: v.null(),
   handler: async (ctx, args): Promise<null> => {
     try {
+      const ip = await requestIp(ctx)
       const submitted: unknown = args.email
       const email = normalizeEmail(typeof submitted === 'string' ? submitted : '')
-      await ctx.runMutation(internal.signIn.enqueueSignInRequest, { email })
+      await ctx.runMutation(internal.signIn.enqueueSignInRequest, { email, ip })
     } catch (err) {
       console.error('[sign-in] request not enqueued', {
         reason: err instanceof ConvexError ? err.data : undefined,

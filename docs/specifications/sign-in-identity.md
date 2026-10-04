@@ -101,7 +101,7 @@ decides whether a stranger can become a user.
 
 ## How it works
 
-### Five records, five tables — and the library's own
+### Six records, six tables — and the library's own
 
 | Record | What it is | Table | Written by | Lives |
 |---|---|---|---|---|
@@ -110,6 +110,7 @@ decides whether a stranger can become a user.
 | **Attempt** | what somebody typed into a sign-in field, and what became of it | `signInAttempts` | every request and every redemption | a fixed retention, pruned by a cron |
 | **Request** | a code request waiting for its decision, handed to the scheduler by its id | `signInRequests` | every request, where the request path is branch-free and schedules by id ([Constant shape](#constant-shape-and-what-it-protects)) | seconds; deleted by its decision, pruned past a short retention whatever became of it |
 | **Ticket** | proof that a request or a redemption came through the app's own action | `signInTickets` | the app's sign-in actions | seconds; consumed on use, pruned |
+| **Caller count** | how many code requests one caller IP key made in a window — the per-IP ceiling | `signInIpCounters` | every request, before it is recorded or scheduled | its window; pruned once the window has passed |
 
 Every table the login surface can grow is named, and each has a prune: the library
 also writes `authRateLimits` (one row per identifier a failed redemption named) and
@@ -229,9 +230,12 @@ a door is worse than not building it.
 - **Authority comes from the `users` row, never from the provider.** Nothing
   keys a right on which provider signed the session in — that is what makes
   cross-provider linking a convenience and not an escalation.
-- **Bounded on its own terms**: a per-address send budget *and* a
-  deployment-wide ceiling on sends per window; the attempt record is bounded
-  structurally (below). Per-IP limiting needs an HTTP action and is optional.
+- **Bounded on its own terms**: a per-address send budget, a deployment-wide
+  ceiling on sends per window, *and* a per-IP ceiling on requests; the attempt
+  record is bounded structurally (below). The caller's IP is on the action's own
+  context (`ctx.meta.getRequestMetadata().ip`), so the per-IP ceiling needs no
+  HTTP action — and an HTTP front end would not hold it, because the public
+  action can be called around it.
 - **Erasure is one path**: delete the `users` row and every library row keyed on
   it (accounts, sessions, refresh tokens, codes) and the person's preferences.
 
@@ -248,9 +252,12 @@ against a garbage string and writing a challenge row for every probe — more su
 and a stranger's address put into retention on refusal. Two mechanisms work, each
 with a cost, and the code names the one it uses:
 
-- **A branch-free action.** The public action reads nothing and decides nothing: it
-  hands the request to `ctx.scheduler.runAfter(0, …)` and returns, and the whole
-  decision runs behind the scheduler. Latency is independent of every branch **by
+- **A branch-free action.** The public action reads nothing about the address and
+  decides nothing about it: it hands the request to `ctx.scheduler.runAfter(0, …)` and
+  returns, and the whole decision runs behind the scheduler. (The per-IP ceiling is the
+  one check that may run before the hand-off: it reads only the caller's own counter,
+  keyed on the caller's IP and never on the address, so all it can tell a caller is
+  how many requests they made themselves.) Latency is independent of every branch **by
   construction**, and a later reader cannot erode it by adding a branch. What it
   costs depends on what the scheduler is handed, because the scheduler persists its
   arguments in `_scheduled_functions`, a system table whose retention the app does
@@ -272,8 +279,10 @@ with a cost, and the code names the one it uses:
   once — 8 on Convex Free and Starter. A flood that outpaces that builds a first-in,
   first-out backlog: every legitimate code waits behind it, the wait outlasts the
   flood, and, sustained, the backlog reaches the deployment's cap on outstanding
-  scheduled functions, after which nothing in the deployment can schedule. The
-  remedy is a per-IP front end, not a return to deciding on the request path.
+  scheduled functions, after which nothing in the deployment can schedule. What
+  bounds it is the per-IP ceiling, checked before the hand-off so a refused request
+  never becomes a job — not a return to deciding on the request path. A flood spread
+  across many caller keys is the residual.
 - **A fixed floor.** The action awaits its decision and then sleeps out the rest of
   a fixed deadline before returning. Nothing new is stored. The property holds
   **only while every branch finishes inside the floor**: the branch that overruns it
@@ -789,6 +798,7 @@ on the find.
 | `signInAttempts` | `convex/schema.ts` | The bounded attempt record with its retention |
 | `signInRequests` | `convex/schema.ts` | The request row a branch-free request path hands to the scheduler by id — deleted by its decision, pruned by age, walked by erasure |
 | `signInTickets` | `convex/schema.ts` | One-shot proof that a step came through the front door |
+| `signInIpCounters` | `convex/schema.ts` | The per-IP ceiling's counter — one row per (caller IP key, window), keyed on no address and no person, pruned once its window has passed |
 
 ## Related
 
