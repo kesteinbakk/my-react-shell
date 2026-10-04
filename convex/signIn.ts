@@ -122,9 +122,8 @@
  * address per hour, a minute apart, and three hundred per deployment per hour
  * still bound what leaves.
  *
- * PER-IP LIMITING IS DELIBERATELY ABSENT, not forgotten. A Convex action ctx
- * carries no client IP — only an `httpAction` does — so building one means moving
- * this endpoint onto the HTTP router, which changes the login surface's shape.
+ * PER-IP LIMITING IS DELIBERATELY ABSENT, not forgotten. It would read the
+ * caller's address from `ctx.meta.getRequestMetadata().ip` in this action.
  * Convex's own guidance rejects IP as the key a budget is kept on, because real
  * users share virtual IPs; it is a coarse backstop at best. The per-address budget
  * and the deployment ceiling in `signInGate.ts` are NOT that limit and do not

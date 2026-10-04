@@ -298,9 +298,10 @@ and with `auth:signIn`, through which every client refreshes its session.
 **Per-IP limiting is deliberately absent.** IP is a coarse backstop, never the key a
 budget is kept on: real users share virtual IPs — an office, a campus or a mobile
 carrier's NAT is one address for hundreds of people — so a limit tight enough to matter
-locks members out, and one loose enough not to bounds nothing. It would also need an
-`httpAction`, because an action context carries no client IP, which means moving the
-request endpoint onto the HTTP router and rebuilding its constant-shape boundary there.
+locks members out, and one loose enough not to bounds nothing. Building one needs no new
+surface: the public action reads the caller's address from
+`ctx.meta.getRequestMetadata().ip` (`null` for scheduled work, so only the entry point can
+read it) — `offansk/convex/requestIp.ts` and `signInIpGuard.ts` are a worked example.
 
 **A flood still has a cost, and it sits in the scheduler:**
 
@@ -320,9 +321,9 @@ request endpoint onto the HTTP router and rebuilding its constant-shape boundary
    `signInAttempts` (30-day retention) grows at the request rate, and every request
    leaves a completed `_scheduled_functions` row — ids only — which Convex keeps for 7
    days. `signInRequests` holds the backlog, bounded by its prune.
-6. **The remedy for hostile traffic is a per-IP front end** — an `httpAction` in
-   `http.ts`, or Convex's rate-limiter component — on top of the per-address budget and
-   the ceiling, never instead of them. To recover from a backlog, cancel the pending
+6. **The remedy for hostile traffic is a per-IP limit** at `requestSignInCode`, keyed on
+   `ctx.meta.getRequestMetadata().ip` — on top of the per-address budget and the
+   ceiling, never instead of them. To recover from a backlog, cancel the pending
    `signIn:processSignInRequest` runs in the dashboard's Schedules view; their request
    rows then fall to the prune.
 

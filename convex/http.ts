@@ -27,16 +27,15 @@
  * together.
  *
  * ────────────────────────────────────────────────────────────────────────────
- * THIS IS ALSO WHERE A PER-IP LIMIT WOULD HAVE TO LIVE, AND THERE ISN'T ONE.
+ * THERE IS NO PER-IP LIMIT, AND IT WOULD NOT LIVE HERE.
  *
  * The unauthenticated send endpoint is limited per address
  * (`convex/signInGate.ts`). Per-IP limiting is **deliberately absent**, and this
  * is the record of why, and of what the absence costs:
  *
- *   - A Convex `action` ctx carries no client IP. Only an `httpAction` sees the
- *     request, so building one means moving `requestSignInCode` off the function
- *     API and onto this router — a different login surface, with its own CORS,
- *     its own argument parsing and its own constant-shape boundary to rebuild.
+ *   - It needs no router: `requestSignInCode` can read the caller's address from
+ *     `ctx.meta.getRequestMetadata().ip`, so the choice is not forced by the
+ *     platform.
  *   - The spec's own position is that IP is a coarse backstop and never the key
  *     a budget is kept on, because real users share virtual IPs: an office, a
  *     campus or a mobile carrier NAT is one key for hundreds of people, so a
@@ -52,10 +51,9 @@
  * deployment that schedules fails. `convex/signIn.ts` → *What a flood costs*
  * carries the numbers. Nothing here stops it.
  *
- * A copied project expecting hostile traffic adds the per-IP front end here — an
- * `httpAction` keyed on the client IP, or with Convex's rate-limiter component —
- * and makes `requestSignInCode` internal behind it, since a public action can be
- * called around any front end. It keeps the app-layer budgets underneath —
+ * A copied project expecting hostile traffic adds a per-IP limit inside
+ * `requestSignInCode`, keyed on `ctx.meta.getRequestMetadata().ip` — no front end
+ * here, which a public action could be called around. It keeps the app-layer budgets underneath —
  * never instead of them — and keeps the request path deciding nothing: a
  * decision moved back in front of the reply hands back the timing oracle the
  * scheduler hand-off closes.
