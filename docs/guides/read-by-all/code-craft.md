@@ -106,9 +106,8 @@ building: *can another user's screen show this value?*
   the work, not discovered in review.
 
 **The unit of a self-saving write is the field, never the form.** Each field owns
-its own save state, its own indicator, and a patch carrying only what it changed. A
-form-wide status reports a write to every control on screen, most of which were not
-written; a patch carrying a sibling's value overwrites that sibling with whatever the
+its own save state and a patch carrying only what it changed. A form-wide status
+reports a write to every control on screen, most of which were not written; a patch carrying a sibling's value overwrites that sibling with whatever the
 local copy happened to hold. And a controlled input is never driven by the live query
 its own writes update — the echo lands on the keystrokes typed while it was in flight.
 Hold the text locally and reconcile on focus loss, or on a change this field did not
@@ -118,11 +117,12 @@ cause; suspending adoption "while saving" only defers the overwrite to mid-sente
 not discard what somebody typed — drafts survive, that's the trade for having no
 save button.
 
-**Save feedback is gentle.** A self-saving write gets a quiet inline indicator —
-fade in, fade out, little space, **never reflowing the content around it** — and
-no success toast. A failed write always speaks: inline, plus an error toast when
-a click the user expected to save didn't. Success toasts are for weight, not for
-saving — deletion, publishing.
+**Save feedback is silent by default.** A self-saving write shows no success
+state — no "saved" indicator, no spinner, no toast. An inline indicator is an
+exception the owner approves per surface; where one is approved it fades in and out
+in a fixed slot, **never reflowing the content around it**. A failed write always
+speaks: inline, plus an error toast when a click the user expected to save didn't.
+Success toasts are for weight, not for saving — deletion, publishing.
 
 ## A check mark reports state — never a control's resting glyph
 
@@ -141,6 +141,14 @@ doesn't, that's a defect until proven deliberate. Common mechanism: siblings
 stretch under flex `align-items: stretch` while a kit input opts out unless given
 its width prop (`fullWidth`) — two defaults disagreeing is nobody's decision, so
 make the stack agree.
+
+## "Mobile" means a phone
+
+The owner's screen words name the design system's tiers: **mobile / phone < 768 px**,
+tablet 768–1023, desktop / laptop 1024–1439, large desktop ≥ 1440. A "mobile only"
+rule switches at the tablet tier — never at the desktop tier, where a kit's chrome
+collapses for phones *and* tablets. Read the tier from the kit's helper, never a
+hand-rolled px. A request naming no device ("small screens") → ask which tier.
 
 ## Six or more options gets a free-text filter
 
@@ -310,8 +318,9 @@ deny, never allow. Access is granted only by an explicit, present, positive sign
 ## Reuse before you build (Rule of Two)
 
 Before writing a new component/util/pattern, check whether one already exists.
-When a third case appears for something duplicated twice, extract the shared
-piece rather than copy it a third time.
+The moment something is needed a second time, extract the shared piece and have
+both call sites use it — never a second copy. A first use may stay where it was
+written.
 
 **"Already exists" includes the design system, not just this repo.** A project on a
 component kit gets its recurring situations named there — the create/add action, the
