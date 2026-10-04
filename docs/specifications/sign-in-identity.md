@@ -492,8 +492,8 @@ bounds sending is what bounds the table, and nothing else does.
   it is the whole early-warning system, and it is also the **trigger condition** for
   the bot gate below. Without it the first evidence of abuse is a member saying the
   code never came, by which point the budget is spent.
-- **A sending identity that is not the mailbox the business answers on.** A dedicated
-  subdomain with its own DKIM. The blast radius of a reputation problem on an open
+- **A sending identity that is not the mailbox the business answers on** —
+  `no-reply@<domain>` at the domain already verified with the mail provider. The blast radius of a reputation problem on an open
   door is not sign-in — it is whatever address the business actually corresponds
   from, and bounces accrue against the identity, not the feature.
 - **A bot gate — but not yet, and this is a decision rather than a deferral.** A
@@ -548,9 +548,11 @@ offline without touching the app.
   complaints land in a suppression table, and every send consults it first. Without
   that loop the app keeps mailing the very addresses that are destroying its
   reputation.
-- **Send from a dedicated subdomain**, with its own SPF, DKIM and DMARC records, so
-  a reputation hit on transactional sign-in mail does not take the organisation's
-  ordinary mail down with it.
+- **Send from `no-reply@<domain>`**, never the mailbox anyone answers from — one
+  constant, no DNS. A dedicated subdomain with its own SPF, DKIM and DMARC is the
+  upgrade once a door earns it (more members, a domain drawing attention): it stops a
+  reputation hit on sign-in mail reaching the organisation's ordinary mail, and a
+  provider bills it as a separate domain, which a small door's volume does not justify.
 - **Name the context in the mail** — "someone asked for a sign-in code for this
   address at …; if that wasn't you, you can ignore this". Complaint rate is the
   metric that gets a domain suspended, and an unexplained code mail to somebody who

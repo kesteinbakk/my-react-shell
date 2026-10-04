@@ -183,8 +183,8 @@ redemption gets no session.
    has no unauthenticated write builder, by design. A suppressed address is refused like
    every other branch, inside the scheduled decision: the request path still reads
    nothing, and the caller gets the same `null`. The table holds addresses, so it gets a
-   retention, a prune and a place in `memberRemoval`'s address walk. Send from a
-   dedicated subdomain, and send nothing but the code ([Mail
+   retention, a prune and a place in `memberRemoval`'s address walk. Send from
+   `no-reply@<domain>`, and send nothing but the code ([Mail
    deliverability](../specifications/sign-in-identity.md#mail-deliverability-is-a-security-property)).
 6. **`users` needs a dormancy rule.** A self-registered row is a verified person and is
    never swept as junk. State how long a dormant account is kept and what warning precedes
@@ -433,7 +433,7 @@ the timing given here.
    own dependency choice, and its API key goes in the deployment's environment — checked,
    never defaulted. The contract: deliver the code or throw; never make the function
    optional; never log the code. The specification's mail rules apply: name the context
-   in the message, send from a dedicated subdomain with its own SPF, DKIM and DMARC, and
+   in the message, send from `no-reply@<domain>` rather than a mailbox anyone answers, and
    send nothing but the code to an address nobody has proved. Without this step every
    code that would have gone out is recorded as `send-failed`, and nobody can sign in.
 3. **Register the first admin** — *after deploy*, once the function is live:
