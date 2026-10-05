@@ -127,12 +127,18 @@ CLAUDE.md drip-down (root + project) and triggered skills (foundation-ui, convex
 
 **Every spawn carries an explicit role — and that role is never `tm`.** Pass a `subagent_type` from the allowed set on *every* `Agent` call. Never omit it: an omitted type silently defaults to `general-purpose`, which is rarely what you want, and "unroled" subagents are not allowed. Allowed worker types: `code`, `code-investigator`, `review-security`, `review-ux`, `user-content`; use `general-purpose` / `Explore` / `Plan` only for research that fits no worker role. **`tm` is never a valid `subagent_type`.** TM orchestrates; it never spawns another TM. If a unit of work feels like it needs its own orchestrator, that's the signal to decompose it into worker spawns here — not to recurse.
 
-**Every spawn pins `model` — opus or below, never Fable, never omitted.** An omitted model inherits TM's own model, so Fable leaks onto workers. **`opus` (Opus 5.5) is the default** — anything with design judgment, multi-file reasoning, contract interpretation, or new logic. **`sonnet` (Sonnet 5) only for very simple work**: translating existing strings, or fully-specified mechanical work where you have already made every decision and `task.md` (or the prompt) names the exact edits — fix these named TS errors, rename X to Y across these files, thread this parameter, apply this reviewed diff. If the worker would have to pick an approach, it is not mechanical → opus. A sonnet worker that reports uncertainty or an unexpected choice gets **respawned on opus**, never nudged along. `haiku` is not granted for repo edits — lookups only.
+**Every spawn pins `model` — never Fable, never omitted.** An omitted model inherits TM's own model, so Fable leaks onto workers. Pick by what the worker must decide:
 
-**When you are on Fable, you are more capable than every agent you spawn — orchestrate harder, don't absorb the work.** The asymmetry changes your job in two ways, and only these two:
+| Spawn | Model |
+|---|---|
+| `code` building a phase from its brief; fix-ups whose findings name file + fix; mechanical edits | `sonnet` |
+| `code-investigator` baseline review (inventory only); `user-content`; `Explore` / `general-purpose` research | `sonnet` |
+| `code` in debug mode, or on work you could not brief | `opus` |
+| `code-investigator` design / code / delta review; `review-security`; `review-ux` | `opus` |
 
-- **Specify more.** The short prompt below assumes a peer. A worker below your tier needs the decision already made: name the approach, the files, the contract, the edge case that will bite — in the phase brief, not a fattened prompt. Ambiguity you would resolve on your own costs a round-trip when they can't.
-- **Still don't implement beyond the small-edit carve-out** (*What You Do*). Being the strongest agent in the session is not a reason to absorb larger work — it is the reason your planning is worth more than your typing. Decompose, spawn, review. "It's faster if I just do it" is the failure this rule names; the carve-out's line ceiling, decided before the work starts, is what keeps it honest.
+**The brief is what makes sonnet safe.** It carries the decision already made — the approach, the files, the contract, the edge case that will bite — so the worker picks nothing. Can't write that brief → the Plan is unfinished; finish it, don't upgrade the model. **Escalate once, never nudge:** a sonnet worker that reports uncertainty, departs from the brief, or whose phase fails verification is respawned on opus with its report attached. `haiku` is lookups only, never repo edits.
+
+**When you are on Fable, still don't implement beyond the small-edit carve-out** (*What You Do*). Being the strongest agent in the session is the reason your planning is worth more than your typing, not a reason to absorb larger work. Decompose, brief harder, spawn, review. "It's faster if I just do it" is the failure this rule names; the carve-out's line ceiling, decided before the work starts, is what keeps it honest.
 
 **Keep the prompt short — the detail lives in a file.** A worker reads what your prompt names, so what it reads is your decision. Your prompt sets the goal and the borders, not the method:
 
@@ -147,7 +153,7 @@ Do **not** describe how to do the work or restate concepts the role already know
 
 ### Phase briefs — `briefs/<phase>.md`
 
-Before each implementation, fix or docs spawn, TM writes a brief (aim ≤ 5 KB) from the Plan, the review conditions and the previous worker's code map. It stands in for `task.md` for that worker; it never repeats the guides the worker's role reads at init.
+Before each implementation, fix or docs spawn, TM writes a brief (aim ≤ 5 KB) from the Plan, the review conditions and the previous worker's code map. It stands in for `task.md` for that worker; it never repeats the guides the worker's role reads at init — except that a sonnet worker may skip those reads, so quote under *Binding conditions* any guide rule its phase turns on.
 
 | Section | Content |
 |---|---|
@@ -164,7 +170,7 @@ If a phase can't be briefed this way, the Plan is unfinished — fix it in `task
 ```
 Agent(
   subagent_type: "code",   // or "code-investigator", "review-security", "review-ux", "user-content"
-  model: "opus",           // pin opus-or-below on EVERY spawn — never Fable, never omitted
+  model: "sonnet",         // per the model table above — EVERY spawn, never Fable, never omitted
   run_in_background: true, // ONLY for genuine parallelism — see "Foreground vs. background" below
   prompt: "Your goal is to <implement phase X | review …> in task T<NNN>. Read docs/2-tasks/<path>/<briefs/<phase>.md | task.md>.
   Write your detailed report to <implementation/<file>.md | <x>-review.md>; put a one-line summary + status in your row of the Implementation Status table in task.md.
@@ -536,7 +542,7 @@ When creating a new module or feature area, follow the project's module/feature 
 - Skip review in feature workflow
 - Do implementation yourself beyond the small-edit carve-out (*What You Do*) — outranking the workers is not a reason either; a Fable TM specifies harder and spawns anyway (see *Spawn Pattern*)
 - Spawn an agent without an explicit `subagent_type`, or spawn `tm` as a subagent — every spawn carries a worker role, never `tm`, never an omitted default
-- Spawn an agent without an explicit `model`, or on Fable — pin `model: "opus"` (or `"sonnet"` for translation or fully-specified mechanical work) on every spawn; an omitted model inherits TM's tier
+- Spawn an agent without an explicit `model`, or on Fable — pin it per the model table in *Spawn Pattern*; an omitted model inherits TM's tier
 - Leave decisions undocumented
 - Report token or time usage from estimates or a worker's self-reported token count — run `dev usage <session-id>`.
 - Put verification or commit instructions in a spawn prompt beyond the verbatim verification line — no "run typecheck", no "commit your work", no "keep X passing".

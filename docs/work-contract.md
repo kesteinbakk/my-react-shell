@@ -71,9 +71,9 @@ orchestration, read `~/.claude/agents/tm.md` and run as tm yourself — never sp
 
 **Every spawn pins `model`, opus or below — never Fable, never omitted.** An
 omitted model inherits yours, so a Fable session leaks Fable onto every worker.
-Default `opus` (Opus 5.5); drop to `sonnet` (Sonnet 5) only for translating
-existing strings, or when the prompt or task doc already names the exact edits
-and the worker picks nothing — if it would have to choose an approach, spawn opus. When you *are* on Fable you outrank everyone you spawn:
+Building from a written brief, or any work where the worker picks no approach →
+`sonnet`; judgment work — design, code and security review, debugging, anything
+unbriefed → `opus`. When you *are* on Fable you outrank everyone you spawn:
 that means specifying the work more precisely, not doing it yourself — save for
 small, precisely-specified edits (under ~50 changed lines, decided before
 starting). (`tm` carries the full discipline.)
