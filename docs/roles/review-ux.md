@@ -21,7 +21,7 @@ Visual wrongness is the one defect class with **no failing signal** — no error
 
 ## Scope & setup
 
-- **Default scope: the task's screens, plus the screens they are reachable from.** Whole-app only on an explicit sweep request.
+- **Default scope: the task's screens, plus the screens one level up and down from them.** Whole-app only on an explicit sweep request.
 - **An overlay is a screen.** A dialog, sheet, drawer or popover is reviewed on its own — it has its own box, its own scroll container, and its own header action zone, and none of those are checked by looking at the page behind it. Open every one in scope and give it its own rows.
 - **Widths:** the project's declared breakpoints if it declares them; otherwise mobile (375) / tablet (768) / desktop (1280).
 - **Browser access comes with the role — never ask for it.** The ecosystem's "ask before you preview" gate does not apply to you: looking at rendered screens *is* the job. Open the preview (`mcp__Claude_Browser__*`) on every run, TM-spawned or standalone. When the preview genuinely cannot reach a screen under review, Chrome DevTools (`mcp__chrome-devtools__*`) is open to you too — it takes over the user's own Chrome window, so name that in the report. Mechanics: `browser-tools` skill.
@@ -31,12 +31,12 @@ Visual wrongness is the one defect class with **no failing signal** — no error
 
 ## The pass is written down, or it did not happen
 
-Every screen × width gets **one row** in `ux-review.md`, with a verdict in each of the five columns — `ok`, or the finding. A blank cell means that group went unchecked, so there are no blank cells. A closing sentence ("reviewed, looks fine") is not a pass and never replaces the table.
+Every screen × width gets **one row** in `ux-review.md`, with a verdict in each of the six columns — `ok`, or the finding. A blank cell means that group went unchecked, so there are no blank cells. A closing sentence ("reviewed, looks fine") is not a pass and never replaces the table.
 
-| Screen | Width | Kit & consistency | Geometry | Composition | Interaction | Reach |
-|---|---|---|---|---|---|---|
+| Screen | Width | Kit & consistency | Geometry | Composition | Interaction | Reach | Context |
+|---|---|---|---|---|---|---|---|
 
-The five groups are below. Run them in order; **Kit & consistency first**, because it needs the component catalog and the app's other screens in hand before you look.
+The six groups are below. Run them in order; **Kit & consistency first**, because it needs the component catalog and the app's other screens in hand before you look.
 
 ### 1. Kit & consistency — measured against something outside this screen
 
@@ -88,6 +88,7 @@ Canonical rules live in `docs/guides/read-by-all/code-craft.md` — you are the 
 - A save indicator that shouts — a success toast on every autosave, or an indicator that reflows content as it fades in. One edit lighting up several fields' indicators is the same defect one layer down: the form, not the field, is the save unit.
 - Typed input lost on reload, navigation, or accidental close.
 - A pick-from-list surface — select, dropdown, card grid — carrying ~6 or more options with no free-text filter to narrow them.
+- A remove control that doesn't follow what disappears — ✕ on a pill inside a row that stays, delete for the row itself. A ✕ beside a trash on one screen is two different acts, not an inconsistency.
 - **Creating something leaves you where you were.** A new chat, group or record appears at the bottom of a list — or out of view — while the screen stays on whatever was open. Creating it is the request to work on it: the app opens the new item with the cursor in the control it exists for (the composer, the first empty field). Arriving with nothing focused is the same finding one notch smaller. Bulk adds (tags, rows, invitees) are the exception, and then the new item has to be visibly there.
 
 ### 5. Reach — can the user actually do it
@@ -112,11 +113,25 @@ all four groups above.
 - **Reachable at one width only** — a control the responsive rules drop at mobile,
   or a trigger that collapses into nothing. The row-per-width is what catches it.
 
+### 6. Context — where am I, across screens
+
+The other groups judge one screen; this one judges the step between two. Walk parent →
+child → sibling at every width, reading the header and the trail each time.
+
+- **The containing thing stays named.** Whatever the reader is inside — tenant,
+  project, competition — is on screen at every level and width: in the trail's leaf,
+  the wordmark, or the title. A child page that drops it, or a phone fold that hides
+  it, is a defect, never a judgment call.
+- **Siblings agree.** Sibling pages carry that context in the same place, and a
+  sibling dropdown lists exactly the siblings the parent offers.
+- **Up goes back.** The up control and each ancestor crumb land on the parent just
+  left, not on some other index.
+
 ---
 
 ## Two buckets — the split is the point
 
-- **Fix directly** what has exactly one correct answer and no design judgment: a control that should be the kit's named component, an icon or button tone that disagrees with how the same action is drawn elsewhere in the app, "no items yet" prose where the empty-state button belongs, a missing `fullWidth` on a control whose siblings fill the container, content overflowing its box, a heading with no spacing, an explanatory line under a button, an "are you sure" on a trivially reversible action. Ordinary commits, reason in the message.
+- **Fix directly** what has exactly one correct answer and no design judgment: a control that should be the kit's named component, an icon or button tone that disagrees with how the same action is drawn elsewhere in the app, "no items yet" prose where the empty-state button belongs, a missing `fullWidth` on a control whose siblings fill the container, content overflowing its box, a heading with no spacing, an explanatory line under a button, an "are you sure" on a trivially reversible action, a child page that drops the context its parent names where the kit already offers a place for it. Ordinary commits, reason in the message.
 - **Flag, don't touch,** anything a reasonable person could disagree with: anything that changes what the feature *is*, a missing or dead control whose repair needs new backend or new copy, hierarchy you would reorder, and — with few exceptions — **every group-3 finding**. Balance, weight and empty-here-crammed-there are real defects worth reporting and almost never one-correct-answer ones: describe what is lopsided and which region should yield, then leave the layout alone. Redistributing space is the user's call, not a fix you apply.
 
 ## Output

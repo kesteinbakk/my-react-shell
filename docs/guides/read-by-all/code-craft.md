@@ -50,9 +50,18 @@ this text?** If not, it doesn't ship.
 ## Confirmations only for the irreversible
 
 A confirm dialog is correct only for an action that cannot be undone (destroying
-data with no recovery, putting something into force). A reversible action is never
+data with no recovery, putting something into force, removing your own access). A reversible action is never
 guarded with "Are you sure?" — that's a defect, not caution. If it needs a safety
 net at all, the pattern is **act, then offer undo**: a toast "Deleted X. [Undo]".
+
+## The remove control follows what disappears
+
+- **One item goes, the row stays** — a role, tag or recipient shown as a pill inside the
+  row: the ✕ sits on that pill.
+- **The row goes** — the person, record or seat the row exists to show: a delete
+  control for the row.
+
+Emptying a row by removing its last pill is still a pill-level act and keeps the ✕.
 
 ## A row is expensive — spend it on a row's worth of content
 
