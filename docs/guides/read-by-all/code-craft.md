@@ -76,6 +76,11 @@ where a header action goes. Building a row of your own above or below that heade
 spends the space *and* leaves the kit's slot visibly empty. The same holds without a
 kit: a lone control above a table or list belongs on the heading line.
 
+**A pane never takes a pixel height.** A list, thread or editor with its own scroller
+fills the height its parent has left (`flex: 1; min-height: 0` down an unbroken flex
+column); a fixed `h-[Npx]` / `vh` is right on one screen size and a second scrollbar on
+every shorter one.
+
 ## Creating a thing takes you to the thing
 
 A create action is a request to **work on** the new item, not to add a row to a list
