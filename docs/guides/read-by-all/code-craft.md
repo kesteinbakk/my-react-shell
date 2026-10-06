@@ -156,13 +156,18 @@ stretch under flex `align-items: stretch` while a kit input opts out unless give
 its width prop (`fullWidth`) — two defaults disagreeing is nobody's decision, so
 make the stack agree.
 
-## "Mobile" means a phone
+## "Mobile" means a phone — a tablet keeps the desktop answer
 
 The owner's screen words name the design system's tiers: **mobile / phone < 768 px**,
-tablet 768–1023, desktop / laptop 1024–1439, large desktop ≥ 1440. A "mobile only"
-rule switches at the tablet tier — never at the desktop tier, where a kit's chrome
-collapses for phones *and* tablets. Read the tier from the kit's helper, never a
-hand-rolled px. A request naming no device ("small screens") → ask which tier.
+tablet 768–1023, desktop / laptop 1024–1439, large desktop ≥ 1440.
+
+- **"On mobile we do X" changes phones only.** Tablets keep exactly what desktop
+  does — no value of their own, and not the kit's below-desktop chrome collapse
+  (that covers phones *and* tablets; it is not "mobile").
+- Think tablets should get X too, or unsure? Ask, with your recommendation. Until
+  answered, tablets stay with desktop.
+- Read the tier from the kit's helper, never a hand-rolled px. A request naming no
+  device ("small screens") → ask which tier.
 
 ## Six or more options gets a free-text filter
 
