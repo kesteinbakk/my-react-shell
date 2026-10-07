@@ -276,7 +276,7 @@ Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's ins
 2. Index → `finished`.
 3. Update `task.md`: User's goals marked delivered or deferred; final status/summary; every follow-up `done` or `deferred →` (defects become `BXXX` docs).
 4. Fix documentation drift this task caused: `docs/specifications/*` when mechanics, contracts or behaviour changed (skip pure UI); project `docs/guides/*`; project CLAUDE.md/concept; skills describing a touched contract (edit the source in `~/Developer/dev-docs/skill-source/` for synced skills, never the synced copy); in-app docs where the project keeps them.
-5. `git mv` the folder → `docs/_archive/2-tasks/`.
+5. Archive the folder: `git rm -r --cached <folder>`, then plain `mv` → `docs/_archive/2-tasks/`. The archive is gitignored and history already holds the folder; never `git mv` (it keeps the file tracked).
 6. **One commit** covering steps 3–5.
 7. Index → `archived`, Worktree `—`.
 8. Report: what shipped, docs updated, archive location, worktree gone.
@@ -304,7 +304,7 @@ Bugs: `docs/3-bugs/BXXX-short-description/`, archived to `docs/_archive/3-bugs/`
 
 Where a hook enforces this (Zingularis: `~/Developer/zingularis/.claude/hooks/check-bug-status-flip.mjs`), a flip to `Resolved` without a `User confirmed:` line is blocked — for subagents too; a worker claiming "marked resolved" is a violation to re-spawn.
 
-**While waiting:** index `awaiting-confirmation`. Bug still present → new Issue #N, investigate, don't archive. Go-ahead → `git mv` to the archive (if a doc exists), index `resolved` with the `User confirmed:` line, commit, report.
+**While waiting:** index `awaiting-confirmation`. Bug still present → new Issue #N, investigate, don't archive. Go-ahead → archive the doc as in Finish step 5, into `docs/_archive/3-bugs/` (if a doc exists), index `resolved` with the `User confirmed:` line, commit, report.
 
 ---
 
