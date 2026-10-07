@@ -114,11 +114,11 @@ decide whether to start, wait, or hand off — open it directly, don't grep for 
 Columns: `ID | Name | Status | Worktree | Description | Affects`. Newest row on
 top, **never reordered**, so the top data row always holds the max ID.
 
-**TM owns writes; other agents read.** The discipline that keeps IDs
-collision-free — edit the index only in the **primary working tree** (never a
-worktree copy), reserve an ID and write its row atomically, re-read before every
-write — is carried in full by the `tm` agent. Any other agent that writes the
-index follows those same rules.
+**TM owns writes; other agents read.** Every write goes through `dev tasks
+reserve` / `dev tasks set` — never a hand edit — which locks, writes the **primary
+working tree's** copy (from any worktree) and commits it, so IDs can't collide.
+The `tm` agent carries the usage; any other agent that writes the index uses the
+same commands.
 
 **File a bug report only on a bug hunt.** When the opening request frames the work
 as investigating an observed defect, file a `docs/3-bugs/` report for any

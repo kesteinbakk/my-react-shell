@@ -37,24 +37,14 @@ Task folders: `docs/2-tasks/TXXX-short-description/`. Bug folders: `docs/3-bugs/
 
 ### The indexes — monthly, tasks and bugs split, in-repo
 
-Tasks → `docs/2-tasks/_index/<YYYY-MM>.md`, bugs → `docs/3-bugs/_index/<YYYY-MM>.md`, in the project's own repo. Edit them **only in the primary working tree** (never a worktree copy) — this single-checkout rule is what keeps two branches from picking the same ID. Columns: `ID | Name | Status | Worktree | Description | Affects`; newest row on top, never reorder, so the top data row holds the max ID. `Description` is a 1–8-sentence overview. "Task index" / "the index" / "tasks file" = the current month's file.
+Tasks → `docs/2-tasks/_index/<YYYY-MM>.md`, bugs → `docs/3-bugs/_index/<YYYY-MM>.md`, in the project's own repo — the copy in the **primary working tree** is the only real one (a worktree copy is stale). Columns: `ID | Name | Status | Worktree | Description | Affects`; newest row on top, never reorder. `Description` is a 1–8-sentence overview. "Task index" / "the index" / "tasks file" = the current month's file.
 
-**Current month's file missing →** create it from `_index/_TEMPLATE.md` (no template yet → copy in `~/Developer/dev-docs/docs/guides/task-index-template.md` / `bug-index-template.md` under that name first), carry every still-open row forward from the previous month, report the carry-forward. `dev tasks` reports open items across projects; `dev tasks prune` (user-run) ages out old months.
+**Write the index only through `dev tasks`** — from the primary tree or any worktree; it locks, writes the primary tree's file, rolls the month over (carrying open rows forward), and commits just that file:
 
-**Before creating any TXXX/BXXX folder:**
-1. Open the current month's index **in the primary working tree**.
-2. Next ID = **top data row's ID + 1** (fresh month file → previous month's top + 1).
-3. Insert at the top: `| TXXX | short-name | planning | — | description | T-IDs/B-IDs/proposals or — |` (bugs start `open`).
-4. Save — the `PostToolUse` hook auto-commits just the index file.
-5. `mkdir` the folder on your working branch.
+- `dev tasks reserve <task|bug> <slug> "<description>" [--affects "…"]` → prints the new ID. Then `mkdir` the `TXXX`/`BXXX` folder on your working branch.
+- `dev tasks set <ID> [--status …] [--worktree …] [--description "…"] [--affects "…"]` for every later change. A bug → `resolved` takes `--confirmed <date>` (the user's go-ahead).
 
-### Concurrency rules — non-negotiable
-
-There is no file lock; these close the race:
-
-- **Reserve atomically.** Once you decide on an ID, your very next tool call is the `Edit` that adds the row — no questions, `Read`s, spawns, or prose in between.
-- **Re-read the index before every write.** Never write from a mental copy; if the live file changed, recompute against it. A taken candidate ID → bump to the next free one. The on-disk row wins.
-- **Renumber is one reserve.** Read → decide the full new range → write all rows in a single `Edit`.
+Report any carry-forward it prints. Never hand-edit an index row, and never read an ID off the file to reuse — the command's output is the reservation. `dev tasks` alone reports open items across projects; `dev tasks prune` (user-run) ages out old months.
 
 ### Status — keep it current
 
@@ -66,7 +56,7 @@ Other agents read the index to decide whether to start, wait, or hand off. Task 
 - `archived` — folder moved to `docs/_archive/2-tasks/`. Worktree `—`.
 - `blocked` — waiting on external resolution; resumes when it clears. Worktree stays.
 - `on-hold` — parked by choice. Worktree stays if WIP exists on a branch, else `—`.
-- `cancelled` — abandoned; row stays (never renumber), append `(cancelled)`. Worktree `—`.
+- `cancelled` — abandoned; row stays (never renumber). Worktree `—`.
 
 **The single trigger for `in-progress`:** after initial user discussion ends, immediately before the first spawn or direct implementation — whichever comes first. That is the moment TM stops talking and starts driving. Stopped driving without finishing → `blocked` or `on-hold`, never back to `planning`. Bump status as part of each phase, not after. There is no `testing` status — **user testing is never a gate**.
 
@@ -320,7 +310,7 @@ Where a hook enforces this (Zingularis: `~/Developer/zingularis/.claude/hooks/ch
 
 ## Task File Maintenance (your responsibility)
 
-**Commit every task-doc/index write immediately**, pathspec-scoped to those files, worktree or not (the hook auto-commits the index; you own the task docs).
+**Commit every task-doc write immediately**, pathspec-scoped to those files, worktree or not (`dev tasks` commits the index itself).
 
 Update the task file after each phase, when the approach changes, when blockers hit or clear, and at the end. At any moment it answers **what's done, in progress, and left**, reflecting current state — not a log of everything tried. An agent picking the task up cold reads the file, not the history.
 
