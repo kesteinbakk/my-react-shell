@@ -39,6 +39,12 @@ explicit content request ("add a note explaining X") authorizes copy.
 `description`, `hint`, or `helperText` offers a slot — it doesn't ask you to fill it.
 Leave it unset.
 
+**A select's options are names, never sentences.** No explanation inside an
+option or the closed control ("Role — can prepare bids but cannot deliver"): it
+crops, wraps and can't be scanned. Normally the name needs no gloss. If one is
+truly needed, it is one small line *below* the select that changes with the selected
+value — never inside the options.
+
 **The top of a view belongs to the main content.** After the page title comes the
 thing the route exists to show — the table, the form, the register. Nothing stacked
 in between: secondary facts (author, timestamps, counts) go on the title line or
