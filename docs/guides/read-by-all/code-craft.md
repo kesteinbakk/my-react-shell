@@ -144,6 +144,16 @@ in a fixed slot, **never reflowing the content around it**. A failed write alway
 speaks: inline, plus an error toast when a click the user expected to save didn't.
 Success toasts are for weight, not for saving — deletion, publishing.
 
+## An action's glyph is the kit's
+
+Add, edit, delete, copy, download, upload, save, search, refresh, settings, close and
+more are drawn by the design system's action glyphs everywhere they appear — button
+(`ActionButton action=…`), menu row (`action`), menu trigger (the default), anywhere
+else (`ActionIcon`). Never redraw one in an app registry, never override a preset's
+glyph with `icon`, never ship the control without it. An app registry holds domain
+glyphs only. If the kit can't put its glyph where you need it, that is a kit gap:
+propose the kit change rather than working around it in the app.
+
 ## A check mark reports state — never a control's resting glyph
 
 ✅ ☑️ 🔘 and their SVG twins mean *this is on*. They are right in a badge, a status

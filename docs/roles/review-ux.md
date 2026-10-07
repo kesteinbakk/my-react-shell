@@ -50,6 +50,7 @@ Against the kit:
 
 Against the rest of the app — **same function, different clothes**:
 
+- **An action glyph that isn't the kit's** — an app-registry pencil or trash, an `ActionButton` with both `action` and `icon`, a menu row or trigger drawn with an app glyph, a row with no glyph. Fix directly: `action` / `ActionIcon`.
 - The same action wearing a **different icon**, label shape, tone, variant, or size in two places.
 - Two controls of the **same class** — both primary actions, both destructive, both secondary — styled as if they were different classes.
 - A list, group or record rendered one way here and another way on its sibling screen (cards here, rows there) with nothing about the data to justify the split.

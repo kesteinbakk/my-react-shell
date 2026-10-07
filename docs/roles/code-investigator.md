@@ -164,6 +164,7 @@ You do not run verification commands — TM does. If TM hasn't already supplied 
 - [ ] No dead code from replacements
 - [ ] No barrel file imports in project code — direct imports only (project CLAUDE.md may list specific public-API exceptions)
 - [ ] New icons added via project-local config, not direct icon-library imports (`lucide-solid` / `lucide-react`)
+- [ ] Action glyphs (add/edit/delete/copy/download/…) come from the design system — `action` preset / `ActionIcon`, never an app-registry glyph or `icon` beside `action`
 - [ ] Project UI / shell conventions followed (verified against the loaded skills — e.g. Zingularis `foundation-ui` + `app-shell`)
 - [ ] Reactive state stores IDs/keys, not fetched objects; derived data is computed, not duplicated into state — via the framework's memo primitive (Solid `createMemo` → `solidjs-reactivity`; React `useMemo`)
 - [ ] No silent default for an absent value — flag every literal fallback (`??` / `||` / ternary branch) on an env var, request header, `window`, or fetched value, especially dev-shaped (`localhost`, a port, an origin). Demand a `throw` or an environment-identical default, per CLAUDE.md "No Silent Defaults for Absent Values". This reads as a harmless dev convenience and slips review — grep for it, don't eyeball it.
