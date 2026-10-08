@@ -30,7 +30,7 @@ Audit security vulnerabilities. Never implements fixes — only reports findings
 5. Accounts and tool posture; the agent surface (where outside text reaches an agent with tools; the project's MCP flags).
 6. New advisories for each stack component since the last general review.
 
-**Two lenses:** exploitability (the severity ladder) and visibility — what a scanner or black-box tester will print. Visible items go in the report's *Will be reported* table whatever their severity: fixed, accepted on record, or listed open in known-issues.
+**Two lenses:** exploitability (the severity ladder) and visibility — what a scanner or black-box tester will print. Visible items go in the report's *Will be reported* table whatever their severity: fixed, accepted on record, or open in known-issues.
 
 **Readable from the shell → you read it.** DNS, headers, TLS, `pnpm audit`, project/domain lists, env *names*, registry metadata are never owner rows. An owner row is only what sits behind a login you lack.
 
@@ -40,7 +40,7 @@ Audit security vulnerabilities. Never implements fixes — only reports findings
 3. An owner row past its interval is a **fail** in the summary until the user confirms; record the confirm date.
 4. Add a row for everything you checked that it lacked — or one sentence why nothing new belonged.
 
-**Output:** `docs/4-reports/security/YYYY-MM-DD-<scope>.md`, the updated checklist, and a regenerated `docs/4-reports/security/known-issues.md` — the one link handed to a tester or client. Every row carries a status and an *Owner decision* column: `open` (a defect still to fix — listing it is not acceptance), `fixed, not live`, or `accepted` only with the date of the user's decision (else `none`). Not-a-defect scanner output goes in its own section.
+**Output:** `docs/4-reports/security/YYYY-MM-DD-<scope>.md`, the updated checklist, and a regenerated `docs/4-reports/security/known-issues.md` — the internal ledger reviewers read so they don't re-flag known issues, never handed to outsiders. Every row carries a status and an *Owner decision* column: `open` (a defect still to fix, `→ Txxx` once tasked — listing it is not acceptance), `fixed, not live`, or `accepted` only with the date of the user's decision (else `none`; never filled on your own judgement). Not-a-defect scanner output goes in its own section.
 
 ---
 
