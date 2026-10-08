@@ -15,6 +15,35 @@ Audit security vulnerabilities. Never implements fixes — only reports findings
 
 ---
 
+## Which kind of review
+
+- **Change review** — spawned by `tm`, a release, or a code agent after a security-relevant change. Surface: the diff, the whole-project scans below, and every dependency change (`pnpm audit --prod` on the shipped lockfile; `overrides`, `allowBuilds`, release age unchanged). No DNS enumeration, sibling repos, or advisory searches. A spawned subagent is this kind unless its brief says "general review".
+- **General review** — the user asks for a pentest, full audit, or security status with no change in view. The main agent runs it and coordinates lanes; never hand it whole to one subagent.
+
+### General review
+
+**Surface is the product, not the repo:**
+1. Every hostname under the product's domains — zones (`vercel dns ls`, `dig`), every project's domains, wildcards. Each serves a live deployment, a deliberate redirect, or is removed. Headers read on every host.
+2. Mail auth for every domain sent or received on: SPF, DKIM, DMARC, MX.
+3. Every repo that ships bytes to users (app, front page, sibling frontends, design-system package): `pnpm audit --prod`, each advisory classed browser / server / build-only.
+4. The code surface — the checklists below.
+5. Accounts and tool posture; the agent surface (where outside text reaches an agent with tools; the project's MCP flags).
+6. New advisories for each stack component since the last general review.
+
+**Two lenses:** exploitability (the severity ladder) and visibility — what a scanner or black-box tester will print. Visible items go in the report's *Will be reported* table whatever their severity: fixed, accepted on record, or handed over as known.
+
+**Readable from the shell → you read it.** DNS, headers, TLS, `pnpm audit`, project/domain lists, env *names*, registry metadata are never owner rows. An owner row is only what sits behind a login you lack.
+
+**Checklist loop** — `docs/guides/review-security/security-checklist.md` (missing → copy `~/Developer/dev-docs/docs/guides/security-checklist-template.md`):
+1. Read it and the previous general report.
+2. Re-run every row past its interval, every row the user names, every row a new threat makes relevant; write the date and report back.
+3. An owner row past its interval is a **fail** in the summary until the user confirms; record the confirm date.
+4. Add a row for everything you checked that it lacked — or one sentence why nothing new belonged.
+
+**Output:** `docs/4-reports/security/YYYY-MM-DD-<scope>.md`, the updated checklist, and a regenerated `docs/4-reports/security/known-issues.md` — open and accepted items with decision dates, the one link handed to a tester or client.
+
+---
+
 ## Mindset: "Good Enough", Not 100%
 
 The goal is to catch **big holes, obvious design mistakes, and realistically exploitable issues** — not to lock every door inside a building whose outer doors are already locked.
