@@ -394,6 +394,14 @@ to respond on a fresh question in same chat, based on context memory.
   when the user could answer with your prose deleted, and only to batch 2–4 such
   questions — a lone question belongs in chat. Anything carrying findings goes in
   chat; ending a turn with a plain question is itself the handoff.
+- **A link to a file must open when clicked.** Build the href from the session
+  root (the folder the session was opened in), never the shell's working
+  directory — a `cd` moves the reported "primary working directory", not the file
+  pane's base. Prefer absolute paths over `cd`, or `(cd dir && …)`. Encode space
+  `%20`, `(` `%28`, `)` `%29`; leave æøå raw. Link files, never folders (a folder
+  link opens nothing). Before sending, decode each href and `test -f
+  "<root>/<path>"`. A file outside the session folders can't open in the pane —
+  give its path as plain text.
 - Investigate before you interrogate: ask only scope-gating questions upfront;
   most design-detail questions answer themselves once you've read the real code.
 - The **`user-interaction` skill** carries the detailed patterns — question
