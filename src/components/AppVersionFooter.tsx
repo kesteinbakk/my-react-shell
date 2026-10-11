@@ -7,7 +7,7 @@
  * scroll cell:
  *
  * ```tsx
- * <AppShell config={shellConfig} useMenu actions={actions}
+ * <AppShell config={shellConfig} layout="menu" actions={actions}
  *           footer={() => <AppVersionFooter />}>
  * ```
  *
