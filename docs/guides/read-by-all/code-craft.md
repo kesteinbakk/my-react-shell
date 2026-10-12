@@ -144,6 +144,14 @@ in a fixed slot, **never reflowing the content around it**. A failed write alway
 speaks: inline, plus an error toast when a click the user expected to save didn't.
 Success toasts are for weight, not for saving — deletion, publishing.
 
+**The screen changes on the action, never on the reply — banned otherwise.** Every
+write — a keystroke, a toggle, a select, a create, a delete, a reorder — shows its
+result the instant the user acts; the server confirms in the background. A view
+that sits unchanged, disabled, or spinning until the mutation returns is a defect,
+however fast it feels on a local backend. Convex: `withOptimisticUpdate` on the
+mutation, or local state the control renders from, set before the call. A failed
+write rolls the change back and speaks (above).
+
 ## An action's glyph is the kit's
 
 Add, edit, delete, copy, download, upload, save, search, refresh, settings, close and

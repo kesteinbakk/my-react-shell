@@ -93,6 +93,7 @@ Canonical rules live in `docs/guides/read-by-all/code-craft.md` — you are the 
 - "Are you sure?" on a reversible action (correct pattern: act, then undo toast; confirm dialogs only for the irreversible).
 - Commit semantics wrong for the audience: a save button on a private field that could save itself, or a field others will see (chat, published content) that autosaves with no Send/Publish action. Draft vs published not stated on screen.
 - A save indicator that shouts — a success toast on every autosave, or an indicator that reflows content as it fades in. One edit lighting up several fields' indicators is the same defect one layer down: the form, not the field, is the save unit.
+- **Waiting on the server to show a change.** Any action whose result appears only once the mutation returns — a spinner, a disabled control, a value or row that lands late — is always a finding (`code-craft.md` → *The screen changes on the action*). A local backend hides the delay, so prove it: for each write the view offers, confirm in its handler an optimistic update or local state set before the call; none → name the handler.
 - Typed input lost on reload, navigation, or accidental close.
 - A pick-from-list surface — select, dropdown, card grid — carrying ~6 or more options with no free-text filter to narrow them.
 - A remove control that doesn't follow what disappears — ✕ on a pill inside a row that stays, delete for the row itself. A ✕ beside a trash on one screen is two different acts, not an inconsistency.
