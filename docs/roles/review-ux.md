@@ -47,6 +47,7 @@ Against the kit:
 - **A primary create/add action drawn as a plain button.** "New X" is the kit's action-button shape, not a `<Button>`.
 - **An empty region carrying "no items yet" prose.** The kit's empty-state add button *replaces* that sentence — it is never kept above, beside, or below it. Prose plus button is the defect, not the fix.
 - **An empty header action zone with the actions somewhere else.** Page headers and dialogs both expose one. Loose in the body is the obvious version; the near-miss is a row of the writer's own directly above or below the header, holding the action that belongs in the slot — which both spends a row and leaves the kit's slot visibly empty. If an action sits on a line the kit did not put there, that is the finding.
+- **A dialog action outside header slot, footer, or its content.** An action acting on body content belongs beside that content (an add under its list); every other action goes in the header slot or the footer row beside Close. One loose between the body and the footer — usually a delete, leaving a dead band above a footer it doesn't share — is the finding. A delete for the thing the dialog edits belongs on that thing's row or context menu: flag it for moving there.
 
 Against the rest of the app — **same function, different clothes**:
 

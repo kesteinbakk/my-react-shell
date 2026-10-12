@@ -66,6 +66,8 @@ net at all, the pattern is **act, then offer undo**: a toast "Deleted X. [Undo]"
   row: the ✕ sits on that pill.
 - **The row goes** — the person, record or seat the row exists to show: a delete
   control for the row.
+- **The thing a dialog edits goes** — its delete lives on the thing where it is listed
+  (row or context menu), not inside the dialog that edits it.
 
 Emptying a row by removing its last pill is still a pill-level act and keeps the ✕.
 
@@ -81,6 +83,10 @@ header each expose an **action slot** beside the title and the close button — 
 where a header action goes. Building a row of your own above or below that header
 spends the space *and* leaves the kit's slot visibly empty. The same holds without a
 kit: a lone control above a table or list belongs on the heading line.
+
+A dialog's actions have three homes: the header action slot, the footer beside Close,
+or in the body next to the content they act on (an add under the list it adds to).
+Never a row of their own between the body and the footer.
 
 **A pane never takes a pixel height.** A list, thread or editor with its own scroller
 fills the height its parent has left (`flex: 1; min-height: 0` down an unbroken flex
