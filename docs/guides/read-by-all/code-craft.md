@@ -78,6 +78,11 @@ most: each one pushes what the reader came for further down, and inside a dialog
 entire budget is a few hundred pixels. A single control alone on a full-width line,
 the rest of it empty, is a row spent on nothing.
 
+**The test is binary: above the content, a control opens a new row only when the
+row above has no room left at that width.** The title, a view toggle, a print
+button and filters share one line — title left, controls right. One control per
+row, stacked or centred under the title, is never right.
+
 So use the rows that already exist before adding one. A kit's page header and dialog
 header each expose an **action slot** beside the title and the close button — that is
 where a header action goes. Building a row of your own above or below that header
