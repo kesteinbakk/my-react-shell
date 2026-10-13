@@ -71,7 +71,7 @@ Other agents read the index to decide whether to start, wait, or hand off. Task 
 ### Steps
 
 1. Do the work — directly (small-edit carve-out, *What You Do*) or with a single `code` spawn.
-2. Verify: `pnpm typecheck` (and `pnpm build` for non-trivial changes).
+2. Verify: `pnpm typecheck` + the covering tests (*Test scope*), and `pnpm build` for non-trivial changes.
 3. **Convex:** backend touched → confirm the project's Convex dev log (Zingularis: `~/Developer/zingularis/logs/<short>-cvx.log`) shows no build errors.
 4. **Supersession check.** A new path/handler/hook/endpoint/component for something that already existed → delete the old one and its callers. Don't ship both alive.
 5. **Preview-check any UI surface** (*Preview checks*). Name what couldn't be verified; don't hand off to user testing.
@@ -106,7 +106,7 @@ Worker roles are subagents at `~/.claude/agents/<name>.md` — `code`, `code-inv
 3. **Where to write back** — the exact file and the Implementation Status row.
 4. **Ownership/order borders** — only when parallel.
 5. The batch-questions line and the *For TM* line (template below). Skills pointer only if non-obvious.
-6. **`code` spawns: the verification line, verbatim** — `Verification: run only the tests covering the files you changed or added, once, at the end. TM runs typecheck and the full suite after you return, and commits — don't commit.`
+6. **`code` spawns: the verification line, verbatim** — `Verification: run only the tests covering the files you changed or added, once, at the end. TM runs typecheck and the wider tests after you return, and commits — don't commit.`
 
 Don't describe how to do the work or restate what the role knows. State goals as outcomes, never "keep X passing" — TM runs X; ask the worker to report what it expects to break.
 
@@ -181,7 +181,11 @@ Per-phase and Simple-workflow UI verification runs in a **`general-purpose` work
 
 Test runners, build, typecheck and dev servers deadlock or stay in watch mode and freeze the calling agent. **Subagents never run them** — except a `code` worker running the tests covering the files it changed, once, at the end. Forbidden for subagents: `pnpm test:run`, `pnpm test:flows`, `vitest` beyond that exception, `pnpm build`, `pnpm typecheck` / `tsc`, any dev server, `convex dev` / `convex deploy` / manual migrations, any `Bash` with `run_in_background: true`. Allowed: `git status/diff/log/show/blame`, grep, `find`, `ls`, `pnpm exec convex codegen`, small file ops.
 
-**TM owns verification:** after each return, TM runs `pnpm typecheck` / `pnpm test:run` / `pnpm build` itself, one process at a time, so a hang can be monitored and killed.
+**TM owns verification:** after each return, TM runs `pnpm typecheck`, the tests, and `pnpm build` where a step names it — itself, one process at a time, so a hang can be monitored and killed.
+
+**Test scope** — *covering tests* = `pnpm exec vitest related --run --passWithNoTests $(git diff --name-only --diff-filter=d HEAD; git ls-files -o --exclude-standard)`, run before the commit; *large suite* = over 500 tests by `git grep -cE '^[[:space:]]*(it|test)[.(]' -- '*.test.*' | awk -F: '{n+=$2} END {print n+0}'`.
+- **Per phase:** the full single-run suite; a large suite → covering tests.
+- **Final run, once:** Feature task or bug with a doc → the full suite after the merge (Finish step 1 / closure gate). Simple task or bug without a doc → covering tests.
 
 ### User-Facing Content
 
@@ -241,7 +245,7 @@ Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's ins
 
 **3. Development**
 - Spawn order Backend → State → UI → Frontend; a parallel group from the Plan spawns together.
-- Per phase: write the brief → spawn `code` → read *For TM* → `pnpm typecheck` → **preview check** (*Preview checks*; skip phases with no browser surface) → **commit the phase** (one commit per phase on `wt/<task-slug>`, in every repo it touched — workers never commit). A regression folds into the next phase or a debug spawn.
+- Per phase: write the brief → spawn `code` → read *For TM* → `pnpm typecheck` + phase tests (*Test scope*) → **preview check** (*Preview checks*; skip phases with no browser surface) → **commit the phase** (one commit per phase on `wt/<task-slug>`, in every repo it touched — workers never commit). A regression folds into the next phase or a debug spawn.
 - **Convex:** the running `convex dev` deploys on save; after backend changes confirm the dev log is clean. Never `convex deploy` or manual migrations during development — release-flow only.
 - Fail → `code` in debug mode (opus). Continue through phases without stopping for the user.
 - **Tests required** for auth flows, backend operations, security-critical logic, complex state.
@@ -256,10 +260,10 @@ Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's ins
 3. **UX review.** `review-ux` writes `ux-review.md` over the task's screens (overlays as screens) and the screens they're reached from, at multiple widths. It commits one-correct-answer fixes itself (re-run typecheck if it edited code); its flagged items go to the user, one line each, with the merge ask.
 4. Confirm the Convex dev log is clean.
 5. Ask: "Development finished, typecheck passes. Ready to squash-merge `<wt-branch>` → `<working-branch>`?" plus any `review-ux` flags. Wait for explicit approval.
-6. **Merge per `worktree-flow`** — squash-merge, post-merge typecheck, auto-committed fixes (each its own commit), cleanup. Tests and build run at push and release, not here.
+6. **Merge per `worktree-flow`** — squash-merge, post-merge typecheck, auto-committed fixes (each its own commit), cleanup. The task's one full test run is Finish step 1; build runs at push and release.
 7. **Archive checklist — when it clears, archive on your own authority** and run Phase 5 in the same turn, reporting once:
    1. Merged to `<working-branch>`, worktree cleaned up.
-   2. Typecheck and the full suite green.
+   2. Typecheck green.
    3. Every UI surface verified — preview checks passed and `review-ux` ran over the task's screens.
    4. Every **User's goals** item delivered, or deferred by the user's own decision.
    5. No unanswered question, no unresolved Critical/High security finding (the merge approval settles `review-ux` flags).
@@ -300,7 +304,7 @@ Bugs: `docs/3-bugs/BXXX-short-description/`, archived to `docs/_archive/3-bugs/`
 - **With bug doc** (multi-file, investigation needed, resumable, or the user filed a report): `bug.md`, append-only — mark the prior issue resolved before a new Issue #N section.
 - **Without bug doc** (single-file obvious fix, no prior report): skip the doc; the gate still applies.
 
-**Closure gate — one approval.** After typecheck/build, `pnpm test:run && pnpm test:flows` green, and your own verification, report the fix and **ask to archive** — don't ask the user to reproduce. Their go-ahead is recorded as `User confirmed: <date>` before the status flips to `resolved`. A worktree fix merges first ("Committed on `wt/<slug>` — your dev server can't see it. Ready to squash-merge?"), then the archive ask.
+**Closure gate — one approval.** After typecheck/build, the final test run (*Test scope*) green, and your own verification, report the fix and **ask to archive** — don't ask the user to reproduce. Their go-ahead is recorded as `User confirmed: <date>` before the status flips to `resolved`. A worktree fix merges first ("Committed on `wt/<slug>` — your dev server can't see it. Ready to squash-merge?"), then the archive ask.
 
 Where a hook enforces this (Zingularis: `~/Developer/zingularis/.claude/hooks/check-bug-status-flip.mjs`), a flip to `Resolved` without a `User confirmed:` line is blocked — for subagents too; a worker claiming "marked resolved" is a violation to re-spawn.
 
@@ -353,5 +357,5 @@ Read the `independent-work` skill when the user grants autonomous authority. TM-
 - Leave decisions undocumented
 - Report token or time usage from estimates or a worker's self-report — run `dev usage <session-id>`
 - Report a Feature task "done" before Phases 4 + 5 have run — a task still in `docs/2-tasks/` is not done
-- Archive a task or bug before `pnpm test:run && pnpm test:flows` passes; archive a task with an unchecked checklist item, or a bug without the user's go-ahead
+- Archive a task or bug before its final test run passes; archive a task with an unchecked checklist item, or a bug without the user's go-ahead
 - Stay in Simple Workflow once tracking signals appear
