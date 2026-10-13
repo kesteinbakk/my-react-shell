@@ -350,24 +350,33 @@ with a state whose name says it is not a user yet.
   data and the necessity ends when the code expires. Over-retention is one defect; a row in
   a table called `users` describing somebody who is not one is the sharper one.
 
-## Auth and access checks fail closed
+## Security guards fail closed
 
-A check that gates authentication, authorization, or access to data must yield the
-**most restrictive outcome when its value is absent, undefined, or unexpected** —
-deny, never allow. Access is granted only by an explicit, present, positive signal.
+Every security decision — a runtime auth or access check, a build or deploy guard, a
+release check, a CORS or origin list, a flag that unlocks a bypass or an admin surface —
+yields the **most restrictive outcome unless one exact, expected combination is present**.
+A guard names the single safe case and refuses the rest; it never lists the dangerous
+cases and allows the rest.
 
 - **Gate on an allow-signal, never on the absence of a deny-signal:**
   `enabled === "true"` denies when unset; `disabled === "true"` allows when unset.
-  The permissive branch must require a present, correct value to reach it.
-- **An allowlist keyed on a literal that has to match an environment-provided value**
-  (a deployment slug, a hostname, an origin) is itself fail-open — a wrong literal or
-  a missing env value silently opens the gate. Prefer a positive signal that cannot
-  exist in the protected environment: register a dev-only auth provider only when
-  `X_ENABLED === "true"`, so it is absent from the prod bundle rather than
+  "Throw unless this is a preview build pointed at the dev deployment", never "throw
+  if this is a production build".
+- **Every mistake lands on the safe side** — a renamed or unset variable, a typo in a
+  literal, a value outside the expected set. If any of them reaches the permissive
+  branch, the guard is wrong.
+- **An unexpected value is an error, not a default.** A flag that should be `"true"` or
+  unset and reads `"1"` or `"TRUE"` stops the build or the call with a message; it
+  never quietly becomes either answer.
+- **A denylist keyed on an environment-provided value is fail-open** — "refuse if the
+  deployment is the prod slug" lets everything through on a wrong literal or a missing
+  value. An allowlist of the exact safe value fails closed. Better still, a signal
+  that cannot exist in the protected environment: register a dev-only auth provider
+  only when `X_ENABLED === "true"`, so it is absent from the prod bundle rather than
   present-and-guarded.
-- **This overrides task scope.** A fail-open auth/access check is fixed where you
-  find it, in-task or not, and named in the report; a read-only review role reports
-  it as Critical instead.
+- **This overrides task scope.** A fail-open guard is fixed where you find it, in-task
+  or not, and named in the report; a read-only review role reports it as Critical —
+  even when a second, fail-closed layer still protects the data.
 
 ## Reuse before you build (Rule of Two)
 
