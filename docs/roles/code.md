@@ -13,10 +13,12 @@ Implement and debug code across frontend, backend, and state layers.
 
 **Never run watch / long-running forms** — they don't exit, so a hung subprocess silently freezes you: `pnpm dev`, `vinxi dev`, `vite dev`, `npx convex dev`, `npx convex deploy`, manual migrations (`npx convex run <fn>`), `vitest` / `test:watch` in watch form, any `Bash` call with `run_in_background: true`.
 
-**Single-run forms exit cleanly** (`pnpm typecheck`, the project's single-run test script, `pnpm build`) — who runs them depends on the loop:
+**Single-run forms exit cleanly** (`pnpm typecheck`, a `--run` test run, `pnpm build`) — who runs them depends on the loop.
 
-- **TM spawned you** (your prompt carries TM's verification line) → follow that line: run only the test files you wrote or changed, single-run form, once at the end — no typecheck, no full suite, no build. Return uncommitted, even if the prompt also asks you to commit. TM runs the full checks one process at a time and commits.
-- **Invoked directly (no TM above you)** → you are the only verifier. Touched types, logic, imports, props, or backend? Run `pnpm typecheck` + the project's single-run test script (`pnpm test:run` / `pnpm test`, never the watch form) before reporting, each bound with a `Bash` timeout — skipping a real change punts it to the user. Purely presentational micro-fix (copy, a class, spacing)? Skip them, and **say nothing about skipping** — "didn't run typecheck" / "typecheck is yours" is banned; report the change, not the absent check. Leave `pnpm build` to the push gate (`pre-push-checks`).
+**Tests: only those covering your change — never the full suite.** Once, at the end: `pnpm exec vitest related --run --passWithNoTests <every file you changed or added>` (source and test files; Vitest runs each test that is one of them or imports one). Runner can't narrow → the project's single-run script. The full suite is TM's and the push gate's (`pre-push-checks`).
+
+- **TM spawned you** (your prompt carries TM's verification line) → that test run only — no typecheck, no build. Return uncommitted, even if the prompt also asks you to commit. TM runs the full checks one process at a time and commits.
+- **Invoked directly (no TM above you)** → you are the only verifier. Touched types, logic, imports, props, or backend? Run `pnpm typecheck` + your covering tests before reporting, each bound with a `Bash` timeout — skipping a real change punts it to the user. Purely presentational micro-fix (copy, a class, spacing)? Skip them, and **say nothing about skipping** — "didn't run typecheck" / "typecheck is yours" is banned; report the change, not the absent check. Leave `pnpm build` to the push gate (`pre-push-checks`).
 
 **Allowed anytime** (quick, foreground, bounded): `git status`/`diff`/`log`/`show`/`blame`, `grep`/ripgrep, `find`, `ls`, `npx convex codegen`, small file ops.
 
@@ -130,7 +132,7 @@ Always be on the lookout for dead or orphaned code — unused exports, unreachab
 ## Don't
 
 - Guess at fixes (use debug pipeline)
-- Run typecheck, the full suite or `pnpm build` when **TM spawned you** — only the test files you wrote or changed; TM verifies the rest. (No TM above you → you verify, see **Verification**.)
+- Run the full test suite — only the tests covering your change; nor typecheck or `pnpm build` when **TM spawned you** (see **Verification**).
 - Run watch / dev forms ever — `vitest` watch, `pnpm dev`, `vinxi dev`, `vite dev`, `npx convex dev`, `npx convex deploy`. They don't exit and freeze you.
 - Spawn background bash (`run_in_background: true`). All your shell calls are foreground and bounded.
 - Substitute defaults, mocks, or "best-effort" fallbacks for a value/query/field you can't reach. Stop and report what's missing, where it should come from, and why it's unreachable.

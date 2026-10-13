@@ -106,7 +106,7 @@ Worker roles are subagents at `~/.claude/agents/<name>.md` — `code`, `code-inv
 3. **Where to write back** — the exact file and the Implementation Status row.
 4. **Ownership/order borders** — only when parallel.
 5. The batch-questions line and the *For TM* line (template below). Skills pointer only if non-obvious.
-6. **`code` spawns: the verification line, verbatim** — `Verification: run only the test files you wrote or changed, once, at the end. TM runs typecheck and the full suite after you return, and commits — don't commit.`
+6. **`code` spawns: the verification line, verbatim** — `Verification: run only the tests covering the files you changed or added, once, at the end. TM runs typecheck and the full suite after you return, and commits — don't commit.`
 
 Don't describe how to do the work or restate what the role knows. State goals as outcomes, never "keep X passing" — TM runs X; ask the worker to report what it expects to break.
 
@@ -179,7 +179,7 @@ Per-phase and Simple-workflow UI verification runs in a **`general-purpose` work
 
 ### Subagent shell scope — verification subprocesses are TM-only
 
-Test runners, build, typecheck and dev servers deadlock or stay in watch mode and freeze the calling agent. **Subagents never run them** — except a `code` worker running the test files it wrote or changed, once, at the end. Forbidden for subagents: `pnpm test:run`, `pnpm test:flows`, `vitest` beyond that exception, `pnpm build`, `pnpm typecheck` / `tsc`, any dev server, `convex dev` / `convex deploy` / manual migrations, any `Bash` with `run_in_background: true`. Allowed: `git status/diff/log/show/blame`, grep, `find`, `ls`, `pnpm exec convex codegen`, small file ops.
+Test runners, build, typecheck and dev servers deadlock or stay in watch mode and freeze the calling agent. **Subagents never run them** — except a `code` worker running the tests covering the files it changed, once, at the end. Forbidden for subagents: `pnpm test:run`, `pnpm test:flows`, `vitest` beyond that exception, `pnpm build`, `pnpm typecheck` / `tsc`, any dev server, `convex dev` / `convex deploy` / manual migrations, any `Bash` with `run_in_background: true`. Allowed: `git status/diff/log/show/blame`, grep, `find`, `ls`, `pnpm exec convex codegen`, small file ops.
 
 **TM owns verification:** after each return, TM runs `pnpm typecheck` / `pnpm test:run` / `pnpm build` itself, one process at a time, so a hang can be monitored and killed.
 
