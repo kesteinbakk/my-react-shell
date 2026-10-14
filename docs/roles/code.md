@@ -15,7 +15,7 @@ Implement and debug code across frontend, backend, and state layers.
 
 **Single-run forms exit cleanly** (`pnpm typecheck`, a `--run` test run, `pnpm build`) — who runs them depends on the loop.
 
-**Tests: only those covering your change — never the full suite.** Once, at the end: `pnpm exec vitest related --run --passWithNoTests <every file you changed or added>` (source and test files; Vitest runs each test that is one of them or imports one). Runner can't narrow → the project's single-run script. The full suite is TM's and the push gate's (`pre-push-checks`).
+**Tests: only the covering tests over every file you changed or added — never the full suite.** Once, at the end; the command is in `docs/guides/read-by-all/test-scope.md`.
 
 - **TM spawned you** (your prompt carries TM's verification line) → that test run only — no typecheck, no build. Return uncommitted, even if the prompt also asks you to commit. TM runs the full checks one process at a time and commits.
 - **Invoked directly (no TM above you)** → you are the only verifier. Touched types, logic, imports, props, or backend? Run `pnpm typecheck` + your covering tests before reporting, each bound with a `Bash` timeout — skipping a real change punts it to the user. Purely presentational micro-fix (copy, a class, spacing)? Skip them, and **say nothing about skipping** — "didn't run typecheck" / "typecheck is yours" is banned; report the change, not the absent check. Leave `pnpm build` to the push gate (`pre-push-checks`).

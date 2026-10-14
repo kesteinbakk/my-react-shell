@@ -183,9 +183,7 @@ Test runners, build, typecheck and dev servers deadlock or stay in watch mode an
 
 **TM owns verification:** after each return, TM runs `pnpm typecheck`, the tests, and `pnpm build` where a step names it — itself, one process at a time, so a hang can be monitored and killed.
 
-**Test scope** — *covering tests* = `pnpm exec vitest related --run --passWithNoTests $(git diff --name-only --diff-filter=d HEAD; git ls-files -o --exclude-standard)`, run before the commit; *large suite* = over 500 tests by `git grep -cE '^[[:space:]]*(it|test)[.(]' -- '*.test.*' | awk -F: '{n+=$2} END {print n+0}'`.
-- **Per phase:** the full single-run suite; a large suite → covering tests.
-- **Final run, once:** Feature task or bug with a doc → the full suite after the merge (Finish step 1 / closure gate). Simple task or bug without a doc → covering tests.
+**Test scope** — which tests each phase and the task's final run take: `docs/guides/read-by-all/test-scope.md`. Per-phase covering tests run before the phase commit.
 
 ### User-Facing Content
 
