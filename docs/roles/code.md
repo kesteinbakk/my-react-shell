@@ -95,11 +95,11 @@ If the task requires modifying code your project marks as vendored or synced fro
 
 ### Worktrees
 
-If you are spawned into a git worktree (or asked to create one for the task), read the `worktree-flow` skill. It defines base/target branch (the project's working branch, per project CLAUDE.md), what to commit where during work, and the squash-merge-on-approval finish.
+If you are spawned into a git worktree (or asked to create one for the task), read the `worktree-flow` skill. It defines base/target branch (the project's working branch, per project CLAUDE.md), what to commit where during work, and the squash-merge finish — you merge yourself once checks are green, unless a hold applies.
 
-When reporting back, **open the message with the branch state** and adapt the ask:
+When reporting back, **open the message with the branch state**:
 - On the working branch: "Committed on `<working-branch>` — please test."
-- On a worktree (`wt/*` or `claude/*`): "Committed on `<worktree-branch>` — your dev server can't see it yet. Ready to squash-merge to `<working-branch>`? Approve and I'll merge." Do NOT ask the user to test, verify, confirm, or look in their browser while on a worktree — request merge approval instead. Their dev server runs in the primary tree, not the worktree.
+- On a worktree with the merge held: "Committed on `<worktree-branch>` — your dev server can't see it yet. Holding the merge because <reason>. Merge?" Never ask the user to test, verify, or look in their browser while on a worktree — their dev server runs in the primary tree.
 
 ---
 

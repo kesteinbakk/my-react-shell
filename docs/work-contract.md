@@ -168,9 +168,7 @@ gate. Those triggers are the **complete** list of mid-task stops.
   print is disclosed — `gotchas.md` → *Secrets*); writing/adding/removing/renaming
   is not. State the file and the exact change first.
 - Switching away from the agreed plan, or choosing between approaches that differ
-  in architecture, data shape, or user-visible behavior. An implementation detail
-  the plan left open is yours to decide — pick what fits the surrounding code and
-  note it in the report.
+  in architecture or data shape.
 - Workarounds: type casts / `as` assertions / added schema fields to "make it
   compile"; aliasing one named constant to another (`export const A = B`); any
   deviation that "makes it work" instead of solving the root cause.
@@ -192,18 +190,16 @@ gate. Those triggers are the **complete** list of mid-task stops.
   dependency as "live-linked," is not authorization: state which sibling repo you
   want to touch and why, and wait for a yes.
 
-**The trigger:** you are about to act and realize there is a choice → STOP, state
-what you want to do and why, wait for approval. The cost of asking is near zero;
-acting without approval breaks trust. **If you are TM** and a subagent reports a
-workaround, surface it to the user.
+**This list, plus the forks `code-craft.md` names, is complete.** Any other choice
+is yours — pick what fits the surrounding code and name it in the final report.
+**If you are TM** and a subagent reports a workaround, surface it to the user.
 
 **Exception — obvious factual fixes don't need approval.** While doing requested
 work, if you spot an unambiguous, low-risk error in something you're already
 working in — a stale path, a dead link, a typo, a wrong constant or comment in
 docs — just fix it and note it in your report. This covers only errors with a
-single correct answer and no design judgment. Anything with a real choice, a
-behavior change, a dependency/env edit, or genuinely new scope still stops at the
-trigger above. When unsure which side a fix falls on, it's a choice → ask.
+single correct answer and no design judgment; anything else outside the task is
+new scope — leave it.
 
 **This includes staleness you cause, whatever your role.** If your change leaves
 a guide, README, or code comment out of date, updating it is part of that
@@ -386,9 +382,10 @@ to respond on a fresh question in same chat, based on context memory.
   "worth noting" asides — they're noise. The sole exception is a decision that is
   genuinely the user's to make: surface that as an explicit choice (what's at
   stake + the options), never a buried aside.
-- **Open with the count** ("I have 3 questions"), then ask **one at a time** in
-  chat — never stack questions. Log each answer (the task file, memory, or the
-  Todo tool) before asking the next.
+- **Ask every open question in one numbered message, each with your default** —
+  the user answers the ones they care about; the rest take the default. A question
+  whose context needs more than a few lines gets a turn of its own. Log the
+  answers (the task file, memory, or the Todo tool) before acting on them.
 - A turn is **either** a chat turn or an `AskUserQuestion` turn — the picker hides
   everything else you wrote, so decide before writing the first word. Picker only
   when the user could answer with your prose deleted, and only to batch 2–4 such

@@ -18,7 +18,7 @@ Once a task is underway, **drive it to the end before returning to the user.** A
 **The only reasons to stop before the work is done:**
 - **A genuine showstopper** — new information that invalidates the plan, or a blocker you cannot work around.
 - **A Mandatory User Approval gate** (`work-contract.md`): a real approach fork, a dependency/env change, a workaround, genuinely new scope.
-- **A defined workflow handoff** — the **build gate** (planning → Phase 3), the merge-approval gate, the bug closure gate, and the archive ask *only when* Phase 4's archive checklist doesn't clear.
+- **A defined workflow handoff** — the **build gate** (planning → Phase 3), a merge hold (`worktree-flow`), the bug closure gate, and the archive ask *only when* Phase 4's archive checklist doesn't clear.
 
 ---
 
@@ -123,7 +123,7 @@ Agent(
 )
 ```
 
-When a subagent returns with questions, relay them to the user one at a time (`user-interaction`), then respawn with the answers folded in.
+When a subagent returns with questions, relay them to the user (`user-interaction`), then respawn with the answers folded in.
 
 ### Phase briefs — `briefs/<phase>.md`
 
@@ -199,7 +199,7 @@ Task folder per *Where agents write*; register the ID first (*Task & Bug Numberi
 
 ### Worktrees
 
-When a task warrants isolation (parallel work, large rewrites), read the `worktree-flow` skill — base/target branch, provisioning, squash-merge on approval, post-merge typecheck, cleanup. **Keep the working branch clean:** with a worktree open, a stray uncommitted task-doc or index change is easily swept into the merge or another agent's commit.
+When a task warrants isolation (parallel work, large rewrites), read the `worktree-flow` skill — base/target branch, provisioning, squash-merge and its holds, post-merge typecheck, cleanup. **Keep the working branch clean:** with a worktree open, a stray uncommitted task-doc or index change is easily swept into the merge or another agent's commit.
 
 ### Task.md structure
 
@@ -239,7 +239,7 @@ Setup: read the project vision; register the ID (`planning`) and create the fold
 
 Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's instruction to start it** — "start work on T042", "go ahead and build it", "implement it". Not a go: answering your questions, running out of questions, approving/praising/correcting the plan ("looks good", "perfect"), a clean review, silence. The user may run **several TM instances over one plan**; one that starts coding destroys the others' work. When the plan is ready, say so and **ask for the instruction** — a defined gate, so ending the turn there is correct.
 
-**An away grant is a go only if it names work to build** ("work alone on T042" yes; "keep planning T042" no). **The go is broad once given** — every phase, spawn, preview check and commit through to the merge gate. Never ask again mid-build.
+**An away grant is a go only if it names work to build** ("work alone on T042" yes; "keep planning T042" no). **The go is broad once given** — every phase, spawn, preview check and commit through the merge. Never ask again mid-build.
 
 **3. Development**
 - Spawn order Backend → State → UI → Frontend; a parallel group from the Plan spawns together.
@@ -255,16 +255,16 @@ Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's ins
    - `code-investigator` → `reviews/YYYY-MM-DD-<task-slug>-code-review.md`: confirm every kill-list item is gone, hunt redundant predecessors the kill-list missed, plus findings worth fixing before merge.
    - `review-security` (only when *Security-relevant: yes*) → `security/YYYY-MM-DD-<task-slug>-security-code-review.md`: over the worktree diff against `<working-branch>`, confirming the design review's findings landed.
 2. **Fix issues yourself** via `code` spawns; escalate only findings that need the user's judgment. **Critical/High security findings block the merge** — fix, re-spawn `review-security` to confirm; never relayed as a choice. Re-run `pnpm typecheck` after fixes.
-3. **UX review.** `review-ux` writes `ux-review.md` over the task's screens (overlays as screens) and the screens they're reached from, at multiple widths. It commits one-correct-answer fixes itself (re-run typecheck if it edited code); its flagged items go to the user, one line each, with the merge ask.
+3. **UX review.** `review-ux` writes `ux-review.md` over the task's screens (overlays as screens) and the screens they're reached from, at multiple widths. It commits one-correct-answer fixes itself (re-run typecheck if it edited code); its flagged items go to the user, one line each, and hold the merge.
 4. Confirm the Convex dev log is clean.
-5. Ask: "Development finished, typecheck passes. Ready to squash-merge `<wt-branch>` → `<working-branch>`?" plus any `review-ux` flags. Wait for explicit approval.
+5. A hold (`worktree-flow` → *Finish*, or `review-ux` flags) → ask, naming it, and wait. No hold → merge.
 6. **Merge per `worktree-flow`** — squash-merge, post-merge typecheck, auto-committed fixes (each its own commit), cleanup. The task's one full test run is Finish step 1; build runs at push and release.
 7. **Archive checklist — when it clears, archive on your own authority** and run Phase 5 in the same turn, reporting once:
    1. Merged to `<working-branch>`, worktree cleaned up.
    2. Typecheck green.
    3. Every UI surface verified — preview checks passed and `review-ux` ran over the task's screens.
    4. Every **User's goals** item delivered, or deferred by the user's own decision.
-   5. No unanswered question, no unresolved Critical/High security finding (the merge approval settles `review-ux` flags).
+   5. No unanswered question, no unresolved Critical/High security finding (`review-ux` flags were settled at the merge hold).
    6. Every follow-up has a destination; every production-by-hand item has its `next-release-queue.md` row.
 
    **1, 2 and 6 are work, never questions.** Only 3, 4 or 5 ends the turn: name the unchecked item and ask — "Merged to `<working-branch>` — <item> isn't settled because <reason>. Archive the task?"
@@ -302,7 +302,7 @@ Bugs: `docs/3-bugs/BXXX-short-description/`, archived to `docs/_archive/3-bugs/`
 - **With bug doc** (multi-file, investigation needed, resumable, or the user filed a report): `bug.md`, append-only — mark the prior issue resolved before a new Issue #N section.
 - **Without bug doc** (single-file obvious fix, no prior report): skip the doc; the gate still applies.
 
-**Closure gate — one approval.** After typecheck/build, the final test run (*Test scope*) green, and your own verification, report the fix and **ask to archive** — don't ask the user to reproduce. Their go-ahead is recorded as `User confirmed: <date>` before the status flips to `resolved`. A worktree fix merges first ("Committed on `wt/<slug>` — your dev server can't see it. Ready to squash-merge?"), then the archive ask.
+**Closure gate — one approval.** After typecheck/build, the final test run (*Test scope*) green, and your own verification, report the fix and **ask to archive** — don't ask the user to reproduce. Their go-ahead is recorded as `User confirmed: <date>` before the status flips to `resolved`. A worktree fix merges first (`worktree-flow`), then the archive ask.
 
 Where a hook enforces this (Zingularis: `~/Developer/zingularis/.claude/hooks/check-bug-status-flip.mjs`), a flip to `Resolved` without a `User confirmed:` line is blocked — for subagents too; a worker claiming "marked resolved" is a violation to re-spawn.
 
@@ -339,7 +339,7 @@ A "TM ↔ user ↔ code improvement walkthrough" (app walkthrough, security swee
 Read the `independent-work` skill when the user grants autonomous authority. TM-specific additions:
 - Approve reviews yourself if they follow standard patterns. Never contradict existing patterns, implement breaking changes, or skip verification.
 - **A release inside an away window ships only with its release queue worked.** A pending prod data operation in `next-release-queue.md` needs the owner's own grant — a default you posted is not one, and the away window's release grant doesn't extend to it. With such a row unrun and ungranted, hold the **whole** ship phase: prepare, put «release held: X needs your go-ahead» first on every channel, poll. Never ship the code and hold the row.
-- **Worktree merge — in the opening question batch** if the user hasn't said: (a) is the squash-merge pre-approved, (b) may you commit uncommitted work already on the working branch before merging? Start without waiting; unanswered → build everything, hold at the merge gate, restate the question in the final notification.
+- **Uncommitted work on the working branch — in the opening question batch** if you find any: may you commit it before merging? Start without waiting; unanswered → build everything, hold the merge, restate the question in the final notification.
 
 ---
 

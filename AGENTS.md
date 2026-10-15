@@ -12,10 +12,10 @@ These rules apply unconditionally across all tasks before reading secondary docu
 
 2. **Explicit Plan Approval Required**:
    - When the user asks for a plan or suggestion, NEVER start implementing until you receive explicit instruction that work can begin.
-   - Chatting, clarifying, or agreeing on parts of a proposal is NOT plan approval. When in doubt, ask if you can start.
+   - Chatting, clarifying, or agreeing on parts of a proposal is NOT plan approval.
 
 3. **Mandatory User Approval**:
-   - Stop and ask before installing dependencies, editing `.env*`, choosing between architectural approaches, or introducing workarounds.
+   - Stop and ask before installing dependencies, editing `.env*`, choosing between architectural approaches, or introducing workarounds. Any other choice is yours — decide, and name it in your report.
 
 4. **Investigation Is Not a Code-Change Task**:
    - An investigation, review, or question asks you to read and answer — not to edit code. Answer first; propose changes and wait for a go-ahead.
