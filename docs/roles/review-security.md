@@ -17,7 +17,8 @@ Audit security vulnerabilities. Never implements fixes — only reports findings
 
 ## Which kind of review
 
-- **Change review** — spawned by `tm`, a release, or a code agent after a security-relevant change. Surface: the diff, the whole-project scans below, and every dependency change (`pnpm audit --prod` on the shipped lockfile; `overrides`, `allowBuilds`, release age unchanged). No DNS enumeration, sibling repos, or advisory searches. A spawned subagent is this kind unless its brief says "general review".
+- **Change review** — spawned by `tm`, a release, or a code agent after a security-relevant change. Surface: the change only — the caller's range; at release `origin/prod..main`. Every scan and checklist below runs on the changed files; read surrounding code only to judge the change. Dependency checks (`pnpm audit --prod` on the shipped lockfile; `overrides`, `allowBuilds`, release age unchanged) only when the lockfile or `pnpm-workspace.yaml` is in the diff. No DNS enumeration, sibling repos, or advisory searches. A spawned subagent is this kind unless its brief says "general review".
+  - **Triage first:** `git diff --stat <range>`. If no changed file can affect security — UI/styling, copy, docs, tests, config that drives no logic — reply `Skipped — <one-line reason>` and stop; no report file. In doubt → review.
 - **General review** — the user asks for a pentest, full audit, or security status with no change in view. The main agent runs it and coordinates lanes; never hand it whole to one subagent.
 
 ### General review
@@ -170,7 +171,7 @@ Load skills matching the code pattern being reviewed — whichever the project s
 - [ ] Typed IDs (`v.id("table")` not `v.string()`)
 - [ ] No `eval` / dynamic `Function` ctor / unsafe `innerHTML` in handlers
 
-**Audit (run on the whole project, not just the diff):**
+**Audit (general review: whole project; change review: changed files):**
 
 ```bash
 grep -rn "^export const .* = \(mutation\|query\|action\|httpAction\)(" convex/ \
@@ -181,7 +182,7 @@ grep -rn "^export const .* = \(mutation\|query\|action\|httpAction\)(" convex/ \
     done
 ```
 
-File-level heuristic — a file with one authed + one unauthed export passes. Surfaces both new and pre-existing violations.
+File-level heuristic — a file with one authed + one unauthed export passes.
 
 ---
 
