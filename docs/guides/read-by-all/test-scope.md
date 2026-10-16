@@ -29,7 +29,8 @@ later gate asking for the same set or a narrower one.
 release's `main` push where the runbook has none. A push made while following the
 runbook is part of the release and reuses that run.
 
-**Patch release → covering tests instead.** It is one when both hold:
+**Patch release → covering tests only** — no full suite, and none of the runbook's flow or
+e2e steps. It is one when both hold:
 - every commit in `origin/prod..main` was made or merged by you in this session;
 - they are small UI fixes — no Feature task, and `git diff --name-only origin/prod...main`
   lists only UI files (components, styles, locale strings): nothing under `convex/`, no
