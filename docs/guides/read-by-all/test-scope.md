@@ -15,7 +15,7 @@ that still leaves one full run before production.
 |---|---|
 | `code` finishing a change | covering tests over the files it changed or added — never the full suite |
 | TM, each build phase | full suite; large suite → covering tests over the phase's files (`git diff --name-only --diff-filter=d HEAD; git ls-files -o --exclude-standard`) |
-| TM, task's final run (after merge) | Feature task or bug with a doc → full suite; Simple task or doc-less bug → covering tests |
+| TM, task's final run (after merge) | Feature task or bug with a doc → full suite, large suite → covering tests over the task's files (the release runs the full suite); Simple task or doc-less bug → covering tests |
 | Push to `main`, outside a release | full suite; large suite → covering tests over the pushed commits (`git diff --name-only --diff-filter=d origin/main...HEAD`) |
 | Release | *Releases* below |
 
