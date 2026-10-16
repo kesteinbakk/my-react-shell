@@ -390,7 +390,10 @@ to respond on a fresh question in same chat, based on context memory.
   everything else you wrote, so decide before writing the first word. Picker only
   when the user could answer with your prose deleted, and only to batch 2–4 such
   questions — a lone question belongs in chat. Anything carrying findings goes in
-  chat; ending a turn with a plain question is itself the handoff.
+  chat; ending a turn with a plain question is itself the handoff. The desktop
+  app's next-step box (`wrap_up` with an `ask`) ends the turn the same way: write
+  the answer and findings as chat text *before* calling it — nothing after the
+  call is shown, so "details below" there means the user never gets them.
 - **A link to a file must open when clicked.** Build the href from the session
   root (the folder the session was opened in), never the shell's working
   directory — a `cd` moves the reported "primary working directory", not the file
