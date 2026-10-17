@@ -156,9 +156,10 @@ invalidates the plan, one of the approval triggers below, or a defined handoff
 gate. Those triggers are the **complete** list of mid-task stops.
 
 **The final report ends with a close-out line**, unasked: either *"Safe to close —
-nothing is lost."* or exactly what closing would lose or leave hanging —
-uncommitted work, a background process you own, a decision or follow-up that
-exists only in this chat. Committed-but-unpushed work and servers the rules say to
+nothing is lost."* — only once the assigned task is complete, with no step in
+progress or planned and undone — or exactly what closing would lose or leave
+hanging — unfinished steps of the task, uncommitted work, a background process you
+own, a decision or follow-up that exists only in this chat. Committed-but-unpushed work and servers the rules say to
 leave running lose nothing; name them in a clause, not as blockers.
 
 ---
