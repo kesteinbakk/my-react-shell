@@ -39,9 +39,10 @@ explicit content request ("add a note explaining X") authorizes copy.
 `description`, `hint`, or `helperText` offers a slot — it doesn't ask you to fill it.
 Leave it unset.
 
-**A select's options are names, never sentences.** No explanation inside an
-option or the closed control ("Role — can prepare bids but cannot deliver"): it
-crops, wraps and can't be scanned. Normally the name needs no gloss. If one is
+**A select's option is its name — nothing else.** No explanation ("Role — can
+prepare bids but cannot deliver") and no secondary data (an email after a person's
+name, an ID, a count) in an option or the closed control unless the user asked for
+it: it crops, wraps and can't be scanned. Normally the name needs no gloss. If one is
 truly needed, it is one small line *below* the select that changes with the selected
 value — never inside the options.
 
