@@ -157,8 +157,10 @@ invalidates the plan, one of the approval triggers below, or a defined handoff
 gate. Those triggers are the **complete** list of mid-task stops.
 
 **The final report ends with a close-out line**, unasked: either *"Safe to close —
-nothing is lost."* — only once the assigned task is complete, with no step in
-progress or planned and undone — or exactly what closing would lose or leave
+my work is on `main` at `abc1234`."* — naming the branch and commit holding your
+work (the merge commit for worktree work; one per repo you committed in; "nothing
+committed" if you changed no files), only once the assigned task is complete,
+with no step in progress or planned and undone — or exactly what closing would lose or leave
 hanging — unfinished steps of the task, uncommitted work, a background process or
 subagent you own (both die with this session), delegated work whose result you
 still owe a check on (a session you started outlives yours; your check of it does
