@@ -157,7 +157,9 @@ Only *cannot continue without the user* ends a run early — a showstopper that
 invalidates the plan, one of the approval triggers below, or a defined handoff
 gate. Those triggers are the **complete** list of mid-task stops.
 
-**The final report ends with a close-out line**, unasked: either *"Safe to close —
+**The final report ends with a close-out line**, unasked — the final report only:
+a turn that ends on a question, a choice, or any step still waiting on the user
+carries no close-out line at all. Either *"Safe to close —
 my work is on `main` at `abc1234`."* — naming the branch and commit holding your
 work (the merge commit for worktree work; one per repo you committed in; "nothing
 committed" if you changed no files), only once the assigned task is complete,
