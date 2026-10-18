@@ -48,11 +48,11 @@ here as its checklist.
   `actions` and `tabs`, a dialog's `headerActions`. Count the rows between the top of the view and
   the content, and what each earns — inside an overlay the whole budget is a few hundred
   pixels.
-- **[surfaces-one-step]** The floor (page background) holds chrome and cards. Loose
-  content — rows, fields, prose, a table — sits in one panel (`Card`, `PageSection`, a
-  framed `Table`). A panel never holds cards, and a card never holds a card. Rungs by
-  role, never raw `bg-*`: `Surface` / `Card`; the ladder is in my-kit's `theme.md` →
-  *The surface ladder*.
+- **[surfaces-one-step]** The floor (page background) holds chrome and panels. Content
+  — rows, fields, prose, a table, a card grid — sits in one panel (`Card`, `PageSection`,
+  a framed `Table`). A section panel may hold a card grid ([cards-in-sections]); a card
+  never holds a card. Rungs by role, never raw `bg-*`: `Surface` / `Card`; the ladder is
+  in my-kit's `theme.md` → *The surface ladder*.
 - **[pane-fills-parent]** A list, thread or editor with its own scroller fills the
   height its parent has left (`flex: 1; min-height: 0` down an unbroken flex column),
   never a pixel or `vh` height. One scrollbar per axis: a scroller inside a scrolling
@@ -90,7 +90,7 @@ than improvising a layout.
 
 | Type | Shape |
 |---|---|
-| **Overview** — cards to pick the next step | Page header (breadcrumb, title, actions). Cards straight on the floor (`DynamicNavCards`, `CardStackTemplate`) — no panel around them, nothing that grows beside them ([nav-cards-alone]). A filter only per [filter-earns-its-place]. Exactly one item → go straight in, replacing the overview in history. None → `EmptyStateAddButton`, or `EmptyState` when nothing can be added. |
+| **Overview** — cards to pick the next step | Page header (breadcrumb, title, actions). Cards in a section panel, one per group, its heading inside ([cards-in-sections]); nothing that grows beside them ([nav-cards-alone]). A filter only per [filter-earns-its-place]. Exactly one item → go straight in, replacing the overview in history. None → `EmptyStateAddButton`, or `EmptyState` when nothing can be added. |
 | **List** — rows to scan and open | One panel holding the table, under a heading that names the rows unless the page title already does ([table-names-its-rows]). Its filter in the table ([filter-with-its-list]). |
 | **Record** — read or edit one thing | `ContentTemplate`: one card capped to a reading measure. |
 | **Focus** — one step: sign-in, confirm, an error or crash screen, a lone empty state | `FocusTemplate`: one card centred on the floor, one primary action. |
@@ -172,10 +172,11 @@ my-kit's `components.md`.
 
 Which card, which grid, sizes, links: my-kit's `card-grid.md`.
 
-- **[cards-on-the-floor]** A card grid sits directly on the floor. Never inside a
-  `Card`, `Surface`, `PageSection` or any panel — a panel ending under the last row of
-  cards, with bare floor below it, is the giveaway. A heading for the grid sits on the
-  floor above it.
+- **[cards-in-sections]** A card grid sits in a section panel (`PageSection`, a titled
+  `Surface`) that holds its heading and the grid — one panel per group, so several
+  groups read as separate blocks. Never a bare grid on the floor under a loose heading:
+  with two or more groups the headings float and the page reads as one undivided
+  scatter of cards.
 - **[golden-ratio]** A card or panel whose shape is open takes φ: height = width / φ
   (≈ 1.618 : 1), φ² for a landscape one — the kit's cards already do. Never force it
   onto content that doesn't suit it.
