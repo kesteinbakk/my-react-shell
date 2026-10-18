@@ -93,7 +93,7 @@ than improvising a layout.
 | **Overview** — cards to pick the next step | Page header (breadcrumb, title, actions). Cards straight on the floor (`DynamicNavCards`, `CardStackTemplate`) — no panel around them, nothing that grows beside them ([nav-cards-alone]). A filter only per [filter-earns-its-place]. Exactly one item → go straight in, replacing the overview in history. None → `EmptyStateAddButton`, or `EmptyState` when nothing can be added. |
 | **List** — rows to scan and open | One panel holding the table, under a heading that names the rows unless the page title already does ([table-names-its-rows]). Its filter in the table ([filter-with-its-list]). |
 | **Record** — read or edit one thing | `ContentTemplate`: one card capped to a reading measure. |
-| **Focus** — one step: sign-in, confirm, a lone empty state | `FocusTemplate`: one card centred on the floor, one primary action. |
+| **Focus** — one step: sign-in, confirm, an error or crash screen, a lone empty state | `FocusTemplate`: one card centred on the floor, one primary action. |
 
 ## Search & filters
 
