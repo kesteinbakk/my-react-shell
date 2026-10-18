@@ -45,15 +45,13 @@ Determine approach from user's request:
 2. Read what TM's prompt names — a phase brief when there is one
 3. Consult skills matching the task scope (theming, components, icons, Convex, translations, etc.)
 
-**Frontend work — read the project's UI conventions first.** If your project ships a shared UI component library, read its rules and component catalog before adding or editing any `.tsx` that renders to the user — otherwise you'll reinvent components that already exist. The project (or ecosystem) CLAUDE.md names the library, its API reference, and the skills to load; in the Zingularis ecosystem that's the `foundation-ui` + `app-shell` skills and the foundation API summary, plus the **onClick gate** (use the library's interactive primitives, never a raw clickable `<div>`/`<span>`/`<Icon>` with manual `cursor-pointer`). No exceptions for "small" edits — the skill trigger doesn't reliably fire on every button. If the project has no shared UI library, follow its own component conventions.
+**Frontend work — read the project's UI conventions first.** If your project ships a shared UI component library, read its rules and component catalog before adding or editing any `.tsx` that renders to the user — otherwise you'll reinvent components that already exist. The project (or ecosystem) CLAUDE.md names the library, its API reference, and the skills to load; in the Zingularis ecosystem that's the `foundation-ui` + `app-shell` skills and the foundation API summary, plus the **onClick gate** (use the library's interactive primitives, never a raw clickable `<div>`/`<span>`/`<Icon>` with manual `cursor-pointer`). No exceptions for "small" edits — the skill trigger doesn't reliably fire on every button. If the project has no shared UI library, follow its own component conventions. Every screen you build follows `docs/guides/read-by-all/design-base.md` + the project's `design-local.md` — `review-ux` checks exactly those rules.
 
 **Every write renders optimistically** — the UI changes on the click, never after the server replies (`code-craft.md` → *The screen changes on the action*). A mutation call with no optimistic path is unfinished work.
 
-**Minimize clicks — collapse forced steps.** At every interaction step ask: *does the user have exactly one way forward from here?* If so, don't make them click for it — chain straight to the next step that needs a real decision. Only stop where the user must **decide** or **do work**. Example — upload with a crop/metadata modal: first click opens the native file picker → on file return, open the modal directly → user confirms. Not: click to open modal → click to pick file → confirm.
-
 ### User-Facing Text
 
-**First gate:** ship only text the request named (`code-craft.md` → *Build only what was asked*). Everything below applies only to requested text.
+**First gate:** ship only text the request named (`design-base.md` → `[only-what-was-asked]`). Everything below applies only to requested text.
 
 **Single-word UI controls** (button labels, menu titles, tab names, column headers, single-word ARIA labels): handle inline. Read `translation-rules` for keys, interpolation, both-language requirement, and Norwegian character rules.
 

@@ -5,7 +5,8 @@ subscriber's `docs/work-contract.md` (imported by the content-free `CLAUDE.md`;
 read by non-Claude tools via `AGENTS.md`). Edit *here*, never a synced copy.
 
 Universal **session/orchestration** rules only — they hold for every project.
-Code-craft universals live in `docs/guides/read-by-all/code-craft.md`; project or
+Code-craft universals live in `docs/guides/read-by-all/code-craft.md`, design rules in
+`design-base.md` beside it (project additions: `design-local.md`); project or
 ecosystem specifics live in that project's `docs/concept.md` / role guides.
 
 ---

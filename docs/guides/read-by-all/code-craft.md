@@ -22,98 +22,11 @@ not to change code. Answer first; propose changes as a plan and wait for a go-ah
 Only an explicit change instruction ("implement", "add", "fix", "refactor")
 authorizes edits.
 
-## Build only what was asked — no unrequested UI, no unrequested copy
+## Screens follow the design base
 
-The request is the whole deliverable. A button means the button — no helper line
-under it. A title means the title — no subtitle, no lead paragraph, no
-"Created by … · date" row. A table means the table — no note above it explaining
-how to use it. Safety UI around destructive actions follows "Confirmations only
-for the irreversible" below — never invent guards beyond that pattern.
-
-**Describing behaviour is an implementation instruction, never authorization to put
-that explanation on screen.** "Show the icon when X", "the remainder is allocated by
-hand" tell you what to *build*. Build it; say nothing about it in the UI. Only an
-explicit content request ("add a note explaining X") authorizes copy.
-
-**An optional prop is not a request.** A component offering `subtitle`,
-`description`, `hint`, or `helperText` offers a slot — it doesn't ask you to fill it.
-Leave it unset.
-
-**A select's option is its name — nothing else.** No explanation ("Role — can
-prepare bids but cannot deliver") and no secondary data (an email after a person's
-name, an ID, a count) in an option or the closed control unless the user asked for
-it: it crops, wraps and can't be scanned. Normally the name needs no gloss. If one is
-truly needed, it is one small line *below* the select that changes with the selected
-value — never inside the options.
-
-**The top of a view belongs to the main content.** After the page title comes the
-thing the route exists to show — the table, the form, the register. Nothing stacked
-in between: secondary facts (author, timestamps, counts) go on the title line or
-further down, and a value already visible a row away is never restated.
-
-The gate is binary and settled before you write the line: **did the request name
-this text?** If not, it doesn't ship.
-
-## Confirmations only for the irreversible
-
-A confirm dialog is correct only for an action that cannot be undone (destroying
-data with no recovery, putting something into force, removing your own access). A reversible action is never
-guarded with "Are you sure?" — that's a defect, not caution. If it needs a safety
-net at all, the pattern is **act, then offer undo**: a toast "Deleted X. [Undo]".
-
-## The remove control follows what disappears
-
-- **One item goes, the row stays** — a role, tag or recipient shown as a pill inside the
-  row: the ✕ sits on that pill.
-- **The row goes** — the person, record or seat the row exists to show: a delete
-  control for the row.
-- **The thing a dialog edits goes** — its delete lives on the thing where it is listed
-  (row or context menu), not inside the dialog that edits it.
-
-Emptying a row by removing its last pill is still a pill-level act and keeps the ✕.
-
-## A row is expensive — spend it on a row's worth of content
-
-Vertical space is the scarcest thing on a screen, and the rows at the top cost the
-most: each one pushes what the reader came for further down, and inside a dialog the
-entire budget is a few hundred pixels. A single control alone on a full-width line,
-the rest of it empty, is a row spent on nothing.
-
-**The test is binary: above the content, a control opens a new row only when the
-row above has no room left at that width.** The title, a view toggle, a print
-button and filters share one line — title left, controls right. One control per
-row, stacked or centred under the title, is never right.
-
-So use the rows that already exist before adding one. A kit's page header and dialog
-header each expose an **action slot** beside the title and the close button — that is
-where a header action goes. Building a row of your own above or below that header
-spends the space *and* leaves the kit's slot visibly empty. The same holds without a
-kit: a lone control above a table or list belongs on the heading line.
-
-A dialog's actions have three homes: the header action slot, the footer beside Close,
-or in the body next to the content they act on (an add under the list it adds to).
-Never a row of their own between the body and the footer.
-
-**A pane never takes a pixel height.** A list, thread or editor with its own scroller
-fills the height its parent has left (`flex: 1; min-height: 0` down an unbroken flex
-column); a fixed `h-[Npx]` / `vh` is right on one screen size and a second scrollbar on
-every shorter one.
-
-## Creating a thing takes you to the thing
-
-A create action is a request to **work on** the new item, not to add a row to a list
-somewhere. On success the app opens the new item and focuses the control it exists
-for — the composer in a new chat, the first empty field in a new record — so the
-cursor is already where the next keystroke belongs.
-
-Leaving the reader on the screen they were already looking at while the new chat,
-group, or record lands at the bottom of a list (or out of view entirely) is a defect,
-not a neutral choice: they now have to go and find the thing they just made, and
-whether it was created at all is something they have to check. Navigating there but
-focusing nothing is the same defect one notch smaller.
-
-The exception is a **bulk create** — the reader is plainly adding several in a row
-(tags, rows, invitees). Stay put, and show the new item arriving where it landed.
+How a screen looks and behaves — copy, layout, controls, tables, cards, dialogs,
+navigation — is `design-base.md` in this folder (plus the project's `design-local.md`).
+Read it before any change that renders to the user.
 
 ## What commits a write — who else will see it decides
 
@@ -163,55 +76,6 @@ that sits unchanged, disabled, or spinning until the mutation returns is a defec
 however fast it feels on a local backend. Convex: `withOptimisticUpdate` on the
 mutation, or local state the control renders from, set before the call. A failed
 write rolls the change back and speaks (above).
-
-## An action's glyph is the kit's
-
-Add, edit, delete, copy, download, upload, save, search, refresh, settings, close and
-more are drawn by the design system's action glyphs everywhere they appear — button
-(`ActionButton action=…`), menu row (`action`), menu trigger (the default), anywhere
-else (`ActionIcon`). Never redraw one in an app registry, never override a preset's
-glyph with `icon`, never ship the control without it. An app registry holds domain
-glyphs only. If the kit can't put its glyph where you need it, that is a kit gap:
-propose the kit change rather than working around it in the app.
-
-## A check mark reports state — never a control's resting glyph
-
-✅ ☑️ 🔘 and their SVG twins mean *this is on*. They are right in a badge, a status
-line, a completed-item row — anywhere the UI is reporting. Inside a button they claim
-a state the control does not have, and a reader cannot tell a button that looks ticked
-from a checkbox that is ticked. A kit whose icon seam can render emojis produces this
-the first time someone reaches for the obvious "confirm" glyph, because the call site
-never chose the emoji. (A check that appears *after* the click, as transient
-confirmation, is reporting state and is fine.)
-
-## A control matches its stack
-
-When a component sits in a stack of siblings that fill their container and it
-doesn't, that's a defect until proven deliberate. Common mechanism: siblings
-stretch under flex `align-items: stretch` while a kit input opts out unless given
-its width prop (`fullWidth`) — two defaults disagreeing is nobody's decision, so
-make the stack agree.
-
-## "Mobile" means a phone — a tablet keeps the desktop answer
-
-The owner's screen words name the design system's tiers: **mobile / phone < 768 px**,
-tablet 768–1023, desktop / laptop 1024–1439, large desktop ≥ 1440.
-
-- **"On mobile we do X" changes phones only.** Tablets keep exactly what desktop
-  does — no value of their own, and not the kit's below-desktop chrome collapse
-  (that covers phones *and* tablets; it is not "mobile").
-- Think tablets should get X too, or unsure? Ask, with your recommendation. Until
-  answered, tablets stay with desktop.
-- Read the tier from the kit's helper, never a hand-rolled px. A request naming no
-  device ("small screens") → ask which tier.
-
-## Six or more options gets a free-text filter
-
-Any place the user picks from a list that can reach ~6 options — select, dropdown,
-combobox, a card grid, any picker — ships a free-text filter that narrows the
-options as they type. Judge by the maximum the data can realistically reach, not
-today's seed rows. The filter sits with the options it narrows (inside the dropdown,
-above the grid) and matches the visible label, case-insensitively.
 
 ## "Works in dev" is no signal for a prod-only failure
 
@@ -386,13 +250,7 @@ The moment something is needed a second time, extract the shared piece and have
 both call sites use it — never a second copy. A first use may stay where it was
 written.
 
-**"Already exists" includes the design system, not just this repo.** A project on a
-component kit gets its recurring situations named there — the create/add action, the
-header action zone, the empty-state add affordance — and a hand-rolled equivalent is a
-defect however well it renders, because it drifts from every other screen the moment
-the kit changes. Read the kit's catalog before drawing a control, not after; the kit
-skill points at it. Where the kit ships an empty-state affordance, it **replaces** the
-"no items yet" sentence — the two never ship together.
+"Already exists" includes the design system, not just this repo (`design-base.md`).
 
 ## Zero effect means wrong diagnosis, not a wrong value
 

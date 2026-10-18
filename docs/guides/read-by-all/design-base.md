@@ -1,0 +1,228 @@
+# Design base — how every screen looks and behaves
+
+Synced to every project's `docs/guides/read-by-all/`. The owner's design rules for every
+screen in every project: code agents build to them, and `review-ux` checks every rule
+here as its checklist.
+
+- **Kit.** Component names are `@kesteinbakk/my-kit`'s (React); how to use each one:
+  `~/Developer/my-kit/docs/guides/`. A Solid project uses its kit's equivalent — the
+  rule stands either way. Where the kit ships a component for a situation, a
+  hand-rolled one is a defect however well it renders: read the kit's catalog before
+  drawing a control.
+- **Local layer.** A project adds or overrides rules in
+  `docs/guides/read-by-all/design-local.md` (project-owned, never synced). Read this file
+  first, then that one. A local rule replaces a base rule only by naming its `[id]`
+  (`Overrides [id]: … — because …`); every other local rule adds to the base. A local
+  line that contradicts a base rule without naming it is a conflict: follow the base and
+  report it.
+- **Writes** — commit semantics, the field as save unit, never losing typed input,
+  silent save feedback, the screen changing on the action — live in `code-craft.md` →
+  *What commits a write*. They are design rules too, and `review-ux` checks them.
+
+---
+
+## Content & copy
+
+- **[only-what-was-asked]** The request is the whole deliverable. A button means the
+  button — no helper line under it; a title means the title — no subtitle, lead
+  paragraph or "Created by … · date" row; a table means the table — no note on how to
+  use it. Describing behaviour ("show the icon when X") is an implementation
+  instruction, never authorization to explain it on screen. An optional prop
+  (`subtitle`, `description`, `hint`, `helperText`) offers a slot; leave it unset. The
+  gate is binary and settled before you write the line: **did the request name this
+  text?** If not, it doesn't ship. Copy that explains the obvious is the same defect.
+  The other direction holds too: nothing already on screen is removed unless the task
+  says so.
+- **[top-belongs-to-content]** After the page title comes the thing the route exists to
+  show — the table, the form, the cards. Nothing stacked in between: secondary facts
+  (author, timestamps, counts) go on the title line or further down, a value visible a
+  row away is never restated, and explanatory copy that must exist goes at the bottom —
+  worse still above the content of an overlay.
+
+## Page & layout
+
+- **[row-is-expensive]** Above the content, a control opens a new row only when the row
+  above has no room left at that width. Title, view toggle, print button and filters
+  share one line — title left, controls right; one control alone on a full-width row
+  is never right. Use the kit's slots before building a row: the page header's
+  `actions` and `tabs`, a dialog's `headerActions`. Count the rows between the top of the view and
+  the content, and what each earns — inside an overlay the whole budget is a few hundred
+  pixels.
+- **[surfaces-one-step]** The floor (page background) holds chrome and cards. Loose
+  content — rows, fields, prose, a table — sits in one panel (`Card`, `PageSection`, a
+  framed `Table`). A panel never holds cards, and a card never holds a card. Rungs by
+  role, never raw `bg-*`: `Surface` / `Card`; the ladder is in my-kit's `theme.md` →
+  *The surface ladder*.
+- **[pane-fills-parent]** A list, thread or editor with its own scroller fills the
+  height its parent has left (`flex: 1; min-height: 0` down an unbroken flex column),
+  never a pixel or `vh` height. One scrollbar per axis: a scroller inside a scrolling
+  parent hides the controls below it (composer, Send, Save) until the inner pane is
+  scrolled to its end. A scrollbar with nothing to scroll is a container sized wrong.
+- **[primary-in-view]** At a short laptop viewport (1280×650), unscrolled, the control
+  the route exists for is visible — composer + Send, Save, the table's first row.
+  Chrome that never scrolls away (app header, page-header band, tab strip, pinned
+  footer, container padding) stays under **30 %** of the viewport height.
+- **[nothing-cropped]** No text, placeholder, label or value cut off, nothing escaping
+  its box, no horizontal page scroll — at every width.
+- **[closer-to-owner]** A filter, toolbar or caption sits nearer to what it acts on than
+  to anything else; content flush (≈0 gap) against a tab strip or header is the usual
+  sign. Measure both gaps — the gap to the owner is the smaller one.
+- **[balanced-view]** Judge the whole view at once: open space in one region while
+  another is packed, weight piled on one side, over-packed or dead-gapped containers,
+  headings crowding or floating free of what they head.
+- **[matching-things-match]** Panels side by side end at the same height; mirrored
+  halves have the same padding; edges, column starts and baselines line up — a near
+  miss is worse than an obvious difference. A control in a stack of siblings that fill
+  their container fills it too (a kit input needs its `fullWidth`).
+- **[no-idle-wrappers]** A wrapper with no styling or role, or two nested wrappers that
+  could be one, is removed — most box defects above sit on one.
+- **[mobile-is-a-phone]** Screen words name the kit's tiers: **mobile / phone < 768 px**,
+  tablet 768–1023, desktop 1024–1439, large ≥ 1440. "On mobile we do X" changes phones
+  only; tablets keep the desktop answer (and the kit's below-desktop chrome collapse is
+  not "mobile"). Unsure whether tablets get X too → ask, tablets stay desktop until
+  answered. Read the tier from the kit (`useIsMobile()`), never a hand-rolled px. "Small
+  screens" names no tier → ask which.
+
+## Page types
+
+Most screens are one of these. Build from the kit's template or the shape below rather
+than improvising a layout.
+
+| Type | Shape |
+|---|---|
+| **Overview** — cards to pick the next step | Page header (breadcrumb, title, actions). Cards straight on the floor (`DynamicNavCards`, `CardStackTemplate`) — no panel around them. A filter only per [filter-earns-its-place]. Exactly one item → go straight in, replacing the overview in history. None → `EmptyStateAddButton`, or `EmptyState` when nothing can be added. |
+| **List** — rows to scan and open | One panel holding the table, under a heading that names the rows unless the page title already does ([table-names-its-rows]). Its filter in the table ([filter-with-its-list]). |
+| **Record** — read or edit one thing | `ContentTemplate`: one card capped to a reading measure. |
+| **Focus** — one step: sign-in, confirm, a lone empty state | `FocusTemplate`: one card centred on the floor, one primary action. |
+
+## Search & filters
+
+- **[filter-earns-its-place]** A pick-from-list surface that can realistically reach ~6
+  options — select, dropdown, combobox, card grid, table — ships a free-text filter that
+  matches the visible label, case-insensitively. Judge by what the data can reach, not
+  today's seed rows. The control shows only while the list holds 6 or more; below that
+  there is no search control at all. `DynamicCards` does this itself
+  (`filterThreshold`); anywhere else gate it yourself.
+- **[filter-with-its-list]** The filter sits with the list it narrows: a table through
+  its own column filters (`TableColumn.filterValue`, which the phone layout gathers into
+  the list's own bar), a card grid in its toolbar, a dropdown inside the dropdown. Never
+  in the page-header band's search slot — up there it reads as page chrome, detached
+  from the list it changes.
+
+## Buttons & actions
+
+- **[kit-action]** A screen action — create, add, edit, delete, upload — is an
+  `ActionButton`, never a plain `Button`, and a page's or dialog's actions sit in the
+  kit's header slot (`usePageHeader` `actions`; `Dialog` `headerActions` /
+  `titleActions`), never on a row of the writer's own above or below it.
+- **[kit-glyph]** Add, edit, delete, copy, download, upload, save, search, refresh,
+  settings, close and more are drawn by the kit's action glyphs wherever they appear —
+  `ActionButton action=…`, a menu row's `action`, the default menu trigger, `ActionIcon`.
+  Never redraw one in an app registry, never override a preset's glyph with `icon`,
+  never ship the control without it. An app registry holds domain glyphs only; where the
+  kit can't put its glyph, propose the kit change.
+- **[check-is-state]** ✅ ☑️ 🔘 and their SVG twins report state — a badge, a status
+  line, a completed row. Never a control's resting glyph: a button that looks ticked
+  can't be told from a ticked checkbox. (A check shown after the click is reporting.)
+- **[same-action-same-look]** One action wears one icon, label shape, tone, variant and
+  size across the app; controls of one class (primary, destructive, secondary) look
+  alike; a sequence runs in the same order everywhere; a list shown as cards on one
+  screen isn't rows on its sibling without something in the data to justify it. Name the
+  app's dominant treatment and call the outlier against it.
+- **[two-ways-max]** At most two controls on screen at once start the same action — count
+  per state (empty, one item, many). The usual third is an empty pane repeating an
+  action one step away; drop copies, often by hiding the empty pane.
+- **[remove-follows-what-goes]** One item goes and the row stays (a role, tag,
+  recipient) → ✕ on that pill (`Chip onRemove`). The row goes → a delete control for
+  the row. The thing a dialog edits goes → its delete lives where it is listed (row or
+  context menu), not inside the dialog.
+- **[confirm-only-irreversible]** A confirm dialog guards only what cannot be undone —
+  destroying data with no recovery, putting something into force, removing your own
+  access. Everything else acts at once and offers undo ("Deleted X. [Undo]").
+- **[fewest-clicks]** Where the user has exactly one way forward, take them there: an
+  upload's first click opens the file picker, and the crop dialog opens on the file's
+  return. Stop only where they must decide or do work.
+
+## Inputs & selects
+
+- **[option-is-its-name]** A select's option, and the closed control, carry the name
+  only — no explanation ("Role — can prepare bids…") and no secondary data (an email
+  after a name, an ID, a count) unless the user asked for it. A gloss that is truly
+  needed is one small line below the select that follows the selected value. A closed
+  control or option that wraps to two lines is always a defect.
+
+## Tables
+
+How to build one — framed vs `frameless`, `loading`, `stackOnPhone`, column widths:
+my-kit's `components.md`.
+
+- **[table-is-closed]** A table ends visually closed: framed in a padded body,
+  `frameless` only flush against its host.
+- **[table-names-its-rows]** A table sits under a heading naming what its rows are
+  ("Vendors"), unless the page title already names them. On a phone the stacked list
+  drops the column headers, so that heading is the only label left.
+- **[rows-share-a-shape]** In the stacked phone list every row keeps one shape: a column
+  most rows leave empty goes `phoneSlot: 'hidden'` or on the title line (`end`), never a
+  detail line that appears on a few rows and makes the list ragged.
+- **[one-item-per-cell]** A cell holds one thing — a value, a badge, a button, a
+  control — or a row of icon-only controls that each name themselves on hover. More
+  blows up the height of every row like it.
+
+## Cards
+
+Which card, which grid, sizes, links: my-kit's `card-grid.md`.
+
+- **[cards-on-the-floor]** A card grid sits directly on the floor. Never inside a
+  `Card`, `Surface`, `PageSection` or any panel — a panel ending under the last row of
+  cards, with bare floor below it, is the giveaway. A heading for the grid sits on the
+  floor above it.
+- **[golden-ratio]** A card or panel whose shape is open takes φ: height = width / φ
+  (≈ 1.618 : 1), φ² for a landscape one — the kit's cards already do. Never force it
+  onto content that doesn't suit it.
+- **[card-is-the-link]** A navigation card is one link (`renderLink`) — the whole card,
+  no button inside it doing the same.
+
+## Tags, badges & status
+
+- **[status-must-vary]** A badge naming a state every item in the view has and can't
+  lose ("Open" where only open items show) says nothing — remove it. A value that varies
+  ("Opened 12 Sep") is fine.
+- **[badges-side-by-side]** Badges in one spot sit in a row; stacked vertically is
+  seldom right — flag it, don't fix it.
+
+## Feedback & empty states
+
+- **[empty-state-adds]** An empty region that can be added to shows the kit's
+  `EmptyStateAddButton`, which **replaces** "no items yet" prose — the two never ship
+  together. Nothing to add → `EmptyState`.
+- **[error-inside-chrome]** An error renders inside the frame of the nearest layout that
+  still works — header and navigation intact — never a notice on bare floor.
+
+## Overlays & dialogs
+
+An overlay is a screen of its own: its own box, scroll container and header slot.
+
+- **[dialog-action-homes]** A dialog's actions have three homes: the header slot, the
+  footer beside Close, or beside the content they act on (an add under its list). Never
+  a row of their own between body and footer.
+- **[dialog-buttons-plain]** A dialog's confirm and cancel answer the dialog: plain
+  `Button` (`variant="solid" tone="primary"`, `tone="danger"` when it destroys), label
+  only — no icon on any button inside a dialog. The button that opened it stays an
+  `ActionButton`.
+
+## Navigation & context
+
+- **[create-opens-it]** Creating something opens it, with the cursor in the control it
+  exists for — the composer of a new chat, the first empty field of a new record.
+  Landing at the bottom of a list, or opening it with nothing focused, is a defect. A
+  bulk create (tags, rows, invitees) stays put and shows each new item where it landed.
+- **[context-stays-named]** Whatever the reader is inside — tenant, project,
+  competition — is named at every level and width: trail leaf, wordmark or title.
+  Sibling pages carry it in the same place, and a sibling dropdown lists exactly the
+  siblings the parent offers.
+- **[up-goes-back]** The up control and each ancestor crumb land on the parent just
+  left.
+- **[every-action-reachable]** Each thing the feature does has a live control on screen
+  at every width: no list without a create, no detail page nothing links to, no stored
+  field no screen writes. A control drawn disabled says what enables it, and something
+  on screen can. Every view you can enter you can leave.
