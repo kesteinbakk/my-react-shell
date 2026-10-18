@@ -90,7 +90,7 @@ than improvising a layout.
 
 | Type | Shape |
 |---|---|
-| **Overview** — cards to pick the next step | Page header (breadcrumb, title, actions). Cards straight on the floor (`DynamicNavCards`, `CardStackTemplate`) — no panel around them. A filter only per [filter-earns-its-place]. Exactly one item → go straight in, replacing the overview in history. None → `EmptyStateAddButton`, or `EmptyState` when nothing can be added. |
+| **Overview** — cards to pick the next step | Page header (breadcrumb, title, actions). Cards straight on the floor (`DynamicNavCards`, `CardStackTemplate`) — no panel around them, nothing that grows beside them ([nav-cards-alone]). A filter only per [filter-earns-its-place]. Exactly one item → go straight in, replacing the overview in history. None → `EmptyStateAddButton`, or `EmptyState` when nothing can be added. |
 | **List** — rows to scan and open | One panel holding the table, under a heading that names the rows unless the page title already does ([table-names-its-rows]). Its filter in the table ([filter-with-its-list]). |
 | **Record** — read or edit one thing | `ContentTemplate`: one card capped to a reading measure. |
 | **Focus** — one step: sign-in, confirm, a lone empty state | `FocusTemplate`: one card centred on the floor, one primary action. |
@@ -181,6 +181,10 @@ Which card, which grid, sizes, links: my-kit's `card-grid.md`.
   onto content that doesn't suit it.
 - **[card-is-the-link]** A navigation card is one link (`renderLink`) — the whole card,
   no button inside it doing the same.
+- **[nav-cards-alone]** Navigation cards never share a view with content that grows — a
+  table, a list, a long form. Both grow with the data, and whichever sits second ends up
+  below the fold. Split them onto two views: the cards an Overview, the table its own
+  List page.
 
 ## Tags, badges & status
 
