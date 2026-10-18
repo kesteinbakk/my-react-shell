@@ -46,6 +46,7 @@ guides (`docs/guides/read-by-all/` + `docs/guides/<role>/`), and triggered skill
 | Role | Use for |
 |------|---------|
 | `tm` | Orchestrates multi-step work end-to-end: plan → spawn workers → review → verify → finish. Owns the task/bug index. |
+| `work-admin` | Merges and releases many sessions' work, across worktrees and projects, on approvals the user grants once at init. Adopted on request, like `tm`. |
 | `code` | Implements and debugs code across frontend, backend, state. |
 | `code-investigator` | Deep reading: understand code, find bugs, design/code review, "how does this work". |
 | `review-security` | Security audit: auth, ownership, validation, secret exposure. Read-only. |
