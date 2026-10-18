@@ -115,12 +115,23 @@ than improvising a layout.
   `ActionButton`, never a plain `Button`, and a page's or dialog's actions sit in the
   kit's header slot (`usePageHeader` `actions`; `Dialog` `headerActions` /
   `titleActions`), never on a row of the writer's own above or below it.
+- **[band-stays-compact]** The page-header band shares one row with the breadcrumb
+  trail, so it holds only compact controls — icon-only or short-label buttons and the
+  page search. Anything whose width grows with its options (segmented control, toggle
+  group, select, chip row) goes in the content: right of its title row, or atop the list
+  it governs. A view switch that is the page's navigation is a tab strip
+  (`usePageHeader` `tabs`).
 - **[kit-glyph]** Add, edit, delete, copy, download, upload, save, search, refresh,
   settings, close and more are drawn by the kit's action glyphs wherever they appear —
   `ActionButton action=…`, a menu row's `action`, the default menu trigger, `ActionIcon`.
   Never redraw one in an app registry, never override a preset's glyph with `icon`,
   never ship the control without it. An app registry holds domain glyphs only; where the
   kit can't put its glyph, propose the kit change.
+- **[ghost-is-bare]** A labelled ghost `Button` carries no icon and never sits in a
+  column of content (under a field, helper text or heading): its padding stays but its
+  frame shows only on hover, so a glyph floats and the label sits indented from the text
+  around it. A text action in the content flow is `variant="link"`; ghost belongs in
+  button rows, toolbars and footers.
 - **[check-is-state]** ✅ ☑️ 🔘 and their SVG twins report state — a badge, a status
   line, a completed row. Never a control's resting glyph: a button that looks ticked
   can't be told from a ticked checkbox. (A check shown after the click is reporting.)
