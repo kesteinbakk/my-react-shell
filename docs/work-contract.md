@@ -161,7 +161,9 @@ my work is on `main` at `abc1234`."* — naming the branch and commit holding yo
 work (the merge commit for worktree work; one per repo you committed in; "nothing
 committed" if you changed no files), only once the assigned task is complete,
 with no step in progress or planned and undone — or exactly what closing would lose or leave
-hanging — unfinished steps of the task, uncommitted work, a background process or
+hanging — unfinished steps of the task (walking a list of items with the user one
+at a time, the task is the whole list: each finished item is a step, so name the
+items left until the last is closed), uncommitted work, a background process or
 subagent you own (both die with this session), delegated work whose result you
 still owe a check on (a session you started outlives yours; your check of it does
 not), a decision or follow-up that exists only in this chat. Committed-but-unpushed work and servers the rules say to
