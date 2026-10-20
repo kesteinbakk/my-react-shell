@@ -1,33 +1,42 @@
 # Test scope — which tests run at each gate
 
-Synced to every project's `docs/guides/read-by-all/`. Each gate runs the narrowest set
-that still leaves one full run before production.
+Synced to every project's `docs/guides/read-by-all/`. Outside a release only the tests
+covering your own change run; the release runs the full suite once.
 
-- **Covering tests** over a set of files — each test that is one of them or imports one:
-  `pnpm exec vitest related --run --passWithNoTests <files>`. Static imports only:
-  dynamic imports, shared setup, mocks and config are invisible to it.
-- **Full suite** — the project's single-run script (`pnpm test` / `pnpm test:run`),
-  never the watch form.
-- **Large suite** — over 500 tests:
-  `git grep -cE '^[[:space:]]*(it|test)[.(]' -- '*.test.*' | awk -F: '{n+=$2} END {print n+0}'`.
+**Enforced, not advised.** The `heavy-guard` hook blocks, in every project:
+- any test run, typecheck or knip not prefixed `dev heavy --` — a machine-wide queue
+  (two slots) that runs it on the efficiency cores. Waiting for a slot can take minutes:
+  give the Bash call a long `timeout`.
+- every whole-suite or whole-project run — `vitest` with no test files, `--project` or a
+  directory alone, `pnpm test`, `eslint .`/`pnpm lint`, `pnpm build` — unless the owner
+  told this session to release. Lint the files you changed with
+  `pnpm exec eslint <files>`.
 
-| Gate | Tests |
+**Covering tests** over a set of files — each test that is one of them or imports one:
+`dev heavy -- pnpm exec vitest related --run --passWithNoTests <files>`. Static imports
+only: dynamic imports, shared setup, mocks and config are invisible to it. A named test
+file runs with `dev heavy -- pnpm exec vitest run <file.test.ts>`.
+
+| Gate | Runs |
 |---|---|
-| `code` finishing a change | covering tests over the files it changed or added — never the full suite |
-| TM, each build phase | full suite; large suite → covering tests over the phase's files (`git diff --name-only --diff-filter=d HEAD; git ls-files -o --exclude-standard`) |
-| TM, task's final run (after merge) | Feature task or bug with a doc → full suite, large suite → covering tests over the task's files (the release runs the full suite); Simple task or doc-less bug → covering tests |
-| Push to `main`, outside a release | full suite; large suite → covering tests over the pushed commits (`git diff --name-only --diff-filter=d origin/main...HEAD`) |
+| `code` finishing a change | typecheck + covering tests over the files it changed or added |
+| TM, each build phase | typecheck + covering tests over the phase's files (`git diff --name-only --diff-filter=d HEAD; git ls-files -o --exclude-standard`) |
+| Worktree merge, TM's final run, push to `main` outside a release | typecheck on the merged tip + covering tests over the merged / pushed files (`git diff --name-only --diff-filter=d origin/main...HEAD`) |
 | Release | *Releases* below |
 
 **Never repeat a green run.** A run already green on this commit (same
-`git rev-parse HEAD`, clean tree) — yours, or one a release script ran — covers every
-later gate asking for the same set or a narrower one.
+`git rev-parse HEAD`, clean tree) covers every later gate asking for the same set or a
+narrower one.
 
 ## Releases
 
-**The full suite runs once per release** — at the runbook's test gate, or at the
-release's `main` push where the runbook has none. A push made while following the
-runbook is part of the release and reuses that run.
+A session the owner told to release runs whole-suite commands, its build and the release
+script as `dev heavy --release -- <cmd>` (`dev heavy --release -- pnpm release`). It
+stops new agent jobs from starting, waits for running ones to finish, then runs alone.
+
+**The full suite runs once per release** — at the runbook's test gate (or inside its
+release script), or at the release's `main` push where the runbook has none. A push made
+while following the runbook is part of the release and reuses that run.
 
 **Patch release → covering tests only** — no full suite, and none of the runbook's flow or
 e2e steps. It is one when both hold:

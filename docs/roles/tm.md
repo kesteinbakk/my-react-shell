@@ -71,7 +71,7 @@ Other agents read the index to decide whether to start, wait, or hand off. Task 
 ### Steps
 
 1. Do the work — directly (small-edit carve-out, *What You Do*) or with a single `code` spawn.
-2. Verify: `pnpm typecheck` + the covering tests (*Test scope*), and `pnpm build` for non-trivial changes.
+2. Verify: typecheck + the covering tests (*Test scope*).
 3. **Convex:** backend touched → confirm the project's Convex dev log (Zingularis: `~/Developer/zingularis/logs/<short>-cvx.log`) shows no build errors.
 4. **Supersession check.** A new path/handler/hook/endpoint/component for something that already existed → delete the old one and its callers. Don't ship both alive.
 5. **Preview-check any UI surface** (*Preview checks*). Name what couldn't be verified; don't hand off to user testing.
@@ -181,7 +181,7 @@ Per-phase and Simple-workflow UI verification runs in a **`general-purpose` work
 
 Test runners, build, typecheck and dev servers deadlock or stay in watch mode and freeze the calling agent. **Subagents never run them** — except a `code` worker running the tests covering the files it changed, once, at the end. Forbidden for subagents: `pnpm test:run`, `pnpm test:flows`, `vitest` beyond that exception, `pnpm build`, `pnpm typecheck` / `tsc`, any dev server, `convex dev` / `convex deploy` / manual migrations, any `Bash` with `run_in_background: true`. Allowed: `git status/diff/log/show/blame`, grep, `find`, `ls`, `pnpm exec convex codegen`, small file ops.
 
-**TM owns verification:** after each return, TM runs `pnpm typecheck`, the tests, and `pnpm build` where a step names it — itself, one process at a time, so a hang can be monitored and killed.
+**TM owns verification:** after each return, TM runs the typecheck and the tests (*Test scope*) itself, one process at a time, so a hang can be monitored and killed.
 
 **Test scope** — which tests each phase and the task's final run take: `docs/guides/read-by-all/test-scope.md`. Per-phase covering tests run before the phase commit.
 
@@ -245,7 +245,7 @@ Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's ins
 
 **3. Development**
 - Spawn order Backend → State → UI → Frontend; a parallel group from the Plan spawns together.
-- Per phase: write the brief → spawn `code` → read *For TM* → `pnpm typecheck` + phase tests (*Test scope*) → **preview check** (*Preview checks*; skip phases with no browser surface) → **commit the phase** (one commit per phase on `wt/<task-slug>`, in every repo it touched — workers never commit). A regression folds into the next phase or a debug spawn.
+- Per phase: write the brief → spawn `code` → read *For TM* → typecheck + phase tests (*Test scope*) → **preview check** (*Preview checks*; skip phases with no browser surface) → **commit the phase** (one commit per phase on `wt/<task-slug>`, in every repo it touched — workers never commit). A regression folds into the next phase or a debug spawn.
 - **Convex:** the running `convex dev` deploys on save; after backend changes confirm the dev log is clean. Never `convex deploy` or manual migrations during development — release-flow only.
 - Fail → `code` in debug mode (opus). Continue through phases without stopping for the user.
 - **Tests required** for auth flows, backend operations, security-critical logic, complex state.
@@ -276,7 +276,7 @@ Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's ins
 
 **5. Finish sequence** — runs when step 7's checklist clears, or the user approves archiving.
 
-1. `pnpm test:run && pnpm test:flows`. Any failure: stop, fix, re-run. Never archive over a failing test.
+1. The task's final run (*Test scope*). Any failure: stop, fix, re-run. Never archive over a failing test.
 2. Index → `finished`.
 3. Update `task.md`: User's goals marked delivered or deferred; final status/summary; every follow-up `done` or `deferred →` (defects become `BXXX` docs).
 4. Fix documentation drift this task caused: `docs/specifications/*` when mechanics, contracts or behaviour changed (skip pure UI); project `docs/guides/*`; project CLAUDE.md/concept; skills describing a touched contract (edit the source in `~/Developer/dev-docs/skill-source/` for synced skills, never the synced copy); in-app docs where the project keeps them.

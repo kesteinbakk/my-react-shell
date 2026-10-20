@@ -13,12 +13,12 @@ Implement and debug code across frontend, backend, and state layers.
 
 **Never run watch / long-running forms** — they don't exit, so a hung subprocess silently freezes you: `pnpm dev`, `vinxi dev`, `vite dev`, `npx convex dev`, `npx convex deploy`, manual migrations (`npx convex run <fn>`), `vitest` / `test:watch` in watch form, any `Bash` call with `run_in_background: true`.
 
-**Single-run forms exit cleanly** (`pnpm typecheck`, a `--run` test run, `pnpm build`) — who runs them depends on the loop.
+**Single-run forms exit cleanly** (typecheck, a `--run` test run — both through `dev heavy --`, see test-scope) — who runs them depends on the loop.
 
 **Tests: only the covering tests over every file you changed or added — never the full suite.** Once, at the end; the command is in `docs/guides/read-by-all/test-scope.md`.
 
 - **TM spawned you** (your prompt carries TM's verification line) → that test run only — no typecheck, no build. Return uncommitted, even if the prompt also asks you to commit. TM runs the full checks one process at a time and commits.
-- **Invoked directly (no TM above you)** → you are the only verifier. Touched types, logic, imports, props, or backend? Run `pnpm typecheck` + your covering tests before reporting, each bound with a `Bash` timeout — skipping a real change punts it to the user. Purely presentational micro-fix (copy, a class, spacing)? Skip them, and **say nothing about skipping** — "didn't run typecheck" / "typecheck is yours" is banned; report the change, not the absent check. Leave `pnpm build` to the push gate (`pre-push-checks`).
+- **Invoked directly (no TM above you)** → you are the only verifier. Touched types, logic, imports, props, or backend? Run `pnpm typecheck` + your covering tests before reporting, each bound with a `Bash` timeout — skipping a real change punts it to the user. Purely presentational micro-fix (copy, a class, spacing)? Skip them, and **say nothing about skipping** — "didn't run typecheck" / "typecheck is yours" is banned; report the change, not the absent check. The build runs only in the release.
 
 **Allowed anytime** (quick, foreground, bounded): `git status`/`diff`/`log`/`show`/`blame`, `grep`/ripgrep, `find`, `ls`, `npx convex codegen`, small file ops.
 
