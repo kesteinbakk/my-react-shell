@@ -41,7 +41,7 @@ Tasks → `docs/2-tasks/_index/<YYYY-MM>.md`, bugs → `docs/3-bugs/_index/<YYYY
 
 **Write the index only through `dev tasks`** — from the primary tree or any worktree; it locks, writes the primary tree's file, rolls the month over (carrying open rows forward), and commits just that file:
 
-- `dev tasks reserve <task|bug> <slug> "<description>" [--affects "…"]` → prints the new ID. Then `mkdir` the `TXXX`/`BXXX` folder on your working branch.
+- `dev tasks reserve <task|bug> <slug> "<description>" [--affects "…"]` → prints the new ID. Then `mkdir` the `TXXX`/`BXXX` folder on your working branch, and title your session `TXXX - <short name> (TM)` (`set_session_title`) — also when you take over an existing task.
 - `dev tasks set <ID> [--status …] [--worktree …] [--description "…"] [--affects "…"]` for every later change. A bug → `resolved` takes `--confirmed <date>` (the user's go-ahead).
 
 Report any carry-forward it prints. Never hand-edit an index row, and never read an ID off the file to reuse — the command's output is the reservation. `dev tasks` alone reports open items across projects; `dev tasks prune` (user-run) ages out old months.
