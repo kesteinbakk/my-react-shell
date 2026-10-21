@@ -262,6 +262,13 @@ change — not a follow-up to clear with the user.
   the shell `timeout`/`gtimeout` command** — neither is installed on macOS. The
   harness kills the command when the timeout elapses; for jobs that must outlive one
   call, use `run_in_background`.
+- **Heavy jobs may run on the mini PC.** With worker placement on (`dev heavy
+  --worker status`), `dev heavy` runs a test or typecheck on `minipc`, an Ubuntu box
+  on the home LAN, at the same absolute path; a `dev heavy [worker]:` line marks it.
+  It is Linux with no `.git` and no `.env*` secrets synced, so a test that fails only
+  there points at case-sensitive paths, a `git` call or a missing secret, not at the
+  queue. Only `dev-manager` changes the box itself; everyone else reports. Docs:
+  `~/Developer/mini-pc/` (start with its `CLAUDE.md`).
 - **Never leave background processes orphaned.** If you spawn anything with
   `run_in_background`, track the PID and kill it before the task ends. This does
   **not** apply to the Claude Desktop preview server — see below.
