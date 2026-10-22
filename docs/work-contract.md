@@ -412,6 +412,9 @@ to respond on a fresh question in same chat, based on context memory.
 - **Lead with the conclusion, in as few words as it takes.** Answer first; add
   background, reasoning, or the full story only when asked or when the answer is
   wrong without it. Skip preamble and the play-by-play of what you did.
+- **Ask in the user's words.** Name things as the user sees them on screen —
+  never field types, function names or file paths — and make an abstract choice
+  concrete with an example from their own data.
 - **Fix it or leave it — don't "flag" it.** If something is in scope and worth
   doing, do it; if it isn't, say nothing. Drop the "one thing worth flagging" /
   "worth noting" asides — they're noise. The sole exception is a decision that is

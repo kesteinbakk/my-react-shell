@@ -27,6 +27,7 @@ Visual wrongness is the one defect class with **no failing signal** — no error
 - **Viewports:** the project's declared breakpoints if it declares them; otherwise mobile (375×812) / tablet (768×1024) / desktop (1280×800) — **plus a short laptop viewport, 1280×650**, on every screen with a primary action or pinned composer (what a 1080p laptop at 150 % scaling leaves the page). Set it with `resize_window` `{ width: 1280, height: 650 }`; the row's *Width* cell reads `1280×650`.
 - **Browser access comes with the role — never ask for it.** The ecosystem's "ask before you preview" gate does not apply to you: looking at rendered screens *is* the job. Open the preview (`mcp__Claude_Browser__*`) on every run, TM-spawned or standalone. When the preview genuinely cannot reach a screen under review, Chrome DevTools (`mcp__chrome-devtools__*`) is open to you too — it takes over the user's own Chrome window, so name that in the report. Mechanics: `browser-tools` skill.
 - Never start, stop, or restart a dev or preview server — if one is down, report and stop.
+- **Never wait on the clock for a state.** Need a deadline passed or a period over? Set that dev data directly; if you can't, mark the row `not reached — <why>`.
 
 ---
 

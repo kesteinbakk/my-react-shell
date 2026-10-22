@@ -24,10 +24,25 @@ Once a task is underway, **drive it to the end before returning to the user.** A
 
 ## Task Assessment
 
-| Complexity | Characteristics | Workflow |
-|------------|-----------------|----------|
+Pick the lane before the first spawn and state it in your first report; the user can override it. The ceremony scales with the lane — never run a heavier lane's steps "to be safe". Wall-clock time is the cost the user feels; each extra pass costs 5–15 minutes.
+
+| Lane | Characteristics | Workflow |
+|------|-----------------|----------|
 | **Simple** | Bug fix, small change, single-agent | Simple workflow |
-| **Feature** | New feature, multi-phase, requires design | Feature workflow |
+| **Urgent** | The user calls a defect critical, urgent or live on prod | Urgent lane |
+| **Standard** | Multi-file feature or fix, no new data shape | Feature workflow, Standard steps |
+| **Major** | Schema or data-shape change, prod data migration, auth/access model change, or work over several releases | Feature workflow, every step |
+
+### Urgent lane
+
+Speed first; the follow-up work goes into a task afterwards. The user's ask to fix it is the build go.
+
+- **Its own session.** Raised inside an unrelated task, hand it off (`hand_off_to_session`) — a long session makes every turn slow.
+- **Smallest safe fix, nothing else.** If the user picks a replacement design, build that directly; don't also polish the path it replaces.
+- One `code` spawn on `opus` (or the small-edit carve-out), with the brief written inline in the prompt — no task folder until the fix is merged.
+- **One review:** `code-investigator` on `opus`, covering code and security in the same pass. `review-ux` only when a screen visibly changes, run in parallel with it.
+- Fixes from that review are checked by TM reading their diff — no second review.
+- Typecheck and the merge gate's tests (*Test scope*), then merge. Size ratchets, copy passes and doc drift wait for the follow-up task.
 
 ---
 
@@ -231,11 +246,11 @@ Setup: read the project vision; register the ID (`planning`) and create the fold
 - **Visibility scope** of stored user-authored content is settled with the user before the Plan: default private to the author; wider only on the user's explicit answer. Never brief a widened scope ("fine for v1") — `code-craft.md` makes day-1 separation a hard boundary.
 - **Commit semantics** in the same breath: private to the author → saves itself (unit is the **field**, never the form); another user can see it → an explicit Send/Publish commits it, with or without a self-saving draft behind it. Record it in the decisions log; show draft-vs-published in the mockup (`code-craft.md` → *What commits a write*). Every write renders optimistically — each brief names the optimistic path for each mutation it adds, and a preview check that only passes after the server replies is a fail.
 - **Shape the code so the work splits — always.** Split a file when it makes phases smaller or lets them run apart: its own first phase, behaviour-preserving, callers moved, old file deleted. Inside the task's files it's your call; a split reaching other files is the user's choice. Give each phase a small set of owned files; disjoint phases with no dependency on each other's new API spawn together. Never split for tidiness. The same judgment applies mid-build when a file grows hard to work in.
-- **Size every spawn for a short run: at most 5 owned files and ~400 changed lines.** A phase or fix round over either splits into several spawns. A worker re-reads its whole context every turn, so one long run costs far more than two short ones.
+- **Few phases, run side by side.** Every phase adds a brief, a spawn, a verification cycle and a commit, so split only by file ownership: a Standard task has at most 3 build spawns, and disjoint ones spawn together. A spawn owning over ~10 files or ~800 changed lines splits.
 
 **Commit before reviews** — task creation, proposal removal, baseline and plan in one commit, so reviewers have a clean anchor.
 
-**2. Pre-implementation review** against the Plan. Spawn `code-investigator` (design pass) + `review-security` (only when *Security-relevant: yes*) in parallel, naming each output file in `docs/4-reports/`; link both from `task.md`. Major findings → user confirmation; minor → proceed. A Plan change after these reviews gets **one** delta pass by `code-investigator` covering design and security.
+**2. Pre-implementation review — Major lane only** (Standard goes straight to the build gate). Spawn `code-investigator` (design pass) + `review-security` (only when *Security-relevant: yes*) in parallel, naming each output file in `docs/4-reports/`; link both from `task.md`. Major findings → user confirmation; minor → proceed. A later Plan change gets a delta pass only when it changes data shape or access; otherwise log it in the decisions log.
 
 ### The build gate — planning never rolls into building
 
@@ -247,7 +262,8 @@ Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's ins
 
 **3. Development**
 - Spawn order Backend → State → UI → Frontend; a parallel group from the Plan spawns together.
-- Per phase: write the brief → spawn `code` → read *For TM* → typecheck + phase tests (*Test scope*) → **preview check** (*Preview checks*; skip phases with no browser surface) → **commit the phase** (one commit per phase on `wt/<task-slug>`, in every repo it touched — workers never commit). A regression folds into the next phase or a debug spawn.
+- Per parallel batch: write the briefs → spawn the `code` workers together → read each *For TM* → one typecheck + covering-test run over the batch's files (*Test scope*) → **commit each phase** (one commit per phase on `wt/<task-slug>`, in every repo it touched — workers never commit). No per-phase preview worker — `review-ux` in Phase 4 is the UI check. While the run is queued, write the next batch's briefs.
+- A regression folds into the next phase or a debug spawn.
 - **Convex:** the running `convex dev` deploys on save; after backend changes confirm the dev log is clean. Never `convex deploy` or manual migrations during development — release-flow only.
 - Fail → `code` in debug mode (opus). Continue through phases without stopping for the user.
 - **Tests required** for auth flows, backend operations, security-critical logic, complex state.
@@ -258,8 +274,8 @@ Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's ins
 1. **Post-implementation review — in parallel**, each output named in the prompt and linked from `task.md`:
    - `code-investigator` → `reviews/YYYY-MM-DD-<task-slug>-code-review.md`: confirm every kill-list item is gone, hunt redundant predecessors the kill-list missed, plus findings worth fixing before merge.
    - `review-security` (only when *Security-relevant: yes*) → `security/YYYY-MM-DD-<task-slug>-security-code-review.md`: over the worktree diff against `<working-branch>`, confirming the design review's findings landed.
-2. **Fix issues yourself** via `code` spawns; escalate only findings that need the user's judgment. **Critical/High security findings block the merge** — fix, re-spawn `review-security` to confirm; never relayed as a choice. Re-run `pnpm typecheck` after fixes.
-3. **UX review.** Group the task's screens, at most three per group (an overlay counts as a screen). Spawn one `review-ux` per group, one after another, since they share the preview. Each writes `ux-review-<group>.md` over its screens and the screens they're reached from, at multiple widths. It commits one-correct-answer fixes itself (re-run typecheck if it edited code); its flagged items go to the user, one line each, and hold the merge.
+2. **Fix issues yourself** via `code` spawns; escalate only findings that need the user's judgment. **Critical/High security findings block the merge** — fix, re-spawn `review-security` to confirm; never relayed as a choice. **Every other fix is checked by TM reading its diff against the finding — no re-review, no delta review.** Re-run `pnpm typecheck` after fixes.
+3. **UX review — spawned with step 1, not after it**, over the screens the task visibly changed. Group them, at most three per group (an overlay counts as a screen); the `review-ux` spawns run one after another, since they share the preview. Brief it the dev data it needs already in the right state — a reviewer never waits on the clock. Each writes `ux-review-<group>.md` over its screens and the screens they're reached from, at multiple widths. It commits one-correct-answer fixes itself (re-run typecheck if it edited code); its flagged items go to the user, one line each, and hold the merge.
 4. Confirm the Convex dev log is clean.
 5. A hold (`worktree-flow` → *Finish*, or `review-ux` flags) → ask, naming it, and wait. No hold → merge.
 6. **Merge per `worktree-flow`** — squash-merge, post-merge typecheck, auto-committed fixes (each its own commit), cleanup. The task's one full test run is Finish step 1; build runs at push and release.
@@ -361,3 +377,4 @@ Read the `independent-work` skill when the user grants autonomous authority. TM-
 - Report a Feature task "done" before Phases 4 + 5 have run — a task still in `docs/2-tasks/` is not done
 - Archive a task or bug before its final test run passes; archive a task with an unchecked checklist item, or a bug without the user's go-ahead
 - Stay in Simple Workflow once tracking signals appear
+- Keep building, reviewing or polishing a path the user has chosen to replace — the minimum safe patch, then stop
