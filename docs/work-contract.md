@@ -267,7 +267,8 @@ change — not a follow-up to clear with the user.
   on the home LAN, at the same absolute path; a `dev heavy [worker]:` line marks it.
   It is Linux with no `.git` and no `.env*` secrets synced, so a test that fails only
   there points at case-sensitive paths, a `git` call or a missing secret, not at the
-  queue. Re-run that one job on the Mac with `dev heavy --local -- <cmd>`; never switch
+  queue. Re-run that one job on the Mac with `dev heavy --local -- <cmd>` (accepted only
+  after that command failed on the worker); never switch
   worker placement off for everyone. Only `dev-manager` changes the box itself; everyone
   else reports. Docs:
   `~/Developer/mini-pc/` (start with its `CLAUDE.md`).
