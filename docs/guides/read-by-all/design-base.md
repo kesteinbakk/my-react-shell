@@ -48,6 +48,12 @@ here as its checklist.
   `actions` and `tabs`, a dialog's `headerActions`. Count the rows between the top of the view and
   the content, and what each earns — inside an overlay the whole budget is a few hundred
   pixels.
+- **[narrow-header-planned]** A header or toolbar drawn as one row is laid out again
+  for tablet and phone, never left to wrap. Wrapped, it is a defect when a row has free
+  space a wrapped control would fit in, when it takes more rows than its controls need,
+  or when the order stops making sense — search with its filters, view toggle by the
+  list, create action first, not stranded last. Shrink before adding a row: icon-only
+  buttons, filters folded into one select, search as an icon that opens.
 - **[surfaces-one-step]** The floor (page background) holds chrome and panels. Content
   — rows, fields, prose, a table, a card grid — sits in one panel (`Card`, `PageSection`,
   a framed `Table`). A section panel may hold a card grid ([cards-in-sections]); a card
