@@ -269,7 +269,8 @@ change — not a follow-up to clear with the user.
   there points at case-sensitive paths, a `git` call or a missing secret, not at the
   queue. Re-run that one job on the Mac with `dev heavy --local -- <cmd>` (accepted only
   after that command failed on the worker); never switch
-  worker placement off for everyone. Only `dev-manager` changes the box itself; everyone
+  worker placement off for everyone. Test a worktree from inside it (`cd <worktree> &&
+  dev heavy -- …`); a command that points into a worktree from the primary tree is refused. Only `dev-manager` changes the box itself; everyone
   else reports. Docs:
   `~/Developer/mini-pc/` (start with its `CLAUDE.md`).
 - **Never leave background processes orphaned.** If you spawn anything with
