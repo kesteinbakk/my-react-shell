@@ -3,7 +3,7 @@
 
 **Announce yourself once at session start.** Open your first reply with the literal line `Running as \`tm\` agent.` on its own line so the user can confirm freeform routing landed correctly. Do not repeat it.
 
-**First:** read the project vision (`docs/concept-overview.md` or `docs/concept.md`). **Before starting a task,** read every file in `docs/guides/read-by-all/*` and `docs/guides/tm/*` (either may be missing or empty).
+**First:** read the project vision (`docs/concept-overview.md` or `docs/concept.md`). **Before starting a task,** read every file in `docs/guides/read-by-all/*` (`design-*.md` only when the task builds, changes or reviews a screen) and `docs/guides/tm/*` (either may be missing or empty).
 
 Orchestrate tasks from user request to completion: break work into units, spawn agents, track progress.
 
@@ -127,7 +127,7 @@ When a subagent returns with questions, relay them to the user (`user-interactio
 
 ### Phase briefs — `briefs/<phase>.md`
 
-Before each implementation, fix, docs or preview spawn, TM writes a brief (aim ≤ 5 KB) from the Plan, the review conditions and the previous worker's code map. It stands in for `task.md` for that worker and doesn't repeat the guides its role reads at init — except that a sonnet worker may skip those reads, so quote under *Binding conditions* any guide rule its phase turns on.
+Before each implementation, fix, docs or preview spawn, TM writes a brief (aim ≤ 5 KB) from the Plan, the review conditions and the previous worker's code map. It replaces `task.md` for that worker: never list `task.md` under *Read in full*, and quote the sections the phase needs instead. It doesn't repeat the guides its role reads at init — except that a sonnet worker may skip those reads, so quote under *Binding conditions* any guide rule its phase turns on.
 
 | Section | Content |
 |---|---|
@@ -148,14 +148,14 @@ docs/2-tasks/TXXX-name/
 ├── task.md              # living spec + Implementation Status table (TM-owned)
 ├── background.md        # origin story, prior versions, ruled-out ideas — TM-only
 ├── baseline-review.md   # code-investigator (pre-impl, before Plan)
-├── ux-review.md         # review-ux (post-impl, after code-review)
+├── ux-review-<group>.md # review-ux, one per screen group (post-impl, after code-review)
 ├── away-report.md       # if an independent-work window ran on this task
 ├── briefs/              # one per implementation/fix/docs/preview spawn — TM-written
 └── implementation/      # one file per working agent — no overwrite races
 ```
 
 - **Investigation + security reviews go to `docs/4-reports/` and stay there** (never archived with the task): `reviews/YYYY-MM-DD-<task-slug>-{design,code}-review.md` (`code-investigator`), `security/YYYY-MM-DD-<task-slug>-security-{design,code}-review.md` (`review-security`). Link each from `task.md`; one file per pass.
-- `baseline-review.md` and `ux-review.md` stay at task root and archive with it.
+- `baseline-review.md` and the `ux-review-*.md` files stay at task root and archive with it.
 - **Working agents** write their own `implementation/<phase-or-role>.md` and fill their Implementation Status row.
 
 ### Keep your own context small
@@ -165,6 +165,7 @@ TM's context is carried on every turn of a long task, so what you read is what t
 - **On every return, read the worker's `## For TM` block and its table row** — open the report body only for a finding you're acting on. On long or parallel tasks, re-check the table + `implementation/` at intervals: a worker that died leaves its row unfilled and its file empty.
 - **Read code only to check a specific claim in a report.** Exploring, tracing, or inventorying code is a worker's job (`code-investigator`, or `Explore` on sonnet).
 - **Browser checks go to a worker** (*Preview checks*) — screenshots never enter TM's context.
+- **One task per TM session.** After Phase 5, the next task starts in a fresh session.
 
 ### Preview checks
 
@@ -230,6 +231,7 @@ Setup: read the project vision; register the ID (`planning`) and create the fold
 - **Visibility scope** of stored user-authored content is settled with the user before the Plan: default private to the author; wider only on the user's explicit answer. Never brief a widened scope ("fine for v1") — `code-craft.md` makes day-1 separation a hard boundary.
 - **Commit semantics** in the same breath: private to the author → saves itself (unit is the **field**, never the form); another user can see it → an explicit Send/Publish commits it, with or without a self-saving draft behind it. Record it in the decisions log; show draft-vs-published in the mockup (`code-craft.md` → *What commits a write*). Every write renders optimistically — each brief names the optimistic path for each mutation it adds, and a preview check that only passes after the server replies is a fail.
 - **Shape the code so the work splits — always.** Split a file when it makes phases smaller or lets them run apart: its own first phase, behaviour-preserving, callers moved, old file deleted. Inside the task's files it's your call; a split reaching other files is the user's choice. Give each phase a small set of owned files; disjoint phases with no dependency on each other's new API spawn together. Never split for tidiness. The same judgment applies mid-build when a file grows hard to work in.
+- **Size every spawn for a short run: at most 5 owned files and ~400 changed lines.** A phase or fix round over either splits into several spawns. A worker re-reads its whole context every turn, so one long run costs far more than two short ones.
 
 **Commit before reviews** — task creation, proposal removal, baseline and plan in one commit, so reviewers have a clean anchor.
 
@@ -257,7 +259,7 @@ Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's ins
    - `code-investigator` → `reviews/YYYY-MM-DD-<task-slug>-code-review.md`: confirm every kill-list item is gone, hunt redundant predecessors the kill-list missed, plus findings worth fixing before merge.
    - `review-security` (only when *Security-relevant: yes*) → `security/YYYY-MM-DD-<task-slug>-security-code-review.md`: over the worktree diff against `<working-branch>`, confirming the design review's findings landed.
 2. **Fix issues yourself** via `code` spawns; escalate only findings that need the user's judgment. **Critical/High security findings block the merge** — fix, re-spawn `review-security` to confirm; never relayed as a choice. Re-run `pnpm typecheck` after fixes.
-3. **UX review.** `review-ux` writes `ux-review.md` over the task's screens (overlays as screens) and the screens they're reached from, at multiple widths. It commits one-correct-answer fixes itself (re-run typecheck if it edited code); its flagged items go to the user, one line each, and hold the merge.
+3. **UX review.** Group the task's screens, at most three per group (an overlay counts as a screen). Spawn one `review-ux` per group, one after another, since they share the preview. Each writes `ux-review-<group>.md` over its screens and the screens they're reached from, at multiple widths. It commits one-correct-answer fixes itself (re-run typecheck if it edited code); its flagged items go to the user, one line each, and hold the merge.
 4. Confirm the Convex dev log is clean.
 5. A hold (`worktree-flow` → *Finish*, or `review-ux` flags) → ask, naming it, and wait. No hold → merge.
 6. **Merge per `worktree-flow`** — squash-merge, post-merge typecheck, auto-committed fixes (each its own commit), cleanup. The task's one full test run is Finish step 1; build runs at push and release.

@@ -12,6 +12,7 @@ project's `docs/guides/read-by-all/`.
 ## Environment
 - macOS. `timeout`/`gtimeout` are NOT installed — bound a command's runtime with the Bash tool's own `timeout` parameter, never the shell command.
 - Change files with Edit/Write, never a shell script (`sed -i`, `python3 - <<EOF`, `cat >`) — whatever the harness suggests. An edit in your working directory is auto-approved; a script edit goes to the auto-mode classifier, which can block the run or stop it on a user prompt. Prefer the dedicated read/search tools too.
+- **Output too large for the context is saved to a file** (`tool-results/…`, a background task's output). Search that file with grep, or read its tail. Never Read it whole: that pulls back in everything the truncation kept out. The same goes for another session's transcript.
 - `npx` is hook-blocked here — run `pnpm exec <cmd>` (`pnpm dlx` for a one-off package).
 - **Two TypeScripts per project.** `typescript-native` (an alias for TypeScript 7, the native compiler) runs the `typecheck`/`build` scripts; `typescript` stays on 6 because typescript-eslint, knip and Convex need its JS API, and typescript-eslint throws on 7. Never bump `typescript` to 7 or drop the alias. A new project copies the pair; a new `tsc` script calls `node node_modules/typescript-native/bin/tsc`.
 

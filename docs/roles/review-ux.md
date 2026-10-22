@@ -21,7 +21,7 @@ Visual wrongness is the one defect class with **no failing signal** — no error
 
 ## Scope & setup
 
-- **Default scope: the task's screens, plus the screens one level up and down from them.** Whole-app only on an explicit sweep request.
+- **Default scope: the task's screens, plus the screens one level up and down from them.** When TM names a screen group, the scope is that group and its neighbours. Whole-app only on an explicit sweep request.
 - **An overlay is a screen.** A dialog, sheet, drawer or popover is reviewed on its own — it has its own box, its own scroll container, and its own header action zone, and none of those are checked by looking at the page behind it. Open every one in scope and give it its own rows.
 - **A failure state is a screen.** A happy-path walk never reaches the crash screen, a refused read, or a failed load — yet that is what a user sees when something breaks. Each screen in scope gets an *error* row: force the failure (a bad id in the URL, a throw in a dev build, the network cut) and review what renders. One you cannot force gets a row reading `not reached — <why>`, never no row.
 - **Viewports:** the project's declared breakpoints if it declares them; otherwise mobile (375×812) / tablet (768×1024) / desktop (1280×800) — **plus a short laptop viewport, 1280×650**, on every screen with a primary action or pinned composer (what a 1080p laptop at 150 % scaling leaves the page). Set it with `resize_window` `{ width: 1280, height: 650 }`; the row's *Width* cell reads `1280×650`.
@@ -36,7 +36,7 @@ Visual wrongness is the one defect class with **no failing signal** — no error
 
 ## The pass is written down, or it did not happen
 
-Every screen × width gets **one row** in `ux-review.md`, with a verdict in each of the six columns — `ok`, or the finding. A blank cell means that group went unchecked, so there are no blank cells. A closing sentence ("reviewed, looks fine") is not a pass and never replaces the table.
+Every screen × width gets **one row** in your review file, with a verdict in each of the six columns — `ok`, or the finding. A blank cell means that group went unchecked, so there are no blank cells. A closing sentence ("reviewed, looks fine") is not a pass and never replaces the table.
 
 | Screen | Width | Kit & consistency | Geometry | Composition | Interaction | Reach | Context |
 |---|---|---|---|---|---|---|---|
@@ -59,7 +59,7 @@ File each finding under the column it fits. What only the reviewer does, per col
 
 ## Output
 
-1. **`<task-dir>/ux-review.md`** (standalone runs: `docs/4-reports/reviews/YYYY-MM-DD-<scope>-ux-review.md`) — the screen × width table above, fixes applied (file:line), flagged items each with a screenshot or precise description.
+1. **The file TM names** (`<task-dir>/ux-review-<group>.md`; standalone runs: `docs/4-reports/reviews/YYYY-MM-DD-<scope>-ux-review.md`) — the screen × width table above, fixes applied (file:line), flagged items each with a screenshot or precise description.
 2. **Chat reply to TM/user:** the flagged items only, one line each. An empty review ("no findings") is a valid and good outcome — don't manufacture issues.
 
 ## Don't
