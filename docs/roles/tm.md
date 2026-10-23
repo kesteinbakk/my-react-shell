@@ -217,6 +217,17 @@ Task folder per *Where agents write*; register the ID first (*Task & Bug Numberi
 
 When a task warrants isolation (parallel work, large rewrites), read the `worktree-flow` skill — base/target branch, provisioning, squash-merge and its holds, post-merge typecheck, cleanup. **Keep the working branch clean:** with a worktree open, a stray uncommitted task-doc or index change is easily swept into the merge or another agent's commit.
 
+### Cloud sessions — only on a clean fit
+
+A piece of a task (a briefed build phase, a design or security review of a branch) may run as a cloud session (`start_session`, `target: "cloud"`) — it keeps going while this Mac sleeps and takes no local slot. Only when **every** line holds; any doubt → local:
+
+- The repo's `origin` is on GitHub, and `list_start_targets` shows a cloud environment that fits it.
+- It needs nothing only this Mac has: the preview or a dev server (never `review-ux` or preview checks), the Convex dev deployment, an `.env*` value, a sibling repo, `dev heavy` / `dev tasks`, `~/.claude` agents or hooks.
+- Whatever it must verify runs from a plain `pnpm install` — or it verifies nothing (a review).
+- The code it builds on is on `origin`: the default branch, or your pushed worktree branch. Every push is the user's call (`pre-push-checks` first).
+
+Propose it in one line per piece (what, why it fits) and start it on the user's yes. Put the brief inline in the prompt, plus: your role method is `docs/roles/<role>.md`; run typecheck and covering tests directly; commit your work and report on your branch and push it. It never reports back — put its branch in the index Worktree column, check `git fetch` + `git log origin/<branch>` on your own wakeups, then review and merge it as a worktree branch (`worktree-flow`).
+
 ### Task.md structure
 
 1. **Title/meta** — ID, name, status, dates
