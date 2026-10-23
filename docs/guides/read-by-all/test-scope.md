@@ -4,9 +4,16 @@ Synced to every project's `docs/guides/read-by-all/`. Outside a release only the
 covering your own change run; the release runs the full suite once.
 
 **Enforced, not advised.** The `heavy-guard` hook blocks, in every project:
-- any test run, typecheck or knip not prefixed `dev heavy --` — a machine-wide queue
-  (two slots) that runs it on the efficiency cores. Waiting for a slot can take minutes:
-  give the Bash call a long `timeout`.
+- any test run, typecheck or knip not prefixed `dev heavy --` — a machine-wide queue.
+  A job runs on the mini PC worker when one of its three slots is free, else in one of
+  two Mac slots (efficiency cores, several times slower). Give the Bash call
+  `timeout: 600000`. A job still queued after 9 min gives up with exit 75 and names the
+  jobs holding the slots; nothing ran, so run it again later. Keep the `dev heavy:` lines
+  visible: a job that waited ends with one line (wait, run time, slot holders), and a
+  filter like `grep -v queued` hides why a call is slow.
+- `dev heavy --local` only for a job that just failed on the worker because it needs
+  `.git`, an env secret or macOS — never as a habit, worktrees included. It queues for
+  the two Mac slots, which is where nearly all waiting comes from.
 - every whole-suite or whole-project run — `vitest` with no test files, `--project` or a
   directory alone, `pnpm test`, `eslint .`/`pnpm lint`, `pnpm build` — unless the owner
   told this session to release. Lint the files you changed with
