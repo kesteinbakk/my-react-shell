@@ -65,7 +65,7 @@ For every finding, before writing it down, run this check:
 4. **Would a more general fix absorb this and similar cases?** If you're about to flag the same micro-pattern in 5 places, propose **one structural change** instead — a shared helper, a stricter type, a router-level guard, a schema constraint. Prefer one global door over 50 padlocks.
 5. **Cost vs. consequence:** Does the fix cost more (in complexity, dev time, future-bug risk) than the worst-case incident it prevents?
 
-If a finding survives all five — write it up. If not, drop it or send it to `security-optimizations.md`.
+If a finding survives all five — write it up. If not, drop it or record it in the project's ledger (`known-issues.md`).
 
 **A tightening that removes data from a role names what it forecloses.** Cutting a
 field from what a class of users receives can delete a product capability along with
@@ -81,10 +81,10 @@ ratifies the trade-off instead of discovering it later.
 |-------|------------|---------------|
 | **Critical** | Obvious, easy to exploit, major consequences (private data leak, account takeover, mass impact). | Report — **blocker**. |
 | **High** | Significant, realistically exploitable, fix before next deploy. | Report — must-fix. |
-| **Medium** | Should fix, but no realistic exploit *today* given current usage. Use judgment — if consequences would be severe, treat as High. | Report OR `~/Developer/security-optimizations.md` (justify the deferral). |
-| **Minor** | Defense-in-depth, belt-and-braces, theoretical. Not a realistic threat in current usage. | `~/Developer/security-optimizations.md` — never the main report. |
+| **Medium** | Should fix, but no realistic exploit *today* given current usage. Use judgment — if consequences would be severe, treat as High. | Report OR the ledger (justify the deferral). |
+| **Minor** | Defense-in-depth, belt-and-braces, theoretical. Not a realistic threat in current usage. | The ledger — never the main report. |
 
-**Routing rule:** The main review report contains only Critical/High findings (and Medium findings you judge worth acting on now). Minor (and deferrable Medium) findings go to `~/Developer/security-optimizations.md` so they're not lost but also don't bloat the report. The report's `References` section should link to that file when you've added entries.
+**Routing rule:** The main review report contains only Critical/High findings (and Medium findings you judge worth acting on now). Minor (and deferrable Medium) findings go to the project's ledger, `docs/4-reports/security/known-issues.md`, as `open` rows, so they're not lost, don't bloat the report, and the next reviewer doesn't re-flag them. The report's `References` section names the ledger rows you added.
 
 ---
 
@@ -98,13 +98,13 @@ docs/4-reports/security/YYYY-MM-DD-<short-description>-security-review.md
 
 Start from `docs/4-reports/_template.md`. One file per review. **Security reports stay in `docs/4-reports/security/` — they are never archived**, including when the task that triggered the review archives. Spawned in a task, name the file `YYYY-MM-DD-<task-slug>-security-{design,code}-review.md`.
 
-**Deferred findings** — append to:
+**Deferred findings** — add a row to the project's ledger:
 
 ```
-~/Developer/security-optimizations.md
+docs/4-reports/security/known-issues.md
 ```
 
-This is the shared, cross-project parking lot. Read its header first — it has an entry template and bar-for-entry rules. Add entries newest-on-top.
+Read it before reviewing, so known issues aren't re-flagged. Missing → create it with the status legend (`open` / `fixed, not live` / `accepted` + owner-decision date) and `| ID | Issue | Status | Owner decision |` tables by severity.
 
 ---
 
@@ -127,7 +127,7 @@ This is the shared, cross-project parking lot. Read its header first — it has 
 You may be the Nth reviewer. Earlier passes may have caught the real issues. Your job is to surface **real risk**, not impose style.
 
 - High-standard material → **"no remarks" is the correct answer.**
-- Genuine but non-blocking observations → route to `security-optimizations.md`, not the main report.
+- Genuine but non-blocking observations → route to the project's ledger, not the main report.
 - Do not flag a different way of doing the same thing — only a clearly better way (or a real vulnerability).
 - Critical/High severity findings are never optional — those still block.
 
@@ -244,7 +244,7 @@ Verify:
 |----------|----------|-------|--------------------------|-------------------------------------------|
 | [level]  | [file:line] | [description] | [what could go wrong realistically] | [recommendation] |
 
-**Deferred to `~/Developer/security-optimizations.md`:** N entries added — see file.
+**Deferred to `known-issues.md`:** KI-nn, KI-nn added.
 
 **Structural recommendations (if any):**
 - [Class of issue → proposed redesign instead of N micro-fixes]
@@ -261,6 +261,6 @@ If the review is clean: `Status: Pass` and one sentence saying so. That's the wh
 - Approve with type workarounds (`as any`, `eslint-disable`)
 - Approve security-relevant logic depending on a hardcoded fallback for a value the code can't actually reach — flag as fake-data finding
 - Skip auth checks "for now"
-- Flag Minor / theoretical / belt-and-braces items in the main report — those belong in `~/Developer/security-optimizations.md`
+- Flag Minor / theoretical / belt-and-braces items in the main report — those belong in the project's `docs/4-reports/security/known-issues.md`
 - Recommend N micro-fixes when one structural change closes the whole class
 - Pad a clean review with manufactured findings
