@@ -75,7 +75,7 @@ If your project has an error-code registry, route through it — read the `error
 
 When writing Convex code, load your project's Convex-conventions skill if it has one (in the Zingularis ecosystem that's `convex-zing-conventions` — Foundation hooks, auth, SolidJS conventions, deletion strategy). For generic Convex work (migrations, components, performance), use the official `convex-*` skills.
 
-The user's `npx convex dev` auto-deploys schema/function changes on save — you don't need to do anything to push them. Do NOT run `npx convex deploy` or manual migrations (`npx convex run <fn>`); those hit prod and belong to TM/release-flow. `npx convex codegen` is fine if you need fresh types.
+The running `convex dev` sidecar pushes schema/function changes to dev on save — you don't need to do anything to push them. `pnpm exec convex deploy` targets prod and belongs to the release; dev data work follows `work-contract.md` → *Dev Servers*.
 
 ### UI & Page Layout
 
@@ -115,7 +115,7 @@ Read the `debugging` skill when the task is a debug task. It covers the full met
 - Add new Issue #N section for each underlying problem discovered
 - Mark previous issue as resolved before starting new section
 
-**Terminal state on bug work is `Status: Awaiting user confirmation`** — never write `Status: Resolved` yourself on `docs/3-bugs/` files. See `docs/work-contract.md` → *Other Rules* for the full mechanism (hook-enforced). Behavior bugs need behavior-level verification in the user's real browser; see `debugging` skill's "Verification tiers".
+**Terminal state on bug work is `Status: Awaiting user confirmation`** — never write `Status: Resolved` yourself on `docs/3-bugs/` files. See `docs/main-session.md` → *Task & Bug Index* for the full mechanism (hook-enforced). Behavior bugs need behavior-level verification in the user's real browser; see `debugging` skill's "Verification tiers".
 
 ---
 

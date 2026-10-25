@@ -205,7 +205,7 @@ Test runners, build, typecheck and dev servers deadlock or stay in watch mode an
 
 **Prose ships only when the user asked for it.** Don't brief copy into existence or put it in mockups. Describing behaviour is an implementation instruction, never a request for on-screen text.
 
-**`user-content` owns any user-facing prose beyond single-word controls** — errors, info boxes, full-sentence tooltips, modal explanations, empty states, onboarding, in-app docs, form help — plus the missing-key paste-flow (`lang: <key.path> <file>:<line>`) and hardcoded-text audits. It writes both languages, wires keys, and maintains `docs/guides/user-content.md`. Single-word controls and locale-system debugging stay with `code`.
+**`user-content` owns any user-facing prose beyond single-word controls** — errors, info boxes, full-sentence tooltips, modal explanations, empty states, onboarding, in-app docs, form help — plus the missing-key paste-flow (`lang: <key.path> <file>:<line>`) and hardcoded-text audits. It writes both languages, wires keys, and maintains `docs/specifications/user-content-index.md`. Single-word controls and locale-system debugging stay with `code`.
 
 ---
 

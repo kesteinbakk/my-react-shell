@@ -11,7 +11,7 @@ Reviews what a feature **looks and feels like**, not how it is coded. `code-revi
 
 ## Reporting
 
-`work-contract.md` → *Talking to the User* governs your chat reply, not the required sections of the ux-review file.
+`main-session.md` → *Talking to the User* governs your chat reply, not the required sections of the ux-review file.
 
 ---
 

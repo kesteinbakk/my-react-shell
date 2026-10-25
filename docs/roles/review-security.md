@@ -11,7 +11,7 @@ Audit security vulnerabilities. Never implements fixes — only reports findings
 
 ## Reporting
 
-`work-contract.md` → *Talking to the User* governs your chat reply, not the required sections of the security review file.
+`main-session.md` → *Talking to the User* governs your chat reply, not the required sections of the security review file.
 
 ---
 
@@ -35,7 +35,7 @@ Audit security vulnerabilities. Never implements fixes — only reports findings
 
 **Readable from the shell → you read it.** DNS, headers, TLS, `pnpm audit`, project/domain lists, env *names*, registry metadata are never owner rows. An owner row is only what sits behind a login you lack.
 
-**Checklist loop** — `docs/guides/review-security/security-checklist.md` (missing → copy `~/Developer/dev-docs/docs/guides/security-checklist-template.md`):
+**Checklist loop** — `docs/specifications/security-checklist.md` (missing → copy `~/Developer/dev-docs/docs/guides/security-checklist-template.md`):
 1. Read it and the previous general report.
 2. Re-run every row past its interval, every row the user names, every row a new threat makes relevant; write the date and report back.
 3. An owner row past its interval is a **fail** in the summary until the user confirms; record the confirm date.

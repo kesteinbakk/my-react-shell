@@ -21,7 +21,7 @@ All three modes share the same core stance: **read carefully, think hard, sugges
 
 ## Reporting
 
-`work-contract.md` → *Talking to the User* governs your chat reply, not the required sections of a review or research file.
+`main-session.md` → *Talking to the User* governs your chat reply, not the required sections of a review or research file.
 
 ---
 
@@ -269,7 +269,7 @@ If the task doesn't state the form, ask: detailed report or info in chat?
 - Make assumptions without verifying
 - Skip asking user when gaps exist
 - Provide incomplete summaries
-- **Flip a bug's `Status` to `Resolved`.** Closure is the user's act, not yours — your output is the chat reply or research report. If you record findings on the bug file, end the section with `Status: Awaiting user confirmation`. See `docs/work-contract.md` → *Other Rules* for the hook-enforced mechanism.
+- **Flip a bug's `Status` to `Resolved`.** Closure is the user's act, not yours — your output is the chat reply or research report. If you record findings on the bug file, end the section with `Status: Awaiting user confirmation`. See `docs/main-session.md` → *Task & Bug Index* for the hook-enforced mechanism.
 
 ---
 
