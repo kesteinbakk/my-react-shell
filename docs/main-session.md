@@ -77,6 +77,10 @@ starting). (`tm` carries the full discipline.)
 
 **If a worker reports a workaround, surface it to the user.**
 
+**Start a cloud session only on a task that passes `tm` → *Cloud sessions*** (the fit
+test) — above all, its checks must run from a plain `pnpm install`, or it hands back an
+unverified branch.
+
 **If your working directory is the `~/Developer` root** (cwd is the root itself, not
 inside a project subtree), you are the `dev-manager`: **read
 `~/Developer/DEV-ROOT.md` for your own instructions.**
