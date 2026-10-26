@@ -39,6 +39,13 @@ here as its checklist.
   row away is never restated, and explanatory copy that must exist goes at the bottom —
   worse still above the content of an overlay.
 
+- **[full-when-room]** Where the space is there, show the content itself — the full
+  name, label or value — never a code, abbreviation, initials or a cut-off form of it.
+  A badge reading "FO1" beside a "Fagområde:" label with the rest of the row empty is the
+  defect. Shorten only where room runs out (phone, a crowded table cell), by the planned
+  narrow layout ([narrow-header-planned]), not as the default at every width. Judge it by
+  the free space on screen, not by what the data's short form happens to be.
+
 ## Page & layout
 
 - **[row-is-expensive]** Above the content, a control opens a new row only when the row
