@@ -86,6 +86,15 @@ here as its checklist.
   the route exists for is visible — composer + Send, Save, the table's first row.
   Chrome that never scrolls away (app header, page-header band, tab strip, pinned
   footer, container padding) stays under **30 %** of the viewport height.
+- **[any-height]** A view works at every window height, short or tall, as at every width.
+  Never tune it to the height the preview happens to have: a 50 px saving that brings a
+  field into view here fails at the next window that is a little shorter. Fix the
+  structure — what scrolls, what stacks, what stays pinned — so the primary control is
+  reachable at any height: visible, or one scroll of the one scroller away
+  ([pane-fills-parent]); content taller than the window scrolls and is never cropped; a
+  taller window gives its spare height to the pane, not to a gap. The 650 above is a
+  floor for the pinned bands, not a size to fit. Judge at several heights — short,
+  650, tall — never at one.
 - **[nothing-cropped]** No text, placeholder, label or value cut off, nothing escaping
   its box, no horizontal page scroll — at every width.
 - **[closer-to-owner]** A filter, toolbar or caption sits nearer to what it acts on than
