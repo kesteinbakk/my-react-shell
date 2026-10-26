@@ -85,7 +85,10 @@ here as its checklist.
   headings crowding or floating free of what they head.
 - **[matching-things-match]** Panels side by side end at the same height; mirrored
   halves have the same padding; edges, column starts and baselines line up — a near
-  miss is worse than an obvious difference. A control in a stack of siblings that fill
+  miss is worse than an obvious difference. Text of one role — every label, every value
+  in a set of like cards or fields — shares weight, size and colour; a value in regular
+  weight beside values in bold is a defect, and weight is never picked per component.
+  A control in a stack of siblings that fill
   their container fills it too (a kit input needs its `fullWidth`).
 - **[no-idle-wrappers]** A wrapper with no styling or role, or two nested wrappers that
   could be one, is removed — most box defects above sit on one.
