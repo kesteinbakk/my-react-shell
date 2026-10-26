@@ -46,6 +46,17 @@ here as its checklist.
   narrow layout ([narrow-header-planned]), not as the default at every width. Judge it by
   the free space on screen, not by what the data's short form happens to be.
 
+- **[earns-its-pixels]** Everything on screen gives the user something to do or learn
+  that they cannot get from what sits beside it. The gate is binary, asked of each
+  element before it ships and again in review: *what does the user do or learn from
+  this, and what happens when they act on it?* A value that is only displayed — a
+  version number, a count, an ID, a timestamp, a chip — with no click, no hover and no
+  detail behind it, and no decision it informs, is noise: drop it. "Version 4" that
+  opens nothing could read 1 or 1000 and change nothing for anyone. It stays only by
+  paying: it opens what it counts (the versions, what changed, when) or it is a fact the
+  user must have and has nowhere else. That the model stores it is never the reason to
+  show it. This outranks the keep-what-is-there clause of [only-what-was-asked].
+
 ## Page & layout
 
 - **[row-is-expensive]** Above the content, a control opens a new row only when the row
