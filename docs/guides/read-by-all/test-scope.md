@@ -26,10 +26,14 @@ file runs with `dev heavy -- pnpm exec vitest run <file.test.ts>`.
 
 | Gate | Runs |
 |---|---|
-| `code` finishing a change | typecheck + covering tests over the files it changed or added |
+| `code` invoked directly, task done (before its merge) | typecheck + covering tests over every file the task changed or added |
 | TM, each build phase | typecheck + covering tests over the phase's files (`git diff --name-only --diff-filter=d HEAD; git ls-files -o --exclude-standard`) |
 | Worktree merge, TM's final run, push to `main` outside a release | typecheck on the merged tip + covering tests over the merged / pushed files (`git diff --name-only --diff-filter=d origin/main...HEAD`) |
 | Release | *Releases* below |
+
+**Only these rows are gates.** A step inside a task — a dependency bump, a turn's
+report while the user steers the work, a round of a look being iterated — runs no
+typecheck and no tests; the task's gate covers it.
 
 **Never repeat a green run.** A run already green on this commit (same
 `git rev-parse HEAD`, clean tree) covers every later gate asking for the same set or a
