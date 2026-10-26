@@ -141,9 +141,9 @@ change — not a follow-up to clear with the user.
 - **Every other agent: hands off.** Any agent that is NOT `dev-manager` never
   starts, kills, or restarts a dev server. Assume it is running. If one is down,
   **report and stop** — do not run `pnpm dev` / `vite` / `vinxi dev` to bring it
-  up; tell the user (or hand off to `dev-manager`). Away mode does not lift this —
-  `independent-work` grants only the isolated agent-port preview (dev port + 500),
-  never the user's own session.
+  up; tell the user (or hand off to `dev-manager`). The preview's own isolated
+  server (dev port + 500, via `preview_start`) is not the user's session — any
+  agent may start it. Away mode lifts nothing further.
 - **Never START a new Convex dev server — but the database itself is fully yours
   to use.** A long-running `pnpm exec convex dev` is already running, administered
   centrally; a second one would clash over the shared backend. So no agent
@@ -183,15 +183,10 @@ change — not a follow-up to clear with the user.
 - **Never leave background processes orphaned.** If you spawn anything with
   `run_in_background`, track the PID and kill it before the task ends. This does
   **not** apply to the Claude Desktop preview server — see below.
-- **Verify your own UI work in the preview / in-app browser (`mcp__Claude_Browser__*`) —
-  only with the user's explicit go-ahead, never on your own initiative.** Ask before
-  calling `preview_start` or driving it (screenshot / inspect / console / network) —
-  state what you want to verify and wait for a clear yes; don't fire it speculatively
-  "to check." **Three standing grants pre-give that yes** — an away window
-  (`independent-work`), TM's approved plan (`tm`), and the `review-ux` role, whose
-  job is looking at screens; under any of them, asking is the error. Once approved, don't pre-judge from ports, worktrees, or a cautionary
-  note whether it'll work, and don't ask the user which server to attach to — diagnose
-  only if the call itself errors. If the preview genuinely can't verify something, tell
+- **Verify your own UI work in the preview / in-app browser (`mcp__Claude_Browser__*`)
+  — freely, no go-ahead needed.** Asking first is the error. Don't pre-judge from
+  ports, worktrees, or a cautionary note whether it'll work, and don't ask the user
+  which server to attach to — diagnose only if the call itself errors. If the preview genuinely can't verify something, tell
   the user — don't reach for chrome-devtools instead. Never kill, stop, or restart a dev
   or preview server (the user owns shutdown); in particular don't run `preview_stop`
   when finished — it isn't a background process you own, so the orphaned-process rule

@@ -211,6 +211,12 @@ propose it, get an explicit yes, then verify by reading the value back.
   the user answers the ones they care about; the rest take the default. A question
   whose context needs more than a few lines gets a turn of its own. Log the
   answers (the task file, memory, or the Todo tool) before acting on them.
+- **A question about a place in the app is asked with that place on screen** — a
+  design choice, a UX-review flag, "should I change this?". Bring it up in the
+  preview, in the state the question is about (dialog open, data present), in the
+  tab the user sees; ask that one question; end the turn. One scene per turn —
+  the next question's scene waits for the user's answer. Such questions leave the
+  numbered batch above.
 - A turn is **either** a chat turn or an `AskUserQuestion` turn — the picker hides
   everything else you wrote, so decide before writing the first word. Picker only
   when the user could answer with your prose deleted, and only to batch 2–4 such
