@@ -102,6 +102,12 @@ here as its checklist.
 - **[balanced-view]** Judge the whole view at once: open space in one region while
   another is packed, weight piled on one side, over-packed or dead-gapped containers,
   headings crowding or floating free of what they head.
+- **[text-keeps-its-width]** A control never takes a column beside text it squeezes.
+  The warning sign, in any box — toast, alert, banner, card, row: one column holds a
+  lone element (a button, a badge) centred on the height of the other, and the other is
+  text wrapped to a few words a line. In a narrow box the action goes below the message;
+  a side column holds only a glyph (status icon, close ✕). Where the kit draws it this
+  way, propose the kit change.
 - **[matching-things-match]** Panels side by side end at the same height; mirrored
   halves have the same padding; edges, column starts and baselines line up — a near
   miss is worse than an obvious difference. Text of one role — every label, every value
