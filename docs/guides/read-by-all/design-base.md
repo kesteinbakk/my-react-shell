@@ -157,6 +157,11 @@ than improvising a layout.
   group, select, chip row) goes in the content: right of its title row, or atop the list
   it governs. A view switch that is the page's navigation is a tab strip
   (`usePageHeader` `tabs`).
+- **[menu-holds-its-corner]** A row's or card's context menu (`⋯`) keeps the spot it
+  has at full width — the corner or the end of the first line — at every width. It never
+  wraps: when the row narrows, the content beside it wraps or shrinks instead. A menu
+  that drops to a new line under the title, or slides to the bottom with a wrapped
+  badge, is a defect.
 - **[kit-glyph]** Add, edit, delete, copy, download, upload, save, search, refresh,
   settings, close and more are drawn by the kit's action glyphs wherever they appear —
   `ActionButton action=…`, a menu row's `action`, the default menu trigger, `ActionIcon`.
