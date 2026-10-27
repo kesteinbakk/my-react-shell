@@ -73,9 +73,8 @@ here as its checklist.
   list, create action first, not stranded last. Shrink before adding a row: icon-only
   buttons, filters folded into one select, search as an icon that opens.
 - **[surfaces-one-step]** The floor (page background) holds chrome and panels. Content
-  — rows, fields, prose, a table, a card grid — sits in one panel (`Card`, `PageSection`,
-  a framed `Table`). A section panel may hold a card grid ([cards-in-sections]); a card
-  never holds a card. Rungs by role, never raw `bg-*`: `Surface` / `Card`; the ladder is
+  — rows, fields, prose, a table — sits in one panel (`Card`, `PageSection`, a framed
+  `Table`). Cards are panels themselves and stand on the floor ([cards-on-the-floor]). Rungs by role, never raw `bg-*`: `Surface` / `Card`; the ladder is
   in my-kit's `theme.md` → *The surface ladder*.
 - **[pane-fills-parent]** A list, thread or editor with its own scroller fills the
   height its parent has left (`flex: 1; min-height: 0` down an unbroken flex column),
@@ -126,7 +125,7 @@ than improvising a layout.
 
 | Type | Shape |
 |---|---|
-| **Overview** — cards to pick the next step | Page header (breadcrumb, title, actions). Cards in a section panel, one per group, its heading inside ([cards-in-sections]); nothing that grows beside them ([nav-cards-alone]). A filter only per [filter-earns-its-place]. Exactly one item → go straight in, replacing the overview in history. None → `EmptyStateAddButton`, or `EmptyState` when nothing can be added. |
+| **Overview** — cards to pick the next step | Page header (breadcrumb, title, actions). Navigation cards ([content-or-way-in]) on the floor, each group under a `PageSection type="default"` heading ([cards-on-the-floor]); nothing that grows beside them ([nav-cards-alone]). A filter only per [filter-earns-its-place]. Exactly one item → go straight in, replacing the overview in history. None → `EmptyStateAddButton`, or `EmptyState` when nothing can be added. |
 | **List** — rows to scan and open | One panel holding the table, under a heading that names the rows unless the page title already does ([table-names-its-rows]). Its filter in the table ([filter-with-its-list]). |
 | **Record** — read or edit one thing | `ContentTemplate`: one card capped to a reading measure. |
 | **Focus** — one step: sign-in, confirm, an error or crash screen, a lone empty state | `FocusTemplate`: one card centred on the floor, one primary action. |
@@ -162,7 +161,7 @@ than improvising a layout.
   wraps: when the row narrows, the content beside it wraps or shrinks instead. A menu
   that drops to a new line under the title, or slides to the bottom with a wrapped
   badge, is a defect.
-- **[kit-glyph]** Add, edit, delete, copy, download, upload, save, search, refresh,
+- **[kit-glyph]** Add, edit, delete, remove, copy, download, upload, save, search, refresh,
   settings, close and more are drawn by the kit's action glyphs wherever they appear —
   `ActionButton action=…`, a menu row's `action`, the default menu trigger, `ActionIcon`.
   Never redraw one in an app registry, never override a preset's glyph with `icon`,
@@ -184,9 +183,15 @@ than improvising a layout.
 - **[two-ways-max]** At most two controls on screen at once start the same action — count
   per state (empty, one item, many). The usual third is an empty pane repeating an
   action one step away; drop copies, often by hiding the empty pane.
+- **[delete-is-delete]** Deleting is the kit's `delete` (red trash: the thing you are
+  looking at — a record, a message) or `remove` (red minus: a row of a table or list),
+  glyph and menu label alike; never a bare 🗑️ or a registry trash in the default colour.
+  Nothing else takes either — reject, disconnect, revoke, cancel, archive, sign out get
+  their own glyph, red if wanted through `tone="danger"`. A red fill is only a dialog's
+  final confirm ([dialog-buttons-plain]).
 - **[remove-follows-what-goes]** One item goes and the row stays (a role, tag,
-  recipient) → ✕ on that pill (`Chip onRemove`). The row goes → a delete control for
-  the row. The thing a dialog edits goes → its delete lives where it is listed (row or
+  recipient) → ✕ on that pill (`Chip onRemove`). The row goes → `remove` on the row
+  (icon-only `ActionButton`, `aria-label` naming the row) or in its menu. The thing a dialog edits goes → its delete lives where it is listed (row or
   context menu), not inside the dialog.
 - **[confirm-only-irreversible]** A confirm dialog guards only what cannot be undone —
   destroying data with no recovery, putting something into force, removing your own
@@ -205,15 +210,20 @@ than improvising a layout.
 
 ## Tables
 
-How to build one — framed vs `frameless`, `loading`, `stackOnPhone`, column widths:
+How to build one — framed vs `frameless`, `loading`, `stack`, column widths:
 my-kit's `components.md`.
 
+- **[records-stack-not-scroll]** A table of records — one thing per row — wide only
+  because it has many columns takes `stack="overflow"`, so no column hides behind a
+  sideways scroll; a grid read down its columns (figures, a matrix, a schedule) takes
+  `stack="never"`. Never an app-built stacked list or an app breakpoint choosing between
+  them.
 - **[table-is-closed]** A table ends visually closed: framed in a padded body,
   `frameless` only flush against its host.
 - **[table-names-its-rows]** A table sits under a heading naming what its rows are
-  ("Vendors"), unless the page title already names them. On a phone the stacked list
+  ("Vendors"), unless the page title already names them. The stacked list
   drops the column headers, so that heading is the only label left.
-- **[rows-share-a-shape]** In the stacked phone list every row keeps one shape: a column
+- **[rows-share-a-shape]** In the stacked list every row keeps one shape: a column
   most rows leave empty goes `phoneSlot: 'hidden'` or on the title line (`end`), never a
   detail line that appears on a few rows and makes the list ragged.
 - **[one-item-per-cell]** A cell holds one thing — a value, a badge, a button, a
@@ -224,11 +234,16 @@ my-kit's `components.md`.
 
 Which card, which grid, sizes, links: my-kit's `card-grid.md`.
 
-- **[cards-in-sections]** A card grid sits in a section panel (`PageSection`, a titled
-  `Surface`) that holds its heading and the grid — one panel per group, so several
-  groups read as separate blocks. Never a bare grid on the floor under a loose heading:
-  with two or more groups the headings float and the page reads as one undivided
-  scatter of cards.
+- **[cards-on-the-floor]** A card, and a grid of cards, stands directly on the page
+  floor — never inside a `Card`, `Surface`, `PageSection type="card"` or anything with
+  its own fill, border or shadow, its search / filter / sort toolbar included. Groups
+  are split by a heading with a divider (`PageSection type="default"`), not by a box. A
+  dialog or sheet body is its own floor.
+- **[content-or-way-in]** A **content card** (`DynamicCard`, `StatCard`, `ContentCard`,
+  `PaperCard`) has a body that fills it. A **navigation card** names a destination and at
+  most one line of state: `DynamicNavCards` for a grid of destinations, `NavRow` for steps
+  whose progress the reader scans. A title, subtitle and count in a content card is a
+  navigation card in the wrong component, and reads as empty box.
 - **[golden-ratio]** A card or panel whose shape is open takes φ: height = width / φ
   (≈ 1.618 : 1), φ² for a landscape one — the kit's cards already do. Never force it
   onto content that doesn't suit it.
