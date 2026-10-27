@@ -72,10 +72,17 @@ here as its checklist.
   or when the order stops making sense — search with its filters, view toggle by the
   list, create action first, not stranded last. Shrink before adding a row: icon-only
   buttons, filters folded into one select, search as an icon that opens.
-- **[surfaces-one-step]** The floor (page background) holds chrome and panels. Content
-  — rows, fields, prose, a table — sits in one panel (`Card`, `PageSection`, a framed
-  `Table`). Cards are panels themselves and stand on the floor ([cards-on-the-floor]). Rungs by role, never raw `bg-*`: `Surface` / `Card`; the ladder is
-  in my-kit's `theme.md` → *The surface ladder*.
+- **[components-on-the-page]** The page is the content surface: headings, prose, fields,
+  toolbars, tables, tabs, lists and card grids stand straight on it, groups split by a
+  heading with a line (`PageSection`, its default) and space. A box names one of four
+  reasons: a table (a framed `Table`, no wrapper); a unit you would collapse, save, move
+  or compare as one — a settings block, a summary beside others, a side panel by a table
+  (a panel: `PageSection type="card"`, untitled `Surface variant="outline"` — border, no
+  shadow); a pane with its own scroller (`ListPane`, the chat components); an overlay.
+  Never a box around a lone toolbar, field, sentence or empty state, one that only lifts
+  content off the page, a box in a box, or a shadow on what does not float or move. A
+  component that looks wrong unwrapped is a kit defect — propose the kit change. Rungs by
+  role, never raw `bg-*`: my-kit's `theme.md` → *The surface ladder*.
 - **[pane-fills-parent]** A list, thread or editor with its own scroller fills the
   height its parent has left (`flex: 1; min-height: 0` down an unbroken flex column),
   never a pixel or `vh` height. One scrollbar per axis: a scroller inside a scrolling
@@ -131,10 +138,10 @@ than improvising a layout.
 
 | Type | Shape |
 |---|---|
-| **Overview** — cards to pick the next step | Page header (breadcrumb, title, actions). Navigation cards ([content-or-way-in]) on the floor, each group under a `PageSection type="default"` heading ([cards-on-the-floor]); nothing that grows beside them ([nav-cards-alone]). A filter only per [filter-earns-its-place]. Exactly one item → go straight in, replacing the overview in history. None → `EmptyStateAddButton`, or `EmptyState` when nothing can be added. |
-| **List** — rows to scan and open | One panel holding the table, under a heading that names the rows unless the page title already does ([table-names-its-rows]). Its filter in the table ([filter-with-its-list]). |
-| **Record** — read or edit one thing | `ContentTemplate`: one card capped to a reading measure. |
-| **Focus** — one step: sign-in, confirm, an error or crash screen, a lone empty state | `FocusTemplate`: one card centred on the floor, one primary action. |
+| **Overview** — cards to pick the next step | Page header (breadcrumb, title, actions). Navigation cards ([content-or-way-in]) on the page, each group under a `PageSection` heading ([cards-on-the-page]); nothing that grows beside them ([nav-cards-alone]). A filter only per [filter-earns-its-place]. Exactly one item → go straight in, replacing the overview in history. None → `EmptyStateAddButton`, or `EmptyState` when nothing can be added. |
+| **List** — rows to scan and open | The framed table on the page, under a heading that names the rows unless the page title already does ([table-names-its-rows]). Its filter in the table ([filter-with-its-list]). |
+| **Record** — read or edit one thing | `ContentTemplate`: the record on the page, capped to a reading measure — no card. |
+| **Focus** — one step: sign-in, confirm, an error or crash screen, a lone empty state | `FocusTemplate`: one card centred on the page, one primary action. |
 
 ## Search & filters
 
@@ -240,11 +247,10 @@ my-kit's `components.md`.
 
 Which card, which grid, sizes, links: my-kit's `card-grid.md`.
 
-- **[cards-on-the-floor]** A card, and a grid of cards, stands directly on the page
-  floor — never inside a `Card`, `Surface`, `PageSection type="card"` or anything with
-  its own fill, border or shadow, its search / filter / sort toolbar included. Groups
-  are split by a heading with a divider (`PageSection type="default"`), not by a box. A
-  dialog or sheet body is its own floor.
+- **[cards-on-the-page]** Cards are the one lifted thing. A card, and a grid of cards,
+  stands directly on the page — never inside a `Card`, a panel or anything with its own
+  fill, border or shadow, its search / filter / sort toolbar included. A dialog or sheet
+  body is its own page.
 - **[content-or-way-in]** A **content card** (`DynamicCard`, `StatCard`, `ContentCard`,
   `PaperCard`) has a body that fills it. A **navigation card** names a destination and at
   most one line of state: `DynamicNavCards` for a grid of destinations, `NavRow` for steps
@@ -274,7 +280,7 @@ Which card, which grid, sizes, links: my-kit's `card-grid.md`.
   `EmptyStateAddButton`, which **replaces** "no items yet" prose — the two never ship
   together. Nothing to add → `EmptyState`.
 - **[error-inside-chrome]** An error renders inside the frame of the nearest layout that
-  still works — header and navigation intact — never a notice on bare floor.
+  still works — header and navigation intact — never a notice on a bare page.
 
 ## Overlays & dialogs
 
