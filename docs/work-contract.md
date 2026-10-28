@@ -50,8 +50,9 @@ migrated project the former is synced from `dev-docs/agent-source/guides/read-by
 ## Task & Bug Index
 
 The monthly task/bug index (`docs/2-tasks/_index/`, `docs/3-bugs/_index/`) is
-TM-owned; every write goes through `dev tasks reserve` / `dev tasks set`, never a
-hand edit (detail: `docs/main-session.md`).
+written by the main session — `tm` or not — only through `dev tasks reserve` / `dev
+tasks set`, never a hand edit (detail: `docs/main-session.md`). A spawned worker
+leaves it to its orchestrator.
 
 ---
 

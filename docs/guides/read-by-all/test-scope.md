@@ -21,13 +21,15 @@ covering your own change run; the release runs the full suite once.
 
 **Covering tests** over a set of files — each test that is one of them or imports one:
 `dev heavy -- pnpm exec vitest related --run --passWithNoTests <files>`. Static imports
-only: dynamic imports, shared setup, mocks and config are invisible to it. A named test
-file runs with `dev heavy -- pnpm exec vitest run <file.test.ts>`.
+only: dynamic imports, shared setup, mocks and config are invisible to it. It follows
+imports transitively, so a change to a hub file (locales, error maps, shared helpers)
+selects nearly the whole suite. A named test file runs with
+`dev heavy -- pnpm exec vitest run <file.test.ts>`.
 
 | Gate | Runs |
 |---|---|
 | `code` invoked directly, task done (before its merge) | typecheck + covering tests over every file the task changed or added |
-| TM, each build phase | typecheck + covering tests over the phase's files (`git diff --name-only --diff-filter=d HEAD; git ls-files -o --exclude-standard`) |
+| TM, each build phase | typecheck + the test files the phase added or edited, by name — run by whoever wrote them (the `code` worker, or TM for its own edit). No covering tests: they run once, at the merge gate |
 | Worktree merge, TM's final run, push to `main` outside a release | typecheck on the merged tip + covering tests over the merged / pushed files (`git diff --name-only --diff-filter=d origin/main...HEAD`) |
 | Release | *Releases* below |
 

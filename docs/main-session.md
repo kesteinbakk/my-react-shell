@@ -97,11 +97,24 @@ decide whether to start, wait, or hand off — open it directly, don't grep for 
 Columns: `ID | Name | Status | Worktree | Description | Affects`. Newest row on
 top, **never reordered**, so the top data row always holds the max ID.
 
-**TM owns writes; other agents read.** Every write goes through `dev tasks
-reserve` / `dev tasks set` — never a hand edit — which locks, writes the **primary
-working tree's** copy (from any worktree) and commits it, so IDs can't collide.
-The `tm` agent carries the usage; any other agent that writes the index uses the
-same commands.
+**Any main session may track its own task — `tm` isn't needed.** Every write goes
+through `dev tasks` — never a hand edit — which locks, writes the **primary working
+tree's** copy (from any worktree) and commits it, so IDs can't collide:
+
+- **Create:** `dev tasks reserve task <slug> "<1–8-sentence description>" --status
+  in-progress --worktree <branch>` prints the ID — that output is the reservation,
+  never an ID read off the file. Add `docs/2-tasks/TXXX-<slug>/task.md` (goal, what's
+  done and left) and commit it.
+- **Change:** `dev tasks set <ID> --status <in-progress|blocked|on-hold|cancelled>
+  [--worktree …]`.
+- **Archive** once merged to `main` with its `test-scope.md` gate green: mark
+  `task.md` done, `git rm -r --cached` the folder, plain `mv` it to
+  `docs/_archive/2-tasks/` (gitignored; never `git mv`), commit, then `dev tasks set
+  <ID> --status archived --worktree —`.
+- **Bugs:** the same with `bug`, `docs/3-bugs/`, `docs/_archive/3-bugs/`; archiving
+  waits for the closure gate below, then `--status resolved --confirmed <date>`.
+
+`tm` layers planning, reviews and its Finish sequence on top.
 
 **File a bug report only on a bug hunt.** When the opening request frames the work
 as investigating an observed defect, file a `docs/3-bugs/` report for any
