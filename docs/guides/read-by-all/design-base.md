@@ -71,7 +71,9 @@ here as its checklist.
   space a wrapped control would fit in, when it takes more rows than its controls need,
   or when the order stops making sense — search with its filters, view toggle by the
   list, create action first, not stranded last. Shrink before adding a row: icon-only
-  buttons, filters folded into one select, search as an icon that opens.
+  buttons, filters folded into one select, search as an icon that opens. A lone action
+  whose label runs past a word or two carries a `shortLabel` for the phone ("New RFI");
+  a menu always shows the full label.
 - **[components-on-the-page]** The page is the content surface: headings, prose, fields,
   toolbars, tables, tabs, lists and card grids stand straight on it, groups split by a
   heading with a line (`PageSection`, its default) and space. A box names one of four
@@ -174,7 +176,7 @@ than improvising a layout.
   wraps: when the row narrows, the content beside it wraps or shrinks instead. A menu
   that drops to a new line under the title, or slides to the bottom with a wrapped
   badge, is a defect.
-- **[kit-glyph]** Add, edit, delete, remove, copy, download, upload, save, search, refresh,
+- **[kit-glyph]** Add, edit, delete, remove, ban, copy, download, upload, save, search, refresh,
   settings, close and more are drawn by the kit's action glyphs wherever they appear —
   `ActionButton action=…`, a menu row's `action`, the default menu trigger, `ActionIcon`.
   Never redraw one in an app registry, never override a preset's glyph with `icon`,
@@ -192,19 +194,23 @@ than improvising a layout.
   size across the app; controls of one class (primary, destructive, secondary) look
   alike; a sequence runs in the same order everywhere; a list shown as cards on one
   screen isn't rows on its sibling without something in the data to justify it. Name the
-  app's dominant treatment and call the outlier against it.
+  app's dominant treatment and call the outlier against it. Within one view, controls in
+  like places (each table's action column, each card's corner) share one shape even when
+  the actions differ — never one icon-only beside one labelled.
 - **[two-ways-max]** At most two controls on screen at once start the same action — count
   per state (empty, one item, many). The usual third is an empty pane repeating an
   action one step away; drop copies, often by hiding the empty pane.
 - **[delete-is-delete]** Deleting is the kit's `delete` (red trash: the thing you are
   looking at — a record, a message) or `remove` (red minus: a row of a table or list),
   glyph and menu label alike; never a bare 🗑️ or a registry trash in the default colour.
-  Nothing else takes either — reject, disconnect, revoke, cancel, archive, sign out get
-  their own glyph, red if wanted through `tone="danger"`. A red fill is only a dialog's
+  Nothing else takes either. Refusing or calling off — reject, revoke, decline, cancel,
+  withdraw — is the kit's `ban` (red circle with a slash); disconnect, archive and sign
+  out get their own glyph. A red fill is only a dialog's
   final confirm ([dialog-buttons-plain]).
 - **[remove-follows-what-goes]** One item goes and the row stays (a role, tag,
   recipient) → ✕ on that pill (`Chip onRemove`). The row goes → `remove` on the row
-  (icon-only `ActionButton`, `aria-label` naming the row) or in its menu. The thing a dialog edits goes → its delete lives where it is listed (row or
+  (labelled in a table, [table-action-has-a-label]; elsewhere icon-only with an
+  `aria-label` naming the row) or in its menu. The thing a dialog edits goes → its delete lives where it is listed (row or
   context menu), not inside the dialog.
 - **[confirm-only-irreversible]** A confirm dialog guards only what cannot be undone —
   destroying data with no recovery, putting something into force, removing your own
@@ -240,8 +246,13 @@ my-kit's `components.md`.
   most rows leave empty goes `phoneSlot: 'hidden'` or on the title line (`end`), never a
   detail line that appears on a few rows and makes the list ragged.
 - **[one-item-per-cell]** A cell holds one thing — a value, a badge, a button, a
-  control — or a row of icon-only controls that each name themselves on hover. More
+  control — or one row of action buttons. More
   blows up the height of every row like it.
+- **[table-action-has-a-label]** A button in a table's action cell shows its label beside
+  its glyph (`layout="inline"`): "Remove", "Revoke", "Add". Icon-only only under a header
+  that names the action ("Delete"), with that one action in every cell. On a phone's
+  stacked row a preset action may drop to its glyph; an add, and an action with no
+  preset, keep their words.
 
 ## Cards
 
