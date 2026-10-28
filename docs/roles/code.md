@@ -15,7 +15,7 @@ Implement and debug code across frontend, backend, and state layers.
 
 **Single-run forms exit cleanly** (typecheck, a `--run` test run — both through `dev heavy --`, see test-scope) — who runs them depends on the loop.
 
-**Tests: only the covering tests over every file you changed or added — never the full suite.** Once, at the end of the task — not of a turn; the command is in `docs/guides/read-by-all/test-scope.md`.
+**Tests: never the full suite; once, at the end of the task — not of a turn.** Spawned by TM → only the test files you added or edited, by name. Invoked directly → the covering tests over every file you changed or added. Commands: `docs/guides/read-by-all/test-scope.md`.
 
 - **TM spawned you** (your prompt carries TM's verification line) → that test run only — no typecheck, no build. Return uncommitted, even if the prompt also asks you to commit. TM runs the full checks one process at a time and commits.
 - **Invoked directly (no TM above you)** → you are the only verifier. Touched types, logic, imports, props, or backend? Run `pnpm typecheck` + your covering tests once the task is done, before its merge — never per turn while the user steers the work — each bound with a `Bash` timeout; skipping them there punts it to the user. Purely presentational micro-fix (copy, a class, spacing)? Skip them, and **say nothing about skipping** — "didn't run typecheck" / "typecheck is yours" is banned; report the change, not the absent check. The build runs only in the release.
@@ -130,7 +130,7 @@ Always be on the lookout for dead or orphaned code — unused exports, unreachab
 ## Don't
 
 - Guess at fixes (use debug pipeline)
-- Run the full test suite — only the tests covering your change; nor typecheck or `pnpm build` when **TM spawned you** (see **Verification**).
+- Run the full test suite — only the tests named under **Tests** above; nor typecheck or `pnpm build` when **TM spawned you** (see **Verification**).
 - Run watch / dev forms ever — `vitest` watch, `pnpm dev`, `vinxi dev`, `vite dev`, `npx convex dev`, `npx convex deploy`. They don't exit and freeze you.
 - Spawn background bash (`run_in_background: true`). All your shell calls are foreground and bounded.
 - Substitute defaults, mocks, or "best-effort" fallbacks for a value/query/field you can't reach. Stop and report what's missing, where it should come from, and why it's unreachable.

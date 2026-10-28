@@ -121,7 +121,7 @@ Worker roles are subagents at `~/.claude/agents/<name>.md` — `code`, `code-inv
 3. **Where to write back** — the exact file and the Implementation Status row.
 4. **Ownership/order borders** — only when parallel.
 5. The batch-questions line and the *For TM* line (template below). Skills pointer only if non-obvious.
-6. **`code` spawns: the verification line, verbatim** — `Verification: run only the tests covering the files you changed or added, once, at the end. TM runs typecheck and the wider tests after you return, and commits — don't commit.`
+6. **`code` spawns: the verification line, verbatim** — `Verification: run only the test files you added or edited, by name, once, at the end. TM runs typecheck and the wider tests, and commits — don't commit.`
 
 Don't describe how to do the work or restate what the role knows. State goals as outcomes, never "keep X passing" — TM runs X; ask the worker to report what it expects to break.
 
@@ -195,11 +195,11 @@ Per-phase and Simple-workflow UI verification runs in a **`general-purpose` work
 
 ### Subagent shell scope — verification subprocesses are TM-only
 
-Test runners, build, typecheck and dev servers deadlock or stay in watch mode and freeze the calling agent. **Subagents never run them** — except a `code` worker running the tests covering the files it changed, once, at the end. Forbidden for subagents: `pnpm test:run`, `pnpm test:flows`, `vitest` beyond that exception, `pnpm build`, `pnpm typecheck` / `tsc`, any dev server, `convex dev` / `convex deploy` / manual migrations, any `Bash` with `run_in_background: true`. Allowed: `git status/diff/log/show/blame`, grep, `find`, `ls`, `pnpm exec convex codegen`, small file ops.
+Test runners, build, typecheck and dev servers deadlock or stay in watch mode and freeze the calling agent. **Subagents never run them** — except a `code` worker running the test files it added or edited, by name, once, at the end. Forbidden for subagents: `pnpm test:run`, `pnpm test:flows`, `vitest` beyond that exception, `pnpm build`, `pnpm typecheck` / `tsc`, any dev server, `convex dev` / `convex deploy` / manual migrations, any `Bash` with `run_in_background: true`. Allowed: `git status/diff/log/show/blame`, grep, `find`, `ls`, `pnpm exec convex codegen`, small file ops.
 
 **TM owns verification:** after each return, TM runs the typecheck and the tests (*Test scope*) itself, one process at a time, so a hang can be monitored and killed.
 
-**Test scope** — which tests each phase and the task's final run take: `docs/guides/read-by-all/test-scope.md`. Per-phase covering tests run before the phase commit.
+**Test scope** — which tests each phase and the task's final run take: `docs/guides/read-by-all/test-scope.md`. The per-phase typecheck runs before the phase commit; covering tests run once, at the merge gate.
 
 ### User-Facing Content
 
@@ -273,7 +273,7 @@ Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's ins
 
 **3. Development**
 - Spawn order Backend → State → UI → Frontend; a parallel group from the Plan spawns together.
-- Per parallel batch: write the briefs → spawn the `code` workers together → read each *For TM* → one typecheck + covering-test run over the batch's files (*Test scope*) → **commit each phase** (one commit per phase on `wt/<task-slug>`, in every repo it touched — workers never commit). No per-phase preview worker — `review-ux` in Phase 4 is the UI check. While the run is queued, write the next batch's briefs.
+- Per parallel batch: write the briefs → spawn the `code` workers together → read each *For TM* → one typecheck run (workers ran their own test files; *Test scope*) → **commit each phase** (one commit per phase on `wt/<task-slug>`, in every repo it touched — workers never commit). No per-phase preview worker — `review-ux` in Phase 4 is the UI check. While the run is queued, write the next batch's briefs.
 - A regression folds into the next phase or a debug spawn.
 - **Convex:** the running `convex dev` deploys on save; after backend changes confirm the dev log is clean. Never `convex deploy` or manual migrations during development — release-flow only.
 - Fail → `code` in debug mode (opus). Continue through phases without stopping for the user.
