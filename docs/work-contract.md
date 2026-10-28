@@ -88,7 +88,8 @@ gate. Those triggers are the **complete** list of mid-task stops.
 
 - Building a plan or suggestion the user asked for. Only an explicit "start" is
   approval — discussing it, answering questions, or agreeing to part of it is not.
-- Installing, removing, or changing dependencies.
+- Installing, removing, or changing dependencies — except upgrading
+  `@kesteinbakk/my-kit` to a newer published release, which needs no approval.
 - Editing any env file or env var (`.env*`) — reading names is fine (a value you
   print is disclosed — `gotchas.md` → *Secrets*); writing/adding/removing/renaming
   is not. State the file and the exact change first.
