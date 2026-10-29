@@ -133,6 +133,31 @@ change — not a follow-up to clear with the user.
 
 ---
 
+## No Real Data Without Approval
+
+**Never put a real person, organisation or other real-world data into code, templates,
+fixtures, seeds, tests, doc examples or sample text — in any project, and in any
+database the code writes, dev and prod alike — without the owner's approval for that
+exact value.** A seed, fixture, demo row and template default are code. Real data is a
+name, e-mail, phone, address, national ID, employer or photo of a person; an
+organisation's legal name, number, domain or address (the owner's own companies and the
+project's customers included); a record copied from production or a document.
+
+- **Invent instead:** clearly fictional names (Kari Nordmann, Eksempel Leverandør AS);
+  addresses on `.test` or `example.com`/`.org`/`.net`, never `gmail.com` or another real
+  provider; organisation numbers from the project's documented fake range; reserved
+  phone numbers. A test needing a realistic shape (Norwegian letters, a long legal name)
+  invents one.
+- **Approval is per value, from the owner in chat,** recorded where the value lives (a
+  comment naming the decision, e.g. an `owner-decisions.md` row). An existing real value
+  is no precedent. Operational config that has to be real (an alert recipient, a sender
+  address) needs the same approval.
+- **Meet real data with no recorded approval → say so in your next reply,** with file,
+  line and what it is, whatever your task. Don't move or delete it; the owner decides.
+  In a review it is a **blocking** finding.
+
+---
+
 ## Dev Servers & Background Processes
 
 - **The `dev-manager` owns the dev environment.** The `dev-manager` agent — and

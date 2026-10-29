@@ -72,8 +72,8 @@ here as its checklist.
   or when the order stops making sense — search with its filters, view toggle by the
   list, create action first, not stranded last. Shrink before adding a row: icon-only
   buttons, filters folded into one select, search as an icon that opens. A lone action
-  whose label runs past a word or two carries a `shortLabel` for the phone ("New RFI");
-  a menu always shows the full label.
+  whose label does not fit a phone carries a `shortLabel` ("New RFI"); a menu always
+  shows the full label.
 - **[components-on-the-page]** The page is the content surface: headings, prose, fields,
   toolbars, tables, tabs, lists and card grids stand straight on it, groups split by a
   heading with a line (`PageSection`, its default) and space. A box names one of four
@@ -140,7 +140,7 @@ than improvising a layout.
 
 | Type | Shape |
 |---|---|
-| **Overview** — cards to pick the next step | Page header (breadcrumb, title, actions). Navigation cards ([content-or-way-in]) on the page, each group under a `PageSection` heading ([cards-on-the-page]); nothing that grows beside them ([nav-cards-alone]). A filter only per [filter-earns-its-place]. Exactly one item → go straight in, replacing the overview in history. None → `EmptyStateAddButton`, or `EmptyState` when nothing can be added. |
+| **Hub** — rows to go one level deeper | Config, not a component: the page's `PageEntry` is marked `hub` and the kit draws one navigation row ([content-or-way-in]) per child page the reader can open. Nothing else on it — no actions, search, tabs or status of its own, since anything only the hub offered is lost when a reader with one way forward skips it; chrome for the whole area goes on the area's layout route. One row → the kit goes straight in and the hub leaves the trail ([fewest-clicks]). None → an error: nobody may be led into an empty hub. A destination list built from data (projects, competitions) is not a hub: it is a List page or rows the app draws. |
 | **List** — rows to scan and open | The framed table on the page, under a heading that names the rows unless the page title already does ([table-names-its-rows]). Its filter in the table ([filter-with-its-list]). |
 | **Record** — read or edit one thing | `ContentTemplate`: the record on the page, capped to a reading measure — no card. |
 | **Focus** — one step: sign-in, confirm, an error or crash screen, a lone empty state | `FocusTemplate`: one card centred on the page, one primary action. |
@@ -156,8 +156,9 @@ than improvising a layout.
 - **[filter-with-its-list]** The filter sits with the list it narrows: a table through
   its own column filters (`TableColumn.filterValue`, which the phone layout gathers into
   the list's own bar), a card grid in its toolbar, a dropdown inside the dropdown. Never
-  in the page-header band's search slot — up there it reads as page chrome, detached
-  from the list it changes.
+  in the page-header band, not its search slot nor among its actions — up there it
+  reads as page chrome, detached from the list it changes. A sectioned list's filter
+  goes in the `PageSections` `toolbar`, beside the tabs it narrows.
 
 ## Buttons & actions
 
@@ -165,9 +166,14 @@ than improvising a layout.
   `ActionButton`, never a plain `Button`, and a page's or dialog's actions sit in the
   kit's header slot (`usePageHeader` `actions`; `Dialog` `headerActions` /
   `titleActions`), never on a row of the writer's own above or below it.
+- **[button-label-short]** A button's label is one word, two at most: "Nullstill", not
+  "Nullstill mine poeng". A long label gets capped or wraps, and the surrounding
+  heading, row or dialog already names what it acts on. The same holds for every action a
+  user can click — menu rows, links that act, chips.
 - **[band-stays-compact]** The page-header band shares one row with the breadcrumb
-  trail, so it holds only compact controls — icon-only or short-label buttons and the
-  page search. Anything whose width grows with its options (segmented control, toggle
+  trail, so it holds only compact controls — icon-only or short-label buttons, a
+  labelled `Toggle` for an on/off state of the page, and the page search, a whole-page
+  lookup (on a phone the kit moves it into the content). Anything whose width grows with its options (segmented control, toggle
   group, select, chip row) goes in the content: right of its title row, or atop the list
   it governs. A view switch that is the page's navigation is a tab strip
   (`usePageHeader` `tabs`).
@@ -217,7 +223,8 @@ than improvising a layout.
   access. Everything else acts at once and offers undo ("Deleted X. [Undo]").
 - **[fewest-clicks]** Where the user has exactly one way forward, take them there: an
   upload's first click opens the file picker, and the crop dialog opens on the file's
-  return. Stop only where they must decide or do work.
+  return. Stop only where they must decide or do work. A hub with one way forward is
+  skipped by the kit; never draw a one-row hub by hand.
 
 ## Inputs & selects
 
@@ -265,20 +272,24 @@ Which card, which grid, sizes, links: my-kit's `card-grid.md`.
   stands directly on the page — never inside a `Card`, a panel or anything with its own
   fill, border or shadow, its search / filter / sort toolbar included. A dialog or sheet
   body is its own page.
-- **[content-or-way-in]** A **content card** (`DynamicCard`, `StatCard`, `ContentCard`,
-  `PaperCard`) has a body that fills it. A **navigation card** names a destination and at
-  most one line of state: `DynamicNavCards` for a grid of destinations, `NavRow` for steps
-  whose progress the reader scans. A title, subtitle and count in a content card is a
-  navigation card in the wrong component, and reads as empty box.
+- **[content-or-way-in]** Navigation is a row: going one level deeper (one more crumb)
+  is a `NavRow`, as are steps whose progress the reader scans. A **content card**
+  (`DynamicCard`, `StatCard`, `ContentCard`, `PaperCard`) has a body that fills it, or
+  opens something in place (a dialog, a sheet, a preview). A card that only moves to
+  another route is the wrong component — `DynamicNavCards` only where rows don't fit. A
+  title, subtitle and count in a content card is a navigation card in the wrong
+  component, and reads as empty box.
+- **[one-layout]** A view offers rows, cards or a table, never a control to switch
+  between them.
 - **[golden-ratio]** A card or panel whose shape is open takes φ: height = width / φ
   (≈ 1.618 : 1), φ² for a landscape one — the kit's cards already do. Never force it
   onto content that doesn't suit it.
 - **[card-is-the-link]** A navigation card is one link (`renderLink`) — the whole card,
   no button inside it doing the same.
-- **[nav-cards-alone]** Navigation cards never share a view with content that grows — a
-  table, a list, a long form. Both grow with the data, and whichever sits second ends up
-  below the fold. Split them onto two views: the cards an Overview, the table its own
-  List page.
+- **[nav-cards-alone]** Navigation rows or cards never share a view with content that
+  grows — a table, a list, a long form. Both grow with the data, and whichever sits
+  second ends up below the fold. Split them onto two views: the rows a Hub, the table
+  its own List page.
 
 ## Tags, badges & status
 

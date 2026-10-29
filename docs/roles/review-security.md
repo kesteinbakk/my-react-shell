@@ -212,6 +212,7 @@ Use this as a **floor**, not a ceiling. Don't flag items that aren't realistical
 - [ ] No `eval()` with user input
 
 **Data Exposure:**
+- [ ] No real names, addresses or organisation numbers without a recorded owner approval (work-contract → *No Real Data Without Approval*) — blocking
 - [ ] No sensitive data in client code
 - [ ] API responses don't over-share fields
 - [ ] No secrets in `VITE_*` env vars
