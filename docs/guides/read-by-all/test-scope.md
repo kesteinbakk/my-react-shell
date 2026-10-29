@@ -45,7 +45,10 @@ narrower one.
 
 A session the owner told to release runs whole-suite commands, its build and the release
 script as `dev heavy --release -- <cmd>` (`dev heavy --release -- pnpm release`). It
-stops new agent jobs from starting, waits for running ones to finish, then runs alone.
+stops new agent jobs from starting, waits for running ones to finish, then runs alone
+on the Mac. A `dev heavy -- <cmd>` call inside it skips the queue and runs on the mini PC,
+so a release script runs its test gate that way; a test that times out only in a release
+points at Mac load, not at the test.
 
 **The full suite runs once per release** — at the runbook's test gate (or inside its
 release script), or at the release's `main` push where the runbook has none. A push made
