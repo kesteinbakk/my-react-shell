@@ -293,6 +293,11 @@ Which card, which grid, sizes, links: my-kit's `card-grid.md`.
 - **[empty-state-adds]** An empty region that can be added to shows the kit's
   `EmptyStateAddButton`, which **replaces** "no items yet" prose — the two never ship
   together. Nothing to add → `EmptyState`.
+- **[alerts-stay-short]** An alert, warning or notice is one or two lines that fit at
+  every width, whatever the data. It never lists items or carries anything that can
+  grow: it states the count ("5 items are not resolved") and, where the user can act
+  on them, a link-style button opens the details (a dialog, or the screen where they
+  are fixed).
 - **[error-inside-chrome]** An error renders inside the frame of the nearest layout that
   still works — header and navigation intact — never a notice on a bare page.
 
