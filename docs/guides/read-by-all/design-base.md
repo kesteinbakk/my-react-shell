@@ -226,6 +226,9 @@ than improvising a layout.
   after a name, an ID, a count) unless the user asked for it. A gloss that is truly
   needed is one small line below the select that follows the selected value. A closed
   control or option that wraps to two lines is always a defect.
+- **[field-fits-its-value]** Fields share a row only where each shows a typical value
+  whole — a full email address, a full name. Otherwise they stack, or the overlay takes
+  the next width up; a value scrolled out of its own input is the defect.
 
 ## Tables
 
@@ -299,11 +302,13 @@ An overlay is a screen of its own: its own box, scroll container and header slot
 
 - **[dialog-action-homes]** A dialog's actions have three homes: the header slot, the
   footer beside Close, or beside the content they act on (an add under its list). Never
-  a row of their own between body and footer.
+  a row of their own between body and footer. An action beside its content sits
+  clearly nearer that content than the footer ([closer-to-owner]), and an add wears the
+  same look as the dialog's other adds ([same-action-same-look]).
 - **[dialog-buttons-plain]** A dialog's confirm and cancel answer the dialog: plain
   `Button` (`variant="solid" tone="primary"`, `tone="danger"` when it destroys), label
-  only — no icon on any button inside a dialog. The button that opened it stays an
-  `ActionButton`.
+  only, no icon. Actions on the content inside it (add, remove) stay `ActionButton`s,
+  as does the button that opened it.
 
 ## Navigation & context
 
