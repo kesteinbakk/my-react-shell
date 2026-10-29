@@ -218,6 +218,10 @@ project's customers included); a record copied from production or a document.
   or preview server (the user owns shutdown); in particular don't run `preview_stop`
   when finished — it isn't a background process you own, so the orphaned-process rule
   doesn't cover it.
+- **The preview is for dev only; real web work goes to Claude in Chrome
+  (`mcp__claude-in-chrome__*`).** Prod, real data, any page that needs the user's
+  sign-in, and any other live site → open it in Chrome, never the preview. No
+  go-ahead needed; the sign-ins there are the user's.
 - **Chrome DevTools (`mcp__chrome-devtools__*`) is a different tool — user-instruction
   only, never a verification fallback.** It hijacks the user's real Chrome window, so
   use it *only* when the user explicitly asks you to look at their browser ("show me /
