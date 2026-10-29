@@ -221,6 +221,9 @@ than improvising a layout.
 - **[confirm-only-irreversible]** A confirm dialog guards only what cannot be undone —
   destroying data with no recovery, putting something into force, removing your own
   access. Everything else acts at once and offers undo ("Deleted X. [Undo]").
+  One or the other, never both: a confirmed action is followed at most by a status
+  toast ("X deleted"), with no undo. No text anywhere announces undo ("You can undo
+  this") — the Undo button explains itself.
 - **[fewest-clicks]** Where the user has exactly one way forward, take them there: an
   upload's first click opens the file picker, and the crop dialog opens on the file's
   return. Stop only where they must decide or do work. A hub with one way forward is

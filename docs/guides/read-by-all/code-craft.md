@@ -67,7 +67,9 @@ state — no "saved" indicator, no spinner, no toast. An inline indicator is an
 exception the owner approves per surface; where one is approved it fades in and out
 in a fixed slot, **never reflowing the content around it**. A failed write always
 speaks: inline, plus an error toast when a click the user expected to save didn't.
-Success toasts are for weight, not for saving — deletion, publishing.
+Success toasts are for weight, not for saving — deletion, publishing. A destructive
+action gets a confirm dialog *or* an undo toast, never both
+(design-base [confirm-only-irreversible]).
 
 **The screen changes on the action, never on the reply — banned otherwise.** Every
 write — a keystroke, a toggle, a select, a create, a delete, a reorder — shows its
