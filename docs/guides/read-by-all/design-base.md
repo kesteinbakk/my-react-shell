@@ -183,7 +183,7 @@ than improvising a layout.
   that drops to a new line under the title, or slides to the bottom with a wrapped
   badge, is a defect.
 - **[kit-glyph]** Add, edit, delete, remove, ban, copy, download, upload, save, search, refresh,
-  settings, close and more are drawn by the kit's action glyphs wherever they appear —
+  settings, confirm, close and more are drawn by the kit's action glyphs wherever they appear —
   `ActionButton action=…`, a menu row's `action`, the default menu trigger, `ActionIcon`.
   Never redraw one in an app registry, never override a preset's glyph with `icon`,
   never ship the control without it. An app registry holds domain glyphs only; where the
@@ -196,6 +196,19 @@ than improvising a layout.
 - **[check-is-state]** ✅ ☑️ 🔘 and their SVG twins report state — a badge, a status
   line, a completed row. Never a control's resting glyph: a button that looks ticked
   can't be told from a ticked checkbox. (A check shown after the click is reporting.)
+  The one exception is the kit's `confirm`, ending an inline edit beside its ✕
+  ([no-save-button]).
+- **[no-save-button]** Every app saves as the user works (`code-craft.md` → *What
+  commits a write*), so a screen carries no save button and no floppy disk. A flow that
+  seems to need one is redesigned so it doesn't — field-level writes, a draft that saves
+  itself — never given the button. An inline
+  edit others will see (a chat message, a comment) ends on the kit's `confirm` — the
+  green check, at the far right — with `close` (✕, cancel) to its left and clear room
+  between them; never the `save` glyph. `save` (the archive box 🗄️) is only for
+  deliberately storing something away for later — an archive, a kept snapshot — never as
+  "add", "OK" or "done", and always with a label naming what is archived. Any save
+  button, and each use of `save`, needs the owner's approval first — one approval
+  covers that one place, never the next.
 - **[same-action-same-look]** One action wears one icon, label shape, tone, variant and
   size across the app; controls of one class (primary, destructive, secondary) look
   alike; a sequence runs in the same order everywhere; a list shown as cards on one
