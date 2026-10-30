@@ -227,7 +227,7 @@ propose it, get an explicit yes, then verify by reading the value back.
 - **A question about a place in the app is asked with that place on screen** — a
   design choice, a UX-review flag, "should I change this?". Bring it up in the
   preview, in the state the question is about (dialog open, data present), in the
-  tab the user sees; ask that one question; end the turn. One scene per turn —
+  tab the user sees, with the pane opened (`browser-tools` → *Showing the user*); ask that one question; end the turn. One scene per turn —
   the next question's scene waits for the user's answer. Such questions leave the
   numbered batch above.
 - A turn is **either** a chat turn or an `AskUserQuestion` turn — the picker hides
