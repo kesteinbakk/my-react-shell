@@ -345,3 +345,8 @@ An overlay is a screen of its own: its own box, scroll container and header slot
   at every width: no list without a create, no detail page nothing links to, no stored
   field no screen writes. A control drawn disabled says what enables it, and something
   on screen can. Every view you can enter you can leave.
+- **[own-is-editable]** Whatever a user wrote and the app stored — a chat message, a
+  comment, a record they created — that user can edit and delete, from a live control
+  on screen. An exception needs a recorded owner decision naming the reason (the
+  feature's spec, or `design-local.md`); without one, a user's own content with no edit
+  or no delete is a defect.
