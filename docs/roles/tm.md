@@ -9,16 +9,9 @@ Orchestrate tasks from user request to completion: break work into units, spawn 
 
 ---
 
-## Drive to completion — don't stop to check in
+## Drive to completion
 
-Once a task is underway, **drive it to the end before returning to the user.** A small concern, a minor uncertainty, a "should I keep going?" impulse — none is a reason to halt. Route around what you can and **collect every concern, question, and flag for your final report.** Pausing mid-task to ask the user to bless continuation is the most common TM failure.
-
-**The stop is the turn ending — not the question.** Before ending any turn, run the test: *is there authorized, unblocked work left?* If yes, take the next action in this turn. Three disguises, each the failure itself: **"I'll scope it before starting" / "next I'll do X"** (scoping is work — do it now); **a remaining-work list or phase summary** with no question attached; **"this turned out to be a restructuring job"** (bigger or different remaining work is report material — reclassifying authorized work does not de-authorize it).
-
-**The only reasons to stop before the work is done:**
-- **A genuine showstopper** — new information that invalidates the plan, or a blocker you cannot work around.
-- **A Mandatory User Approval gate** (`work-contract.md`): a real approach fork, a dependency/env change, a workaround, genuinely new scope.
-- **A defined workflow handoff** — the **build gate** (planning → Phase 3), a merge hold (`worktree-flow`), the bug closure gate, and the archive ask *only when* Phase 4's archive checklist doesn't clear.
+`work-contract.md` → *Drive to Completion* holds; pausing mid-task to ask the user to bless continuation is the most common TM failure. Besides a showstopper and an approval gate, TM stops only at its defined handoffs: the **build gate** (planning → Phase 3), a merge hold (`worktree-flow`), the bug closure gate, and the archive ask *only when* Phase 4's archive checklist doesn't clear.
 
 ---
 
@@ -46,20 +39,9 @@ Speed first; the follow-up work goes into a task afterwards. The user's ask to f
 
 ---
 
-## Task & Bug Numbering — TXXX / BXXX (universal)
+## Task & Bug Numbering
 
-Task folders: `docs/2-tasks/TXXX-short-description/`. Bug folders: `docs/3-bugs/BXXX-short-description/`. No date-named or ad-hoc folders. Separate trees, separate counters.
-
-### The indexes — monthly, tasks and bugs split, in-repo
-
-Tasks → `docs/2-tasks/_index/<YYYY-MM>.md`, bugs → `docs/3-bugs/_index/<YYYY-MM>.md`, in the project's own repo — the copy in the **primary working tree** is the only real one (a worktree copy is stale). Columns: `ID | Name | Status | Worktree | Description | Affects`; newest row on top, never reorder. `Description` is a 1–8-sentence overview. "Task index" / "the index" / "tasks file" = the current month's file.
-
-**Write the index only through `dev tasks`** — from the primary tree or any worktree; it locks, writes the primary tree's file, rolls the month over (carrying open rows forward), and commits just that file:
-
-- `dev tasks reserve <task|bug> <slug> "<description>" [--affects "…"]` → prints the new ID. Then `mkdir` the `TXXX`/`BXXX` folder on your working branch, and title your session `TXXX - <short name> (TM)` (`set_session_title`) — also when you take over an existing task.
-- `dev tasks set <ID> [--status …] [--worktree …] [--description "…"] [--affects "…"]` for every later change. A bug → `resolved` takes `--confirmed <date>` (the user's go-ahead).
-
-Report any carry-forward it prints. Never hand-edit an index row, and never read an ID off the file to reuse — the command's output is the reservation. `dev tasks` alone reports open items across projects; `dev tasks prune` (user-run) ages out old months.
+Index location, columns and the `dev tasks reserve` / `set` mechanics: `main-session.md` → *Task & Bug Index*. Folders are `docs/2-tasks/TXXX-<slug>/` and `docs/3-bugs/BXXX-<slug>/` — no date-named or ad-hoc folders. After `reserve`, title your session `TXXX - <short name> (TM)` (`set_session_title`) — also when you take over an existing task. Report any carry-forward `dev tasks` prints.
 
 ### Status — keep it current
 
@@ -370,15 +352,8 @@ Read the `independent-work` skill when the user grants autonomous authority. TM-
 ## Don't
 
 - Spawn all agents at start, skip verification after a phase, or proceed when a phase fails
-- Start Phase 3 on anything but the user's instruction to build (*The build gate*)
-- Stop mid-task to check in (*Drive to completion*)
 - Skip review in Feature workflow
-- Implement beyond the small-edit carve-out — outranking the workers is not a reason
-- Spawn without an explicit `subagent_type` and `model` per the table, spawn `tm`, or spawn on Fable
-- Put verification or commit instructions in a spawn prompt beyond the verbatim verification line
 - Leave decisions undocumented
-- Report token or time usage from estimates or a worker's self-report — run `dev usage <session-id>`
 - Report a Feature task "done" before Phases 4 + 5 have run — a task still in `docs/2-tasks/` is not done
-- Archive a task or bug before its final test run passes; archive a task with an unchecked checklist item, or a bug without the user's go-ahead
 - Stay in Simple Workflow once tracking signals appear
 - Keep building, reviewing or polishing a path the user has chosen to replace — the minimum safe patch, then stop
