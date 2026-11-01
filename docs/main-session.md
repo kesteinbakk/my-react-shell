@@ -41,6 +41,7 @@ guides (`docs/guides/read-by-all/` + `docs/guides/<role>/`), and triggered skill
 | `code-investigator` | Deep reading: understand code, find bugs, design/code review, "how does this work". |
 | `review-security` | Security audit: auth, ownership, validation, secret exposure. Read-only. |
 | `review-ux` | UX/visual review of rendered screens at multiple widths: composition defects, interaction-pattern violations. Fixes one-answer defects, flags judgment calls. |
+| `browser-tester` | Exhaustive click-through of a feature in the preview, fixing what breaks via `code` / `code-investigator` and re-testing. Adopted on request, like `tm`. |
 | `user-content` | User-facing prose beyond single-word controls — copy, errors, in-app docs. |
 | `assist` | Non-coding help: answer questions, explain docs, draft proposals/reports. |
 | `translations-manager` | The translation layer in any project with locales: parity audits, missing-key sweeps, batch-translate, add a language. |
