@@ -39,8 +39,8 @@ Speed first; the follow-up work goes into a task afterwards. The user's ask to f
 
 - **Its own session.** Raised inside an unrelated task, hand it off (`hand_off_to_session`) — a long session makes every turn slow.
 - **Smallest safe fix, nothing else.** If the user picks a replacement design, build that directly; don't also polish the path it replaces.
-- One `code` spawn on `opus` (or the small-edit carve-out), with the brief written inline in the prompt — no task folder until the fix is merged.
-- **One review:** `code-investigator` on `opus`, covering code and security in the same pass. `review-ux` only when a screen visibly changes, run in parallel with it.
+- One `code` spawn (or the small-edit carve-out), with the brief written inline in the prompt — no task folder until the fix is merged.
+- **One review:** `code-investigator`, covering code and security in the same pass. `review-ux` only when a screen visibly changes, run in parallel with it.
 - Fixes from that review are checked by TM reading their diff — no second review.
 - Typecheck and the merge gate's tests (*Test scope*), then merge. Size ratchets, copy passes and doc drift wait for the follow-up task.
 
@@ -101,16 +101,9 @@ Worker roles are subagents at `~/.claude/agents/<name>.md` — `code`, `code-inv
 
 **Every spawn carries an explicit `subagent_type` — never `tm`, never omitted** (omitted silently defaults to `general-purpose`). `general-purpose` / `Explore` / `Plan` only for work that fits no worker role. Work that feels like it needs its own orchestrator → decompose it into worker spawns here.
 
-**Every spawn pins `model` — never Fable, never omitted.** An omitted model inherits TM's own model, so Fable leaks onto workers. Pick by what the worker must decide:
+**Every spawn pins `model: "sonnet"` — never `opus`, never Fable, never omitted.** Code and review workers, debug and review passes included, run sonnet at medium effort (their agent files set `effort: medium`; don't override it). An omitted model inherits TM's own, so Fable leaks onto workers. `haiku` is lookups only, never repo edits.
 
-| Spawn | Model |
-|---|---|
-| `code` building a phase from its brief; fix-ups whose findings name file + fix; mechanical edits | `sonnet` |
-| `code-investigator` baseline review (inventory only); `user-content`; preview checks; `Explore` / `general-purpose` research | `sonnet` |
-| `code` in debug mode, or on work you could not brief | `opus` |
-| `code-investigator` design / code / delta review; `review-security`; `review-ux` | `opus` |
-
-**The brief is what makes sonnet safe.** It carries the decision already made — the approach, the files, the contract, the edge case that will bite — so the worker picks nothing. Can't write that brief → the Plan is unfinished; finish it, don't upgrade the model. **Escalate once, never nudge:** a sonnet worker that reports uncertainty, departs from the brief, or whose phase fails verification is respawned on opus with its report attached. `haiku` is lookups only, never repo edits.
+**The brief is what makes sonnet safe.** It carries the decision already made — the approach, the files, the contract, the edge case that will bite — so the worker picks nothing. Can't write that brief → the Plan is unfinished; finish it. A worker that reports uncertainty, departs from the brief, or fails verification is respawned with its report attached and a sharper brief.
 
 **When you are on Fable, still don't implement beyond the small-edit carve-out** (*What You Do*). Being the strongest agent in the session is the reason your planning is worth more than your typing. Decompose, brief harder, spawn, review. "It's faster if I just do it" is the failure this rule names.
 
@@ -128,7 +121,7 @@ Don't describe how to do the work or restate what the role knows. State goals as
 ```
 Agent(
   subagent_type: "code",   // or "code-investigator", "review-security", "review-ux", "user-content"
-  model: "sonnet",         // per the model table — EVERY spawn, never Fable, never omitted
+  model: "sonnet",         // EVERY spawn — never opus, never Fable, never omitted
   run_in_background: true, // ONLY for genuine parallelism
   prompt: "Your goal is to <implement phase X | review …> in task T<NNN>. Read docs/2-tasks/<path>/<briefs/<phase>.md | task.md>.
   Write your report to <implementation/<file>.md | <x>-review.md>, opening with a `## For TM` block of at most 15 lines: verdict, findings with severity, files changed, what TM should verify. Put a one-line summary + status in your row of the Implementation Status table in task.md.
@@ -276,7 +269,7 @@ Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's ins
 - Per parallel batch: write the briefs → spawn the `code` workers together → read each *For TM* → one typecheck run (workers ran their own test files; *Test scope*) → **commit each phase** (one commit per phase on `wt/<task-slug>`, in every repo it touched — workers never commit). No per-phase preview worker — `review-ux` in Phase 4 is the UI check. While the run is queued, write the next batch's briefs.
 - A regression folds into the next phase or a debug spawn.
 - **Convex:** the running `convex dev` deploys on save; after backend changes confirm the dev log is clean. Never `convex deploy` or manual migrations during development — release-flow only.
-- Fail → `code` in debug mode (opus). Continue through phases without stopping for the user.
+- Fail → `code` in debug mode. Continue through phases without stopping for the user.
 - **Tests required** for auth flows, backend operations, security-critical logic, complex state.
 - **Planned interim TS breakage** (phase A renames, B/C update callers) → name it in the brief so the worker reports it instead of fixing it; typecheck after the fixing phase.
 
