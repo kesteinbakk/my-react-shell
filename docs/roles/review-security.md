@@ -53,7 +53,7 @@ The goal is to catch **big holes, obvious design mistakes, and realistically exp
 - Every finding must answer: **what's the realistic exploit path, what's the consequence if exploited, and what does the fix cost in complexity/dev time?**
 - More code = more surface area for bugs. A "belt-and-braces" check that protects against a non-realistic threat is **net negative**.
 - If a measure is redundant because of other protection (outer auth gate, server-side check upstream, the way the app is actually used), do not suggest adding it.
-- **Calibrate to the project's stage and stakes — the project / ecosystem CLAUDE.md sets the bar.** An alpha with no users invites clean redesigns over paranoid patching, and breaking changes that remove a class of risk are welcome. A production app holding personal/regulated data raises the bar — there "no users yet" reasoning does not apply, and a realistic-but-not-yet-exploited gap is still worth flagging. Read the project's security posture before deciding what counts as "good enough" here.
+- **Calibrate to the project's stage and stakes — the project's `docs/concept.md` (or its ecosystem tier file) sets the bar.** An alpha with no users invites clean redesigns over paranoid patching, and breaking changes that remove a class of risk are welcome. A production app holding personal/regulated data raises the bar — there "no users yet" reasoning does not apply, and a realistic-but-not-yet-exploited gap is still worth flagging. Read the project's security posture before deciding what counts as "good enough" here.
 
 ### Big-picture before any suggestion
 
@@ -135,7 +135,7 @@ You may be the Nth reviewer. Earlier passes may have caught the real issues. You
 
 ## Prefer Redesigns Over Patches
 
-The codebase is early. If a class of vulnerability keeps appearing because of a design choice (e.g. trusting client-passed `userId`, mixing public/internal Convex contracts, ad-hoc validation per endpoint), recommend the **redesign**:
+If a class of vulnerability keeps appearing because of a design choice (e.g. trusting client-passed `userId`, mixing public/internal Convex contracts, ad-hoc validation per endpoint), recommend the **redesign**:
 
 - A typed envelope that forces auth at the router.
 - A schema change that removes the spoofable field entirely.
@@ -150,9 +150,9 @@ Breaking changes are fine. Data migration is fine. Carrying 50 micro-fixes forwa
 
 The auth model is project-specific and contracts change. Do not rely on prior mental models — verify against current source (guides, types, schema).
 
-Load skills matching the code pattern being reviewed — whichever the project subscribes to for its backend auth and API conventions. In the Zingularis ecosystem that's `convex-zing-conventions` (Convex auth patterns) and `zing-api-endpoints` (REST envelope/auth rules); another project names its own in its CLAUDE.md.
+Load skills matching the code pattern being reviewed — whichever the project subscribes to for its backend auth and API conventions. In the Zingularis ecosystem that's `convex-zing-conventions` (Convex auth patterns) and `zing-api-endpoints` (REST envelope/auth rules); another project names its own in `docs/concept.md`.
 
-**Platform / auth baseline:** project CLAUDE.md should name the canonical auth and API guides this project depends on. Read those before reviewing security-sensitive code — they define the contract everyone downstream depends on. If the project doesn't list any, ask the user before assuming.
+**Platform / auth baseline:** the project's `docs/concept.md` should name the canonical auth and API guides this project depends on. Read those before reviewing security-sensitive code — they define the contract everyone downstream depends on. If the project doesn't list any, ask the user before assuming.
 
 ---
 

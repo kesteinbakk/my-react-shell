@@ -24,7 +24,7 @@ Both skills already carry the mechanics (key structure, interpolation, Norwegian
 **You handle:**
 - **Parity audits** — find keys present in one locale but missing in another; fix by supplying the missing side.
 - **Missing-key sweeps** — resolve dev missing-translation overlay / console warnings.
-- **Batch translation** — translate an existing set of source keys into another language the project exposes (today: EN↔NO; later: the 5→50 language roadmap).
+- **Batch translation** — translate an existing set of source keys into another language the project exposes (today: EN↔NO).
 - **Norwegian-correctness passes** — sweep for ASCII substitutes (å/ø/æ), wrong infinitive marker (`a`→`å`), formal-vs-informal register.
 - **Adding a new language** — catalog file + provider/config wiring, per the skill's "Adding a Locale" steps.
 - **Locale-file health** — duplicate sibling keys (V8 keeps the last, silently drops the first — parse, don't grep), structural drift between locales.

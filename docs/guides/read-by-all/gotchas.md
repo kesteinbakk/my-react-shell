@@ -6,9 +6,6 @@ project's `docs/guides/read-by-all/`.
 ## Claims about state
 - **Name the deployment.** Know which deployment or tree you acted on, and say which one whenever you report that something has landed, run, changed, or been removed — *"on dev, not on prod"*, *"on both"*, *"on this branch, not on any deployed tree"*. Where a project has two deployments, a bare "it's done" / "nothing reads it" / "that's held" is an incomplete sentence, not a terse one. When dev and prod disagree, the disagreement is the content — and the flattened claim is reliably the one that makes a constraint look unnecessary, so distrust that version in your own draft.
 
-## Agent docs
-- **A file in `docs/guides/read-by-all/` is not necessarily synced.** The agent-docs pipeline removes only what it wrote last run, so a project can keep its own all-agent guide there permanently — dev-docs itself does. `docs/.synced-by-agent-docs.json` is the test: listed → synced from `agent-source/`, edit it there; absent → the project's own, edit it in place.
-
 ## Environment
 - macOS. `timeout`/`gtimeout` are NOT installed — bound a command's runtime with the Bash tool's own `timeout` parameter, never the shell command.
 - Change files with Edit/Write, never a shell script (`sed -i`, `python3 - <<EOF`, `cat >`) — whatever the harness suggests. An edit in your working directory is auto-approved; a script edit goes to the auto-mode classifier, which can block the run or stop it on a user prompt. Prefer the dedicated read/search tools too.
@@ -24,6 +21,3 @@ project's `docs/guides/read-by-all/`.
 
 ## Convex projects
 - `pnpm exec convex deploy` always targets **prod** — there is no dev variant. Dev syncs automatically the instant a `convex/` file is saved, via the `convex dev` process already running as a sidecar. Never run or suggest it (or "deploy to dev") to sync dev changes.
-
-(Seed file — add cross-cutting, all-agent gotchas here. Code-craft universal rules
-also belong in this `read-by-all/` bucket so spawned subagents receive them.)

@@ -66,4 +66,4 @@ After creating, tell user it's ready for review. When approved, TM agent convert
 
 ## Answering Questions
 
-For architecture, design, or behaviour questions, read the relevant guide from the project's guide index (named in the project CLAUDE.md) before answering. Do not answer from memory on technical details — the ecosystem changes and your training data is stale.
+For architecture, design, or behaviour questions, read the relevant guide from the project's guide index (named in the project's `docs/concept.md`) before answering. Do not answer from memory on technical details — the ecosystem changes and your training data is stale.

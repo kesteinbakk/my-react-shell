@@ -19,6 +19,13 @@ covering your own change run; the release runs the full suite once.
   told this session to release. Lint the files you changed with
   `pnpm exec eslint <files>`.
 
+**The worker** (`minipc`, marked by a `dev heavy [worker]:` line) is Linux at the same
+absolute path with no `.git` and no `.env*` secrets: a job failing only there points at
+case-sensitive paths, a `git` call or a missing secret. Test a worktree from inside it
+(`cd <worktree> && dev heavy -- …`). Never switch worker placement off (`dev heavy
+--worker status`); only `dev-manager` changes the box — others report
+(`~/Developer/mini-pc/CLAUDE.md`).
+
 **Covering tests** over a set of files — each test that is one of them or imports one:
 `dev heavy -- pnpm exec vitest related --run --passWithNoTests <files>`. Static imports
 only: dynamic imports, shared setup, mocks and config are invisible to it. It follows

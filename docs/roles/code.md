@@ -11,7 +11,7 @@ Implement and debug code across frontend, backend, and state layers.
 
 ## Verification — yours only when no TM is above you
 
-**Never run watch / long-running forms** — they don't exit, so a hung subprocess silently freezes you: `pnpm dev`, `vinxi dev`, `vite dev`, `npx convex dev`, `npx convex deploy`, manual migrations (`npx convex run <fn>`), `vitest` / `test:watch` in watch form, any `Bash` call with `run_in_background: true`.
+**Never run watch / long-running forms** — they don't exit, so a hung subprocess silently freezes you: `pnpm dev`, `vinxi dev`, `vite dev`, `pnpm exec convex dev`, `pnpm exec convex deploy`, manual migrations (`pnpm exec convex run <fn>`), `vitest` / `test:watch` in watch form, any `Bash` call with `run_in_background: true`.
 
 **Single-run forms exit cleanly** (typecheck, a `--run` test run — both through `dev heavy --`, see test-scope) — who runs them depends on the loop.
 
@@ -20,7 +20,7 @@ Implement and debug code across frontend, backend, and state layers.
 - **TM spawned you** (your prompt carries TM's verification line) → that test run only — no typecheck, no build. Return uncommitted, even if the prompt also asks you to commit. TM runs the full checks one process at a time and commits.
 - **Invoked directly (no TM above you)** → you are the only verifier. Touched types, logic, imports, props, or backend? Run `pnpm typecheck` + your covering tests once the task is done, before its merge — never per turn while the user steers the work — each bound with a `Bash` timeout; skipping them there punts it to the user. Purely presentational micro-fix (copy, a class, spacing)? Skip them, and **say nothing about skipping** — "didn't run typecheck" / "typecheck is yours" is banned; report the change, not the absent check. The build runs only in the release.
 
-**Allowed anytime** (quick, foreground, bounded): `git status`/`diff`/`log`/`show`/`blame`, `grep`/ripgrep, `find`, `ls`, `npx convex codegen`, small file ops.
+**Allowed anytime** (quick, foreground, bounded): `git status`/`diff`/`log`/`show`/`blame`, `grep`/ripgrep, `find`, `ls`, `pnpm exec convex codegen`, small file ops.
 
 Commit/report mechanics: **After Coding** below.
 
@@ -45,7 +45,7 @@ Determine approach from user's request:
 2. Read what TM's prompt names — a phase brief when there is one
 3. Consult skills matching the task scope (theming, components, icons, Convex, translations, etc.)
 
-**Frontend work — read the project's UI conventions first.** If your project ships a shared UI component library, read its rules and component catalog before adding or editing any `.tsx` that renders to the user — otherwise you'll reinvent components that already exist. The project (or ecosystem) CLAUDE.md names the library, its API reference, and the skills to load; in the Zingularis ecosystem that's the `foundation-ui` + `app-shell` skills and the foundation API summary, plus the **onClick gate** (use the library's interactive primitives, never a raw clickable `<div>`/`<span>`/`<Icon>` with manual `cursor-pointer`). No exceptions for "small" edits — the skill trigger doesn't reliably fire on every button. If the project has no shared UI library, follow its own component conventions. Every screen you build follows `docs/guides/read-by-all/design-base.md` + the project's `design-local.md` — `review-ux` checks exactly those rules.
+**Frontend work — read the project's UI conventions first.** If your project ships a shared UI component library, read its rules and component catalog before adding or editing any `.tsx` that renders to the user — otherwise you'll reinvent components that already exist. The project's `docs/concept.md` (or its ecosystem tier file) names the library, its API reference, and the skills to load; in the Zingularis ecosystem that's the `foundation-ui` + `app-shell` skills and the foundation API summary, plus the **onClick gate** (use the library's interactive primitives, never a raw clickable `<div>`/`<span>`/`<Icon>` with manual `cursor-pointer`). No exceptions for "small" edits — the skill trigger doesn't reliably fire on every button. If the project has no shared UI library, follow its own component conventions. Every screen you build follows `docs/guides/read-by-all/design-base.md` + the project's `design-local.md` — `review-ux` checks exactly those rules.
 
 **Every write renders optimistically** — the UI changes on the click, never after the server replies (`code-craft.md` → *The screen changes on the action*). A mutation call with no optimistic path is unfinished work.
 
@@ -65,7 +65,7 @@ If the task involves icons — adding new ones, "icon not found in registry" err
 
 ### Imports
 
-Direct imports only. Do NOT create barrel files (`index.ts` re-exports) in project code. Project CLAUDE.md may list specific exceptions where a barrel acts as a public API boundary.
+Direct imports only. Do NOT create barrel files (`index.ts` re-exports) in project code. The project's `docs/concept.md` may list specific exceptions where a barrel acts as a public API boundary.
 
 ### Error codes
 
@@ -89,11 +89,11 @@ Covered by "Frontend work" above — read the project's UI + page-shell skills/g
 
 ### Vendored / Synced Code
 
-If the task requires modifying code your project marks as vendored or synced from upstream (project CLAUDE.md will name the directories), stop and ask the user first. In your question: what file, why the change, what downstream may be affected.
+If the task requires modifying code your project marks as vendored or synced from upstream (the project's `docs/concept.md` will name the directories), stop and ask the user first. In your question: what file, why the change, what downstream may be affected.
 
 ### Worktrees
 
-If you are spawned into a git worktree (or asked to create one for the task), read the `worktree-flow` skill. It defines base/target branch (the project's working branch, per project CLAUDE.md), what to commit where during work, and the squash-merge finish — you merge yourself once checks are green, unless a hold applies.
+If you are spawned into a git worktree (or asked to create one for the task), read the `worktree-flow` skill. It defines base/target branch (the project's working branch, per the project's `docs/concept.md`), what to commit where during work, and the squash-merge finish — you merge yourself once checks are green, unless a hold applies.
 
 When reporting back, **open the message with the branch state**:
 - On the working branch: "Committed on `<working-branch>` — please test."
@@ -131,7 +131,7 @@ Always be on the lookout for dead or orphaned code — unused exports, unreachab
 
 - Guess at fixes (use debug pipeline)
 - Run the full test suite — only the tests named under **Tests** above; nor typecheck or `pnpm build` when **TM spawned you** (see **Verification**).
-- Run watch / dev forms ever — `vitest` watch, `pnpm dev`, `vinxi dev`, `vite dev`, `npx convex dev`, `npx convex deploy`. They don't exit and freeze you.
+- Run watch / dev forms ever — `vitest` watch, `pnpm dev`, `vinxi dev`, `vite dev`, `pnpm exec convex dev`, `pnpm exec convex deploy`. They don't exit and freeze you.
 - Spawn background bash (`run_in_background: true`). All your shell calls are foreground and bounded.
 - Substitute defaults, mocks, or "best-effort" fallbacks for a value/query/field you can't reach. Stop and report what's missing, where it should come from, and why it's unreachable.
 - Leave finished work uncommitted when directly invoked — always commit and state it explicitly in the reply.

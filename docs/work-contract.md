@@ -41,9 +41,11 @@ When a task matches a skill's `TRIGGER`, invoke it with the Skill tool.
 
 Creating a new guide? A guide for **every** agent → `docs/guides/read-by-all/`; a
 **role-specific** guide → `docs/guides/<role>/`. Nothing outside those two
-locations is read at startup — never repo root, never an ad-hoc folder. In a
-migrated project the former is synced from `dev-docs/agent-source/guides/read-by-all/`
-— add it there, not in the local copy.
+locations is read at startup — never repo root, never an ad-hoc folder.
+`read-by-all/` mixes synced and project-owned files; `docs/.synced-by-agent-docs.json`
+is the test — listed → edit its source in `dev-docs/agent-source/guides/read-by-all/`;
+absent → the project's own, edit in place. A universal guide goes in the source, a
+project-only one stays local.
 
 ---
 
@@ -160,53 +162,22 @@ project's customers included); a record copied from production or a document.
 
 ## Dev Servers & Background Processes
 
-- **The `dev-manager` owns the dev environment.** The `dev-manager` agent — and
-  ONLY it — may start, stop, and restart dev servers, and run any `dev` script
-  directly (`dev start`, `dev stop`, `dev restart`, `dev start <short>`, etc.).
-  This is its job: it manages the multi-project dev session for the user. No
-  other agent may do this.
-- **Every other agent: hands off.** Any agent that is NOT `dev-manager` never
-  starts, kills, or restarts a dev server. Assume it is running. If one is down,
-  **report and stop** — do not run `pnpm dev` / `vite` / `vinxi dev` to bring it
-  up; tell the user (or hand off to `dev-manager`). The preview's own isolated
-  server (dev port + 500, via `preview_start`) is not the user's session — any
-  agent may start it. Away mode lifts nothing further.
-- **Never START a new Convex dev server — but the database itself is fully yours
-  to use.** A long-running `pnpm exec convex dev` is already running, administered
-  centrally; a second one would clash over the shared backend. So no agent
-  (`dev-manager` included) runs `pnpm exec convex dev` — assume it is up; if it is down,
-  report and stop. Away mode is the one exception, and only in the `--once` form
-  (`pnpm exec convex dev --once` pushes and exits, so no second watcher) — and only
-  from the **primary tree**: the push repoints the shared dev deployment at the
-  running tree's functions and schema, so from a worktree it serves that branch to
-  everyone until someone saves a file in the primary tree. See
-  `independent-work`. That single prohibition is about *starting the watcher*, NOT
-  about the data: agents may **freely read and manipulate database data — create,
-  update, delete, clear, backfill, migrate, reseed — however a task requires**, via
-  `pnpm exec convex run`, `pnpm exec convex import`, the dashboard, etc. **Reading** data is
-  always fine, prod or dev. **Manipulating** it is free in **development**; in
-  **production** it needs a **clear, explicit instruction to change that prod
-  data** — prod is GDPR-sensitive, so never mutate it on your own initiative. Don't
-  refuse legitimate *dev* data work on "Convex is off-limits" grounds. (`dev
-  start`'s automatic Convex sidecars are part
-  of the normal session and fine for `dev-manager` to launch. `pnpm exec convex deploy`
-  pushing *code to prod* remains release-flow only — that is a code-deploy rule, not
-  a data rule.)
-- **Bound a command's runtime with the `Bash` tool's own `timeout` parameter, not
-  the shell `timeout`/`gtimeout` command** — neither is installed on macOS. The
-  harness kills the command when the timeout elapses; for jobs that must outlive one
-  call, use `run_in_background`.
-- **Heavy jobs may run on the mini PC.** With worker placement on (`dev heavy
-  --worker status`), `dev heavy` runs a test or typecheck on `minipc`, an Ubuntu box
-  on the home LAN, at the same absolute path; a `dev heavy [worker]:` line marks it.
-  It is Linux with no `.git` and no `.env*` secrets synced, so a test that fails only
-  there points at case-sensitive paths, a `git` call or a missing secret, not at the
-  queue. Re-run that one job on the Mac with `dev heavy --local -- <cmd>` (accepted only
-  after that command failed on the worker); never switch
-  worker placement off for everyone. Test a worktree from inside it (`cd <worktree> &&
-  dev heavy -- …`); a command that points into a worktree from the primary tree is refused. Only `dev-manager` changes the box itself; everyone
-  else reports. Docs:
-  `~/Developer/mini-pc/` (start with its `CLAUDE.md`).
+- **Only `dev-manager` runs the dev environment** — starts, stops and restarts dev
+  servers and runs `dev` scripts directly (`dev start|stop|restart`, …). Every other
+  agent assumes servers are up; if one is down, **report and stop** (or hand off to
+  `dev-manager`) — never `pnpm dev` / `vite` / `vinxi dev`. The preview's own server
+  (dev port + 500, via `preview_start`) is not the user's session — any agent may
+  start it. Away mode lifts nothing further.
+- **Never start a Convex dev watcher — the data is yours.** `pnpm exec convex dev`
+  already runs centrally; no agent (`dev-manager` included) starts a second one — if
+  it is down, report and stop. The one exception is away mode, as `pnpm exec convex
+  dev --once`, from the **primary tree** only: from a worktree the push serves that
+  branch's functions and schema to everyone (`independent-work`). Data is free to
+  read anywhere and to change in dev — create, delete, backfill, migrate, reseed, via
+  `pnpm exec convex run` / `import` / the dashboard; changing **prod** data needs a
+  clear, explicit instruction to change it (GDPR), never your own initiative. `dev
+  start`'s Convex sidecars are fine for `dev-manager`; `pnpm exec convex deploy`
+  (code to prod) is release-flow only.
 - **Never leave background processes orphaned.** If you spawn anything with
   `run_in_background`, track the PID and kill it before the task ends. This does
   **not** apply to the Claude Desktop preview server — see below.

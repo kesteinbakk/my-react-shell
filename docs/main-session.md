@@ -160,32 +160,18 @@ your work has reached `main`:
 
 ## Branch Model — `main` Works, `prod` Deploys
 
-**Every project works on `main` and releases from `prod`.** `main` is the working
-branch: where worktree work lands, what the user's dev server runs. `prod` is the
-release pointer — anything published where others can read it on the web deploys
-from `prod`, never from `main`. On Vercel this is the project's **Production
-Branch** setting; it must read `prod`. This is universal: a project doc naming
-some other branch as its working or deploy target is stale — report it, don't
-follow it.
+The rule is in `work-contract.md` → *Branch Model*. On Vercel, the project's
+**Production Branch** setting must read `prod`. Two traps, both silent:
 
-**Two traps make this worth stating, and both are silent.**
-
-**1. A `prod` branch the provider can't see.** Point Production Branch at a `prod`
-that was never pushed and the provider watches a ref that does not exist, so no
-push ever produces a production deploy.
-
-**2. A renamed or moved repository.** Renaming the git repo does **not** move the
-hosting provider's git link. The project keeps watching the old repo — which
-usually still exists — so pushes to the new remote land somewhere nothing is
-listening. This is the one that actually bit us: `user-zingularis` renamed its
-Bitbucket repo to `zing-app` and switched its remote, while the Vercel project
-went on watching `kesteinbakk/user.zingularis`. Production served that repo's
-`main` for **two and a half months**, with a known High-severity account-takeover
-path merged-but-unshipped the whole time, while every local check stayed green.
+1. **A `prod` branch the provider can't see** — never pushed, so the provider
+   watches a ref that does not exist and no push ever deploys.
+2. **A renamed or moved repository** — the provider's git link does **not** follow
+   the rename; it keeps watching the old repo (which usually still exists), so
+   production can serve months-old code while every local check stays green.
 
 Both fail the same way: **nothing errors.** The host keeps serving its last
-deployment, the dashboard looks healthy, and a push reports success because the
-push *did* succeed — into a repo nobody is deploying from.
+deployment, the dashboard looks healthy, and the push *did* succeed — into a repo
+nobody is deploying from.
 
 So a green push is not evidence of a deploy:
 

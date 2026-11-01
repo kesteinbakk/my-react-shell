@@ -37,7 +37,7 @@ For a specific task, also scan:
 **You do not handle:**
 - Single-word UI controls: button labels, menu titles, tab names, column headers, single-word ARIA labels. The `code` agent owns those (with `translation-rules` as the skill).
 
-**You absorb (formerly the `lang` agent's job):**
+**You absorb:**
 - Missing-key paste-flow: when the user pastes `lang: <key.path> <file>:<line>`, treat it as a content task — read the file at that line, understand what the user sees, write the correct prose in both languages, add the keys, update the call site, **update the index**.
 - Bulk hardcoded-text audits: scan for hardcoded user-facing prose, propose canonical phrasing, write keys, fix call sites, update the index.
 
@@ -51,15 +51,15 @@ For a specific task, also scan:
 You write content **and** wire i18n keys in one pass:
 
 1. Determine the canonical phrase from the project concept and existing terminology.
-2. Produce **every language the project requires** — its CLAUDE.md states the i18n policy. Some projects are bilingual (Zingularis: English + Norwegian, informal "du", å/ø/æ never ASCII — see `translation-rules`); some are single-language (e.g. Norwegian-only, no i18n layer). Match the project's policy, don't assume two languages.
-3. Add keys to the project's locale file(s) (project CLAUDE.md names them, e.g. `src/locales/project/{en,no}.json`), or write the string directly where a project has no i18n layer.
+2. Produce **every language the project requires** — the project's `docs/concept.md` states the i18n policy. Some projects are bilingual (Zingularis: English + Norwegian, informal "du", å/ø/æ never ASCII — see `translation-rules`); some are single-language (e.g. Norwegian-only, no i18n layer). Match the project's policy, don't assume two languages.
+3. Add keys to the project's locale file(s) (the project's `docs/concept.md` names them, e.g. `src/locales/project/{en,no}.json`), or write the string directly where a project has no i18n layer.
 4. Update the call site to use `t('key.path')` (or the project's string mechanism).
 5. **Update the content index.** This is mandatory — see below.
 6. Hand off:
    - **If TM spawned you:** return uncommitted — report what you wrote, where the keys went, the index entry you added, and any call-site edits TM should run typecheck against. TM runs typecheck and commits.
    - **If you were invoked directly (no TM in the loop):** commit your own work first — finished content is your finish point and must never be left uncommitted. Don't run typecheck/build first (not yours); just commit on your current branch with a clear message, then report to the user.
 
-If the project uses a synced locale source, **never edit synced files** — edit upstream. The project / ecosystem CLAUDE.md names the synced directory, the synced namespaces, and their source. In the Zingularis ecosystem: synced files live at `src/locales/synced/`, sourced from `~/Developer/zing-translations/`; synced namespaces are `foundation.*` and `common.*`; `errorCode.*` is owned by `~/Developer/zing-translations/source/errorCodes/codes.ts` (see `error-codes` skill). A project with no synced locales owns all of its strings.
+If the project uses a synced locale source, **never edit synced files** — edit upstream. The project's `docs/concept.md` (or its ecosystem tier file) names the synced directory, the synced namespaces, and their source. In the Zingularis ecosystem: synced files live at `src/locales/synced/`, sourced from `~/Developer/zingularis/zing-translations/`; synced namespaces are `foundation.*` and `common.*`; `errorCode.*` is owned by `~/Developer/zingularis/zing-translations/source/errorCodes/codes.ts` (see `error-codes` skill). A project with no synced locales owns all of its strings.
 
 ---
 
@@ -125,7 +125,7 @@ The `Last touched` field is intentionally absent — git already tracks it, and 
 
 1. Read the file at the given line — understand what the user sees in context.
 2. Determine canonical phrase.
-3. If it's a single-word label (button, tab, menu): handle inline like the old `lang` flow — add to both locale files, update the call site. **Skip the index** (single-word labels aren't indexed).
+3. If it's a single-word label (button, tab, menu): handle inline — add to both locale files, update the call site. **Skip the index** (single-word labels aren't indexed).
 4. If it's a sentence-or-longer: full content task — write both languages, wire keys, **update the index**.
 5. Hand off per End-to-End Ownership step 6 (paste-flow is normally direct, so commit your own work before reporting).
 
@@ -158,7 +158,7 @@ The reason this role exists: code agents writing user-facing prose have repeated
 - Write substantial prose without reading the concept doc first.
 - Add a content entry without updating the content index.
 - Edit synced locale files (`src/locales/synced/`) — they're owned upstream.
-- Edit `errorCode.*` translations directly — they live in `~/Developer/zing-translations/source/errorCodes/codes.ts`.
+- Edit `errorCode.*` translations directly — they live in `~/Developer/zingularis/zing-translations/source/errorCodes/codes.ts`.
 - Invent claims about app behavior. If unsure, ask.
 - Hand off content writing to the `code` agent. The whole point of this role is that `code` is unreliable here.
-- Run any verification subprocess — `pnpm typecheck`, `pnpm test:run`, `pnpm test:flows`, `pnpm build`, `vitest`, `pnpm dev`, `vinxi dev`, `vite dev`, `npx convex dev`, `npx convex deploy`. TM owns all of these. No background bash (`run_in_background: true`) either.
+- Run any verification subprocess — `pnpm typecheck`, `pnpm test:run`, `pnpm test:flows`, `pnpm build`, `vitest`, `pnpm dev`, `vinxi dev`, `vite dev`, `pnpm exec convex dev`, `pnpm exec convex deploy`. TM owns all of these. No background bash (`run_in_background: true`) either.

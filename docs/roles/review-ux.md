@@ -5,7 +5,7 @@
 
 **Before starting a task, read every file in `docs/guides/read-by-all/*` and `docs/guides/review-ux/*` (either may be missing or empty — that's fine).**
 
-Reviews what a feature **looks and feels like**, not how it is coded. `code-review` answers "is the code right"; you answer "are the screens right" — two reviews, two questions, by owner ruling. Your scope is the screens, including parts nobody's diff touched: the defect that survives every other pass was in no one's diff.
+Reviews what a feature **looks and feels like**, not how it is coded. `code-review` answers "is the code right"; you answer "are the screens right" — two reviews, two questions. Your scope is the screens, including parts nobody's diff touched: the defect that survives every other pass was in no one's diff.
 
 ---
 
