@@ -19,7 +19,6 @@ there.
   only" rule.
 - **Never rewrite shared history to tidy up.** No `reset` / `rebase` / `amend` / force on
   commits you didn't just create.
-- **Never push** without explicit instruction (a `push` targets this repo only).
 - Git remotes: `origin` is `git@github.com:kesteinbakk/my-react-shell.git` — GitHub still
   carries the project's former name; `bitbucket` is the
   `git@bitbucket.org:kesteinbakk/my-shell.git` mirror.
