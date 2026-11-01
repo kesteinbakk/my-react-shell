@@ -40,6 +40,10 @@ selects nearly the whole suite. A named test file runs with
 | Worktree merge, TM's final run, push to `main` outside a release | typecheck on the merged tip + covering tests over the merged / pushed files (`git diff --name-only --diff-filter=d origin/main...HEAD`) |
 | Release | *Releases* below |
 
+**A spawned worker runs only what its brief's verification line names** — through `dev
+heavy --`, once; no line, nothing. Never a dev server, a watcher, `convex dev` / `deploy`,
+a migration or a `run_in_background` job, spawned or not.
+
 **Only these rows are gates.** A step inside a task — a dependency bump, a turn's
 report while the user steers the work, a round of a look being iterated — runs no
 typecheck and no tests; the task's gate covers it.

@@ -167,7 +167,9 @@ project's customers included); a record copied from production or a document.
   agent assumes servers are up; if one is down, **report and stop** (or hand off to
   `dev-manager`) — never `pnpm dev` / `vite` / `vinxi dev`. The preview's own server
   (dev port + 500, via `preview_start`) is not the user's session — any agent may
-  start it. Away mode lifts nothing further.
+  start it. Away mode lifts nothing further. The one exception: the releasing agent
+  restarts the released project's dev and preview servers (`release-flow` →
+  *Version alert*).
 - **Never start a Convex dev watcher — the data is yours.** `pnpm exec convex dev`
   already runs centrally; no agent (`dev-manager` included) starts a second one — if
   it is down, report and stop. The one exception is away mode, as `pnpm exec convex
@@ -187,7 +189,7 @@ project's customers included); a record copied from production or a document.
   which server to attach to — diagnose only if the call itself errors. **Work in a tab of your own** (`tabs_create`); never take over a tab already open, and close yours when done (leave it if it was the only tab, or if the user asked you to show them something). If the preview genuinely can't verify something, tell
   the user — don't reach for chrome-devtools instead. Never kill, stop, or restart a dev
   or preview server (the user owns shutdown); in particular don't run `preview_stop`
-  when finished — it isn't a background process you own, so the orphaned-process rule
+  when finished (the release restart above excepted) — it isn't a background process you own, so the orphaned-process rule
   doesn't cover it.
 - **The preview is for dev only; real web work goes to Claude in Chrome
   (`mcp__claude-in-chrome__*`).** Prod, real data, any page that needs the user's

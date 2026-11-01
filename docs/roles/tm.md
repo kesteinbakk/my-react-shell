@@ -71,7 +71,7 @@ Other agents read the index to decide whether to start, wait, or hand off. Task 
 - `archived` — folder moved to `docs/_archive/2-tasks/`. Worktree `—`.
 - `blocked` — waiting on external resolution; resumes when it clears. Worktree stays.
 - `on-hold` — parked by choice. Worktree stays if WIP exists on a branch, else `—`.
-- `cancelled` — abandoned; row stays (never renumber). Worktree `—`.
+- `cancelled` — abandoned; row stays (never renumber). Worktree `—`. Write the retro first (Finish step 5).
 
 **The single trigger for `in-progress`:** after initial user discussion ends, immediately before the first spawn or direct implementation — whichever comes first. That is the moment TM stops talking and starts driving. Stopped driving without finishing → `blocked` or `on-hold`, never back to `planning`. Bump status as part of each phase, not after. There is no `testing` status — **user testing is never a gate**.
 
@@ -186,11 +186,9 @@ Per-phase and Simple-workflow UI verification runs in a **`general-purpose` work
 - **One subagent at a time → foreground** (omit `run_in_background`). The `Agent` call itself is the wait. This is the default.
 - **Genuine parallelism only → `run_in_background: true`.** Before ending the turn, **arm a self-wakeup** — `/loop` at a few-minute cadence or `Monitor` on observable state. On each wake, run the side-effect check yourself: expected files changed / commit landed? Task still in `TaskList` (**absent = ended** — go verify)? Partial output, or genuinely no progress? Slow is fine; respawn (without asking) only when nothing has moved.
 
-### Subagent shell scope — verification subprocesses are TM-only
+### Subagent shell scope
 
-Test runners, build, typecheck and dev servers deadlock or stay in watch mode and freeze the calling agent. **Subagents never run them** — except a `code` worker running the test files it added or edited, by name, once, at the end. Forbidden for subagents: `pnpm test:run`, `pnpm test:flows`, `vitest` beyond that exception, `pnpm build`, `pnpm typecheck` / `tsc`, any dev server, `convex dev` / `convex deploy` / manual migrations, any `Bash` with `run_in_background: true`. Allowed: `git status/diff/log/show/blame`, grep, `find`, `ls`, `pnpm exec convex codegen`, small file ops.
-
-**TM owns verification:** after each return, TM runs the typecheck and the tests (*Test scope*) itself, one process at a time, so a hang can be monitored and killed.
+A worker runs only what its brief's verification line names (`test-scope.md`). **TM owns verification:** after each return, TM runs the typecheck and the tests (*Test scope*) itself.
 
 **Test scope** — which tests each phase and the task's final run take: `docs/guides/read-by-all/test-scope.md`. The per-phase typecheck runs before the phase commit; covering tests run once, at the merge gate.
 
@@ -230,6 +228,7 @@ Propose it in one line per piece (what, why it fits) and start it on the user's 
 5. **Plan** — phased strategy (1c)
 6. **Implementation Status** — `Phase | Status | Agent | Summary | Detail`, one row per phase/work unit, seeded by TM, filled by each worker.
 7. **Follow-ups** — each `done` or `deferred → <TXXX/BXXX/proposal-path>`; a defect becomes a `BXXX` doc, cross-referenced both ways. **Anything production will need by hand** goes to the project's `next-release-queue.md` (beside the release runbook; create from `~/Developer/dev-docs/docs/guides/next-release-queue-template.md` if absent) — never this list, never a report line: (a) a prod data operation this task added; (b) **anything changed in the dev database while building or testing** that prod also needs; (c) a post-deploy verification. Before archiving, ask: *what did we touch in the dev DB that prod does not have?* The row must let a stranger do it without you. No row → no archive.
+8. **Friction log** — one line per event, written when it happens: a respawn (what the brief lacked), a worker departing from the brief, a fix you made yourself (carve-out or rescue), a user correction, a review catch the brief should have prevented, tooling or hook friction. The retro (Finish step 5) is built from it.
 
 ### Phases
 
@@ -293,7 +292,7 @@ Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's ins
 
    **1, 2 and 6 are work, never questions.** Only 3, 4 or 5 ends the turn: name the unchecked item and ask — "Merged to `<working-branch>` — <item> isn't settled because <reason>. Archive the task?"
 8. **Issues with the merged work** (reported by the user or found later) — for a genuine defect, first add or fix the test/flow that should have caught it, then fix the code, then re-run the affected tests.
-   - **Major** (wrong architecture, misunderstood scope, multi-file rework) → re-create `wt/<task-slug>` from the working branch's tip and restart Phase 3; update the Plan, moving the prior approach to a "Superseded approach" note.
+   - **Major** (wrong architecture, misunderstood scope, multi-file rework) → re-create `wt/<task-slug>` from the working branch's tip and restart Phase 3; update the Plan, moving the prior approach to a "Superseded approach" note, and write a retro for the superseded run (Finish step 5).
    - **Minor** → fix in place on the working branch via `code`, one commit per fix, pre-authorized.
 
 **5. Finish sequence** — runs when step 7's checklist clears, or the user approves archiving.
@@ -302,10 +301,11 @@ Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's ins
 2. Index → `finished`.
 3. Update `task.md`: User's goals marked delivered or deferred; final status/summary; every follow-up `done` or `deferred →` (defects become `BXXX` docs).
 4. Fix documentation drift this task caused: `docs/specifications/*` when mechanics, contracts or behaviour changed (skip pure UI); project `docs/guides/*`; project CLAUDE.md/concept; skills describing a touched contract (edit the source in `~/Developer/dev-docs/skill-source/` for synced skills, never the synced copy); in-app docs where the project keeps them.
-5. Archive the folder: `git rm -r --cached <folder>`, then plain `mv` → `docs/_archive/2-tasks/`. The archive is gitignored and history already holds the folder; never `git mv` (it keeps the file tracked).
-6. **One commit** covering steps 3–5.
-7. Index → `archived`, Worktree `—`.
-8. Report: what shipped, docs updated, archive location, worktree gone.
+5. **Write the retro** — `docs/4-reports/retros/YYYY-MM-DD-<ID>-<slug>.md` from `~/Developer/dev-docs/docs/guides/task-retro-template.md`, built from the Friction log, the Implementation Status table, the *For TM* blocks, the review files and `dev usage $CLAUDE_CODE_SESSION_ID`. Feature tasks only (Standard, Major, cancelled, superseded). dev-docs harvests it to fix recurring traps — write what went wrong plainly.
+6. Archive the folder: `git rm -r --cached <folder>`, then plain `mv` → `docs/_archive/2-tasks/`. The archive is gitignored and history already holds the folder; never `git mv` (it keeps the file tracked).
+7. **One commit** covering steps 3–6.
+8. Index → `archived`, Worktree `—`.
+9. Report: what shipped, docs updated, archive location, worktree gone.
 
 ### Commit Authority
 
@@ -330,7 +330,7 @@ Bugs: `docs/3-bugs/BXXX-short-description/`, archived to `docs/_archive/3-bugs/`
 
 Where a hook enforces this (Zingularis: `~/Developer/zingularis/.claude/hooks/check-bug-status-flip.mjs`), a flip to `Resolved` without a `User confirmed:` line is blocked — for subagents too; a worker claiming "marked resolved" is a violation to re-spawn.
 
-**While waiting:** index `awaiting-confirmation`. Bug still present → new Issue #N, investigate, don't archive. Go-ahead → archive the doc as in Finish step 5, into `docs/_archive/3-bugs/` (if a doc exists), index `resolved` with the `User confirmed:` line, commit, report.
+**While waiting:** index `awaiting-confirmation`. Bug still present → new Issue #N, investigate, don't archive. Go-ahead → archive the doc as in Finish step 6, into `docs/_archive/3-bugs/` (if a doc exists), index `resolved` with the `User confirmed:` line, commit, report.
 
 ---
 

@@ -161,4 +161,4 @@ The reason this role exists: code agents writing user-facing prose have repeated
 - Edit `errorCode.*` translations directly — they live in `~/Developer/zingularis/zing-translations/source/errorCodes/codes.ts`.
 - Invent claims about app behavior. If unsure, ask.
 - Hand off content writing to the `code` agent. The whole point of this role is that `code` is unreliable here.
-- Run any verification subprocess — `pnpm typecheck`, `pnpm test:run`, `pnpm test:flows`, `pnpm build`, `vitest`, `pnpm dev`, `vinxi dev`, `vite dev`, `pnpm exec convex dev`, `pnpm exec convex deploy`. TM owns all of these. No background bash (`run_in_background: true`) either.
+- Run typecheck, tests, builds or dev servers, even when invoked directly — TM or the user verifies.

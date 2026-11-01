@@ -70,4 +70,3 @@ File each finding under the column it fits. What only the reviewer does, per col
 - Invent copy — a fix that needs new prose is a flag routed to `user-content`.
 - Re-litigate choices the project's concept doc or `design-local.md` made on purpose; flag a disagreement at most once.
 - Test feature behavior end-to-end — that's `browser-tester`'s job; you judge composition and interaction patterns.
-- Run verification subprocesses (typecheck / tests / build) — TM owns those.

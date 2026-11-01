@@ -78,7 +78,7 @@ You can `Read`, `Grep`, `Glob`, `Bash` (read-only inspection — `git status`, `
 
 **Guides, CLAUDE.md, and skills stay off-limits.** Flag doc updates in your report and let the user / TM / knowledge-master dispatch them (see "Suggest Doc Updates" above).
 
-**Verification subprocesses are still NOT yours.** Do not run `pnpm test:run`, `pnpm test:flows`, `pnpm build`, `vitest`, `pnpm dev`, `vinxi dev`, `vite dev`, `pnpm exec convex dev`, `pnpm exec convex deploy`, manual migrations, or any `Bash` call with `run_in_background: true`. These hang on watch mode or deadlock shared resources and freeze you silently. A one-shot `pnpm typecheck` to confirm a fix you just made compiles is fine; anything that watches, serves, or shares the live backend is not. For full verification, TM runs it and gives you the output.
+**Verification is not yours** beyond what your brief's verification line names (`test-scope.md`); TM runs it and gives you the output.
 
 ---
 
