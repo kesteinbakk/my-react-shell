@@ -1,11 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTheme } from '@kesteinbakk/my-kit/theme'
 
-export const Route = createFileRoute('/')({
+export const Route = createFileRoute('/_app/')({
   component: ThemeSmokeTest,
 })
 
-// The harness's in-browser theme/provider behavior check (strategy D7): drive the
+// The harness's in-browser theme/provider behavior check, rendered inside the base
+// frame (`../_app.tsx`) the way every page of a copied app is (strategy D7): drive the
 // live useTheme() controls — palette select, light/dark, follow-system, cycle —
 // and eyeball one elevated surface to catch FOUC, system-follow, persistence, and
 // palette resolution that typecheck can't. The full per-token palette reference is
@@ -15,7 +16,8 @@ function ThemeSmokeTest() {
     useTheme()
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-8 p-8">
+    // Bare content: the base frame (AppFrame) pads the page and sets its width.
+    <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">my-shell · theme smoke-test</h1>
         <p className="text-sm" style={{ color: 'var(--color-text-tertiary)' }}>
@@ -115,6 +117,6 @@ function ThemeSmokeTest() {
           .
         </p>
       </section>
-    </main>
+    </div>
   )
 }

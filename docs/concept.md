@@ -132,11 +132,18 @@ Each is one capability an app can opt into:
   the kit's `<AppFooter version>` against both. Scaffold source, like providers and auth
   — the comparison and the UI are the kit's, the transport is ours. Nothing reloads on
   its own.
-- **app-shell** — an optional, router-coupled shell: the chrome (header-or-sidebar +
-  a below-`screen` drawer + optional bottom nav + the single scrolling body), the URL-derived
-  breadcrumb band, the `usePageHeader` hook for page chrome, and the page-tab
-  primitives, at **`@kesteinbakk/my-kit/app-shell`** (it travels with the component surface it
-  consumes). Never mandated, never the centerpiece.
+- **app-shell — the base frame.** The router-coupled shell at
+  **`@kesteinbakk/my-kit/app-shell`**: the chrome (header-or-sidebar + a below-`screen`
+  drawer + optional bottom nav), the URL-derived breadcrumb band, `usePageHeader`, the
+  page-tab primitives — and **the page container, the one scroller every page lives in**.
+  The scaffold mounts it as `src/shell/AppFrame.tsx` around every route under
+  `src/routes/_app/`, with the kit's defaults, and that frame is **the base every copied
+  app keeps**: the default view, the same in every app and in `my-kit-demo`. An app adds
+  inside it — cards, panels, a `max-w-*` column, `useFitViewport()` for pane pages,
+  `bleed` for a full-width table, `aside` for a chat beside the page — and never replaces
+  it: no `contentPadding="none"`, no page-level scroller or `h-screen` pane, no root
+  padding on a route, no `html`/`body` overflow rules, no override of the chrome's look.
+  Full-page screens outside the frame (sign-in) are routes outside `_app/`.
 
 ## The two module flavors
 
@@ -201,8 +208,8 @@ single demo for `my-kit`. Since the kit owns every component, the demo pairs wit
 kit's demo. (`my-shell-demo` is retired — it imported nothing my-shell owned.)
 
 The scaffold's own `src/routes/**` harness is for development and behavior verification
-only — a theme smoke-test that catches what typecheck can't, and the `/login` route that
-hosts the sign-in form. It is not where anything is shown off.
+only — a theme smoke-test inside the base frame that catches what typecheck can't, and
+the `/login` route that hosts the sign-in form. It is not where anything is shown off.
 
 ## Distribution — there isn't one
 
