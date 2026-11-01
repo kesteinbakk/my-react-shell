@@ -8,7 +8,7 @@
  * is a `systemMutation` (an internal mutation), so no client can reach it; only the
  * CLI or a deploy key can. Wire it into the deploy (see README → "Publishing a release"):
  *
- *   pnpm exec convex run --prod release:setCurrentVersion '{"version":"1.4.0","commit":"a1b2c3d"}'
+ *   pnpm exec convex run --prod release:setCurrentVersion '{"version":"1.4.0"}'
  */
 
 import { v } from 'convex/values'
@@ -27,20 +27,20 @@ export const getCurrentVersion = publicQuery({
   handler: async (ctx) => {
     const row = await ctx.db.query('releaseMeta').first()
     if (row === null) return null
-    return { version: row.version, commit: row.commit }
+    return { version: row.version }
   },
 })
 
 /** Record the build now being served. Release-time only — never client-reachable. */
 export const setCurrentVersion = systemMutation({
-  args: { version: v.string(), commit: v.optional(v.string()) },
-  handler: async (ctx, { version, commit }) => {
+  args: { version: v.string() },
+  handler: async (ctx, { version }) => {
     const existing = await ctx.db.query('releaseMeta').first()
     if (existing === null) {
-      await ctx.db.insert('releaseMeta', { version, commit })
+      await ctx.db.insert('releaseMeta', { version })
     } else {
-      await ctx.db.patch(existing._id, { version, commit })
+      await ctx.db.patch(existing._id, { version })
     }
-    return { version, commit }
+    return { version }
   },
 })

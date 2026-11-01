@@ -67,8 +67,7 @@ A tab knows only the build it loaded. When a deploy replaces the bundle undernea
 the tab keeps running the old one — and will fail to fetch a route chunk that no longer
 exists. The scaffold ships that whole loop, wired:
 
-- **`vite.config.ts`** inlines `__APP_VERSION__` (from `package.json`) and
-  `__APP_COMMIT__` (from `VERCEL_GIT_COMMIT_SHA`, else `git rev-parse`), read through
+- **`vite.config.ts`** inlines `__APP_VERSION__` (from `package.json`), read through
   `src/lib/appVersion.ts` as `BUILD`.
 - **`convex/release.ts`** holds what the deployment is serving: a public, unauthenticated
   `getCurrentVersion` query (a stale tab that crashed before signing in must still be
@@ -82,8 +81,9 @@ exists. The scaffold ships that whole loop, wired:
             footer={() => <AppVersionFooter />}>
   ```
 
-The commit is what makes this useful: the package version changes a few times a year
-while a deploy happens several times a day, so version alone cannot see a redeploy.
+Only the version drives the alert: a tab is behind when the published version is newer
+than its own, so every release bumps `package.json`'s version. The footer shows the version
+alone; a project that wants a commit shown adds it to `BUILD` and passes `showCommit: true`.
 **Nothing reloads on its own** — the refresh is always a user click, because a tab
 holding unsubmitted work must not lose it to a deploy.
 
@@ -93,8 +93,13 @@ Recording the build is a release step, not something the app does. After the fun
 are deployed:
 
 ```bash
-pnpm exec convex run --prod release:setCurrentVersion '{"version":"1.4.0","commit":"a1b2c3d"}'
+pnpm exec convex run --prod release:setCurrentVersion '{"version":"1.4.0"}'
 ```
+
+A project with a dev server then sets the same version on its dev deployment (`pnpm exec
+convex run release:setCurrentVersion '{"version":"1.4.0"}'`) and restarts its dev server and
+agent preview: Vite bakes `__APP_VERSION__` at startup, so an unrestarted server would alert
+against itself.
 
 On Vercel, fold it into the production build so it can never be forgotten — the deploy
 key is already in the environment there, which is what lets an internal mutation be
@@ -102,9 +107,8 @@ called:
 
 ```js
 // scripts/vercel-build.mjs — production branch
-const commit = process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 7)
 run(`pnpm exec convex deploy --cmd 'pnpm build'`)
-run(`pnpm exec convex run --prod release:setCurrentVersion '${JSON.stringify({ version, commit })}'`)
+run(`pnpm exec convex run --prod release:setCurrentVersion '${JSON.stringify({ version })}'`)
 ```
 
 Until the first `setCurrentVersion`, the query returns `null` and the footer shows the

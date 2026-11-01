@@ -374,7 +374,7 @@ export const publicAction = action
  * **There is exactly one:** `release.getCurrentVersion`. It has to be public
  * because a tab that crashed before anybody signed in still needs to learn a
  * newer build exists and offer the reload out of it, and it is safe to be public
- * because a version string and a commit hash are not personal data and are
+ * because a version string is not personal data and is
  * already visible in the served bundle.
  *
  * That pair of conditions is the bar for a second one: it must be needed by a

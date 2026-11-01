@@ -1,11 +1,10 @@
 /**
- * Which build this tab is running.
+ * Which build this tab is running: the package version, inlined at build time by
+ * `vite.config.ts` → `define` from `package.json` "version".
  *
- * Both values are inlined at build time by `vite.config.ts` → `define`, from
- * `package.json` "version" and the commit being built. The package version alone
- * cannot identify a build: it changes a few times a year, while a deploy happens
- * several times a day — so the commit is what makes a redeploy of the same version
- * recognisable as a new build.
+ * Only the version drives the "new version available" alert — a tab is behind when
+ * the published version is newer than its own. A project that wants a commit shown
+ * adds one to `BUILD` and passes `showCommit: true` to the kit's `AppFooter`.
  *
  * `BUILD` is the shape the kit compares against `release.getCurrentVersion`.
  */
@@ -13,6 +12,5 @@
 import type { BuildId } from '@kesteinbakk/my-kit/components'
 
 export const APP_VERSION = __APP_VERSION__
-export const APP_COMMIT = __APP_COMMIT__
 
-export const BUILD: BuildId = { version: APP_VERSION, commit: APP_COMMIT }
+export const BUILD: BuildId = { version: APP_VERSION }
