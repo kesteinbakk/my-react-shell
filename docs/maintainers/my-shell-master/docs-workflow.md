@@ -10,14 +10,14 @@ docs/
 ├── 4-reports/        # reviews/ research/ status/
 ├── specifications/   # present-tense specs of what EXISTS (+ README index); the kit's api-reference lives in my-kit
 ├── guides/           # one consumer guide per module (ships in the package)
-├── maintainers/      # agent/contributor docs, NOT shipped: release-runbook, module-authoring, my-shell-master role guides
+├── maintainers/      # agent/contributor docs, NOT shipped: module-authoring, my-shell-master role guides
 ├── roles/            # role method bodies (my-shell-master)
 └── concept.md        # what this is + Default role
 ```
 
-- **In-repo task/bug index** under `docs/{2-tasks,3-bugs}/_index/` — new rows on top;
-  `top + 1` = next ID; reserve atomically (see the universal work-contract → Task & Bug
-  Index). Statuses: `planning → in-progress → finished → archived`.
+- **In-repo task/bug index** under `docs/{2-tasks,3-bugs}/_index/` — task/bug IDs
+  and statuses come only from `dev tasks reserve` / `dev tasks set` (`docs/main-session.md`
+  → *Task & Bug Index*).
 - Bug closure to `resolved` requires explicit user confirmation in the bug doc.
 - Specs are present-tense, no task refs / line numbers / inline dates; update them when
   implementations change.

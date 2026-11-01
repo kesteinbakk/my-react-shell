@@ -88,7 +88,7 @@ Each is one capability an app can opt into:
   design-system infra, and the kit is what projects depend on directly, so the palettes
   ship where the provider does. The `--color-*` token contract and the palettes are
   authored in the shared, framework-neutral `themes` package — one source of truth
-  shared with the SolidJS `foundation` — and are vendored into **`my-kit`**, which owns
+  shared with the SolidJS `my-kit-solid` — and are vendored into **`my-kit`**, which owns
   the `sync:themes` pipeline. This repo holds no palette copy and no sync pipeline:
   `src/index.css` is a one-line `@import '@kesteinbakk/my-kit/styles.css'`.
 - **providers** — the Convex client provider and the single `AppProviders` wrapper that
@@ -185,12 +185,12 @@ scaffold is authored against them. The kit's own
 
 **Adding to the kit:** a capability is built for the app that needs it first, then
 refined into a module or component in the kit as it is re-used. Every app gets it on the
-next kit tag bump. **Adding to the scaffold** is different — it reaches only projects
+next kit version bump. **Adding to the scaffold** is different — it reaches only projects
 copied from here *afterwards*, never one already copied.
 
 ## Relationship to the SolidJS `foundation`
 
-`foundation` (`~/Developer/zingularis/foundation`) is the opinionated base for SolidJS
+`my-kit-solid` (`~/Developer/my-kit-solid`, `@kesteinbakk/my-kit-solid`) is the opinionated base for SolidJS
 apps; **`my-kit` + `my-shell` together are its React-era counterpart** — the kit is the
 design layer foundation's kit/shell/primitives were re-implemented into, and this
 scaffold is the app wiring around it. The idiom changes (signals→hooks, inline

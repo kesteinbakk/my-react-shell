@@ -150,7 +150,7 @@ and the library build (`tsc -p tsconfig.lib.json`) compile:
 ## Porting from the SolidJS foundation
 
 Many modules here are React re-implementations of the SolidJS `foundation`
-(`~/Developer/zingularis/foundation/src/`). A port carries the **whole feature
+(`~/Developer/my-kit-solid/src/`). A port carries the **whole feature
 set** — every behavior, affordance, edge case, ARIA wiring, and sizing contract the
 foundation version has. Only the **implementation idiom** changes (SolidJS → React,
 inline Tailwind → `mrs-`-prefixed CSS). Dropping a feature because it "looked

@@ -32,10 +32,6 @@ packages underneath it are distributed: [docs/guides/distribution-model.md](../g
   surface and contracts are documented in the kit's own
   `docs/specifications/api-reference.md` — that is the authority for what the design
   layer exports, not this repo.
-- **Docs reflect current state.** A change to the scaffold's wiring, its dependency on the
-  kit, or the copy-to-start model updates the relevant doc in the same change —
-  present tense, no history, no dated annotations (universal work-contract → *Other
-  rules*).
 - **Nothing is released from here.** Commit your work locally at natural finish points;
   never release, tag, or ship this repo. `private: true` and `version: 0.0.0` in
   `package.json` state that a copied project starts its own version history.

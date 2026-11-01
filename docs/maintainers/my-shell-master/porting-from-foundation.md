@@ -3,7 +3,7 @@
 **Maintainer guide — not shipped to consumers.**
 
 Much of my-shell is a **React re-implementation of the SolidJS `foundation`**
-(`~/Developer/zingularis/foundation/src/`) — its app-shell, tab/scroll primitives, kit
+(`~/Developer/my-kit-solid/src/`) — its app-shell, tab/scroll primitives, kit
 composites, and more. **When you port anything from foundation, port it faithfully:**
 every feature, behavior, and affordance the foundation version has — unless the user
 explicitly approves dropping or changing something. Open the foundation source and match
