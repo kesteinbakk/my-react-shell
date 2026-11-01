@@ -26,7 +26,7 @@ These rules apply unconditionally across all tasks before reading secondary docu
 
 6. **Commit Rules**:
    - Commit your own work at every natural finish point in every repository you touch — except as a worker spawned by an orchestrator (`tm`), which commits for you.
-   - Never push unless explicitly asked. Never commit other agents' uncommitted work (`git add -A` is forbidden).
+   - Never release (push `prod`, publish, `convex deploy`) unless explicitly asked. Never commit other agents' uncommitted work (`git add -A` is forbidden).
 
 ---
 

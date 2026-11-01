@@ -217,7 +217,7 @@ A piece of a task (a briefed build phase, a design or security review of a branc
 - The repo's `origin` is on GitHub, and `list_start_targets` shows a cloud environment that fits it.
 - It needs nothing only this Mac has: the preview or a dev server (never `review-ux` or preview checks), the Convex dev deployment, an `.env*` value, a sibling repo, `dev heavy` / `dev tasks`, `~/.claude` agents or hooks.
 - Whatever it must verify runs from a plain `pnpm install` — or it verifies nothing (a review).
-- The code it builds on is on `origin`: the default branch, or your pushed worktree branch. Every push is the user's call (`pre-push-checks` first).
+- The code it builds on is on `origin`: the default branch, or your pushed worktree branch.
 
 Propose it in one line per piece (what, why it fits) and start it on the user's yes. Put the brief inline in the prompt, plus: your role method is `docs/roles/<role>.md`; run typecheck and covering tests directly; commit your work and report on your branch and push it. It never reports back — put its branch in the index Worktree column, check `git fetch` + `git log origin/<branch>` on your own wakeups, then review and merge it as a worktree branch (`worktree-flow`).
 

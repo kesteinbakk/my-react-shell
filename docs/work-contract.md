@@ -217,9 +217,9 @@ The preview harness injects its chosen port into the dev server via the `PORT` e
 - **Commit your own work at every natural finish point** — after each task,
   phase, or small completed unit — in **every repo you edited this session**, not
   just the CWD. Never leave your own work uncommitted.
-- **Never push, and never ask whether to push.** Pushing is the user's call; do
-  it only on an explicit `push` instruction. An explicit `push` targets the CWD
-  repo only, never a sibling.
+- **Never release without the user's instruction** — a push to `prod`, a package
+  publish, a `pnpm exec convex deploy`. Releases follow the project's release runbook
+  (`release-flow`). Pushing `main` or a working branch needs no approval.
 - **Every `git push` runs the `pre-push-checks` skill first** — from every agent,
   on every branch, for every reason. It gates the push on a clean tree, a passing
   typecheck, a passing test suite, and (for deploy branches) a passing build,

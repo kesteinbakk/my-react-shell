@@ -53,4 +53,4 @@ Before concluding a key is present or missing, resolve it against the runtime ca
 - **TM spawned you:** return uncommitted — report the locales touched, keys added/changed per language, and any call-site edits so TM can typecheck and commit.
 - **Invoked directly:** commit your own work on the current branch with a clear message, then report. Finished translation work is your finish point — never leave it uncommitted. Don't run typecheck/build (not yours).
 
-Never edit synced locale files. Never `git push`. In Zingularis, changing a synced string means editing upstream in zing-translations then `dev sync translations` — not touching the downstream `synced/` copy.
+Never edit synced locale files. In Zingularis, changing a synced string means editing upstream in zing-translations then `dev sync translations` — not touching the downstream `synced/` copy.

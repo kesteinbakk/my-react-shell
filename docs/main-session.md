@@ -178,8 +178,8 @@ So a green push is not evidence of a deploy:
 - Before flipping a project to `prod`, confirm the branch exists on the remote the
   provider actually watches: `git ls-remote --heads origin` must list `prod`, and
   that remote must match the provider's configured repo.
-- If the branch is missing, it has to be created and pushed first — and **pushing
-  is the user's call** (see *Never push* in `work-contract.md`). Report it; don't
+- If the branch is missing, it has to be created and pushed first — that push
+  deploys, so it is a release (`work-contract.md` → *Commit Rules*). Report it; don't
   flip a project into a frozen state and leave it.
 - **After any release push, read the deployment back** and name the commit
   production is actually serving. If no new deployment appeared, say so rather
