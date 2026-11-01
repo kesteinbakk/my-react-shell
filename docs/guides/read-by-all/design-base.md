@@ -151,7 +151,7 @@ than improvising a layout.
   options — select, dropdown, combobox, card grid, table — ships a free-text filter that
   matches the visible label, case-insensitively. Judge by what the data can reach, not
   today's seed rows. The control shows only while the list holds 6 or more; below that
-  there is no search control at all. `DynamicCards` does this itself
+  there is no search control at all. `DynamicCardGrid` does this itself
   (`filterThreshold`); anywhere else gate it yourself.
 - **[filter-with-its-list]** The filter sits with the list it narrows: a table through
   its own column filters (`TableColumn.filterValue`, which the phone layout gathers into
@@ -292,7 +292,7 @@ Which card, which grid, sizes, links: my-kit's `card-grid.md`.
   is a `NavRow`, as are steps whose progress the reader scans. A **content card**
   (`DynamicCard`, `StatCard`, `ContentCard`, `PaperCard`) has a body that fills it, or
   opens something in place (a dialog, a sheet, a preview). A card that only moves to
-  another route is the wrong component — `DynamicNavCards` only where rows don't fit. A
+  another route is the wrong component — a `DynamicCardGrid` of `DynamicTitleCard`s only where rows don't fit. A
   title, subtitle and count in a content card is a navigation card in the wrong
   component, and reads as empty box.
 - **[one-layout]** A view offers rows, cards or a table, never a control to switch
