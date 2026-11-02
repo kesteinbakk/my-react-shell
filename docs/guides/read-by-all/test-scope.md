@@ -36,6 +36,11 @@ goes in as an array (`files=( ${(f)"$(git diff --name-only …)"} )`) — an unq
 newline string reaches vitest as one filter. Green means a `Test Files N passed` line
 with N above 0; zero files found also exits 0.
 
+**Translation-only change** — the diff lists only locale files and changes only values
+(no key added, removed or renamed): every gate, release included, runs just the
+project's locale tests plus any test file containing an old string (`grep -rlF`), by
+name — no `related`, no typecheck. A key change takes the normal row.
+
 | Gate | Runs |
 |---|---|
 | `code` invoked directly, task done (before its merge) | typecheck + covering tests over every file the task changed or added |
