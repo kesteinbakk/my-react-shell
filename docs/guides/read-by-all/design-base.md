@@ -143,7 +143,7 @@ than improvising a layout.
 | **Hub** — rows to go one level deeper | Config, not a component: the page's `PageEntry` is marked `hub` and the kit draws one navigation row ([content-or-way-in]) per child page the reader can open. Its body is the rows alone; actions and a status for the area go on its page header (an admin's «New tenant»). One row and `PageEntry.hub.jumpWhenSingle()` true for this reader → the kit goes straight in and the hub leaves the trail ([fewest-clicks]). Give `jumpWhenSingle` the rights check that decides whether the hub's actions matter: an admin who creates things there is never jumped. None → an error: nobody may be led into an empty hub. A destination list built from data (projects, competitions) is not a hub: it is a List page or rows the app draws. |
 | **List** — rows to scan and open | The framed table on the page, under a heading that names the rows unless the page title already does ([table-names-its-rows]). Its filter in the table ([filter-with-its-list]). |
 | **Record** — read or edit one thing | `ContentTemplate`: the record on the page, capped to a reading measure — no card. |
-| **Focus** — one step: sign-in, confirm, an error or crash screen, a lone empty state | `FocusTemplate`: one card centred on the page, one primary action. |
+| **Focus** — one step: sign-in, confirm, an error or crash screen, a lone empty state | `FocusTemplate`: one card centred on the page, one primary action ([go-right-abort-left]). |
 
 ## Search & filters
 
@@ -342,10 +342,18 @@ Which card, which grid, sizes, links: my-kit's `card-grid.md`.
 An overlay is a screen of its own: its own box, scroll container and header slot.
 
 - **[dialog-action-homes]** A dialog's actions have three homes: the header slot, the
-  footer beside Close, or beside the content they act on (an add under its list). Never
-  a row of their own between body and footer. An action beside its content sits
+  footer, left of the primary, or beside the content they act on (an add under its list).
+  Never a row of their own between body and footer. An action beside its content sits
   clearly nearer that content than the footer ([closer-to-owner]), and an add wears the
   same look as the dialog's other adds ([same-action-same-look]).
+- **[go-right-abort-left]** A card or dialog that asks the user to do something — a
+  set-up, a confirm, a step of a flow — ends on the go action: the one primary button,
+  bottom-right, named for the step (*Neste*, *Legg til passkey*, *Signer*). The abort —
+  cancel, close, sign out, *not now* — is neutral and at the far left, never in the
+  primary's place; the kit's `usePrimary` / `useCancel` lay this out, so never build that
+  footer by hand. In a Focus card's stacked actions the go action comes first, the abort
+  last as a quiet button. Instruction text and step descriptions carry no buttons: the
+  action a step asks for is the footer's go action, moving on as the steps complete.
 - **[dialog-buttons-plain]** A dialog's confirm and cancel answer the dialog: plain
   `Button` (`variant="solid" tone="primary"`, `tone="danger"` when it destroys), label
   only, no icon. Actions on the content inside it (add, remove) stay `ActionButton`s,
