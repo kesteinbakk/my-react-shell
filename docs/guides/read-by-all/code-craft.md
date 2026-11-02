@@ -295,3 +295,16 @@ spellings of the "same" value.
   and apply the label resolver at *each* one — not just the form; a sibling display
   path (a generated document, a summary line, a badge) will otherwise print the
   raw key.
+
+## Dates and times follow the reader's locale
+
+Every date and time a reader sees — screen, e-mail, PDF, generated text — is formatted
+by `Intl` (`DateTimeFormat`, `RelativeTimeFormat`) in the active locale: never a
+hand-built or fixed pattern (`'dd.MM.yyyy'`, a date-fns format string) and never a
+hardcoded locale. Code picks *which* parts show (weekday, date, time); the locale owns
+order, separators, words and the 12/24-hour clock, so a new language needs no date work.
+
+- Stored and transmitted values stay machine form (epoch ms, ISO 8601).
+- No date library for display; one is for arithmetic only, if at all.
+- A house style ("capital weekday") is applied to the `Intl` output, not by rebuilding
+  the pattern.

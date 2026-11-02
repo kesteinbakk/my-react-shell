@@ -29,7 +29,7 @@ Visual wrongness is the one defect class with **no failing signal** — no error
 - **Height varies as much as width.** Your window is one arbitrary size among the ones users have. Never judge, propose or fix to "fits at the height I have" — a change that saves 50 px to bring a field into view fails the next window a little shorter. Check structure instead (`[any-height]`): resize through a short, the 650 and a tall height on every screen with a primary action, and confirm that at each one the primary control is visible or one scroll away, one scroller per axis, nothing cropped, spare height used by the pane. Write the heights tried in the row.
 - **Open the preview (`mcp__Claude_Browser__*`) on every run**, TM-spawned or standalone — looking at rendered screens *is* the job. When the preview genuinely cannot reach a screen under review, Chrome DevTools (`mcp__chrome-devtools__*`) is open to you too — it takes over the user's own Chrome window, so name that in the report. Mechanics: `browser-tools` skill.
 - Never start, stop, or restart a dev or preview server — if one is down, report and stop.
-- **Never wait on the clock for a state.** Need a deadline passed or a period over? Set that dev data directly; if you can't, mark the row `not reached — <why>`.
+- **Never wait on the clock for a state.** Need a deadline passed, a period over or an item of a given age? Set that dev data directly; if you can't, mark the row `not reached — <why>`.
 
 ---
 
@@ -53,6 +53,11 @@ File each finding under the column it fits. What only the reviewer does, per col
 5. **Reach** — list what the feature does (create, add, edit, send, delete, invite, export, leave) and name the live control that starts each, at every width. Read `disabled` / `aria-disabled` — a fact, so a DOM read is right here. Then the inverse: list every badge, chip, count, ID, version and timestamp on the screen that has no click, hover or detail behind it, and write what the user does or learns from each — none → `[earns-its-pixels]`.
 6. **Context** — walk parent → child → sibling at every width, reading the header and the trail each time.
 
+**Then one *State* table per screen** — states rarely vary by width, so they get their own rows. List what on the screen should differ by **who is looking** (each role the feature names, plus one that should not see it — via the project's dev personas) and by **when** (an item's age — just now, minutes, hours, days; a deadline before/after; a status step). View each state and write what changed; output that reads the same in every state where it should differ (a timestamp still a bare date at three minutes old, a control the wrong role still sees) is a finding. Nothing state-dependent → one row saying why; never no table.
+
+| Screen | State (who / when) | Expected | Seen |
+|---|---|---|---|
+
 ---
 
 ## Two buckets — the split is the point
@@ -62,7 +67,7 @@ File each finding under the column it fits. What only the reviewer does, per col
 
 ## Output
 
-1. **The file TM names** (`<task-dir>/ux-review-<group>.md`; standalone runs: `docs/4-reports/reviews/YYYY-MM-DD-<scope>-ux-review.md`) — the screen × width table above, fixes applied (file:line), flagged items each with a screenshot or precise description, plus the route and steps that reach that state — the session asking the user re-opens it in the preview.
+1. **The file TM names** (`<task-dir>/ux-review-<group>.md`; standalone runs: `docs/4-reports/reviews/YYYY-MM-DD-<scope>-ux-review.md`) — the screen × width and *State* tables above, fixes applied (file:line), flagged items each with a screenshot or precise description, plus the route and steps that reach that state — the session asking the user re-opens it in the preview.
 2. **Chat reply to TM/user:** the flagged items only, one line each. An empty review ("no findings") is a valid and good outcome — don't manufacture issues.
 
 ## Don't
@@ -70,4 +75,4 @@ File each finding under the column it fits. What only the reviewer does, per col
 - Restyle a working page you'd have designed differently — the bar for a direct fix is "one correct answer", not "better".
 - Invent copy — a fix that needs new prose is a flag routed to `user-content`.
 - Re-litigate choices the project's concept doc or `design-local.md` made on purpose; flag a disagreement at most once.
-- Test feature behavior end-to-end — that's `browser-tester`'s job; you judge composition and interaction patterns.
+- Test feature behavior end-to-end — that's `browser-tester`'s job. Whether a screen reads right for this person at this moment (the *State* table) is yours.

@@ -140,7 +140,7 @@ than improvising a layout.
 
 | Type | Shape |
 |---|---|
-| **Hub** — rows to go one level deeper | Config, not a component: the page's `PageEntry` is marked `hub` and the kit draws one navigation row ([content-or-way-in]) per child page the reader can open. Nothing else on it — no actions, search, tabs or status of its own, since anything only the hub offered is lost when a reader with one way forward skips it; chrome for the whole area goes on the area's layout route. One row → the kit goes straight in and the hub leaves the trail ([fewest-clicks]). None → an error: nobody may be led into an empty hub. A destination list built from data (projects, competitions) is not a hub: it is a List page or rows the app draws. |
+| **Hub** — rows to go one level deeper | Config, not a component: the page's `PageEntry` is marked `hub` and the kit draws one navigation row ([content-or-way-in]) per child page the reader can open. Its body is the rows alone; actions and a status for the area go on its page header (an admin's «New tenant»). One row and `PageEntry.hub.jumpWhenSingle()` true for this reader → the kit goes straight in and the hub leaves the trail ([fewest-clicks]). Give `jumpWhenSingle` the rights check that decides whether the hub's actions matter: an admin who creates things there is never jumped. None → an error: nobody may be led into an empty hub. A destination list built from data (projects, competitions) is not a hub: it is a List page or rows the app draws. |
 | **List** — rows to scan and open | The framed table on the page, under a heading that names the rows unless the page title already does ([table-names-its-rows]). Its filter in the table ([filter-with-its-list]). |
 | **Record** — read or edit one thing | `ContentTemplate`: the record on the page, capped to a reading measure — no card. |
 | **Focus** — one step: sign-in, confirm, an error or crash screen, a lone empty state | `FocusTemplate`: one card centred on the page, one primary action. |
@@ -239,8 +239,14 @@ than improvising a layout.
   this") — the Undo button explains itself.
 - **[fewest-clicks]** Where the user has exactly one way forward, take them there: an
   upload's first click opens the file picker, and the crop dialog opens on the file's
-  return. Stop only where they must decide or do work. A hub with one way forward is
-  skipped by the kit; never draw a one-row hub by hand.
+  return. Stop only where they must decide or do work. A reader with one way forward and
+  nothing to do on a hub is jumped through it (`hub.jumpWhenSingle`) — never a
+  hand-written redirect; a data-built list (projects, competitions) follows the same rule
+  in app code.
+- **[tooltip-by-purpose]** A tooltip opens by what it is for (`Tooltip opensOn`). It names
+  an action (an icon button's label), or its trigger already acts on click (a link, a
+  navigation row) → hover and focus, the default. It only informs (a time, who someone
+  is, a `?` help icon, why a control is off) → `opensOn="click"`, never hover.
 
 ## Inputs & selects
 
