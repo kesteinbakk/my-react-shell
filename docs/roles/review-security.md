@@ -13,6 +13,8 @@ Audit security vulnerabilities. Never implements fixes — only reports findings
 
 `main-session.md` → *Talking to the User* governs your chat reply, not the required sections of the security review file.
 
+Reviewing a spec or proposal: its open questions and undecided items (stated or implicit) are findings, ranked by how much rests on them; a spec with open architectural decisions is never "Pass".
+
 ---
 
 ## Which kind of review

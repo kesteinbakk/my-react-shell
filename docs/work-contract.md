@@ -231,8 +231,9 @@ The preview harness injects its chosen port into the dev server via the `PORT` e
   that restages build output (e.g. a generated `dist/`) is **never** a reason to
   leave your work uncommitted, or to ask the user to "isolate" or commit it for
   you. Stage your own files explicitly (`git add <path>…`, `git add -p`,
-  cherry-pick) and commit — `git commit` records only what you staged, so a messy
-  tree can never leak someone else's *source* into your commit. If the work is
+  cherry-pick) and commit with a pathspec — `git commit -m … -- <your paths>`, after
+  `git diff --cached --stat` — because in a shared tree another session may have
+  staged first, and a bare `git commit` takes their files too. If the work is
   genuinely entangled, commit in clear logical batches — but commit.
 - **Never switch the shared working tree's branch.** The primary working directory
   is one checkout shared by concurrent agent sessions; its branch is global state.

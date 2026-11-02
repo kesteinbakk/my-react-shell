@@ -31,7 +31,10 @@ case-sensitive paths, a `git` call or a missing secret. Test a worktree from ins
 only: dynamic imports, shared setup, mocks and config are invisible to it. It follows
 imports transitively, so a change to a hub file (locales, error maps, shared helpers)
 selects nearly the whole suite. A named test file runs with
-`dev heavy -- pnpm exec vitest run <file.test.ts>`.
+`dev heavy -- pnpm exec vitest run <file.test.ts>`. A file list from `git diff` in zsh
+goes in as an array (`files=( ${(f)"$(git diff --name-only …)"} )`) — an unquoted
+newline string reaches vitest as one filter. Green means a `Test Files N passed` line
+with N above 0; zero files found also exits 0.
 
 | Gate | Runs |
 |---|---|

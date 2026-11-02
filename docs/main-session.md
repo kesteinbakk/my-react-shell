@@ -207,16 +207,16 @@ propose it, get an explicit yes, then verify by reading the value back.
   "worth noting" asides — they're noise. The sole exception is a decision that is
   genuinely the user's to make: surface that as an explicit choice (what's at
   stake + the options), never a buried aside.
-- **Ask every open question in one numbered message, each with your default** —
-  the user answers the ones they care about; the rest take the default. A question
-  whose context needs more than a few lines gets a turn of its own. Log the
-  answers (the task file, memory, or the Todo tool) before acting on them.
+- **Ask one question per turn, with its context and your default** — never a
+  numbered batch. Keep the rest in the task file (or the Todo tool) and ask the next
+  once this one is answered; log each answer before acting on it.
+- **A question gets an answer, not a change.** "Is this expected?", "do we have
+  options?" → answer and offer the change; act only on an instruction.
 - **A question about a place in the app is asked with that place on screen** — a
   design choice, a UX-review flag, "should I change this?". Bring it up in the
   preview, in the state the question is about (dialog open, data present), in the
   tab the user sees, with the pane opened (`browser-tools` → *Showing the user*); ask that one question; end the turn. One scene per turn —
-  the next question's scene waits for the user's answer. Such questions leave the
-  numbered batch above.
+  the next question's scene waits for the user's answer.
 - A turn is **either** a chat turn or an `AskUserQuestion` turn — the picker hides
   everything else you wrote, so decide before writing the first word. Picker only
   when the user could answer with your prose deleted, and only to batch 2–4 such

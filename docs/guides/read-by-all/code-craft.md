@@ -154,7 +154,29 @@ whatever the queue says.
 Moving or reimplementing code carries **all** of its behavior across. If a port
 would drop a case, a prop, an edge-handler, or any capability the original had —
 **STOP and ask.** Silently shipping a smaller thing than existed is a scope
-regression, not a simplification.
+regression, not a simplification. Before the old location goes, inventory it (files,
+exports, routes, prose and copy) and map each item to its new home or a written
+retirement — content fails no typecheck when it is lost.
+
+## Edit by anchor, never by pattern
+
+A scoped change is made on the entries it names — never a `sed` or replace-all over
+every matching line: identical lines in one file often serve different entries. Read
+the diff back and confirm each removed line belongs to the target.
+
+## Prove a gate before the irreversible act
+
+Before a pause, cutover, redirect or release that can't be walked back, ask which
+checks stop being possible after it, and run those first. Evidence names the object
+actually read (the served bundle, a `git ls-remote`, a row count) — never "the push
+succeeded". A grep that finds nothing is confirmed with a differently-shaped check.
+
+## Recovery paths are bounded
+
+Every retry, error-boundary reset, re-fetch or reconnect carries a circuit breaker
+(e.g. 3 attempts in 30 s), then stops and shows a hard error with Reload / Sign out.
+Reset the counter only when the next real call succeeds — a refreshed token is not a
+fixed problem.
 
 ## Removing a value is a sweep the compiler only half-runs
 
@@ -277,6 +299,10 @@ means your mental model is wrong — the change isn't reaching the target, a par
 constraint overrides it, the class isn't applied, or you're editing the wrong file.
 Stop, diagnose why it had no effect, fix the root cause, then apply the correct
 value once.
+
+A visual tweak is judged on a screenshot, never on a computed estimate alone: change
+one variable at a time, and measure text ink with `canvas.measureText`
+(`actualBoundingBoxAscent`/`Descent`), not a cap-height guess.
 
 ## References are IDs, never values
 

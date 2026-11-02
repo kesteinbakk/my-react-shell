@@ -112,7 +112,7 @@ Pre-implementation. TM has the task plan; you sanity-check before code is writte
 ```markdown
 ## Design Review
 
-**Status:** Approved / Needs Changes
+**Status:** Approved / Needs Changes — never Approved while the document's open questions (stated or implicit) are unanswered; list each as a finding.
 
 **Scope:**
 - [ ] All requirements covered

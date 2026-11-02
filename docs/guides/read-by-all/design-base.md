@@ -181,7 +181,8 @@ than improvising a layout.
   has at full width — the corner or the end of the first line — at every width. It never
   wraps: when the row narrows, the content beside it wraps or shrinks instead. A menu
   that drops to a new line under the title, or slides to the bottom with a wrapped
-  badge, is a defect.
+  badge, is a defect. The name holds the top left the same way; only the secondary
+  item (the badge) wraps, to a line of its own starting at the left.
 - **[kit-glyph]** Add, edit, delete, remove, ban, copy, download, upload, save, search, refresh,
   settings, confirm, close and more are drawn by the kit's action glyphs wherever they appear —
   `ActionButton action=…`, a menu row's `action`, the default menu trigger, `ActionIcon`.
@@ -247,6 +248,9 @@ than improvising a layout.
   an action (an icon button's label), or its trigger already acts on click (a link, a
   navigation row) → hover and focus, the default. It only informs (a time, who someone
   is, a `?` help icon, why a control is off) → `opensOn="click"`, never hover.
+- **[disabled-says-why]** An action the user can't take yet is hidden, or shown with a
+  readable reason it is off. Never a bare `disabled`; a count in the label ("Send (0)")
+  is not a reason.
 
 ## Inputs & selects
 
