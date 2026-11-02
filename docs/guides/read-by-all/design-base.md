@@ -311,10 +311,11 @@ Which card, which grid, sizes, links: my-kit's `card-grid.md`.
   onto content that doesn't suit it.
 - **[card-is-the-link]** A navigation card is one link (`renderLink`) — the whole card,
   no button inside it doing the same.
-- **[nav-cards-alone]** Navigation rows or cards never share a view with content that
-  grows — a table, a list, a long form. Both grow with the data, and whichever sits
-  second ends up below the fold. Split them onto two views: the rows a Hub, the table
-  its own List page.
+- **[nav-cards-alone]** A view is one of three: a Hub (navigation rows/cards only),
+  a view of other cards, or custom UI. Never mix navigation cards or rows with
+  anything else — search, filters, content cards, lists, forms — not even one card
+  atop a page. Unless the owner approved that exact mix, ask how to split it
+  before building; a mixed view in review is a blocking finding.
 
 ## Tags, badges & status
 
