@@ -258,6 +258,9 @@ than improvising a layout.
 - **[field-fits-its-value]** Fields share a row only where each shows a typical value
   whole — a full email address, a full name. Otherwise they stack, or the overlay takes
   the next width up; a value scrolled out of its own input is the defect.
+- **[input-warns-first]** Any value the server, a later step or a test would reject
+  is flagged on the field itself, inline, before submit — with what is allowed. The
+  first sign of bad input is never a failed save, a toast, or an error a step later.
 
 ## Tables
 

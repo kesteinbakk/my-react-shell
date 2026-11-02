@@ -79,6 +79,21 @@ however fast it feels on a local backend. Convex: `withOptimisticUpdate` on the
 mutation, or local state the control renders from, set before the call. A failed
 write rolls the change back and speaks (above).
 
+## Every input restriction is checked in the input first
+
+If anything downstream rejects a value — a Convex validator or handler check, a
+schema, a regex, a length or range limit, a uniqueness check, a later step in the
+same flow, or a test that asserts it — the field itself warns while the user is
+still on it: native constraints (`required`, `min`/`max`, `maxlength`, `pattern`,
+`type`) or the kit field's error state, with a message saying what is allowed.
+Submit stays possible only for values the server would accept; the server keeps
+its own check (it is the guard, the field is the guide).
+
+Before shipping a form, grep the write path for every check on each field and
+mirror each one in the field — one shared constant or validator for both sides,
+never two copies of the limit. A form whose first word about bad input is a
+failed save, a toast, or an error two steps later is a defect, not a v1.
+
 ## "Works in dev" is no signal for a prod-only failure
 
 Bugs that live in the dev↔prod gap (CSP, env resolution, build-time inlining,
