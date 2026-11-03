@@ -68,12 +68,15 @@ dated the day it is written, committed. No index — the folder listing is the l
 - **Content:** what to change and why, where (screens, files), and when it is done —
   enough for an agent with none of your context. No plan.
 - **Executor:** one `code` agent, end to end. It builds the change itself; subagents
-  only investigate or take an isolated sub-job. Starting one → commit
-  `Status: in progress — <branch>` at its top, so no one else takes it.
+  only investigate or take an isolated sub-job.
+- **Flow:** commit `Status: in progress — <branch>` at the order's top on `main`, so
+  no one else takes it → build in a worktree (`worktree-flow`) → show the user the
+  result in the worktree's preview and hold the merge until they approve it →
+  squash-merge to `main`.
 - **Too big once started** (several phases, an architecture or data-shape choice) →
   stop and ask the user to make it a task.
-- **Done** → commit the work, then `git rm --cached` the file and plain `mv` it to
-  `docs/_archive/5-work-orders/`.
+- **Done** → after the merge, on `main`: `git rm --cached` the order, plain `mv` it
+  to `docs/_archive/5-work-orders/`, commit.
 
 ---
 
