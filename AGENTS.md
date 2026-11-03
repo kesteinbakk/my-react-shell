@@ -1,35 +1,5 @@
 # Agent instructions (non-Claude tools)
 
-## Golden Rules — Inlined Non-Negotiables
-
-These rules apply unconditionally across all tasks before reading secondary documentation:
-
-1. **Zero Unrequested UI Copy / Explanations**:
-   - NEVER add unrequested explanatory text, subtitles, helper paragraphs, hint labels, or tutorial tips in UI (e.g., "Endre X for å...", "Trykk Lagre for å...", "Klikk her...", "Bladkriterium som evalueres...").
-   - Form inputs, buttons, and headers must have ZERO helper/instructional text unless explicitly quoted in the prompt or approved up front.
-   - Describing behaviour is an implementation instruction, NEVER authorization to put that explanation on screen.
-   - The gate is binary: did the user request name this exact copy? If not, do not write it.
-
-2. **Explicit Plan Approval Required**:
-   - When the user asks for a plan or suggestion, NEVER start implementing until you receive explicit instruction that work can begin.
-   - Chatting, clarifying, or agreeing on parts of a proposal is NOT plan approval.
-
-3. **Mandatory User Approval**:
-   - Stop and ask before installing dependencies, editing `.env*`, choosing between architectural approaches, or introducing workarounds. Any other choice is yours — decide, and name it in your report.
-
-4. **Investigation Is Not a Code-Change Task**:
-   - An investigation, review, or question asks you to read and answer — not to edit code. Answer first; propose changes and wait for a go-ahead.
-
-5. **Typechecks & Verification**:
-   - *Core Development* (new components/features, backend, page/prop restructuring): TS checking is **MANDATORY**. Fix all TS issues along the way inside your task responsibility. Only report a task as "finished" after a full TS check passes. A worker spawned by an orchestrator (`tm`) follows its prompt's verification line instead — the orchestrator verifies.
-   - *UI Tweaking* (visual tweaks, moving buttons, changing colors/labels): Do NOT run TS checks, production builds, or commits on intermediate changes. Prioritize fast visual iteration. Only run typechecks when the tweaking phase is complete.
-
-6. **Commit Rules**:
-   - Commit your own work at every natural finish point in every repository you touch — except as a worker spawned by an orchestrator (`tm`), which commits for you.
-   - Never release (push `prod`, publish, `convex deploy`) unless explicitly asked. Never commit other agents' uncommitted work (`git add -A` is forbidden).
-
----
-
 ## Required Project Documentation
 
 Before starting work, read these (each exists in this project unless noted):

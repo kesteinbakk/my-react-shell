@@ -20,10 +20,6 @@ to change code (implement, fix, refactor, debug), `assist` for everything else.
 "init as TM"). Read them for real — don't assume from prior knowledge. Track
 init/task steps with the Todo tool.
 
-**Read `~/Developer/scripts/projects.toml` once at init** — the canonical registry
-of what projects exist, where they live (`path`), and which sync pipelines they
-consume.
-
 ---
 
 ## Base agent roles (available everywhere)
