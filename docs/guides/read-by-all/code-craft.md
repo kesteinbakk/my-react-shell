@@ -3,6 +3,20 @@
 Framework-neutral rules for any agent that writes or changes code. Synced to every
 project's `docs/guides/read-by-all/`.
 
+## State has one owner
+
+- **A record with a lifecycle gets an engine** — its states, the moves between them and
+  what each state allows, in one table. A mutation asks the engine; it never re-checks a
+  status itself. A new state is a new row, not new `if`s. The engine also answers "what
+  may this caller do now", and that answer goes to the client.
+- **A screen reads state from a provider.** Each domain object a screen sits inside
+  (current user, project, agreement…) has one provider exposing one strictly typed state
+  object (a context holding a store). It owns the reads, the writes and the optimistic
+  update; components read its state and call its actions, and never derive a status, a
+  lock or a permission themselves.
+
+Review finding: a status check outside the engine, or a component deriving state.
+
 ## No silent defaults for absent values
 
 A possibly-absent value is **checked, not defaulted** — server- and client-side.

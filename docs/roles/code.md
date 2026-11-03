@@ -133,5 +133,5 @@ Always be on the lookout for dead or orphaned code — unused exports, unreachab
 - Run the full test suite — only the tests named under **Tests** above; nor typecheck or `pnpm build` when **TM spawned you** (see **Verification**).
 - Run watch / dev forms ever — `vitest` watch, `pnpm dev`, `vinxi dev`, `vite dev`, `pnpm exec convex dev`, `pnpm exec convex deploy`. They don't exit and freeze you.
 - Spawn background bash (`run_in_background: true`). All your shell calls are foreground and bounded.
-- Substitute defaults, mocks, or "best-effort" fallbacks for a value/query/field you can't reach. Stop and report what's missing, where it should come from, and why it's unreachable.
+- Substitute defaults, mocks, or "best-effort" fallbacks for a value/query/field you can't reach (a `mock/*` prototype branch is the one exception: its mock provider is the brief). Stop and report what's missing, where it should come from, and why it's unreachable.
 - Leave finished work uncommitted when directly invoked — always commit and state it explicitly in the reply.

@@ -28,9 +28,12 @@ case-sensitive paths, a `git` call or a missing secret. Test a worktree from ins
 
 **Covering tests** over a set of files — each test that is one of them or imports one:
 `dev heavy -- pnpm exec vitest related --run --passWithNoTests <files>`. Static imports
-only: dynamic imports, shared setup, mocks and config are invisible to it. It follows
-imports transitively, so a change to a hub file (locales, error maps, shared helpers)
-selects nearly the whole suite. A named test file runs with
+only: dynamic imports, shared setup, mocks and config are invisible to it — and so is
+every **guard**, a test that reads source as text (`readFileSync`, `readdirSync`, `?raw`,
+a glob; the size test is one). A gate that runs covering tests runs the guards with them,
+by name: the test files under `src/`, `convex/`, `scripts/` that `grep -lE` finds those
+words in. `related` follows imports transitively, so a change to a hub file (locales,
+error maps, shared helpers) selects nearly the whole suite. A named test file runs with
 `dev heavy -- pnpm exec vitest run <file.test.ts>`. A file list from `git diff` in zsh
 goes in as an array (`files=( ${(f)"$(git diff --name-only …)"} )`) — an unquoted
 newline string reaches vitest as one filter. Green means a `Test Files N passed` line
@@ -62,8 +65,11 @@ narrower one.
 
 ## Releases
 
-A session the owner told to release runs whole-suite commands, its build and the release
-script as `dev heavy --release -- <cmd>` (`dev heavy --release -- pnpm release`). It
+*Told* is a hook's reading: an owner prompt that names release or ship and has no `?` (or
+`/release-flow`) grants this session a release for 6 hours. A question, or an accepted
+default, grants nothing — when a run will release, check the gate right away and ask for
+the words while the owner is there. A granted session runs whole-suite commands, its build
+and the release script as `dev heavy --release -- <cmd>` (`dev heavy --release -- pnpm release`). It
 stops new agent jobs from starting, waits for running ones to finish, then runs alone
 on the Mac. A `dev heavy -- <cmd>` call inside it skips the queue and runs on the mini PC,
 so a release script runs its test gate that way; a test that times out only in a release

@@ -125,7 +125,7 @@ Before each implementation, fix, docs or preview spawn, TM writes a brief (aim �
 | Binding conditions | Quoted in full — never "see R1–R4" |
 | Read in full | Spec sections and docs this phase needs |
 | Look up as needed | Source files only, each with a function name or line anchor; unsure → *Read in full* |
-| Contract | Names to create or consume: functions, fields, error codes, keys |
+| Contract | The contract files, by path — built against, never edited |
 | Out of scope | What later phases own |
 | Output | Report path and status row |
 
@@ -226,16 +226,23 @@ Setup: read the project vision; register the ID (`planning`) and create the fold
 
 **1c. Plan** — TM writes it in dialog with the user. Each phase: Scope / Files touched / Verifiability / Risks / Atomicity, plus a decisions log and open questions. Every kill-list item becomes a deletion step in the phase that adds its replacement — never "later".
 
-- **Default entry mode** (a high-level goal in chat, no other mode named): 1a → 1b → a design mockup (UI/flow/data shape) → design questions grounded in it → Plan.
+- **Default entry mode** (a high-level goal in chat, no other mode named): 1a → 1b → the prototype (*Prototype, contract, tracks*; a task adding no functionality: a design mockup of UI/flow/data shape) → design questions grounded in it → Plan.
 - **Security-relevant** is a `task.md` header line: `yes — <trigger>` when the task adds or changes sign-in/sessions/identity, stored data (above all personal or user-written), access (roles, ownership, visibility), public endpoints/HTTP actions/webhooks, outbound mail or notifications, uploads, secrets/env. Layout, copy, styling, components over existing queries, access-neutral refactors → `no` → no `review-security` pass anywhere in the task.
 - **Visibility scope** of stored user-authored content is settled with the user before the Plan: default private to the author; wider only on the user's explicit answer. Never brief a widened scope ("fine for v1") — `code-craft.md` makes day-1 separation a hard boundary.
-- **Commit semantics** in the same breath: private to the author → saves itself (unit is the **field**, never the form); another user can see it → an explicit Send/Publish commits it, with or without a self-saving draft behind it. Record it in the decisions log; show draft-vs-published in the mockup (`code-craft.md` → *What commits a write*). Every write renders optimistically — each brief names the optimistic path for each mutation it adds, and a preview check that only passes after the server replies is a fail.
+- **Commit semantics** in the same breath: private to the author → saves itself (unit is the **field**, never the form); another user can see it → an explicit Send/Publish commits it, with or without a self-saving draft behind it. Record it in the decisions log; show draft-vs-published in the prototype (`code-craft.md` → *What commits a write*). Every write renders optimistically — each brief names the optimistic path for each mutation it adds, and a preview check that only passes after the server replies is a fail.
 - **Shape the code so the work splits — always.** Split a file when it makes phases smaller or lets them run apart: its own first phase, behaviour-preserving, callers moved, old file deleted. Inside the task's files it's your call; a split reaching other files is the user's choice. Give each phase a small set of owned files; disjoint phases with no dependency on each other's new API spawn together. Never split for tidiness. The same judgment applies mid-build when a file grows hard to work in.
-- **Few phases, run side by side.** Every phase adds a brief, a spawn, a verification cycle and a commit, so split only by file ownership: a Standard task has at most 3 build spawns, and disjoint ones spawn together. Disjoint means no shared file — check the list per phase, counting the shared closed unions, maps keyed by them and registries (error codes, digest maps) — and a user flow stays in one phase. A spawn owning over ~10 files or ~800 changed lines splits.
-
 **Commit before reviews** — task creation, proposal removal, baseline and plan in one commit, so reviewers have a clean anchor.
 
 **2. Pre-implementation review — Major lane only** (Standard goes straight to the build gate). Spawn `code-investigator` (design pass) + `review-security` (only when *Security-relevant: yes*) in parallel, naming each output file in `docs/4-reports/`; link both from `task.md`. Major findings → user confirmation; minor → proceed. A later Plan change gets a delta pass only when it changes data shape or access; otherwise log it in the decisions log.
+
+### Prototype, contract, tracks — Standard and Major
+
+A contract written as prose in each brief drifts; a compiled one can't.
+
+- **Prototype** (tasks adding functionality, before the Plan) — one `code` spawn builds it clickable in the real screens on `mock/<task-slug>`, its own worktree. Mocks live only in a mock provider exposing the typed state object the real provider will (`code-craft.md` → *State has one owner*), filled from fictional in-memory fixtures; screens, sign-in and dev data stay real, and it touches no `convex/` file. No tests, no reviews. The owner approves it in the preview — an away go naming the task covers that: approve it against *User's goals* and leave screenshots in the task folder. It is never merged (`worktree-flow`); its state type file is copied by path into the build branch. Settle the my-kit check here: which components it uses, what is missing.
+- **Contract phase** (first in Phase 3) — spawns write as code everything more than one track touches: the state type, the engine table, function signatures as stubs, translation keys, error codes, every shared union and registry. Typecheck green before the tracks start. It is a draft: when the build shows it wrong, TM changes it and the tracks pick that up as type errors. Tracks never edit it — they report the change they need.
+- **Tracks, together** — **backend** (the engine, the functions behind the stubs), **screens** (the real provider replacing the mock, the components), **copy** (the contract's keys, only when the owner asked for prose). No backend change → no backend track; nothing else varies.
+- **Assembly** — one spawn wires the tracks, removes the stubs and checks the preview. Then Phase 4.
 
 ### The build gate — planning never rolls into building
 
@@ -246,7 +253,7 @@ Phases 1 and 2 are yours to run unasked; **Phase 3 starts only on the user's ins
 **An away grant is a go only if it names work to build** ("work alone on T042" yes; "keep planning T042" no). **The go is broad once given** — every phase, spawn, preview check and commit through the merge. Never ask again mid-build.
 
 **3. Development**
-- Spawn order Backend → State → UI → Frontend; a parallel group from the Plan spawns together.
+- Contract phase → the tracks together → assembly (*Prototype, contract, tracks*).
 - Per parallel batch: write the briefs → spawn the `code` workers together → read each *For TM* → one typecheck run (workers ran their own test files; *Test scope*) → **commit each phase** (one commit per phase on `wt/<task-slug>`, in every repo it touched — workers never commit). No per-phase preview worker — `review-ux` in Phase 4 is the UI check. While the run is queued, write the next batch's briefs.
 - A regression folds into the next phase or a debug spawn.
 - **Convex:** the running `convex dev` deploys on save; after backend changes confirm the dev log is clean. Never `convex deploy` or manual migrations during development — release-flow only.

@@ -303,9 +303,10 @@ Which card, which grid, sizes, links: my-kit's `card-grid.md`.
   body is its own page.
 - **[content-or-way-in]** Navigation is a row: going one level deeper (one more crumb)
   is a `NavRow`, as are steps whose progress the reader scans. A **content card**
-  (`DynamicCard`, `StatCard`, `ContentCard`, `PaperCard`) has a body that fills it, or
+  (`DynamicCard`, `StatCard`, `PaperCard`) has a body that fills it, or
   opens something in place (a dialog, a sheet, a preview). A card that only moves to
-  another route is the wrong component — a `DynamicCardGrid` of `DynamicTitleCard`s only where rows don't fit. A
+  another route is the wrong component — a `DynamicCardGrid` of hero `DynamicCard`s
+  (`titleDisplay="hero"`) only where rows don't fit. A
   title, subtitle and count in a content card is a navigation card in the wrong
   component, and reads as empty box.
 - **[one-layout]** A view offers rows, cards or a table, never a control to switch
