@@ -133,8 +133,8 @@ enforce this with a `PreToolUse` hook that blocks a flip-to-`Resolved` lacking a
 ## Close-out line
 
 **The final report ends with a close-out line**, unasked — the final report only:
-a turn that ends on a question, a choice, or any step still waiting on the user
-carries no close-out line at all. The line tells the user at a glance whether
+a turn that ends on a question, a choice, or any step still waiting on the user —
+a question in the app's next-step box included — carries no close-out line at all. The line tells the user at a glance whether
 your work has reached `main`:
 
 - **On `main`, task complete** (no step in progress or planned and undone) →
