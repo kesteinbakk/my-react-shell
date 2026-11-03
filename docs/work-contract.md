@@ -58,6 +58,25 @@ leaves it to its orchestrator.
 
 ---
 
+## Work Orders
+
+A **work order** is a deferred job too small for a task — a UI tweak, a copy or
+translation change, a simple backend change. Any agent writes one when a job like
+that can't be done now (or the user asks for one): `docs/5-work-orders/YYYY-MM-DD-<slug>.md`,
+dated the day it is written, committed. No index — the folder listing is the list.
+
+- **Content:** what to change and why, where (screens, files), and when it is done —
+  enough for an agent with none of your context. No plan.
+- **Executor:** one `code` agent, end to end. It builds the change itself; subagents
+  only investigate or take an isolated sub-job. Starting one → commit
+  `Status: in progress — <branch>` at its top, so no one else takes it.
+- **Too big once started** (several phases, an architecture or data-shape choice) →
+  stop and ask the user to make it a task.
+- **Done** → commit the work, then `git rm --cached` the file and plain `mv` it to
+  `docs/_archive/5-work-orders/`.
+
+---
+
 ## Drive to Completion
 
 **A task under way runs to the end before you hand back.** Finishing is the
