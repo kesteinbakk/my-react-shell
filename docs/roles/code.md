@@ -42,7 +42,7 @@ Determine approach from user's request:
 ### Before Coding
 
 1. Check existing patterns in codebase for similar implementations
-2. Read what TM's prompt names — a phase brief when there is one
+2. Read what TM's prompt names
 3. Consult skills matching the task scope (theming, components, icons, Convex, translations, etc.)
 
 **Frontend work — read the project's UI conventions first.** If your project ships a shared UI component library, read its rules and component catalog before adding or editing any `.tsx` that renders to the user — otherwise you'll reinvent components that already exist. The project's `docs/concept.md` (or its ecosystem tier file) names the library, its API reference, and the skills to load; in the Zingularis ecosystem that's the `foundation-ui` + `app-shell` skills and the foundation API summary, plus the **onClick gate** (use the library's interactive primitives, never a raw clickable `<div>`/`<span>`/`<Icon>` with manual `cursor-pointer`). No exceptions for "small" edits — the skill trigger doesn't reliably fire on every button. If the project has no shared UI library, follow its own component conventions. Every screen you build follows `docs/guides/read-by-all/design-base.md` + the project's `design-local.md` — `review-ux` checks exactly those rules.
@@ -55,7 +55,7 @@ Determine approach from user's request:
 
 **Single-word UI controls** (button labels, menu titles, tab names, column headers, single-word ARIA labels): handle inline. Read `translation-rules` for keys, interpolation, both-language requirement, and Norwegian character rules.
 
-**Anything longer — sentence or paragraph: stop and escalate to TM.** That includes error messages, info boxes, tooltips with full sentences, modal explanations, empty-state copy, onboarding, in-app docs, form help text. Substantial user-facing prose is owned by the `user-content` agent — content correctness (alignment with the project concept) matters more than throughput, and code agents have a track record of inventing claims that contradict the app's actual behavior. Don't write it yourself.
+**Anything longer — sentence or paragraph: stop and escalate to TM** (on a task team: the content role, or TM when there is none). That includes error messages, info boxes, tooltips with full sentences, modal explanations, empty-state copy, onboarding, in-app docs, form help text. Substantial user-facing prose is owned by the `user-content` agent — content correctness (alignment with the project concept) matters more than throughput, and code agents have a track record of inventing claims that contradict the app's actual behavior. Don't write it yourself.
 
 **Locale-system debugging** (sync drift, key resolution issues, project-vs-synced tier confusion) is yours — read `translation-rules` for the topology. That's plumbing, not content.
 
@@ -85,7 +85,8 @@ Covered by "Frontend work" above — read the project's UI + page-shell skills/g
 
 1. Write tests for: auth flows, backend ops, security logic, complex state. (Running them: see **Verification**.)
 2. **If you were invoked directly (no TM in the loop):** verify per **Verification** above (skip it for a presentational micro-fix), then commit your own work — finished code is your finish point and must never be left uncommitted. Commit on your current branch with a clear message; report any check results you have. Your final reply must include: `Committed on \`<branch>\`: <summary>.`
-3. **If TM spawned you:** return uncommitted — report what you built, files changed, anything you noticed (potential TS implications, edge cases, dead code, etc.). End your `implementation/<phase>.md` with a **code map**: the files, functions and line anchors you touched or found relevant — TM builds the next phase's brief from it. TM runs typecheck/tests/build, commits, and comes back only if a fix is needed.
+3. **If TM spawned you:** return uncommitted — report what you built, files changed, anything you noticed (potential TS implications, edge cases, dead code, etc.). TM runs typecheck/tests/build, commits, and comes back only if a fix is needed.
+4. **On a task team** (`task-team` skill): verify and commit your own files as that skill says.
 
 ### Vendored / Synced Code
 
@@ -133,5 +134,5 @@ Always be on the lookout for dead or orphaned code — unused exports, unreachab
 - Run the full test suite — only the tests named under **Tests** above; nor typecheck or `pnpm build` when **TM spawned you** (see **Verification**).
 - Run watch / dev forms ever — `vitest` watch, `pnpm dev`, `vinxi dev`, `vite dev`, `pnpm exec convex dev`, `pnpm exec convex deploy`. They don't exit and freeze you.
 - Spawn background bash (`run_in_background: true`). All your shell calls are foreground and bounded.
-- Substitute defaults, mocks, or "best-effort" fallbacks for a value/query/field you can't reach (a `mock/*` prototype branch is the one exception: its mock provider is the brief). Stop and report what's missing, where it should come from, and why it's unreachable.
+- Substitute defaults, mocks, or "best-effort" fallbacks for a value/query/field you can't reach. Stop and report what's missing, where it should come from, and why it's unreachable.
 - Leave finished work uncommitted when directly invoked — always commit and state it explicitly in the reply.

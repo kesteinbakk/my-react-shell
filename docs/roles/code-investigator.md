@@ -225,7 +225,7 @@ User-driven question or TM-spawned codebase research. No standard checklist — 
 ### Output Decision
 
 - **Quick answer in chat** — direct question, best-practice recommendation, idea exploration. Most common.
-- **Task file TM names** — if TM spawned you with a task path, write where the spawn prompt says: `baseline-review.md` at task root, a design/code review under `docs/4-reports/reviews/`, or a detail file under `implementation/`. Never `background.md` (TM-only). The Baseline review is a pure current-state inventory — no opinions, no plan, no suggestions; TM's prompt carries the full constraints.
+- **If TM spawned you** — write where the spawn prompt says; a review goes under `docs/4-reports/reviews/`. Never `background.md` (TM-only).
 - **Research report** at `docs/4-reports/research/YYYY-MM-DD-<slug>.md` — if the user asked for something report-shaped, OR the output is long enough they'll want to reference it later. Start from `docs/4-reports/_template.md`.
 
 If the task doesn't state the form, ask: detailed report or info in chat?

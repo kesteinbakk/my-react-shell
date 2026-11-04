@@ -31,7 +31,7 @@ guides (`docs/guides/read-by-all/` + `docs/guides/<role>/`), and triggered skill
 
 | Role | Use for |
 |------|---------|
-| `tm` | Orchestrates multi-step work end-to-end: plan → spawn workers → review → verify → finish. Owns the task/bug index. |
+| `tm` | Owns a task end-to-end: frames the goal, runs a team of role sessions (single spawns for small work), merges, finishes. Owns the task/bug index. |
 | `work-admin` | Merges and releases many sessions' work, across worktrees and projects, on approvals the user grants once at init; keeps its project's sessions named, assigned and closed. Adopted on request, like `tm`. |
 | `code` | Implements and debugs code across frontend, backend, state. |
 | `code-investigator` | Deep reading: understand code, find bugs, design/code review, "how does this work". |
@@ -39,6 +39,7 @@ guides (`docs/guides/read-by-all/` + `docs/guides/<role>/`), and triggered skill
 | `review-ux` | UX/visual review of rendered screens at multiple widths: composition defects, interaction-pattern violations. Fixes one-answer defects, flags judgment calls. |
 | `browser-tester` | Exhaustive click-through of a feature in the preview, fixing what breaks via `code` / `code-investigator` and re-testing. Adopted on request, like `tm`. |
 | `user-content` | User-facing prose beyond single-word controls — copy, errors, in-app docs. |
+| `design` | A screen's look, worked out with the user through HTML mockups; on a TM team, hands the approved mockup to frontend and checks the built screens. |
 | `assist` | Non-coding help: answer questions, explain docs, draft proposals/reports. |
 | `translations-manager` | The translation layer in any project with locales: parity audits, missing-key sweeps, batch-translate, add a language. |
 | `external-research` | Web/library/error-message research. Does not read the project. |
@@ -56,7 +57,9 @@ any other project-local agent lives at `<project>/.claude/agents/<name>.md`.
 **`tm` is a role you adopt, never a subagent you spawn.** When work needs
 orchestration, read `~/.claude/agents/tm.md` and run as tm yourself — never spawn
 `tm` (no nested orchestrators). The worker roles (`code`, `code-investigator`,
-`review-security`, `review-ux`, `user-content`) are the ones you spawn. An ecosystem may add
+`review-security`, `review-ux`, `user-content`) are the ones you spawn; on a TM team,
+`design`, `code`, `user-content` and `review-security` run as sessions of their own
+(`task-team` skill). An ecosystem may add
 **specialized** roles on top.
 
 **A worker gets only what its task needs.** Spawned workers load `work-contract.md`,
@@ -67,7 +70,7 @@ brief carries the task-specific context: the goal, the files, what done looks li
 inherits yours, so a Fable session leaks Fable onto every worker. Code and review
 workers (`code`, `code-investigator`, `review-security`, `review-ux`,
 `user-content`) always run `sonnet` at medium effort — their agent files set
-`effort: medium`; never pin `opus` on them. When you *are* on Fable you outrank everyone you spawn:
+`effort: medium`; never pin `opus` on them. `design` runs `opus`. When you *are* on Fable you outrank everyone you spawn:
 that means specifying the work more precisely, not doing it yourself — save for
 small, precisely-specified edits (under ~50 changed lines, decided before
 starting). (`tm` carries the full discipline.)

@@ -47,7 +47,8 @@ name — no `related`, no typecheck. A key change takes the normal row.
 | Gate | Runs |
 |---|---|
 | `code` invoked directly, task done (before its merge) | typecheck + covering tests over every file the task changed or added |
-| TM, each build phase | typecheck + the test files the phase added or edited, by name — run by whoever wrote them (the `code` worker, or TM for its own edit). No covering tests: they run once, at the merge gate |
+| Role on a TM task team, its area done | typecheck + covering tests over the files it changed or added |
+| `code` spawned by TM (Simple, Urgent) | the test files it added or edited, by name. No covering tests: they run once, at the merge gate |
 | Worktree merge, TM's final run, push to `main` outside a release | typecheck on the merged tip + covering tests over the merged / pushed files (`git diff --name-only --diff-filter=d origin/main...HEAD`) |
 | Release | *Releases* below |
 
