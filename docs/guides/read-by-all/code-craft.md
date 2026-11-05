@@ -111,6 +111,12 @@ however fast it feels on a local backend. Convex: `withOptimisticUpdate` on the
 mutation, or local state the control renders from, set before the call. A failed
 write rolls the change back and speaks (above).
 
+A create shows its row at the click under a temporary key, swapped for the real ID on
+the reply; only what needs that ID (navigating to the new item) waits for it. Disabling
+the button while the write runs is not the fix — it is the defect above. Where only one
+may exist (a single open draft), the server makes the create idempotent; the button
+does not guard it.
+
 ## Every input restriction is checked in the input first
 
 If anything downstream rejects a value — a Convex validator or handler check, a
