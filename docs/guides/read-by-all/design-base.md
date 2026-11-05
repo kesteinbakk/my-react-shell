@@ -249,9 +249,13 @@ than improvising a layout.
   an action (an icon button's label), or its trigger already acts on click (a link, a
   navigation row) → hover and focus, the default. It only informs (a time, who someone
   is, a `?` help icon, why a control is off) → `opensOn="click"`, never hover.
-- **[disabled-says-why]** An action the user can't take yet is hidden, or shown with a
-  readable reason it is off. Never a bare `disabled`; a count in the label ("Send (0)")
-  is not a reason.
+- **[disabled-says-why]** A control the user can't use yet is hidden, or shows why it
+  is off — every disabled control, no exception. The reason names what to do ("Velg minst
+  én person") and is either on screen — beside the control, or on the field that blocks
+  it — or in a tooltip that opens on click and touch ([tooltip-by-purpose]); a disabled
+  button gets no pointer events, so that tooltip hangs on a wrapper or an info icon.
+  What enables it is on the same screen. A bare `disabled`, a dimmed button or a count
+  in the label ("Send (0)") is not a reason.
 
 ## Inputs & selects
 
@@ -380,8 +384,7 @@ An overlay is a screen of its own: its own box, scroll container and header slot
   left.
 - **[every-action-reachable]** Each thing the feature does has a live control on screen
   at every width: no list without a create, no detail page nothing links to, no stored
-  field no screen writes. A control drawn disabled says what enables it, and something
-  on screen can. Every view you can enter you can leave.
+  field no screen writes. Every view you can enter you can leave.
 - **[own-is-editable]** Whatever a user wrote and the app stored — a chat message, a
   comment, a record they created — that user can edit and delete, from a live control
   on screen. An exception needs a recorded owner decision naming the reason (the
