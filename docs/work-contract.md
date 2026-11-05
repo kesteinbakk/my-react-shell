@@ -273,7 +273,8 @@ The preview harness injects its chosen port into the dev server via the `PORT` e
 ## Branch Model
 
 **Every project works on `main` and releases from `prod`** — worktree work lands on
-`main`; anything published deploys from `prod`. A project doc naming another
+`main`; anything published deploys from `prod`. A package library (my-kit,
+my-kit-solid) has no `prod`: it releases by tag from `main`, per its runbook. A project doc naming another
 working or deploy branch is stale — report it, don't follow it. Release and
 deploy-verification rules: `docs/main-session.md`.
 
