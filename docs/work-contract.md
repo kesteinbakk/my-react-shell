@@ -213,6 +213,11 @@ project's customers included); a record copied from production or a document.
   or preview server (the user owns shutdown); in particular don't run `preview_stop`
   when finished (the release restart above excepted) — it isn't a background process you own, so the orphaned-process rule
   doesn't cover it.
+- **Loading a page is not showing it** — every browser tool works while the pane is
+  hidden. Before telling the user something is open: bring its tab to the front
+  (`tabs_select`), call `mcp__ccd_view__show_pane({pane: "preview"})` (ToolSearch-load
+  it if deferred), and say it's on screen only if that result confirms it — otherwise
+  say what the result reported and give the URL.
 - **The preview is for dev only; real web work goes to Claude in Chrome
   (`mcp__claude-in-chrome__*`).** Prod, real data, any page that needs the user's
   sign-in, and any other live site → open it in Chrome, never the preview. No

@@ -248,14 +248,21 @@ than improvising a layout.
 - **[tooltip-by-purpose]** A tooltip opens by what it is for (`Tooltip opensOn`). It names
   an action (an icon button's label), or its trigger already acts on click (a link, a
   navigation row) → hover and focus, the default. It only informs (a time, who someone
-  is, a `?` help icon, why a control is off) → `opensOn="click"`, never hover.
-- **[disabled-says-why]** A control the user can't use yet is hidden, or shows why it
-  is off — every disabled control, no exception. The reason names what to do ("Velg minst
-  én person") and is either on screen — beside the control, or on the field that blocks
-  it — or in a tooltip that opens on click and touch ([tooltip-by-purpose]); a disabled
-  button gets no pointer events, so that tooltip hangs on a wrapper or an info icon.
-  What enables it is on the same screen. A bare `disabled`, a dimmed button or a count
-  in the label ("Send (0)") is not a reason.
+  is, a `?` help icon) → `opensOn="click"`, never hover. Never on a disabled control
+  ([disabled-says-why]).
+- **[badge-info]** A badge may explain itself in a bubble that opens on hover **and** on
+  tap, click, Enter or Space (kit `Badge info`) — only a badge with no click action of its
+  own. No native `title` for this: a phone cannot open it.
+- **[disabled-says-why]** Every disabled control shows **why** it is off as text the user
+  sees without doing anything — no exception, and nothing that opens on hover or tap (no
+  tooltip, popover or `title`). The reason names what to do ("Velg minst én person") and
+  **stays in view whenever the control is**: directly under the button (kit
+  `disabledReason`), a dialog's fixed line above its actions (kit `submitBlockedReason`),
+  or the blocking field's error state where field and button are always in view together.
+  A reason in a scrolling body beside a fixed footer, or a notice once atop a long page,
+  does not count. What enables the control is on the same screen. A bare `disabled`, a
+  dimmed button or a count in the label ("Send (0)") is not a reason. A control the user
+  can never use (no permission) is hidden, or replaced by read-only text.
 
 ## Inputs & selects
 

@@ -138,8 +138,8 @@ enforce this with a `PreToolUse` hook that blocks a flip-to-`Resolved` lacking a
 Built it yourself, or finished a task as `tm`, and it changed what a screen
 shows → once merged and every check is done, open each changed screen in the
 preview before the final report: one tab per screen, in the state that shows the
-change, at most 5 (the most important), pane opened (`browser-tools` → *Showing
-the user*). No UI change → no preview.
+change, at most 5 (the most important), pane opened (`work-contract.md` →
+*Loading a page is not showing it*). No UI change → no preview.
 
 ---
 
@@ -228,7 +228,7 @@ propose it, get an explicit yes, then verify by reading the value back.
 - **A question about a place in the app is asked with that place on screen** — a
   design choice, a UX-review flag, "should I change this?". Bring it up in the
   preview, in the state the question is about (dialog open, data present), in the
-  tab the user sees, with the pane opened (`browser-tools` → *Showing the user*); ask that one question; end the turn. One scene per turn —
+  tab the user sees, with the pane opened (`work-contract.md` → *Loading a page is not showing it*); ask that one question; end the turn. One scene per turn —
   the next question's scene waits for the user's answer.
 - A turn is **either** a chat turn or an `AskUserQuestion` turn — the picker hides
   everything else you wrote, so decide before writing the first word. Picker only
