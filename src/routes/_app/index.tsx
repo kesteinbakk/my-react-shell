@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { Button } from '@kesteinbakk/my-kit/components'
 import { useTheme } from '@kesteinbakk/my-kit/theme'
 
 export const Route = createFileRoute('/_app/')({
@@ -35,20 +36,17 @@ function ThemeSmokeTest() {
           {themes.map((t) => {
             const active = t.name === theme
             return (
-              <button
+              <Button
                 key={t.name}
-                type="button"
+                size="sm"
+                variant={active ? 'solid' : 'outline'}
+                tone={active ? 'primary' : 'neutral'}
+                aria-pressed={active}
                 onClick={() => setTheme(t.name)}
                 title={t.description}
-                className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
-                style={{
-                  backgroundColor: active ? 'var(--color-primary)' : 'var(--color-surface-sunken-deep)',
-                  color: active ? 'var(--color-primary-on)' : 'var(--color-text-primary)',
-                  border: '1px solid var(--color-border-primary)',
-                }}
               >
                 {t.label}
-              </button>
+              </Button>
             )
           })}
         </div>
@@ -56,42 +54,21 @@ function ThemeSmokeTest() {
 
       {/* Mode + system controls — toggleMode / setSystemMode / cycleTheme */}
       <section className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={toggleMode}
-          className="rounded-md px-3 py-1.5 text-sm font-medium"
-          style={{
-            backgroundColor: 'var(--color-surface-sunken-deep)',
-            color: 'var(--color-text-primary)',
-            border: '1px solid var(--color-border-primary)',
-          }}
-        >
+        <Button size="sm" variant="outline" tone="neutral" onClick={toggleMode}>
           {isDark ? '☾ Dark' : '☀ Light'} — toggle
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          size="sm"
+          variant={isSystemMode ? 'solid' : 'outline'}
+          tone={isSystemMode ? 'primary' : 'neutral'}
+          aria-pressed={isSystemMode}
           onClick={() => setSystemMode(!isSystemMode)}
-          className="rounded-md px-3 py-1.5 text-sm font-medium"
-          style={{
-            backgroundColor: isSystemMode ? 'var(--color-primary)' : 'var(--color-surface-sunken-deep)',
-            color: isSystemMode ? 'var(--color-primary-on)' : 'var(--color-text-primary)',
-            border: '1px solid var(--color-border-primary)',
-          }}
         >
           Follow system
-        </button>
-        <button
-          type="button"
-          onClick={cycleTheme}
-          className="rounded-md px-3 py-1.5 text-sm font-medium"
-          style={{
-            backgroundColor: 'var(--color-surface-sunken-deep)',
-            color: 'var(--color-text-primary)',
-            border: '1px solid var(--color-border-primary)',
-          }}
-        >
+        </Button>
+        <Button size="sm" variant="outline" tone="neutral" onClick={cycleTheme}>
           Cycle palette →
-        </button>
+        </Button>
       </section>
 
       {/* One elevated surface — eyeball that the active palette resolves, reads in
