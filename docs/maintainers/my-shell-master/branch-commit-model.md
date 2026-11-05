@@ -11,12 +11,6 @@ there.
   collisions are normal: your staged work may get swept into another agent's commit, the
   tree may hold other sessions' in-flight changes, commits may land bundled or
   oddly-messaged. Expected and fine.
-- **Commit your own work at natural finish points.** Prefer committing only your own
-  changes when trivial; **when isolating them isn't trivial, just commit everything in
-  the working tree** rather than stall. Never ask the user how to split a commit, never
-  leave your work uncommitted to avoid touching another session's changes, never report
-  which of the two you chose. This **overrides** the universal "commit your own changes
-  only" rule.
 - **Never rewrite shared history to tidy up.** No `reset` / `rebase` / `amend` / force on
   commits you didn't just create.
 - Git remotes: `origin` is `git@github.com:kesteinbakk/my-react-shell.git` — GitHub still
