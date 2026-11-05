@@ -248,9 +248,7 @@ The preview harness injects its chosen port into the dev server via the `PORT` e
   publish, a `pnpm exec convex deploy`. Releases follow the project's release runbook
   (`release-flow`). Pushing `main` or a working branch needs no approval.
 - **Every `git push` runs the `pre-push-checks` skill first** — from every agent,
-  on every branch, for every reason. It gates the push on a clean tree, a passing
-  typecheck, a passing test suite, and (for deploy branches) a passing build,
-  aborting and reporting on any failure.
+  on every branch, for every reason, and aborts the push on any failed check.
 - **Commit your own changes only — and that is yours to do, never the user's.** A
   dirty tree you didn't make, an in-flight change you don't own, or a commit hook
   that restages build output (e.g. a generated `dist/`) is **never** a reason to

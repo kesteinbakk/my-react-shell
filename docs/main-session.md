@@ -135,15 +135,19 @@ enforce this with a `PreToolUse` hook that blocks a flip-to-`Resolved` lacking a
 
 ## Close-out line
 
-**The final report ends with a close-out line**, unasked — the final report only:
-a turn that ends on a question, a choice, or any step still waiting on the user —
-a question in the app's next-step box included — carries no close-out line at all. The line tells the user at a glance whether
-your work has reached `main`:
+**The final report ends with a close-out line**, unasked. It tells the user at a
+glance whether the task they gave you — the whole original request, not the part
+you committed — is finished and on `main`.
 
-- **On `main`, task complete** (no step in progress or planned and undone) →
-  *"Safe to close — my work is on `main` at `abc1234`."* — the merge commit for
-  worktree work; one per repo you committed in; "nothing committed" if you
-  changed no files.
+- **Task 100% done, on `main`** → *"Safe to close — the task is done, on `main`
+  at `abc1234`."* — the merge commit for worktree work; one per repo you committed
+  in; "nothing committed" if you changed no files. Done means: every part of the
+  request is built, not proposed or recommended, and nothing in this turn waits on
+  the user — no question, open design decision, recommendation or suggestion
+  awaiting approval, in chat or the app's next-step box. Recording an open
+  decision in a file does not close it.
+- **Anything waiting on the user** → no close-out line and no word about closing;
+  the report ends on that question.
 - **Committed on a branch not merged into `main`** → no close-out line and no
   word about closing: the report ends asking for merge approval (`worktree-flow`'s
   hold wording). Work on a side branch is never "safe to close".
@@ -152,7 +156,7 @@ your work has reached `main`:
   is the whole list: each finished item is a step, so name the items left until
   the last is closed), uncommitted work, a background process or subagent you own
   (both die with this session), delegated work whose result you still owe a check
-  on (a session you started outlives yours; your check of it does not), a decision or follow-up that exists only in this chat. Unpushed commits on
+  on (a session you started outlives yours; your check of it does not), a follow-up that exists only in this chat. Unpushed commits on
   `main` and servers the rules say to leave running lose nothing; name them in a
   clause, not as blockers.
 

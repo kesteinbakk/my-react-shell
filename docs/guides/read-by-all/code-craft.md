@@ -42,6 +42,13 @@ How a screen looks and behaves — copy, layout, controls, tables, cards, dialog
 navigation — is `design-base.md` in this folder (plus the project's `design-local.md`).
 Read it before any change that renders to the user.
 
+**A spec says what the user can do, never where the control goes.** A task or spec that
+names a slot ("in the ⋯ menu", "a button under the table") is read as the action, and its
+place comes from design-base and the kit's catalog. Where they disagree, ask the owner;
+never resolve it silently either way, and never write a test that pins a slot design-base
+forbids. That the kit accepts and renders a shape is no evidence it is right: where the kit
+draws something different from its docs, propose the kit change and ship nothing different.
+
 ## What commits a write — who else will see it decides
 
 The fork is **who sees the result**, not what the widget is. Settle it before

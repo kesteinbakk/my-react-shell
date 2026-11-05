@@ -162,10 +162,11 @@ than improvising a layout.
 
 ## Buttons & actions
 
-- **[kit-action]** A screen action — create, add, edit, delete, upload — is an
-  `ActionButton`, never a plain `Button`, and a page's or dialog's actions sit in the
-  kit's header slot (`usePageHeader` `actions`; `Dialog` `headerActions` /
-  `titleActions`), never on a row of the writer's own above or below it.
+- **[kit-action]** A screen action — create, add, edit, delete, upload — is the kit's
+  action button, never a plain button, and a page's or dialog's actions sit in the kit's
+  header slot, never on a row of the writer's own above or below it. A page's create
+  stands in the band; the band's ⋯ holds only what a reader does rarely. Which component
+  and which slot: the kit's affordance catalog (React: `~/Developer/my-kit/docs/guides/affordances.md`).
 - **[button-label-short]** A button's label is one word, two at most: "Nullstill", not
   "Nullstill mine poeng". A long label gets capped or wraps, and the surrounding
   heading, row or dialog already names what it acts on. The same holds for every action a
@@ -184,8 +185,8 @@ than improvising a layout.
   badge, is a defect. The name holds the top left the same way; only the secondary
   item (the badge) wraps, to a line of its own starting at the left.
 - **[kit-glyph]** Add, edit, delete, remove, ban, copy, download, upload, save, search, refresh,
-  settings, confirm, close and more are drawn by the kit's action glyphs wherever they appear —
-  `ActionButton action=…`, a menu row's `action`, the default menu trigger, `ActionIcon`.
+  settings, confirm, close and more are drawn by the kit's action glyphs — glyph and
+  colour — wherever they appear, a button, a menu row or a bare icon alike.
   Never redraw one in an app registry, never override a preset's glyph with `icon`,
   never ship the control without it. An app registry holds domain glyphs only; where the
   kit can't put its glyph, propose the kit change.
