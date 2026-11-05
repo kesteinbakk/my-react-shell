@@ -109,8 +109,8 @@ Each is one capability an app can opt into:
   non-breaking), and a dev-only missing-key overlay. Convex- and router-free;
   bring-your-own engine via `resolve`. Unlike the other kit modules it is **core**: it
   ships the kit's own `mrs.*` chrome catalog (per-locale, regioned codes) that
-  components read for their built-in copy, a `LOCALE_META` registry (native name +
-  flag), and a shipped `<LanguagePicker>` — so language selection is as smooth as
+  components read for their built-in copy, `localeMetaFor` (native name + emoji flag
+  for any locale, from `Intl`), and a shipped `<LanguagePicker>` — so language selection is as smooth as
   theme selection. The scaffold's `AppProviders` composes `<I18nProvider>`; the seam
   itself is the kit's.
 - **components** — the **complete, opinionated component surface** at
