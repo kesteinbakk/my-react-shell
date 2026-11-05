@@ -83,6 +83,17 @@ cause; suspending adoption "while saving" only defers the overwrite to mid-sente
 not discard what somebody typed — drafts survive, that's the trade for having no
 save button.
 
+**IMPORTANT — what is sent is what the user approved. Never break this.** Never add
+code that changes a user's draft or output at or after the act that sends it — Send,
+Publish, submit, a sign-off — so the recipient sees something different from what the
+user saw and approved. The send adds, removes and rewords nothing: no extra mark, label,
+status line, recomputed block or tidied sentence. Anything the recipient should read
+belongs in the draft, where the user sees it before sending. A generated part resolves
+the same in the preview as in the sent copy; if it would not, fix the preview. The only
+stamps are the sending act's own (its date, who sent it), and the draft already shows
+them. Real case: an award letter got a "selected" mark on the winning offer added at
+sending — a mark the buyer never saw in the draft they approved.
+
 **Save feedback is silent by default.** A self-saving write shows no success
 state — no "saved" indicator, no spinner, no toast. An inline indicator is an
 exception the owner approves per surface; where one is approved it fades in and out

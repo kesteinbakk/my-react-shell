@@ -59,8 +59,7 @@ any other project-local agent lives at `<project>/.claude/agents/<name>.md`.
 orchestration, read `~/.claude/agents/tm.md` and run as tm yourself — never spawn
 `tm` (no nested orchestrators). The worker roles (`code`, `code-investigator`,
 `review-security`, `review-ux`, `user-content`) are the ones you spawn; on a TM team,
-`design`, `code`, `user-content` and `review-security` run as sessions of their own
-(`task-team` skill). An ecosystem may add
+`design`, `code` and `user-content` run as sessions of their own (`task-team` skill). An ecosystem may add
 **specialized** roles on top.
 
 **A worker gets only what its task needs.** Spawned workers load `work-contract.md`,

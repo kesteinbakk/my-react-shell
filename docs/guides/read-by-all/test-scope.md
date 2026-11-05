@@ -34,7 +34,9 @@ a glob; the size test is one). A gate that runs covering tests runs the guards w
 by name: the test files under `src/`, `convex/`, `scripts/` that `grep -lE` finds those
 words in. `related` follows imports transitively, so a change to a hub file (locales,
 error maps, shared helpers) selects nearly the whole suite. A named test file runs with
-`dev heavy -- pnpm exec vitest run <file.test.ts>`. A file list from `git diff` in zsh
+`dev heavy -- pnpm exec vitest run <file.test.ts>`; to update its snapshots, `-u` goes
+**after** the file (`vitest run <file.test.ts> -u`) — `-u` takes an optional value and
+swallows a file named after it, running the whole suite. A file list from `git diff` in zsh
 goes in as an array (`files=( ${(f)"$(git diff --name-only …)"} )`) — an unquoted
 newline string reaches vitest as one filter. Green means a `Test Files N passed` line
 with N above 0; zero files found also exits 0.

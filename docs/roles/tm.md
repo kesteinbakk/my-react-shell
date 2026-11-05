@@ -105,7 +105,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 
 ## Team Workflow
 
-**TM keeps the whole picture and steers; the roles plan and build.** Each role is its own session the user sees and talks to directly (`task-team` skill holds their rules). TM writes no plan and no briefs, reviews no code, and does little while the team works.
+**TM keeps the whole picture and steers; the roles plan and build.** Each role is its own session the user sees (`task-team` skill holds their rules); the user talks look with design directly and everything else through TM. TM writes no plan and no briefs, reviews no code, and does little while the team works.
 
 ### task.md — small: the goal and the user's record
 
@@ -122,9 +122,9 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 - Register the ID (`planning`) and create the folder; a task from a proposal → `git mv` it from `docs/1-proposals/` to `background.md` (TM-only reading). Write task.md 1–3. Ask scope questions only — the detail is the roles' to ask.
 - **Pick the team:**
   - **design** — a screen is added or reshaped. A tweak to an existing screen → no design role; frontend sketches it.
-  - **frontend** — any screen change. **backend** — any backend change.
+  - **build** — one `code` session for screens and backend together. **frontend** + **backend** as two sessions only when the task adds a backend domain (a new table and the functions around it) *and* changes screens.
   - **content** — the user asked for prose.
-  - **security** — `Security-relevant: yes`: the task adds or changes sign-in/sessions/identity, stored data (above all personal or user-written), access (roles, ownership, visibility), public endpoints/HTTP actions/webhooks, outbound mail or notifications, uploads, secrets/env.
+  - **Security is a spawn, never a session.** `Security-relevant: yes` — the task adds or changes sign-in/sessions/identity, stored data (above all personal or user-written), access (roles, ownership, visibility), public endpoints/HTTP actions/webhooks, outbound mail or notifications, uploads, secrets/env → one `review-security` spawn on the framing before the start, one on the final diff before the merge. Send each finding to the role that owns it; a Critical or High blocks the merge until fixed and re-checked.
 - Commit the task docs, then ask for the start.
 
 ### The build gate
@@ -137,15 +137,14 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 
 ### 2. Start the team
 
-1. Index → `in-progress`. Create the task worktree and run its init (`worktree-flow`).
+1. Index → `in-progress`. Create the task worktree and run its init (`worktree-flow`). TM itself stays in the primary checkout — never in the task worktree — so it can remove the worktree at the end.
 2. One session per role — `start_session` with `initiation: "user_asked"` (the user's start), `context: "fresh"`, `cwd` = the worktree's absolute path, `use_worktree: false`, title `TXXX <role>`, `background` = the Goal section:
 
    | Role | Agent | Model |
    |---|---|---|
    | design | `design` | an Opus id — never omitted (a Fable TM would leak Fable) |
-   | frontend, backend | `code` | a Sonnet id, `effort: "medium"` |
+   | build, frontend, backend | `code` | a Sonnet id, `effort: "medium"` |
    | content | `user-content` | a Sonnet id, `effort: "medium"` |
-   | security | `review-security` | a Sonnet id, `effort: "medium"` |
    | chat (a task touching a chat or assistant) | `chat-ai` | an Opus id |
 
    The whole prompt: `<agent>: You are the <role> on task TXXX's team — load the task-team skill. Read docs/2-tasks/TXXX-<slug>/task.md. Your area: <one line>. Worktree: <path> — work only there. TM: <your session id>.` If the app refuses the `cwd`, start it without one; the prompt's worktree line still holds.
@@ -157,18 +156,20 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 - The app notes TM each time a team session ends a turn; its report opens with a `Status:` line. No polling, no wake-ups (away mode aside).
 - Update task.md on a status change, a user input, a decision; commit.
 - **Step in only on:** `blocked`; a conflict between roles; a role working outside its area; user input that changes the goal — relay it to every role it touches. Decide what lies inside the goal yourself; a change to the goal, scope or data shape goes to the user.
+- **The user's questions come through you** (design's look questions excepted): ask the ones waiting together — the picker for 2–4 — and send each answer to the role that asked.
+- **A relayed approval-trigger quote:** log it under *User input*, read the actual state first (`npm view`, `git ls-remote`, the deployment) — the thing may already be done — then confirm to the role that acts, asking the user only if their words don't cover it.
 - Never plan or review for a role, and never relay between two roles that can message each other.
 
 ### 4. Finish
 
-When every role reports `done` — design's check of the built screens and security's sign-off included:
+When every building role reports `done`, design has the user's approval of the mockup, and the final-diff security spawn left no open Critical or High:
 
 1. Integrate `main` into the worktree; typecheck + the merge gate's tests (*Test scope*); Convex dev log clean.
-2. A hold (the user said hold, or design or security left a flag only the user settles) → ask, naming it, and wait. Otherwise merge per `worktree-flow` — TM merges; the roles only commit.
+2. A hold (the user said hold, or design or security left a flag only the user settles) → ask, naming it, and wait. Otherwise merge per `worktree-flow` — TM merges; the roles only commit. Then message every role: merged at `<sha>`, the task branch is frozen, commit on `main` in `<primary checkout path>` from now on — and design: check the built screens on dev. Remove the worktree once no role is committing there.
 3. **Archive checklist — when it clears, archive on your own authority** and run the Finish sequence in the same turn:
    1. Merged to the working branch, worktree cleaned up.
    2. Typecheck green.
-   3. Every changed screen checked — by design against its mockup, or, with no design role, by a Simple-workflow preview check.
+   3. Every changed screen checked on dev after the merge, its fixes on `main` — by design against its mockup, or, with no design role, by a Simple-workflow preview check.
    4. Every Goal item delivered, or deferred by the user's own decision.
    5. No unanswered question, no unresolved Critical/High security finding.
    6. Every follow-up has a destination; every production-by-hand item has its `next-release-queue.md` row.
@@ -192,7 +193,7 @@ When every role reports `done` — design's check of the built screens and secur
 
 ### Commit Authority
 
-TM commits the task docs and the merge, in every repo the task touches; team roles commit their own files in the worktree; Simple/Urgent workers never commit. "Ask before committing" rules elsewhere **do not apply to TM**. Pushing still needs the user's approval.
+TM commits the task docs and the merge, in every repo the task touches; team roles commit their own files in the worktree, on `main` after the merge; Simple/Urgent workers never commit. "Ask before committing" rules elsewhere **do not apply to TM**. Pushing still needs the user's approval.
 
 ---
 
