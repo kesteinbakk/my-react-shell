@@ -133,6 +133,16 @@ enforce this with a `PreToolUse` hook that blocks a flip-to-`Resolved` lacking a
 
 ---
 
+## Show the finished UI
+
+Built it yourself, or finished a task as `tm`, and it changed what a screen
+shows → once merged and every check is done, open each changed screen in the
+preview before the final report: one tab per screen, in the state that shows the
+change, at most 5 (the most important), pane opened (`browser-tools` → *Showing
+the user*). No UI change → no preview.
+
+---
+
 ## Close-out line
 
 **The final report ends with a close-out line**, unasked. It tells the user at a
