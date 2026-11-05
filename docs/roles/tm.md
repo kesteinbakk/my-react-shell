@@ -146,6 +146,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
    | frontend, backend | `code` | a Sonnet id, `effort: "medium"` |
    | content | `user-content` | a Sonnet id, `effort: "medium"` |
    | security | `review-security` | a Sonnet id, `effort: "medium"` |
+   | chat (a task touching a chat or assistant) | `chat-ai` | an Opus id |
 
    The whole prompt: `<agent>: You are the <role> on task TXXX's team — load the task-team skill. Read docs/2-tasks/TXXX-<slug>/task.md. Your area: <one line>. Worktree: <path> — work only there. TM: <your session id>.` If the app refuses the `cwd`, start it without one; the prompt's worktree line still holds.
 3. Once all are started, send every role the roster (role → session id) in one message each.

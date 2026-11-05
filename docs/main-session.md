@@ -43,6 +43,7 @@ guides (`docs/guides/read-by-all/` + `docs/guides/<role>/`), and triggered skill
 | `assist` | Non-coding help: answer questions, explain docs, draft proposals/reports. |
 | `translations-manager` | The translation layer in any project with locales: parity audits, missing-key sweeps, batch-translate, add a language. |
 | `external-research` | Web/library/error-message research. Does not read the project. |
+| `chat-ai` | Chats and in-app AI end to end — kit chat wiring, the model backend, credentials, budgets — shipped only once seen answering. |
 
 **After picking your role, read its guides:** every file in `docs/guides/read-by-all/`
 (`design-*.md` only when the task builds, changes or reviews a screen) and
