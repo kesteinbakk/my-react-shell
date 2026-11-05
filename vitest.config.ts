@@ -14,12 +14,16 @@ import { defineConfig } from 'vitest/config'
  *    read source files with `node:fs`, so they carry no header and run in the `node`
  *    default below.
  *
+ * `src/test/setup.ts` turns on the kit's strict mode, so a screen a test renders fails on
+ * kit misuse instead of warning.
+ *
  * Nothing here renders a component, so there is no DOM environment. A frontend suite
  * that needs one adds it as a dependency and declares it in its own header.
  */
 export default defineConfig({
   test: {
     environment: 'node',
+    setupFiles: ['src/test/setup.ts'],
     include: ['convex/**/*.test.ts', 'src/**/*.test.{ts,tsx}'],
     server: {
       deps: {
