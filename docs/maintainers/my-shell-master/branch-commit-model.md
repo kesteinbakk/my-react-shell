@@ -15,7 +15,7 @@ there.
   commits you didn't just create.
 - Git remotes: `origin` is `git@github.com:kesteinbakk/my-react-shell.git` — GitHub still
   carries the project's former name; `bitbucket` is the
-  `git@bitbucket.org:kesteinbakk/my-shell.git` mirror.
+  `git@ssh.bitbucket.org:kesteinbakk/my-shell.git` mirror.
 
 ## Pre-commit guard
 
