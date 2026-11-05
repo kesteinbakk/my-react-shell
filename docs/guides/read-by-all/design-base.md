@@ -245,14 +245,6 @@ than improvising a layout.
   nothing to do on a hub is jumped through it (`hub.jumpWhenSingle`) — never a
   hand-written redirect; a data-built list (projects, competitions) follows the same rule
   in app code.
-- **[tooltip-by-purpose]** A tooltip opens by what it is for (`Tooltip opensOn`). It names
-  an action (an icon button's label), or its trigger already acts on click (a link, a
-  navigation row) → hover and focus, the default. It only informs (a time, who someone
-  is, a `?` help icon) → `opensOn="click"`, never hover. Never on a disabled control
-  ([disabled-says-why]).
-- **[badge-info]** A badge may explain itself in a bubble that opens on hover **and** on
-  tap, click, Enter or Space (kit `Badge info`) — only a badge with no click action of its
-  own. No native `title` for this: a phone cannot open it.
 - **[disabled-says-why]** Every disabled control shows **why** it is off as text the user
   sees without doing anything — no exception, and nothing that opens on hover or tap (no
   tooltip, popover or `title`). The reason names what to do ("Velg minst én person") and
