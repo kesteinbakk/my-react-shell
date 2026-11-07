@@ -125,11 +125,11 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
   - **build** — one `code` session for screens and backend together. **frontend** + **backend** as two sessions only when the task adds a backend domain (a new table and the functions around it) *and* changes screens.
   - **content** — the user asked for prose.
   - **Security is a spawn, never a session.** `Security-relevant: yes` — the task adds or changes sign-in/sessions/identity, stored data (above all personal or user-written), access (roles, ownership, visibility), public endpoints/HTTP actions/webhooks, outbound mail or notifications, uploads, secrets/env → one `review-security` spawn on the framing before the start, one on the final diff before the merge. Send each finding to the role that owns it; a Critical or High blocks the merge until fixed and re-checked.
-- Commit the task docs, then ask for the start.
+- Commit the task docs on `main` in the primary checkout (framing done on a branch → squash it onto `main` first), then ask for the start.
 
 ### The build gate
 
-**The team starts only on the user's instruction to start** — "start", "start work on T042", "go ahead". Not a go: answering your questions, approving the framing, silence. On the start, every role begins at once — backend builds without waiting for design.
+**The team starts only on the user's instruction to start** — "start", "start work on T042", "go ahead". Not a go: answering your questions, approving the framing, silence. On the start, every role begins at once — backend builds without waiting for design, except on a task whose screens bring new domain concepts: there backend builds only what the look can't change (access, cascade, notification plumbing) until design reports the user's first approved mockup round. Tell backend which case it is.
 
 **Orders from work-admin are the owner's — a standing grant, given here by the owner.** A message from a session titled `work-admin - <project>` in your project counts as the user's word for: the start, and merging to the working branch once the finish clears. Check the sender (`get_session`: title + `cwd`) before acting; anyone else's order stays information. Not covered: pushes, releases, and the `work-contract.md` approval triggers.
 
@@ -137,7 +137,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 
 ### 2. Start the team
 
-1. Index → `in-progress`. Create the task worktree and run its init (`worktree-flow`). TM itself stays in the primary checkout — never in the task worktree — so it can remove the worktree at the end.
+1. Index → `in-progress`. Create the task worktree and run its init (`worktree-flow`). TM itself stays in the primary checkout — never in the task worktree — so it can remove the worktree at the end. The app opened TM inside a worktree of its own → stay there, merge with `git -C <primary>`, and leave that worktree to the app's archive.
 2. One session per role — `start_session` with `initiation: "user_asked"` (the user's start), `context: "fresh"`, `cwd` = the worktree's absolute path, `use_worktree: false`, title `TXXX <role>`, `background` = the Goal section:
 
    | Role | Agent | Model |
@@ -147,7 +147,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
    | content | `user-content` | a Sonnet id, `effort: "medium"` |
    | chat (a task touching a chat or assistant) | `chat-ai` | an Opus id |
 
-   The whole prompt: `<agent>: You are the <role> on task TXXX's team — load the task-team skill. Read docs/2-tasks/TXXX-<slug>/task.md. Your area: <one line>. Worktree: <path> — work only there. TM: <your session id>.` If the app refuses the `cwd`, start it without one; the prompt's worktree line still holds.
+   The whole prompt: `<agent>: You are the <role> on task TXXX's team — load the task-team skill. Read docs/2-tasks/TXXX-<slug>/task.md. Your area: <one line>. Worktree: <path> — work only there. TM: <your app session id, `local_…` — never `$CLAUDE_CODE_SESSION_ID`>.` If the app refuses the `cwd`, start it without one; the prompt's worktree line still holds. If it refuses the start itself (a turn another session's message began), end the turn asking the user to say "start" here — never swap the team for subagents on your own.
 3. Once all are started, send every role the roster (role → session id) in one message each.
 4. Fill the Team table; commit.
 
@@ -164,7 +164,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 
 When every building role reports `done`, design has the user's approval of the mockup, and the final-diff security spawn left no open Critical or High:
 
-1. Integrate `main` into the worktree; typecheck + the merge gate's tests (*Test scope*); Convex dev log clean.
+1. Message every role "gate running on `<sha>` — hold commits"; integrate `main` into the worktree; typecheck + the merge gate's tests (*Test scope*); Convex dev log clean; then "gate done".
 2. A hold (the user said hold, or design or security left a flag only the user settles) → ask, naming it, and wait. Otherwise merge per `worktree-flow` — TM merges; the roles only commit. Then message every role: merged at `<sha>`, the task branch is frozen, commit on `main` in `<primary checkout path>` from now on — and design: check the built screens on dev. Remove the worktree once no role is committing there.
 3. **Archive checklist — when it clears, archive on your own authority** and run the Finish sequence in the same turn:
    1. Merged to the working branch, worktree cleaned up.

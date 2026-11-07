@@ -49,10 +49,18 @@ name — no `related`, no typecheck. A key change takes the normal row.
 | Gate | Runs |
 |---|---|
 | `code` invoked directly, task done (before its merge) | typecheck + covering tests over every file the task changed or added |
-| Role on a TM task team, its area done | typecheck + covering tests over the files it changed or added |
+| Role on a TM task team, once, right before it reports `Status: done` — never per commit or unit | typecheck + covering tests + `pnpm exec eslint` over the files it changed or added + `pnpm preflight` where the project defines one |
 | `code` spawned by TM (Simple, Urgent) | the test files it added or edited, by name. No covering tests: they run once, at the merge gate |
-| Worktree merge, TM's final run, push to `main` outside a release | typecheck on the merged tip + covering tests over the merged / pushed files (`git diff --name-only --diff-filter=d origin/main...HEAD`) + `pnpm preflight` where the project defines one (it runs the guards and the release-only checks; no build) |
+| Worktree merge, TM's final run, push to `main` outside a release | typecheck on the merged tip + covering tests over the merged / pushed files (`git diff --name-only --diff-filter=d origin/main...HEAD`) + `pnpm exec eslint` over those files + `pnpm preflight` where the project defines one (it runs the guards and the release-only checks; no build) |
 | Release | *Releases* below |
+
+**`pnpm preflight` runs bare, never under `dev heavy --`** — it finds the guards with `git`
+on the Mac and queues its own test run; on the worker it dies on the missing `.git`.
+
+**One suite-sized run per task.** A later run — after fixes to a red gate, or the final run
+after the merge — covers only what changed since the last gate run: typecheck, covering
+tests over `git diff --name-only --diff-filter=d <gate sha>..HEAD`, the tests that failed,
+and `pnpm preflight`.
 
 **A spawned worker runs only what its brief's verification line names** — through `dev
 heavy --`, once; no line, nothing. Never a dev server, a watcher, `convex dev` / `deploy`,
