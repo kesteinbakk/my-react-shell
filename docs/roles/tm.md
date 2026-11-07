@@ -124,6 +124,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
   - **design** — a screen is added or reshaped. A tweak to an existing screen → no design role; frontend sketches it.
   - **build** — one `code` session for screens and backend together. **frontend** + **backend** as two sessions only when the task adds a backend domain (a new table and the functions around it) *and* changes screens.
   - **content** — the user asked for prose.
+  - **One session per role** on most tasks. A very large task — one where a single session's context would fill up before its area is done — splits backend (or build, or frontend) into 2–3 sessions, each owning a separate area with no shared files, the split written in task.md's Team table before the start.
   - **Security is a spawn, never a session.** `Security-relevant: yes` — the task adds or changes sign-in/sessions/identity, stored data (above all personal or user-written), access (roles, ownership, visibility), public endpoints/HTTP actions/webhooks, outbound mail or notifications, uploads, secrets/env → one `review-security` spawn on the framing before the start, one on the final diff before the merge. Send each finding to the role that owns it; a Critical or High blocks the merge until fixed and re-checked.
 - Commit the task docs on `main` in the primary checkout (framing done on a branch → squash it onto `main` first), then ask for the start.
 
