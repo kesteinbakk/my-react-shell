@@ -185,7 +185,7 @@ When every building role reports `done`, design has the user's approval of the m
 2. Index → `finished`.
 3. Update `task.md`: Goal items delivered or deferred; every follow-up `done` or `deferred →`.
 4. Fix documentation drift the task caused: `docs/specifications/*` when mechanics, contracts or behaviour changed (skip pure UI); project `docs/guides/*`; project CLAUDE.md/concept; skills describing a touched contract (edit the source in `~/Developer/dev-docs/skill-source/`, never the synced copy); in-app docs where the project keeps them.
-5. **Write the retro** — `docs/4-reports/retros/YYYY-MM-DD-<ID>-<slug>.md` from `~/Developer/dev-docs/docs/guides/task-retro-template.md`, built from the Friction log, the team's status notes and `dev usage $CLAUDE_CODE_SESSION_ID`. Team tasks only (cancelled and superseded included). Write what went wrong plainly.
+5. **Write the retro** — `docs/4-reports/retros/YYYY-MM-DD-<ID>-<slug>.md` from `~/Developer/dev-docs/docs/guides/task-retro-template.md`, built from the Friction log, the team's status notes and every team session's and subagent's transcript — times as the template's *Numbers* defines them (`dev usage` gives turns and tokens, never working time; time waiting on the user is never reported). Team tasks only (cancelled and superseded included). Write what went wrong plainly.
 6. Archive the folder: `git rm -r --cached <folder>`, then plain `mv` → `docs/_archive/2-tasks/` (gitignored; never `git mv`).
 7. **One commit** covering steps 3–6.
 8. Index → `archived`, Worktree `—`.
