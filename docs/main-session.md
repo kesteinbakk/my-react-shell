@@ -225,11 +225,14 @@ propose it, get an explicit yes, then verify by reading the value back.
   once this one is answered; log each answer before acting on it.
 - **A question gets an answer, not a change.** "Is this expected?", "do we have
   options?" → answer and offer the change; act only on an instruction.
-- **A question about a place in the app is asked with that place on screen** — a
-  design choice, a UX-review flag, "should I change this?". Bring it up in the
-  preview, in the state the question is about (dialog open, data present), in the
-  tab the user sees, with the pane opened (`work-contract.md` → *Loading a page is not showing it*); ask that one question; end the turn. One scene per turn —
-  the next question's scene waits for the user's answer.
+- **A screen the user asks to see, or a question about a place in the app, is handed
+  over on screen** — "show me X", a design choice, a UX-review flag. Bring it up in
+  the preview, in the state it is about (dialog open, data present), in the tab the
+  user sees, with the pane opened (`work-contract.md` → *Loading a page is not showing it*);
+  say in a line what it is and what to try, or ask that one question; end the turn.
+  One scene per turn — the next ("both sides", the next question) waits for the
+  user's word. Once handed over the screen is the user's: no clicking, typing or
+  picking in it unless asked.
 - A turn is **either** a chat turn or an `AskUserQuestion` turn — the picker hides
   everything else you wrote, so decide before writing the first word. Picker only
   when the user could answer with your prose deleted, and only to batch 2–4 such

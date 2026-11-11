@@ -164,16 +164,18 @@ than improvising a layout.
 
 - **[kit-action]** A screen action — create, add, edit, delete, upload — is the kit's
   action button, never a plain button, and a page's or dialog's actions sit in the kit's
-  header slot, never on a row of the writer's own above or below it. A page's create
-  stands in the band; the band's ⋯ holds only what a reader does rarely. Which component
+  header slot, never on a row of the writer's own above or below it. The page-header band
+  shows one button — the page's only action, or the one marked primary (a create, when
+  nothing else is marked); every other action is in the band's ⋯. The band takes data
+  only: a page never puts its own element, badge or menu in it. Which component
   and which slot: the kit's affordance catalog (React: `~/Developer/my-kit/docs/guides/affordances.md`).
 - **[button-label-short]** A button's label is one word, two at most: "Nullstill", not
   "Nullstill mine poeng". A long label gets capped or wraps, and the surrounding
   heading, row or dialog already names what it acts on. The same holds for every action a
   user can click — menu rows, links that act, chips.
 - **[band-stays-compact]** The page-header band shares one row with the breadcrumb
-  trail, so it holds only compact controls — icon-only or short-label buttons, a
-  labelled `Toggle` for an on/off state of the page, and the page search, a whole-page
+  trail, so it holds only compact controls — one button (an on/off state of the page is a
+  pressed action), one status ([one-status]), and the page search, a whole-page
   lookup (on a phone the kit moves it into the content). Anything whose width grows with its options (segmented control, toggle
   group, select, chip row) goes in the content: right of its title row, or atop the list
   it governs. A view switch that is the page's navigation is a tab strip
@@ -233,6 +235,19 @@ than improvising a layout.
   (labelled in a table, [table-action-has-a-label]; elsewhere icon-only with an
   `aria-label` naming the row) or in its menu. The thing a dialog edits goes → its delete lives where it is listed (row or
   context menu), not inside the dialog.
+- **[severe-off-the-routine-path]** Users click slots, not labels: bottom right
+  finishes, far left backs out, the corner ✕ closes. A **severe action** — hard to undo,
+  reaching someone outside the screen (a letter, notice or mail; publishing), or
+  changing someone's standing: reject, revoke, cancel, withdraw, sign, award, delete
+  without undo — never sits in a routine slot: a dialog's or card's primary (first in a
+  stacked Focus card), the abort slot, the header's close corner or beside ✕, or a lone
+  button that reads as continue, done or open. Like a delete, it lives where the thing
+  is listed — last in its `⋯`, after a separator — or in a page action that opens a
+  dialog made for that act, where the user picks the target; never inside a dialog that
+  exists to read or edit the thing. Only a dialog opened for that act, its title naming
+  act and target («Avvis tilbud: {leverandør}»), ends on it as a danger primary
+  ([dialog-buttons-plain]). Red, a ban glyph or a confirm step don't make a routine slot
+  safe, and moving the action to another slot on the same surface is the same defect.
 - **[confirm-only-irreversible]** A confirm dialog guards only what cannot be undone —
   destroying data with no recovery, putting something into force, removing your own
   access. Everything else acts at once and offers undo ("Deleted X. [Undo]").
@@ -245,16 +260,26 @@ than improvising a layout.
   nothing to do on a hub is jumped through it (`hub.jumpWhenSingle`) — never a
   hand-written redirect; a data-built list (projects, competitions) follows the same rule
   in app code.
-- **[disabled-says-why]** Every disabled control shows **why** it is off as text the user
-  sees without doing anything — no exception, and nothing that opens on hover or tap (no
-  tooltip, popover or `title`). The reason names what to do ("Velg minst én person") and
-  **stays in view whenever the control is**: directly under the button (kit
-  `disabledReason`), a dialog's fixed line above its actions (kit `submitBlockedReason`),
-  or the blocking field's error state where field and button are always in view together.
-  A reason in a scrolling body beside a fixed footer, or a notice once atop a long page,
-  does not count. What enables the control is on the same screen. A bare `disabled`, a
+- **[disabled-says-why]** A disabled control is never silent: the user sees what is
+  missing without doing anything — nothing that opens on hover or tap (no tooltip,
+  popover or `title`). The screen marks it **where it is missing** — the empty required
+  field's error state, the section's empty state, an alert in the content — naming what
+  to do ("Velg minst én person"), in view whenever the control is: a mark in a scrolling
+  body beside a fixed footer, or a notice once atop a long page, does not count. No line
+  of text under a button (in a band or action bar it grows the bar); the one opt-in,
+  drawn and approved per screen, replaces the button with its reason while it is off
+  (kit `replaceWithReason`). A dialog keeps its fixed line above its actions (kit
+  `submitBlockedReason`). What enables the control is on the same screen. A bare `disabled`, a
   dimmed button or a count in the label ("Send (0)") is not a reason. A control the user
   can never use (no permission) is hidden, or replaced by read-only text.
+- **[show-only-what-applies]** A field, section or container that doesn't apply in the
+  current state isn't shown — not drawn disabled, not with a placeholder or hint naming
+  what would make it apply. A field that hangs on a switch or choice appears when it is
+  on and goes when it is off, keeping what was typed. Never steer the user to a setting
+  to unlock a field ("Slå på Fysisk for å …"): the setting is a decision about the thing,
+  not the price of a field. Disabled is only for a control that applies now and is
+  blocked by something fixable on the same screen. A box, card or section with nothing
+  usable in it isn't drawn.
 
 ## Inputs & selects
 
@@ -331,6 +356,8 @@ Which card, which grid, sizes, links: my-kit's `card-grid.md`.
 - **[status-must-vary]** A badge naming a state every item in the view has and can't
   lose ("Open" where only open items show) says nothing — remove it. A value that varies
   ("Opened 12 Sep") is fine.
+- **[one-status]** The page-header band carries one status: the one fact about the page
+  the reader must not miss. Several facts → pick one; the others go in the content.
 - **[badges-side-by-side]** Badges in one spot sit in a row; stacked vertically is
   seldom right — flag it, don't fix it.
 
@@ -352,7 +379,8 @@ Which card, which grid, sizes, links: my-kit's `card-grid.md`.
 An overlay is a screen of its own: its own box, scroll container and header slot.
 
 - **[dialog-action-homes]** A dialog's actions have three homes: the header slot, the
-  footer, left of the primary, or beside the content they act on (an add under its list).
+  footer, left of the primary (never a severe action — [severe-off-the-routine-path]), or
+  beside the content they act on (an add under its list).
   Never a row of their own between body and footer. An action beside its content sits
   clearly nearer that content than the footer ([closer-to-owner]), and an add wears the
   same look as the dialog's other adds ([same-action-same-look]).
@@ -361,7 +389,7 @@ An overlay is a screen of its own: its own box, scroll container and header slot
   bottom-right, named for the step (*Neste*, *Legg til passkey*, *Signer*). The abort —
   cancel, close, sign out, *not now* — is neutral and at the far left, never in the
   primary's place; the kit's `usePrimary` / `useCancel` lay this out, so never build that
-  footer by hand. In a Focus card's stacked actions the go action comes first, the abort
+  footer by hand. A dialog that only reads ends on «Lukk» as its primary. In a Focus card's stacked actions the go action comes first, the abort
   last as a quiet button. Instruction text and step descriptions carry no buttons: the
   action a step asks for is the footer's go action, moving on as the steps complete.
 - **[dialog-buttons-plain]** A dialog's confirm and cancel answer the dialog: plain
