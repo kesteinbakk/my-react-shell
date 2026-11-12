@@ -189,9 +189,9 @@ project's customers included); a record copied from production or a document.
   agent assumes servers are up; if one is down, **report and stop** (or hand off to
   `dev-manager`) — never `pnpm dev` / `vite` / `vinxi dev`. The preview's own server
   (dev port + 500, via `preview_start`) is not the user's session — any agent may
-  start it. Away mode lifts nothing further. The one exception: the releasing agent
-  restarts the released project's dev and preview servers (`release-flow` →
-  *Version alert*).
+  start it. Away mode lifts nothing further. The one exception: an agent restarting the
+  preview server (below, or `release-flow`) restarts the dev server with it — `dev
+  restart <short>` (`projects.toml`).
 - **Never start a Convex dev watcher — the data is yours.** `pnpm exec convex dev`
   already runs centrally; no agent (`dev-manager` included) starts a second one — if
   it is down, report and stop. The one exception is away mode, as `pnpm exec convex
@@ -211,9 +211,9 @@ project's customers included); a record copied from production or a document.
   which server to attach to — diagnose only if the call itself errors. **Work in a tab of your own** (`tabs_create`); never take over a tab already open, and close yours when done (leave it if it was the only tab, or if you are showing the user something). If the preview genuinely can't verify something, tell
   the user — don't reach for chrome-devtools instead. **The preview server stays up when
   you finish** — never `preview_stop` it as cleanup (the orphaned-process rule doesn't
-  cover it). **Restart it** (`preview_stop` → `preview_start`) whenever it serves stale or
-  broken state: a dependency or config change it doesn't hot-reload, a crash, a hang.
-  The user's dev servers stay `dev-manager`'s (above).
+  cover it). **Restart it** (`preview_stop` → `preview_start`, plus `dev restart <short>`)
+  whenever it serves stale or broken state: a dependency or config change it doesn't
+  hot-reload, a crash, a hang.
 - **Loading a page is not showing it** — every browser tool works while the pane is
   hidden. Before telling the user something is open: bring its tab to the front
   (`tabs_select`), call `mcp__ccd_view__show_pane({pane: "preview"})` (ToolSearch-load
