@@ -209,10 +209,11 @@ project's customers included); a record copied from production or a document.
   — freely, no go-ahead needed.** Asking first is the error. Don't pre-judge from
   ports, worktrees, or a cautionary note whether it'll work, and don't ask the user
   which server to attach to — diagnose only if the call itself errors. **Work in a tab of your own** (`tabs_create`); never take over a tab already open, and close yours when done (leave it if it was the only tab, or if you are showing the user something). If the preview genuinely can't verify something, tell
-  the user — don't reach for chrome-devtools instead. Never kill, stop, or restart a dev
-  or preview server (the user owns shutdown); in particular don't run `preview_stop`
-  when finished (the release restart above excepted) — it isn't a background process you own, so the orphaned-process rule
-  doesn't cover it.
+  the user — don't reach for chrome-devtools instead. **The preview server stays up when
+  you finish** — never `preview_stop` it as cleanup (the orphaned-process rule doesn't
+  cover it). **Restart it** (`preview_stop` → `preview_start`) whenever it serves stale or
+  broken state: a dependency or config change it doesn't hot-reload, a crash, a hang.
+  The user's dev servers stay `dev-manager`'s (above).
 - **Loading a page is not showing it** — every browser tool works while the pane is
   hidden. Before telling the user something is open: bring its tab to the front
   (`tabs_select`), call `mcp__ccd_view__show_pane({pane: "preview"})` (ToolSearch-load
