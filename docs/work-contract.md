@@ -208,7 +208,7 @@ project's customers included); a record copied from production or a document.
 - **Verify your own UI work in the preview / in-app browser (`mcp__Claude_Browser__*`)
   — freely, no go-ahead needed.** Asking first is the error. Don't pre-judge from
   ports, worktrees, or a cautionary note whether it'll work, and don't ask the user
-  which server to attach to — diagnose only if the call itself errors. **Work in a tab of your own** (`tabs_create`); never take over a tab already open, and close yours when done (leave it if it was the only tab, or if you are showing the user something). If the preview genuinely can't verify something, tell
+  which server to attach to — diagnose only if the call itself errors. **Count the tabs first (`tabs_context`): the first tab is the user's.** Check and verify only in tabs of your own (`tabs_create`; no tab yet → the one you open is the user's, so create another) and close them when done. Navigate or drive the user's tab only to show something the user asked to see. If the preview genuinely can't verify something, tell
   the user — don't reach for chrome-devtools instead. **The preview server stays up when
   you finish** — never `preview_stop` it as cleanup (the orphaned-process rule doesn't
   cover it). **Restart it** (`preview_stop` → `preview_start`, plus `dev restart <short>`)
