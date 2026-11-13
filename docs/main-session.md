@@ -233,6 +233,9 @@ propose it, get an explicit yes, then verify by reading the value back.
   One scene per turn — the next ("both sides", the next question) waits for the
   user's word. Once handed over the screen is the user's: no clicking, typing or
   picking in it unless asked.
+- **No layout question from one screenshot.** Empty space or a tight fit at the preview's
+  size is not a question for the owner; check it across sizes first (`design-base.md` →
+  [any-size]), and if it holds at every size, say so with the sizes tried.
 - A turn is **either** a chat turn or an `AskUserQuestion` turn — the picker hides
   everything else you wrote, so decide before writing the first word. Picker only
   when the user could answer with your prose deleted, and only to batch 2–4 such

@@ -94,15 +94,19 @@ here as its checklist.
   the route exists for is visible — composer + Send, Save, the table's first row.
   Chrome that never scrolls away (app header, page-header band, tab strip, pinned
   footer, container padding) stays under **30 %** of the viewport height.
-- **[any-height]** A view works at every window height, short or tall, as at every width.
-  Never tune it to the height the preview happens to have: a 50 px saving that brings a
-  field into view here fails at the next window that is a little shorter. Fix the
-  structure — what scrolls, what stacks, what stays pinned — so the primary control is
-  reachable at any height: visible, or one scroll of the one scroller away
-  ([pane-fills-parent]); content taller than the window scrolls and is never cropped; a
-  taller window gives its spare height to the pane, not to a gap. The 650 above is a
-  floor for the pinned bands, not a size to fit. Judge at several heights — short,
-  650, tall — never at one.
+- **[any-size]** (was [any-height]) Every width, height and amount of data happens, and
+  each changes with every user — window, zoom, font size, two items or two hundred. The
+  size in your preview is one random sample: never judge, propose or fix a layout from it.
+  Spare room or a tight fit at one size is never a finding on its own, nor a reason to
+  widen, stretch or squeeze (two fixed-size cards leave a wide row empty; four fill it).
+  Raise a layout point only after looking at phone, pad, laptop and wide, short and tall,
+  few and many items — and only if it is wrong across them, or wrong in structure
+  (cropped, overlapping, escaping its box, primary control out of reach, horizontal page
+  scroll). Fix structure — what scrolls, stacks, wraps, stays pinned — never a number tuned
+  to one size: the primary control is visible or one scroll of the one scroller away
+  ([pane-fills-parent]); content taller than the window scrolls, never crops; a taller
+  window gives its spare height to the pane, not a gap. The 650 above is a floor for the
+  pinned bands, not a size to fit.
 - **[nothing-cropped]** No text, placeholder, label or value cut off, nothing escaping
   its box, no horizontal page scroll — at every width.
 - **[closer-to-owner]** A filter, toolbar or caption sits nearer to what it acts on than
@@ -180,6 +184,11 @@ than improvising a layout.
   group, select, chip row) goes in the content: right of its title row, or atop the list
   it governs. A view switch that is the page's navigation is a tab strip
   (`usePageHeader` `tabs`).
+- **[tabs-phone-dropdown]** On a phone the kit draws a horizontal `Tabs` and the
+  `PageSections` strip as a select of their tabs, with no page code; wider, too many tabs
+  scroll inside the strip. Never wrap a tab row or build your own phone fallback. A row
+  stays a row on a phone (`phoneLayout="row"`) only where a select would lose something —
+  renamable tabs; `ListPane`'s section row keeps it on its own.
 - **[menu-holds-its-corner]** A row's or card's context menu (`⋯`) keeps the spot it
   has at full width — the corner or the end of the first line — at every width. It never
   wraps: when the row narrows, the content beside it wraps or shrinks instead. A menu
@@ -288,6 +297,17 @@ than improvising a layout.
   after a name, an ID, a count) unless the user asked for it. A gloss that is truly
   needed is one small line below the select that follows the selected value. A closed
   control or option that wraps to two lines is always a defect.
+- **[text-is-the-field]** A single short value — a name, a title, one line, a number — is
+  never a lone input box with a label above it. It reads as text that becomes a borderless
+  input of the same type and size when clicked, so nothing moves. Use the kit's component
+  for it where the kit has one.
+  - At rest a faint pencil (the kit's `edit` glyph) follows the text; on hover or focus it
+    turns fully visible, with the pointer and a faint fill.
+  - In a labelled row, clicking the label, text or pencil starts the edit. It saves itself
+    (debounced and on blur, [no-save-button]); Enter commits, Escape restores.
+  - Empty → its label as a muted placeholder where the value would be. Read-only → the
+    same text, no pencil, no hover. No background of its own.
+  - A form of several fields keeps its labelled inputs.
 - **[field-fits-its-value]** Fields share a row only where each shows a typical value
   whole — a full email address, a full name. Otherwise they stack, or the overlay takes
   the next width up; a value scrolled out of its own input is the defect.
