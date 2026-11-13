@@ -7,8 +7,8 @@ here as its checklist.
 - **Kit.** Component names are `@kesteinbakk/my-kit`'s (React); how to use each one:
   `~/Developer/my-kit/docs/guides/`. A Solid project uses its kit's equivalent — the
   rule stands either way. Where the kit ships a component for a situation, a
-  hand-rolled one is a defect however well it renders: read the kit's catalog before
-  drawing a control.
+  hand-rolled one is a defect however well it renders: search the kit's API reference
+  and catalog before drawing anything.
 - **Local layer.** A project adds or overrides rules in
   `docs/guides/read-by-all/design-local.md` (project-owned, never synced). Read this file
   first, then that one. A local rule replaces a base rule only by naming its `[id]`
