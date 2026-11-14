@@ -302,8 +302,10 @@ than improvising a layout.
   never a lone input box with a label above it. It reads as text that becomes a borderless
   input of the same type and size when clicked, so nothing moves. Use the kit's component
   for it where the kit has one.
-  - At rest a faint pencil (the kit's `edit` glyph) follows the text; on hover or focus it
-    turns fully visible, with the pointer and a faint fill.
+  - On hover or focus it shows the pointer and a faint fill. By default a faint pencil (the
+    kit's `edit` glyph) follows the text at rest and turns fully visible on hover or focus;
+    a screen may show the pencil on hover only, leave it out where the context already
+    says the text is editable, or use another glyph.
   - In a labelled row, clicking the label, text or pencil starts the edit. It saves itself
     (debounced and on blur, [no-save-button]); Enter commits, Escape restores.
   - Empty → its label as a muted placeholder where the value would be. Read-only → the
