@@ -211,10 +211,13 @@ project's customers included); a record copied from production or a document.
   preview server (below, or `release-flow`) restarts the dev server with it — `dev
   restart <short>` (`projects.toml`).
 - **Never start a Convex dev watcher — the data is yours.** `pnpm exec convex dev`
-  already runs centrally; no agent (`dev-manager` included) starts a second one — if
-  it is down, report and stop. The one exception is away mode, as `pnpm exec convex
-  dev --once`, from the **primary tree** only: from a worktree the push serves that
-  branch's functions and schema to everyone (`independent-work`). Data is free to
+  already runs centrally; no agent (`dev-manager` included) starts a second one. The
+  one-shot `pnpm exec convex dev --once` (pushes and exits; with `--configure` it
+  provisions a deployment) is yours whenever your task needs it — setting up a
+  deployment, a first push, a dev deployment that must be current while the watcher
+  is down — named in your report. On a deployment others use, run it from the
+  **primary tree** only: from a worktree the push serves that branch's functions and
+  schema to everyone. Data is free to
   read anywhere and to change in dev — create, delete, backfill, migrate, reseed, via
   `pnpm exec convex run` / `import` / the dashboard; changing **prod** data needs a
   clear, explicit instruction to change it (GDPR), never your own initiative. `dev
