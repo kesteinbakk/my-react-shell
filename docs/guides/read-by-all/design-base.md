@@ -381,6 +381,10 @@ Which card, which grid, sizes, links: my-kit's `card-grid.md`.
   the reader must not miss. Several facts → pick one; the others go in the content.
 - **[badges-side-by-side]** Badges in one spot sit in a row; stacked vertically is
   seldom right — flag it, don't fix it.
+- **[status-text-reads]** Status text takes the tone's text colour — `text-<tone>`, or
+  `--color-<tone>-on-bg` in CSS — never the fill `--color-<tone>`, which fails contrast
+  on the page and on sunken tiles. The fill is for dots, rails, borders and solid
+  backgrounds. A warning that must stand out adds its icon, which carries the fill.
 
 ## Feedback & empty states
 
