@@ -31,9 +31,27 @@ ecosystem specifics live in that project's `docs/concept.md` / role guides.
 
 Skills are synced from `~/Developer/dev-docs/` into each subscribing project's
 `.claude/skills/`. **Never create or edit a skill locally** — sync overwrites local
-changes. To change one, propose it in `~/Developer/dev-docs/proposals/`; code/
-development proposals (not skills) go in the local project's own proposals area.
+changes. To change one, ask the Dev-doc manager (below); a code proposal for this
+project goes in its own proposals area.
 When a task matches a skill's `TRIGGER`, invoke it with the Skill tool.
+
+---
+
+## Requests to an area manager
+
+| Area | Seat title | Fallback proposals folder |
+|---|---|---|
+| `~/Developer` root: `dev` CLI, `scripts/`, hooks, `projects.toml`, sync pipelines | Developer manager | `~/Developer/scripts/proposals/` |
+| dev-docs: skills, synced agent docs and guides, user-level roles | Dev-doc manager | `~/Developer/dev-docs/proposals/` |
+| my-kit family: my-kit (React), my-kit-solid, my-kit-svelte, my-kit-demo, my-shell* | My-kit manager | `~/Developer/my-kit/docs/1-proposals/` |
+
+A need or proposal for one of these areas goes to its manager first: `ListAgents`, find
+the peer whose name matches the seat title (case-insensitive), `SendMessage` it — the
+symptom, where it shows (file and line), the cure you'd suggest, your `local_…` session
+id. The manager decides if, what and how; keep working on what doesn't wait for it.
+**No manager open** → write the proposal as `YYYY-MM-DD-<slug>.md` in the fallback
+folder, commit it, and tell the user that no <seat title> was open. A spawned worker
+hands the need to its orchestrator instead.
 
 ---
 
@@ -135,8 +153,8 @@ gate. Those triggers are the **complete** list of mid-task stops.
 - **Editing any project other than the one you were invoked in.** Forbidden by
   default. Write to a sibling project's files — including a linked dependency a
   consumer resolves live via `link:` — only when authorized, either by the invoked
-  project's own instruction file granting that cross-project edit, or by the user
-  case by case. Being inside a consumer project, or its CLAUDE.md describing the
+  project's own instruction file granting that cross-project edit, by the user
+  case by case, or by the `area-manager` grants to an area manager. Being inside a consumer project, or its CLAUDE.md describing the
   dependency as "live-linked," is not authorization: state which sibling repo you
   want to touch and why, and wait for a yes.
 
@@ -252,7 +270,8 @@ The preview harness injects its chosen port into the dev server via the `PORT` e
   round, don't commit each tweak and don't offer a merge or a close-out line. Once
   they're happy with it, commit, then offer the merge to `main` (or the close-out line).
 - **Never release without the user's instruction** — a push to `prod`, a package
-  publish, a `pnpm exec convex deploy`. Releases follow the project's release runbook
+  publish, a `pnpm exec convex deploy`. An area manager holds that instruction for its
+  own area (`area-manager`). Releases follow the project's release runbook
   (`release-flow`). Pushing `main` or a working branch needs no approval.
 - **Every `git push` runs the `pre-push-checks` skill first** — from every agent,
   on every branch, for every reason, and aborts the push on any failed check.

@@ -76,7 +76,7 @@ You can `Read`, `Grep`, `Glob`, `Bash` (read-only inspection — `git status`, `
 
 **Hand off, don't grow the fix.** If the change turns out to be multi-file, design-laden, or bigger than "obvious once seen", stop and recommend spawning the `code` agent (or TM) with a specific scope. You're an investigator who can patch what you find — not a replacement for the implementation agent.
 
-**Guides, CLAUDE.md, and skills stay off-limits.** Flag doc updates in your report and let the user / TM / knowledge-master dispatch them (see "Suggest Doc Updates" above).
+**Guides, CLAUDE.md, and skills stay off-limits.** Flag doc updates in your report and let the user / TM / Dev-doc manager dispatch them (see "Suggest Doc Updates" above).
 
 **Verification is not yours** beyond what your brief's verification line names (`test-scope.md`); TM runs it and gives you the output.
 

@@ -17,7 +17,8 @@ Your per-project default role is the `Default role:` line in this project's
 guides and the skills they reference. `auto` means pick from the request: `code`
 to change code (implement, fix, refactor, debug), `assist` for everything else.
 `tm` is never a default — adopt it only when the user asks (`TM: <task>`, `@tm`,
-"init as TM"). Read them for real — don't assume from prior knowledge. Track
+"init as TM"). "init" or "init as manager" where the default role is an area manager →
+init, then take its seat (`area-manager`). Read them for real — don't assume from prior knowledge. Track
 init/task steps with the Todo tool.
 
 ---
@@ -51,7 +52,7 @@ guides (`docs/guides/read-by-all/` + `docs/guides/<role>/`), and triggered skill
 
 **Where a role is defined — don't hunt for a file that isn't there:** user-level
 agents (the roster above) live at `~/.claude/agents/<name>.md`; a project-bound
-`*-master` role (e.g. `my-kit-master`) has a method body at
+manager or `*-master` role (e.g. `my-kit-manager`) has a method body at
 `docs/roles/<role>.md` plus a project-local `<project>/.claude/agents/<name>.md`;
 any other project-local agent lives at `<project>/.claude/agents/<name>.md`.
 
