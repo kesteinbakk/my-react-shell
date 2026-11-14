@@ -300,8 +300,8 @@ than improvising a layout.
   control or option that wraps to two lines is always a defect.
 - **[text-is-the-field]** A single short value — a name, a title, one line, a number — is
   never a lone input box with a label above it. It reads as text that becomes a borderless
-  input of the same type and size when clicked, so nothing moves. Use the kit's component
-  for it where the kit has one.
+  input of the same type and size when clicked, so nothing moves. Use `InlineField`
+  (my-kit / my-kit-solid).
   - On hover or focus it shows the pointer and a faint fill. By default a faint pencil (the
     kit's `edit` glyph) follows the text at rest and turns fully visible on hover or focus;
     a screen may show the pencil on hover only, leave it out where the context already
