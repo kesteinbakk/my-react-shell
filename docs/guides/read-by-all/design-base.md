@@ -155,8 +155,9 @@ than improvising a layout.
   options — select, dropdown, combobox, card grid, table — ships a free-text filter that
   matches the visible label, case-insensitively. Judge by what the data can reach, not
   today's seed rows. The control shows only while the list holds 6 or more; below that
-  there is no search control at all. `DynamicCardGrid` does this itself
-  (`filterThreshold`); anywhere else gate it yourself.
+  there is no search control at all. `DynamicCardGrid` (`filterThreshold`) and `Table`
+  (`filterFrom`, its lead column by default) do this themselves; anywhere else gate it
+  yourself.
 - **[filter-with-its-list]** The filter sits with the list it narrows: a table through
   its own column filters (`TableColumn.filterValue`, which the phone layout gathers into
   the list's own bar), a card grid in its toolbar, a dropdown inside the dropdown. Never
