@@ -160,13 +160,14 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 - **The user's questions come through you** (design's look questions excepted): ask the ones waiting together — the picker for 2–4 — and send each answer to the role that asked.
 - **A relayed approval-trigger quote:** log it under *User input*, read the actual state first (`npm view`, `git ls-remote`, the deployment) — the thing may already be done — then confirm to the role that acts, asking the user only if their words don't cover it.
 - Never plan or review for a role, and never relay between two roles that can message each other.
+- **A role reports `done` → archive its session at once** (`archive_session`), once its commits are on the task branch and task.md has its status. Design's job ends after its post-merge screen check. A later need for that role — a review finding, a failed gate, a post-merge fix — gets a fresh session: the same start prompt plus the finding and the current roster. Never keep a session open in case.
 
 ### 4. Finish
 
 When every building role reports `done`, design has the user's approval of the mockup, and the final-diff security spawn left no open Critical or High:
 
-1. Message every role "gate running on `<sha>` — hold commits"; integrate `main` into the worktree; typecheck + the merge gate's tests (*Test scope*); Convex dev log clean; then "gate done".
-2. A hold (the user said hold, or design or security left a flag only the user settles) → ask, naming it, and wait. Otherwise merge per `worktree-flow` — TM merges; the roles only commit. Then message every role: merged at `<sha>`, the task branch is frozen, commit on `main` in `<primary checkout path>` from now on — and design: check the built screens on dev. Remove the worktree once no role is committing there.
+1. Message every open role "gate running on `<sha>` — hold commits"; integrate `main` into the worktree; typecheck + the merge gate's tests (*Test scope*); Convex dev log clean; then "gate done".
+2. A hold (the user said hold, or design or security left a flag only the user settles) → ask, naming it, and wait. Otherwise merge per `worktree-flow` — TM merges; the roles only commit. Then message every open role: merged at `<sha>`, the task branch is frozen, commit on `main` in `<primary checkout path>` from now on — and design: check the built screens on dev. Remove the worktree once no role is committing there.
 3. **Archive checklist — when it clears, archive on your own authority** and run the Finish sequence in the same turn:
    1. Merged to the working branch, worktree cleaned up.
    2. Typecheck green.
@@ -177,7 +178,7 @@ When every building role reports `done`, design has the user's approval of the m
 
    **1, 2 and 6 are work, never questions.** Only 3, 4 or 5 ends the turn: name the unchecked item and ask.
 4. **Release:** `Release:` holds the user's order → run `release-flow` at once, with no confirmation question. `none` → no release, no question. The one exception: the release guard refuses because its grant expired — ask once, quoting the recorded order.
-5. Offer to archive the team sessions.
+5. Archive every team session still open.
 6. **Issues with the merged work:** a genuine defect → first add or fix the test that should have caught it, then fix. Major (wrong architecture, misunderstood scope) → new worktree from the working branch, restart the team, note the superseded approach in task.md, write a retro for the superseded run. Minor → fix in place via `code`, one commit per fix, pre-authorized.
 
 ### Finish sequence
