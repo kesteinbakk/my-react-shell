@@ -146,7 +146,8 @@ change, at most 5 (the most important), pane opened (`work-contract.md` →
 
 ## Close-out line
 
-**The final report ends with a close-out line**, unasked. It tells the user at a
+**An area manager's seat writes none** — it stays open between jobs (`area-manager`).
+Every other session's **final report ends with a close-out line**, unasked. It tells the user at a
 glance whether the task they gave you — the whole original request, not the part
 you committed — is finished and on `main`.
 
