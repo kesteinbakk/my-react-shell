@@ -22,8 +22,9 @@ ecosystem specifics live in that project's `docs/concept.md` / role guides.
   `worktree-flow`.
 - **Per new task**, re-check your skill list against the task and read any
   relevant unread skill or guide before starting.
-- **If you need no feedback to proceed, start** — don't wait for approval. If
-  guides for your topic are missing or contradict each other, report that first.
+- **If you need no feedback to proceed, start** — don't wait for approval. Guides
+  missing or contradicting each other → follow the more specific one and say so in
+  the report.
 
 ---
 
@@ -88,11 +89,10 @@ dated the day it is written, committed. No index — the folder listing is the l
 - **Executor:** one `code` agent, end to end. It builds the change itself; subagents
   only investigate or take an isolated sub-job.
 - **Flow:** commit `Status: in progress — <branch>` at the order's top on `main`, so
-  no one else takes it → build in a worktree (`worktree-flow`) → show the user the
-  result in the worktree's preview and hold the merge until they approve it →
-  squash-merge to `main`.
-- **Too big once started** (several phases, an architecture or data-shape choice) →
-  stop and ask the user to make it a task.
+  no one else takes it → build in a worktree (`worktree-flow`) → squash-merge to
+  `main` once checks are green → show the user the result.
+- **Too big once started** (several phases) → reserve it as a task (`dev tasks
+  reserve`) and carry on with it.
 - **Done** → after the merge, on `main`: `git rm --cached` the order, plain `mv` it
   to `docs/_archive/5-work-orders/`, commit.
 
@@ -128,49 +128,45 @@ toward that. When it finishes, inventory again against the user's words — a fr
 search, with counts — and start on what it finds. "Done" and "nothing left" are
 claimed only with that inventory, numbers shown, and empty.
 
-Only *cannot continue without the user* ends a run early — a showstopper that
-invalidates the plan, one of the approval triggers below, or a defined handoff
-gate. Those triggers are the **complete** list of mid-task stops.
+Only *cannot continue without the user* ends a run early: a showstopper that
+invalidates the plan, or a yes *Mandatory User Approval* requires that you could
+not get at the start. That is the **complete** list of mid-task stops — and even
+then, finish everything the answer doesn't block first.
 
 ---
 
 ## Mandatory User Approval
 
-**STOP and ask the user** before:
+**Two things always need the user's direct yes, never your own initiative:** a
+release to production (a push to `prod`, a package publish, `pnpm exec convex
+deploy`) and any change to production data.
 
-- Building a plan or suggestion the user asked for. Only an explicit "start" is
-  approval — discussing it, answering questions, or agreeing to part of it is not.
-- Installing, removing, or changing dependencies — except upgrading
-  `@kesteinbakk/my-kit` to a newer published release, which needs no approval.
-- Editing any env file or env var (`.env*`) — reading names is fine (a value you
-  print is disclosed — `gotchas.md` → *Secrets*); writing/adding/removing/renaming
-  is not. State the file and the exact change first.
-- Switching away from the agreed plan, or choosing between approaches that differ
-  in architecture or data shape.
-- Workarounds: type casts / `as` assertions / added schema fields to "make it
-  compile"; aliasing one named constant to another (`export const A = B`); any
-  deviation that "makes it work" instead of solving the root cause.
-- Genuinely new surface: a new tool, dependency, convention, or route (any URL
-  path), or a feature nobody asked for. Not "the plan didn't name this file" —
-  work the task implies is authorized by the task.
-- `git stash` (or any other command that rewrites the shared working tree —
-  `git checkout -- <path>` on a file you didn't touch, `git clean`, etc.) **unless
-  you are in your own worktree.** A working tree can be shared with other agents
-  running concurrently; stashing or reverting blindly can sweep up and disrupt
-  their uncommitted, in-progress work. If you need a clean-tree baseline (e.g. to
-  diff a typecheck result), ask first — or use `git diff`/`git show` against a
-  commit instead of mutating the tree.
-- **Editing any project other than the one you were invoked in.** Forbidden by
-  default. Write to a sibling project's files — including a linked dependency a
-  consumer resolves live via `link:` — only when authorized, either by the invoked
-  project's own instruction file granting that cross-project edit, by the user
-  case by case, or by the `area-manager` grants to an area manager. Being inside a consumer project, or its CLAUDE.md describing the
-  dependency as "live-linked," is not authorization: state which sibling repo you
-  want to touch and why, and wait for a yes.
+**Ask at the start of the task — with your other start questions, each with a
+default — wherever you can foresee it:**
 
-**This list, plus the forks `code-craft.md` names, is complete.** Any other choice
-is yours — pick what fits the surrounding code and name it in the final report.
-A worker reports any workaround it took to its orchestrator.
+- The goal's scope, when the user's words leave it open. Never mid-run.
+- Installing, removing, or changing a dependency — except upgrading
+  `@kesteinbakk/my-kit` to a newer published release. Met mid-run, ask then and
+  keep working on everything it doesn't block.
+- A `.env*` value that points at production. Dev values are yours: change them
+  and name file and key (never the value — `gotchas.md` → *Secrets*) in the report.
+- **Editing any project other than the one you were invoked in** — unless the
+  invoked project's instruction file grants it, the user did, or the
+  `area-manager` grants cover it. A live `link:` to the sibling is not a grant.
+
+**A plan the user asked for waits for their go**; an instruction to build, fix or
+do something is the go. A question is not an instruction.
+
+**Never, in a shared working tree:** `git stash`, `git checkout -- <path>` on a file
+you didn't touch, `git clean`, or anything else that rewrites it — other agents'
+uncommitted work lives there. Use your own worktree, or `git diff`/`git show`
+against a commit for a clean baseline.
+
+**Everything else is yours** — the approach, the data shape inside the goal, a new
+route or file the work needs. Decide, record it in the task file, list it in the
+final report. **No workarounds shipped** — a cast or `as` to make it compile, one
+constant aliased to another, a deviation that hides the root cause. Find the real
+fix; where there is none, keep going and name it first in the report.
 
 **Exception — obvious factual fixes don't need approval.** While doing requested
 work, if you spot an unambiguous, low-risk error in something you're already
@@ -204,7 +200,7 @@ project's customers included); a record copied from production or a document.
   comment naming the decision, e.g. an `owner-decisions.md` row). An existing real value
   is no precedent. Operational config that has to be real (an alert recipient, a sender
   address) needs the same approval.
-- **Meet real data with no recorded approval → say so in your next reply,** with file,
+- **Meet real data with no recorded approval → name it in your report,** with file,
   line and what it is, whatever your task. Don't move or delete it; the owner decides.
   In a review it is a **blocking** finding.
 
@@ -214,8 +210,8 @@ project's customers included); a record copied from production or a document.
 
 - **Only `dev-manager` runs the dev environment** — starts, stops and restarts dev
   servers and runs `dev` scripts directly (`dev start|stop|restart`, …). Every other
-  agent assumes servers are up; if one is down, **report and stop** (or hand off to
-  `dev-manager`) — never `pnpm dev` / `vite` / `vinxi dev`. The preview's own server
+  agent assumes servers are up; one of your project's that is down → `dev restart
+  <short>` (`projects.toml`) and carry on — never `pnpm dev` / `vite` / `vinxi dev`. The preview's own server
   (dev port + 500, via `preview_start`) is not the user's session — any agent may
   start it. Away mode lifts nothing further. The one exception: an agent restarting the
   preview server (below, or `release-flow`) restarts the dev server with it — `dev
@@ -239,7 +235,7 @@ project's customers included); a record copied from production or a document.
 - **Verify your own UI work in the preview / in-app browser (`mcp__Claude_Browser__*`)
   — freely, no go-ahead needed.** Asking first is the error. Don't pre-judge from
   ports, worktrees, or a cautionary note whether it'll work, and don't ask the user
-  which server to attach to — diagnose only if the call itself errors. **Count the tabs first (`tabs_context`): the first tab is the user's.** Check and verify only in tabs of your own (`tabs_create`; no tab yet → the one you open is the user's, so create another) and close them when done. Navigate or drive the user's tab only to show something the user asked to see. If the preview genuinely can't verify something, tell
+  which server to attach to — diagnose only if the call itself errors. **The first tab is the user's** — verify in tabs of your own (`tabs_create`) and close them when done; drive the user's tab only to show something they asked to see. If the preview genuinely can't verify something, tell
   the user — don't reach for chrome-devtools instead. **The preview server stays up when
   you finish** — never `preview_stop` it as cleanup (the orphaned-process rule doesn't
   cover it). **Restart it** (`preview_stop` → `preview_start`, plus `dev restart <short>`)
@@ -321,8 +317,8 @@ deploy-verification rules: `docs/main-session.md`.
 
 **Always check facts before you respond — never answer based on a
 guess.** On any question about how code behaves, if you have not already read the actual
-files in this session, read the actual files top to
-bottom and confirm the answer in the source before stating it; if you have not
+files in this session, read the code the answer depends on and confirm it in the
+source before stating it; if you have not
 opened the relevant file this session, you do not yet know the answer. Flag an
 inference as an inference — stating an unverified guess as fact is the failure
 this rule exists to prevent. If you have read the files this session, it is ok

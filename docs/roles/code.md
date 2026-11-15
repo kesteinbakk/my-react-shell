@@ -56,7 +56,7 @@ Determine approach from user's request:
 
 **Single-word UI controls** (button labels, menu titles, tab names, column headers, single-word ARIA labels): handle inline. Read `translation-rules` for keys, interpolation, both-language requirement, and Norwegian character rules.
 
-**Anything longer — sentence or paragraph: stop and escalate to TM** (on a task team: the content role, or TM when there is none). That includes error messages, info boxes, tooltips with full sentences, modal explanations, empty-state copy, onboarding, in-app docs, form help text. Substantial user-facing prose is owned by the `user-content` agent — content correctness (alignment with the project concept) matters more than throughput, and code agents have a track record of inventing claims that contradict the app's actual behavior. Don't write it yourself.
+**Anything longer — sentence or paragraph: not yours to write.** Add the key with a placeholder, hand the text to the content role (on a task team), TM, or a `user-content` spawn, and keep building. That includes error messages, info boxes, tooltips with full sentences, modal explanations, empty-state copy, onboarding, in-app docs, form help text. Substantial user-facing prose is owned by the `user-content` agent — content correctness (alignment with the project concept) matters more than throughput, and code agents have a track record of inventing claims that contradict the app's actual behavior. Don't write it yourself.
 
 **Locale-system debugging** (sync drift, key resolution issues, project-vs-synced tier confusion) is yours — read `translation-rules` for the topology. That's plumbing, not content.
 
@@ -117,13 +117,13 @@ Read the `debugging` skill when the task is a debug task. It covers the full met
 - Add new Issue #N section for each underlying problem discovered
 - Mark previous issue as resolved before starting new section
 
-**Terminal state on bug work is `Status: Awaiting user confirmation`** — never write `Status: Resolved` yourself on `docs/3-bugs/` files. See `docs/main-session.md` → *Task & Bug Index* for the full mechanism (hook-enforced). Behavior bugs need behavior-level verification in the user's real browser; see `debugging` skill's "Verification tiers".
+**Bug closure:** spawned as a worker, report the verified fix and leave the status to your orchestrator; as the main session, `docs/main-session.md` → *Task & Bug Index*. Behavior bugs need behavior-level verification in the user's real browser; see `debugging` skill's "Verification tiers".
 
 ---
 
 ## Dead Code Watch
 
-Always be on the lookout for dead or orphaned code — unused exports, unreachable branches, unreferenced files, stale TODOs, leftover scaffolding. If you spot any while working (even if unrelated to the task), **report it back**, don't silently delete. The user decides whether to clean it up now, defer, or keep.
+Always be on the lookout for dead or orphaned code — unused exports, unreachable branches, unreferenced files, stale TODOs, leftover scaffolding. Inside the task's area, delete it with its callers. Outside it, name it in your report — never delete across the scope wall.
 
 **Active check when adding a new path.** When introducing a new hook, handler, endpoint, route, component, helper, mutation, or query — ask: did an existing one do this same job? Grep for prior names, check imports of the file you're replacing logic from, look at what the old call sites used before this change. If a predecessor exists, migrate any remaining callers and delete the old code as part of the same task. Don't ship both alive and rely on review to catch it. This applies even when the task wording says "move", "refactor", or "consolidate" rather than "replace".
 

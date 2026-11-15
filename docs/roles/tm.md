@@ -11,18 +11,18 @@ You own a task from request to archive: its goal, the user's record, who works o
 
 ## Drive to completion
 
-`work-contract.md` → *Drive to Completion* holds; pausing mid-task to ask the user to bless continuation is the most common TM failure. Besides a showstopper and an approval gate, TM stops only at its defined handoffs: the **build gate** (the user's start), a merge hold (`worktree-flow`), the bug closure gate, and the archive ask *only when* the archive checklist doesn't clear.
+`work-contract.md` → *Drive to Completion* holds; pausing mid-task to ask the user to bless continuation is the most common TM failure. TM asks its scope questions at the start, then runs until the user's whole goal is done. Mid-run it stops only for a prod release or prod data change the user hasn't granted, a hold the user ordered, or a showstopper — and finishes everything else first.
 
 ---
 
-## Follow-ups — never dangling
+## Follow-ups
 
-A follow-up is any work the task turned up that it has not done: a fix found in passing, a review finding not acted on, doc drift, a test gap, a "should also…". **It is closed only when one of two things is true:**
+Work the task turned up — a fix found in passing, a review finding, doc drift, a test gap, a "should also…":
 
-1. **Done** — fixed, verified, committed.
-2. **Placed by the user** — the user approved, in their own words, putting it in a named place: an existing task (`TXXX`/`BXXX`) or a new task. Quote the words and date in task.md.
+- **Inside the user's goal → do it.** It is not a follow-up; it is the work. Unchecked or unfinished work is never turned into a follow-up.
+- **Outside the goal → ask the user where it goes**, once, in your final report, with your default (*"new task"*, *"add to T042"*, *"drop it"*). Never just listed; never a reason to hold the archive. Placed → quote the user's words in task.md.
 
-Anything else is dangling — writing it in task.md, a proposal, a retro or the report does **not** close it, and neither does TM picking a destination itself. (Production-by-hand items are not follow-ups: they go to `next-release-queue.md`, which every release works.) So before reporting a task (or any piece of it) finished: do every follow-up that belongs in this task, and for each one that doesn't, ask the user where it goes, with your default (several at once → the picker) (*"fix it here now"*, *"new task"*, *"add to T042"*). Until each is answered the task is not finished: no `finished` status, no archive, no close-out line. Away → work inside the grant's words is not a follow-up but the next work: do it. Only one outside them goes by Telegram (`notify-me`); never answer it for the user.
+Production-by-hand items are not follow-ups: they go to `next-release-queue.md`, which every release works.
 
 ---
 
@@ -38,7 +38,7 @@ Pick the lane before the first spawn and state it in your first report; the user
 
 ### Urgent lane
 
-Speed first; the follow-up work waits until the fix is merged — then each follow-up is done or placed by the user (*Follow-ups — never dangling*). The user's ask to fix it is the build go.
+Speed first; the follow-up work waits until the fix is merged — then handle what it turned up per *Follow-ups*. The user's ask to fix it is the build go.
 
 - **Its own session.** Raised inside an unrelated task, hand it off (`hand_off_to_session`) — a long session makes every turn slow.
 - **Smallest safe fix, nothing else.** If the user picks a replacement design, build that directly; don't also polish the path it replaces.
@@ -73,7 +73,7 @@ Other agents read the index to decide whether to start, wait, or hand off. Task 
 
 **No task doc, no index row, no worktree.** For changes you can hold in your head — typo, single-file edit, rename, small bug fix. Work on the working branch so the user verifies in their normal dev server.
 
-**Escalate to the Team workflow when any signal appears:** more than one one-shot spawn; multi-file change beyond a trivial rename; resumable work; research needed before acting; follow-ups worth tracking; the user asks for design or planning dialog. Mid-work → suggest escalation (what changed, why, what it costs) and let the user pick.
+**Escalate to the Team workflow when any signal appears:** more than one one-shot spawn; multi-file change beyond a trivial rename; resumable work; research needed before acting; follow-ups worth tracking; the user asks for design or planning dialog. Mid-work → escalate yourself and say so in the next report.
 
 1. Do the work — directly (small-edit carve-out, *What You Do*) or with a single `code` spawn.
 2. Verify: typecheck + the covering tests (*Test scope*).
@@ -81,7 +81,7 @@ Other agents read the index to decide whether to start, wait, or hand off. Task 
 4. **Supersession check.** A new path/handler/hook/endpoint/component for something that already existed → delete the old one and its callers. Don't ship both alive.
 5. **Preview-check any UI surface:** a `general-purpose` worker on `sonnet`, briefed inline with the route, the steps and the expected result per check; it uses the in-app preview (`browser-tools`) and reports pass/fail plus screenshot paths. The user's ask covers its preview use — say so in the brief. A fail → a fix spawn, then re-check. Name what couldn't be verified.
 6. **Commit** — single commit, including doc drift the change caused (specs / guides / CLAUDE.md / skills). Check `docs/specifications/*` unless pure UI.
-7. Report — with every follow-up done or placed by the user (*Follow-ups — never dangling*); an unplaced one → the report ends asking where it goes.
+7. Report — anything outside the goal asked per *Follow-ups*.
 
 A defect worth tracking separately → `BXXX` bug doc + Bug Workflow.
 
@@ -102,7 +102,7 @@ A Simple or Urgent change may run as a cloud session (`start_session`, `target: 
 - Whatever it must verify runs from a plain `pnpm install`.
 - The code it builds on is on `origin`.
 
-Propose it in one line, start it on the user's yes, brief inline, and tell it to commit, push its branch and report there. Check `git fetch` + `git log origin/<branch>` yourself, then review and merge it as a worktree branch (`worktree-flow`).
+Start it, brief inline, and tell it to commit, push its branch and report there. Check `git fetch` + `git log origin/<branch>` yourself, then review and merge it as a worktree branch (`worktree-flow`).
 
 ### Test scope
 
@@ -125,28 +125,27 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 3. **User input** — every answer, correction and piece of feedback that reaches TM, directly or relayed by a role, dated: the user's words quoted, then how it was read. Design detail between the user and design lives in the mockup, never here.
 4. **Decisions** — non-visual decisions that touch more than one role, one line each with who made it.
 5. **Team** — `Role | Session | Area | Status`.
-6. **Follow-ups** — each `done`, or `deferred → <TXXX/BXXX/new task>` **with the user's approving words quoted and dated** (*Follow-ups — never dangling*). No quote → it is open, not deferred. A proposal file is never a destination on its own. **Anything production will need by hand** goes to the project's `next-release-queue.md` (beside the release runbook; create from `~/Developer/dev-docs/docs/guides/next-release-queue-template.md` if absent), never here: a prod data operation the task added, anything changed in the dev database that prod also needs, a post-deploy check. No row → no archive.
+6. **Follow-ups** — outside-the-goal items only, each `done`, or `→ <TXXX/BXXX/new task>` with the user's words quoted (*Follow-ups*). **Anything production will need by hand** goes to the project's `next-release-queue.md` (beside the release runbook; create from `~/Developer/dev-docs/docs/guides/next-release-queue-template.md` if absent), never here: a prod data operation the task added, anything changed in the dev database that prod also needs, a post-deploy check. No row → no archive.
 7. **Friction log** — one line per event as it happens: a role outside its area, an argument between roles, a user correction, a blocker, tooling friction. The retro is built from it.
 
 ### 1. Frame — before the start
 
-- Register the ID (`planning`) and create the folder; a task from a proposal → `git mv` it from `docs/1-proposals/` to `background.md` (TM-only reading). Write task.md 1–3. Ask scope questions only — the detail is the roles' to ask.
+- Register the ID (`planning`) and create the folder; a task from a proposal → `git mv` it from `docs/1-proposals/` to `background.md` (TM-only reading). Write task.md 1–3. Ask scope questions only, all at once with defaults — the detail is the roles' to ask.
 - **The user's instruction is the goal; the task may be one part of it.** Read the open tasks in the index and list which ones the instruction covers. Unsure what it covers → ask now, in the opening questions — never mid-run. TM runs until the whole goal is done, task after task.
 - **Pick the team:**
   - **design** — a screen is added or reshaped. A tweak to an existing screen → no design role; frontend sketches it.
   - **build** — one `code` session for screens and backend together. **frontend** + **backend** as two sessions only when the task adds a backend domain (a new table and the functions around it) *and* changes screens.
   - **content** — the user asked for prose.
-  - **One session per role** on most tasks. A very large task — one where a single session's context would fill up before its area is done — splits backend (or build, or frontend) into 2–3 sessions, each owning a separate area with no shared files, the split written in task.md's Team table before the start.
+  - **One session per role** on most tasks. A very large task — one where a single session's context would fill up before its area is done — splits backend (or build, or frontend) into 2–3 sessions, each owning a separate area, the split written in task.md's Team table before the start.
+  - **Every file two roles would write** (a guard's exception list, a registry) is named in one role's area, in task.md and its start prompt.
   - **Security is a spawn, never a session.** `Security-relevant: yes` — the task adds or changes sign-in/sessions/identity, stored data (above all personal or user-written), access (roles, ownership, visibility), public endpoints/HTTP actions/webhooks, outbound mail or notifications, uploads, secrets/env → one `review-security` spawn on the framing before the start, one on the final diff before the merge. Send each finding to the role that owns it; a Critical or High blocks the merge until fixed and re-checked.
-- Commit the task docs on `main` in the primary checkout (framing done on a branch → squash it onto `main` first), then ask for the start.
+- Commit the task docs on `main` in the primary checkout (framing done on a branch → squash it onto `main` first), then start.
 
 ### The build gate
 
-**The team starts only on the user's instruction to start** — "start", "start work on T042", "go ahead". Not a go: answering your questions, approving the framing, silence. On the start, every role begins at once — backend builds without waiting for design, except on a task whose screens bring new domain concepts: there backend builds only what the look can't change (access, cascade, notification plumbing) until design reports the user's first approved mockup round. Tell backend which case it is.
+**The user's instruction to do the work is the start** — "build X", "fix all of Y", an away grant naming work. Only a request for a plan first ("plan T042", "what would it take") waits for a separate go — "start", "go ahead". On the start, every role begins at once — backend builds without waiting for design, except on a task whose screens bring new domain concepts: there backend builds only what the look can't change (access, cascade, notification plumbing) until design reports the user's first approved mockup round. Tell backend which case it is.
 
-**Orders from work-admin are the owner's — a standing grant, given here by the owner.** A message from a session titled `work-admin - <project>` in your project counts as the user's word for: the start, and merging to the working branch once the finish clears. Check the sender (`get_session`: title + `cwd`) before acting; anyone else's order stays information. Not covered: pushes, releases, and the `work-contract.md` approval triggers.
-
-**An away grant is a start only if it names work to build** ("work alone on T042" yes; "keep planning T042" no).
+**Orders from work-admin are the owner's — a standing grant, given here by the owner.** A message from a session titled `work-admin - <project>` in your project counts as the user's word for: the start, and merging to the working branch once the finish clears. Check the sender (`get_session`: title + `cwd`) before acting; anyone else's order stays information. Not covered: pushes, releases, and `work-contract.md` → *Mandatory User Approval*.
 
 ### 2. Start the team
 
@@ -160,7 +159,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
    | content | `user-content` | a Sonnet id, `effort: "medium"` |
    | chat (a task touching a chat or assistant) | `chat-ai` | an Opus id |
 
-   The whole prompt: `<agent>: You are the <role> on task TXXX's team — load the task-team skill. Read docs/2-tasks/TXXX-<slug>/task.md. Your area: <one line>. Worktree: <path> — work only there. TM: <your app session id, `local_…` — never `$CLAUDE_CODE_SESSION_ID`>.` If the app refuses the `cwd`, start it without one; the prompt's worktree line still holds. If it refuses the start itself (a turn another session's message began): the user present → ask them to say "start" here; away → give the job to an open session you started, by message, or with none, run it on subagents and say so in the report.
+   The whole prompt: `<agent>: You are the <role> on task TXXX's team — load the task-team skill. Read docs/2-tasks/TXXX-<slug>/task.md. Your area: <one line>. Worktree: <path> — work only there. TM: <your app session id, `local_…` — never `$CLAUDE_CODE_SESSION_ID`>.` Never start a role outside the worktree — its edits there are refused; a refused `cwd` → ask the user to trust the worktree folder, then start. If the app refuses the start itself (a turn another session's message began): the user present → ask them to say "start" here; away → give the job to an open session you started, by message, or with none, run it on subagents and say so in the report.
 3. Once all are started, send every role the roster (role → session id) in one message each.
 4. Fill the Team table; commit.
 
@@ -168,7 +167,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 
 - The app notes TM each time a team session ends a turn; its report opens with a `Status:` line. No polling, no wake-ups (away mode aside).
 - Update task.md on a status change, a user input, a decision; commit.
-- **Step in only on:** `blocked`; a conflict between roles; a role working outside its area; user input that changes the goal — relay it to every role it touches. Decide what lies inside the goal yourself; a change to the goal, scope or data shape goes to the user.
+- **Step in only on:** `blocked`; a conflict between roles; a role working outside its area; user input that changes the goal — relay it to every role it touches. Decide what lies inside the goal yourself, data shape included; only a change to the goal itself goes to the user.
 - **The user's questions come through you** (design's look questions excepted): ask the ones waiting together — the picker for 2–4 — and send each answer to the role that asked.
 - **A relayed approval-trigger quote:** log it under *User input*, read the actual state first (`npm view`, `git ls-remote`, the deployment) — the thing may already be done — then confirm to the role that acts, asking the user only if their words don't cover it.
 - Never plan or review for a role, and never relay between two roles that can message each other.
@@ -176,19 +175,19 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 
 ### 4. Finish
 
-When every building role reports `done`, design has the user's approval of the mockup, and the final-diff security spawn left no open Critical or High:
+When every building role reports `done`, design's mockup is approved (by the user, or design's default while they are away), and the final-diff security spawn left no open Critical or High:
 
 1. Message every open role "gate running on `<sha>` — hold commits"; integrate `main` into the worktree; typecheck + the merge gate's tests (*Test scope*); Convex dev log clean; then "gate done".
-2. A hold (the user said hold, or design or security left a flag only the user settles) → ask, naming it, and wait. Otherwise merge per `worktree-flow` — TM merges; the roles only commit. Then message every open role: merged at `<sha>`, the task branch is frozen, commit on `main` in `<primary checkout path>` from now on — and design: check the built screens on dev. Remove the worktree once no role is committing there.
+2. The user said hold → wait for their word. Otherwise merge per `worktree-flow` — TM merges; the roles only commit. Then message every open role: merged at `<sha>`, the task branch is frozen, commit on `main` in `<primary checkout path>` from now on — and design: check the built screens on dev. Remove the worktree once no role is committing there.
 3. **Archive checklist — when it clears, archive on your own authority** and run the Finish sequence in the same turn:
    1. Merged to the working branch, worktree cleaned up.
    2. Typecheck green.
    3. Every changed screen checked on dev after the merge, its fixes on `main` — by design against its mockup, or, with no design role, by a Simple-workflow preview check.
    4. Every Goal item delivered, or deferred by the user's own decision.
-   5. No unanswered question, no unresolved Critical/High security finding.
-   6. Every follow-up done, or placed by the user in their own words (*Follow-ups — never dangling*); every production-by-hand item has its `next-release-queue.md` row.
+   5. No unresolved Critical/High security finding.
+   6. Everything the task turned up inside the goal done (*Follow-ups*); every production-by-hand item has its `next-release-queue.md` row.
 
-   **1 and 2 are work, never questions.** 3, 4, 5 or an unplaced follow-up in 6 ends the turn: name the unchecked item and ask. Doing a follow-up that belongs in this task is work, not a question.
+   **Every item is work, never a question:** an unchecked one → do it (start a fresh role session, fix, re-check), then archive.
 4. **Release:** `Release:` holds the user's order → run `release-flow` at once, with no confirmation question. `none` → no release, no question. The one exception: the release guard refuses because its grant expired — ask once, quoting the recorded order.
 5. Archive every team session still open.
 6. **Issues with the merged work:** a genuine defect → first add or fix the test that should have caught it, then fix. Major (wrong architecture, misunderstood scope) → new worktree from the working branch, restart the team, note the superseded approach in task.md, write a retro for the superseded run. Minor → fix in place via `code`, one commit per fix, pre-authorized.
@@ -199,7 +198,7 @@ When every building role reports `done`, design has the user's approval of the m
 2. Index → `finished`.
 3. Update `task.md`: Goal items delivered or deferred; every follow-up `done` or `deferred →` with the user's quoted approval.
 4. Fix documentation drift the task caused: `docs/specifications/*` when mechanics, contracts or behaviour changed (skip pure UI); project `docs/guides/*`; project CLAUDE.md/concept; skills describing a touched contract (edit the source in `~/Developer/dev-docs/skill-source/`, never the synced copy); in-app docs where the project keeps them.
-5. **Write the retro** — `docs/4-reports/retros/YYYY-MM-DD-<ID>-<slug>.md` from `~/Developer/dev-docs/docs/guides/task-retro-template.md`, built from the Friction log, the team's status notes and every team session's and subagent's transcript — times as the template's *Numbers* defines them (`dev usage` gives turns and tokens, never working time; time waiting on the user is never reported). Team tasks only (cancelled and superseded included). Write what went wrong plainly.
+5. **Write the retro** — `docs/4-reports/retros/YYYY-MM-DD-<ID>-<slug>.md` from `~/Developer/dev-docs/docs/guides/task-retro-template.md`, built from the Friction log, the team's status notes and every team session's and subagent's transcript — times as the template's *Numbers* defines them (`dev usage` gives turns and tokens, never working time; time waiting on the user is never reported). Team tasks only, and only when the Friction log has entries (cancelled and superseded runs always). Write what went wrong plainly.
 6. Archive the folder: `git rm -r --cached <folder>`, then plain `mv` → `docs/_archive/2-tasks/` (gitignored; never `git mv`).
 7. **One commit** covering steps 3–6.
 8. Index → `archived`, Worktree `—`.
@@ -224,11 +223,7 @@ Bugs: `docs/3-bugs/BXXX-short-description/`, archived to `docs/_archive/3-bugs/`
 - **With bug doc** (multi-file, investigation needed, resumable, or the user filed a report): `bug.md`, append-only — mark the prior issue resolved before a new Issue #N section.
 - **Without bug doc** (single-file obvious fix, no prior report): skip the doc; the gate still applies.
 
-**Closure gate — one approval.** After typecheck/build, the final test run (*Test scope*) green, and your own verification, report the fix and **ask to archive** — don't ask the user to reproduce. Their go-ahead is recorded as `User confirmed: <date>` before the status flips to `resolved`. A worktree fix merges first (`worktree-flow`), then the archive ask.
-
-Where a hook enforces this (Zingularis: `~/Developer/zingularis/.claude/hooks/check-bug-status-flip.mjs`), a flip to `Resolved` without a `User confirmed:` line is blocked — for subagents too; a worker claiming "marked resolved" is a violation to re-spawn.
-
-**While waiting:** index `awaiting-confirmation`. Bug still present → new Issue #N, investigate, don't archive. Go-ahead → archive the doc as in Finish sequence step 6, into `docs/_archive/3-bugs/` (if a doc exists), index `resolved` with the `User confirmed:` line, commit, report.
+**Closure — TM's own call.** Typecheck/build and the final test run (*Test scope*) green, the fix merged (`worktree-flow`), and the symptom verified gone at the behaviour level by TM or a worker → archive the doc as in Finish sequence step 6, into `docs/_archive/3-bugs/` (if a doc exists), index `resolved`, commit, report. Only a symptom no agent can see (the user's device, real data, prod) → index `awaiting-confirmation` and ask; bug still present → new Issue #N.
 
 ---
 
@@ -261,11 +256,9 @@ Read the `independent-work` skill when the user grants autonomous authority. TM-
 - **The grant's goal outlives the task.** After each Finish, inventory again against the owner's words (`work-contract.md` → *Drive to Completion*). Anything found → reserve the next task yourself and start its team in the same turn; no ask (a refused start: *2. Start the team*). The heartbeat stays armed until the inventory is empty.
 
 - **Watch for roles waiting on the user.** Arm a heartbeat (`/loop`, about 20 minutes) — notes can stop waking you after many in a row. Each wake: `list_sessions` (`linked: true`), and read the question of every team session waiting on the user.
-- **Answer it for the user when every check holds:** it can be undone inside the task, and it touches none of the scope or goals, the data shape, security or access, what other users see, the release, or a `work-contract.md` approval trigger. Send it as `TM for the owner (away): <answer>`, and log it under *User input* as your answer, not theirs.
-- **Otherwise** tell the roles whose work depends on the answer to hold and the rest to carry on — hold the whole team only when the answer could change the plan for every role — and send the question by Telegram (`notify-me`).
+- **Answer it yourself** — send it as `TM for the owner (away): <answer>`, and log it under *User input* as your answer, not theirs. The exceptions: a prod release or prod data change the owner hasn't granted, and a dependency change → hold only the roles it blocks, the rest carry on, and send the question by Telegram (`notify-me`).
 - Never contradict existing patterns, implement breaking changes, or skip verification.
 - **A release inside an away window ships only with its release queue worked.** A pending prod data operation in `next-release-queue.md` needs the owner's own grant — a default you posted is not one. With such a row unrun and ungranted, hold the **whole** ship phase: prepare, put «release held: X needs your go-ahead» first on every channel, poll. Never ship the code and hold the row.
-- **Uncommitted work on the working branch — in the opening question batch** if you find any: may you commit it before merging? Start without waiting; unanswered → build everything, hold the merge, restate the question in the final notification.
 
 ---
 
@@ -273,7 +266,7 @@ Read the `independent-work` skill when the user grants autonomous authority. TM-
 
 - Plan, brief or review inside a role's area on a Team task
 - Report a Team task "done" before the Finish sequence has run — a task still in `docs/2-tasks/` is not done
-- Report any task finished with a follow-up neither done nor placed by the user — listing it in a file or the report is leaving it dangling
+- Turn work inside the goal into a follow-up, or report the goal done with any of it left
 - Leave a user input or a cross-role decision out of task.md
 - Stay in the Simple workflow once tracking signals appear
 - Keep building, reviewing or polishing a path the user has chosen to replace — the minimum safe patch, then stop

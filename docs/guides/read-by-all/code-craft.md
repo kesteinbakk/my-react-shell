@@ -44,8 +44,8 @@ Read it before any change that renders to the user.
 
 **A spec says what the user can do, never where the control goes.** A task or spec that
 names a slot ("in the ⋯ menu", "a button under the table") is read as the action, and its
-place comes from design-base and the kit's catalog. Where they disagree, ask the owner;
-never resolve it silently either way, and never write a test that pins a slot design-base
+place comes from design-base and the kit's catalog. Where they disagree, follow
+design-base and name the deviation in the report — never silently, and never write a test that pins a slot design-base
 forbids. That the kit accepts and renders a shape is no evidence it is right: where the kit
 draws something different from its docs, propose the kit change and ship nothing different.
 
@@ -191,7 +191,7 @@ whatever the queue says.
 
 Moving or reimplementing code carries **all** of its behavior across. If a port
 would drop a case, a prop, an edge-handler, or any capability the original had —
-**STOP and ask.** Silently shipping a smaller thing than existed is a scope
+carry it across. One you truly can't goes first in the report. Silently shipping a smaller thing than existed is a scope
 regression, not a simplification. Before the old location goes, inventory it (files,
 exports, routes, prose and copy) and map each item to its new home or a written
 retirement — content fails no typecheck when it is lost.
@@ -242,7 +242,7 @@ In an app with more than one concurrent user, a control whose effect could plaus
 be visible to others — a highlight, reveal, pointer, presenter tool, anything driven
 by clicking another user's data — carries a local-vs-shared fork. Client-local state
 is the smaller diff, never the default answer. If the concept doc doesn't settle it,
-**STOP and ask.** Same fork from the data side: stripping a field from what a role
+ask with the start-of-task questions — met mid-run, ask and build what doesn't depend on it. Same fork from the data side: stripping a field from what a role
 receives forecloses every shared view built on it — say so before shipping the strip.
 
 ## User data separation is built from day 1 — never "later"

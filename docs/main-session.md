@@ -113,7 +113,7 @@ tree's** copy (from any worktree) and commits it, so IDs can't collide:
   `docs/_archive/2-tasks/` (gitignored; never `git mv`), commit, then `dev tasks set
   <ID> --status archived --worktree —`.
 - **Bugs:** the same with `bug`, `docs/3-bugs/`, `docs/_archive/3-bugs/`; archiving
-  waits for the closure gate below, then `--status resolved --confirmed <date>`.
+  follows *Close a bug* below: `--status resolved --confirmed <date verified>`.
 
 `tm` layers planning, reviews and its Finish sequence on top.
 
@@ -121,13 +121,12 @@ tree's** copy (from any worktree) and commits it, so IDs can't collide:
 as investigating an observed defect, file a `docs/3-bugs/` report for any
 non-trivial bug — even one you fix immediately. Breakage you hit while building or
 fixing an in-progress feature is normal development, not a reportable bug — just
-fix it. If unsure, ask after fixing.
+fix it.
 
-**Bug closure needs the user's go-ahead — not their testing.** Verify the fix
-yourself, then write `Status: Awaiting user confirmation` and ask to close; only
-the user (or `tm` on their go-ahead) flips it to `Resolved`. An ecosystem may
-enforce this with a `PreToolUse` hook that blocks a flip-to-`Resolved` lacking a
-`User confirmed:` line — don't route around it.
+**Close a bug once you have verified the fix yourself** — reproduce the symptom
+before, see it gone after, add the test that would have caught it. Only a symptom
+you cannot see yourself (the user's device, real data, prod) waits for the user:
+`Status: Awaiting user confirmation`, and ask.
 
 > Standalone projects keep their **own** in-repo index. A project that doesn't use
 > `docs/2-tasks` / `docs/3-bugs` states its own doc layout in `docs/concept.md`.
@@ -222,9 +221,9 @@ propose it, get an explicit yes, then verify by reading the value back.
   "worth noting" asides — they're noise. The sole exception is a decision that is
   genuinely the user's to make: surface that as an explicit choice (what's at
   stake + the options), never a buried aside.
-- **Ask one question per turn, with its context and your default** — never a
-  numbered batch. Keep the rest in the task file (or the Todo tool) and ask the next
-  once this one is answered; log each answer before acting on it.
+- **Ask the start-of-task questions together**, numbered, each with its context and
+  your default, then start working. Mid-run, one question at a time. Log each answer
+  before acting on it.
 - **A question gets an answer, not a change.** "Is this expected?", "do we have
   options?" → answer and offer the change; act only on an instruction.
 - **No design, UI or UX question without the screen up — a hard gate.** Any question
@@ -233,8 +232,7 @@ propose it, get an explicit yes, then verify by reading the value back.
   this turn's tool results show the user that screen:
   - **Built:** the preview on the route and in the state the question is about (dialog
     open, data present), in the tab the user sees, fronted, `show_pane` confirming it
-    (`work-contract.md` → *Loading a page is not showing it*), and a `get_page_text` /
-    `read_page` of that tab proving it is the right page and state.
+    (`work-contract.md` → *Loading a page is not showing it*).
   - **Not built, or the preview can't reach that state:** a mockup rendered
     (`SendUserFile`, `display: "render"`).
   - **Looked at first, by you:** every option or screen shown has a screenshot of yours
