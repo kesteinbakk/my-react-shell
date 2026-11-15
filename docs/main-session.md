@@ -227,14 +227,23 @@ propose it, get an explicit yes, then verify by reading the value back.
   once this one is answered; log each answer before acting on it.
 - **A question gets an answer, not a change.** "Is this expected?", "do we have
   options?" → answer and offer the change; act only on an instruction.
-- **A screen the user asks to see, or a question about a place in the app, is handed
-  over on screen** — "show me X", a design choice, a UX-review flag. Bring it up in
-  the preview, in the state it is about (dialog open, data present), in the tab the
-  user sees, with the pane opened (`work-contract.md` → *Loading a page is not showing it*);
-  say in a line what it is and what to try, or ask that one question; end the turn.
-  One scene per turn — the next ("both sides", the next question) waits for the
-  user's word. Once handed over the screen is the user's: no clicking, typing or
-  picking in it unless asked.
+- **No design, UI or UX question without the screen up — a hard gate.** Any question
+  about how something looks, sits, reads or behaves — your own or relayed from a
+  worker or teammate; in chat, the picker or the `wrap_up` box — is written only after
+  this turn's tool results show the user that screen:
+  - **Built:** the preview on the route and in the state the question is about (dialog
+    open, data present), in the tab the user sees, fronted, `show_pane` confirming it
+    (`work-contract.md` → *Loading a page is not showing it*), and a `get_page_text` /
+    `read_page` of that tab proving it is the right page and state.
+  - **Not built, or the preview can't reach that state:** a mockup rendered
+    (`SendUserFile`, `display: "render"`).
+
+  No such result this turn → you may not ask; set the screen up first. A relayed
+  question without a route → find the route yourself. "Show me X" and UX-review flags
+  are handed over the same way. Then say in a line what it is, or ask that one
+  question; end the turn. One scene per turn — the next waits for the user's word.
+  Once handed over the screen is the user's: no clicking, typing or picking in it
+  unless asked.
 - **No layout question from one screenshot.** Empty space or a tight fit at the preview's
   size is not a question for the owner; check it across sizes first (`design-base.md` →
   [any-size]), and if it holds at every size, say so with the sizes tried.
