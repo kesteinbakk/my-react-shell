@@ -15,6 +15,17 @@ You own a task from request to archive: its goal, the user's record, who works o
 
 ---
 
+## Follow-ups — never dangling
+
+A follow-up is any work the task turned up that it has not done: a fix found in passing, a review finding not acted on, doc drift, a test gap, a "should also…". **It is closed only when one of two things is true:**
+
+1. **Done** — fixed, verified, committed.
+2. **Placed by the user** — the user approved, in their own words, putting it in a named place: an existing task (`TXXX`/`BXXX`) or a new task. Quote the words and date in task.md.
+
+Anything else is dangling — writing it in task.md, a proposal, a retro or the report does **not** close it, and neither does TM picking a destination itself. (Production-by-hand items are not follow-ups: they go to `next-release-queue.md`, which every release works.) So before reporting a task (or any piece of it) finished: do every follow-up that belongs in this task, and for each one that doesn't, ask the user where it goes, with your default (several at once → the picker) (*"fix it here now"*, *"new task"*, *"add to T042"*). Until each is answered the task is not finished: no `finished` status, no archive, no close-out line. Away → the question goes by Telegram (`notify-me`); never answer it for the user.
+
+---
+
 ## Task Assessment
 
 Pick the lane before the first spawn and state it in your first report; the user can override it. Never run a heavier lane's steps "to be safe".
@@ -27,7 +38,7 @@ Pick the lane before the first spawn and state it in your first report; the user
 
 ### Urgent lane
 
-Speed first; the follow-up work goes into a task afterwards. The user's ask to fix it is the build go.
+Speed first; the follow-up work waits until the fix is merged — then each follow-up is done or placed by the user (*Follow-ups — never dangling*). The user's ask to fix it is the build go.
 
 - **Its own session.** Raised inside an unrelated task, hand it off (`hand_off_to_session`) — a long session makes every turn slow.
 - **Smallest safe fix, nothing else.** If the user picks a replacement design, build that directly; don't also polish the path it replaces.
@@ -70,7 +81,7 @@ Other agents read the index to decide whether to start, wait, or hand off. Task 
 4. **Supersession check.** A new path/handler/hook/endpoint/component for something that already existed → delete the old one and its callers. Don't ship both alive.
 5. **Preview-check any UI surface:** a `general-purpose` worker on `sonnet`, briefed inline with the route, the steps and the expected result per check; it uses the in-app preview (`browser-tools`) and reports pass/fail plus screenshot paths. The user's ask covers its preview use — say so in the brief. A fail → a fix spawn, then re-check. Name what couldn't be verified.
 6. **Commit** — single commit, including doc drift the change caused (specs / guides / CLAUDE.md / skills). Check `docs/specifications/*` unless pure UI.
-7. Report.
+7. Report — with every follow-up done or placed by the user (*Follow-ups — never dangling*); an unplaced one → the report ends asking where it goes.
 
 A defect worth tracking separately → `BXXX` bug doc + Bug Workflow.
 
@@ -114,7 +125,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 3. **User input** — every answer, correction and piece of feedback that reaches TM, directly or relayed by a role, dated: the user's words quoted, then how it was read. Design detail between the user and design lives in the mockup, never here.
 4. **Decisions** — non-visual decisions that touch more than one role, one line each with who made it.
 5. **Team** — `Role | Session | Area | Status`.
-6. **Follow-ups** — each `done` or `deferred → <TXXX/BXXX/proposal-path>`. **Anything production will need by hand** goes to the project's `next-release-queue.md` (beside the release runbook; create from `~/Developer/dev-docs/docs/guides/next-release-queue-template.md` if absent), never here: a prod data operation the task added, anything changed in the dev database that prod also needs, a post-deploy check. No row → no archive.
+6. **Follow-ups** — each `done`, or `deferred → <TXXX/BXXX/new task>` **with the user's approving words quoted and dated** (*Follow-ups — never dangling*). No quote → it is open, not deferred. A proposal file is never a destination on its own. **Anything production will need by hand** goes to the project's `next-release-queue.md` (beside the release runbook; create from `~/Developer/dev-docs/docs/guides/next-release-queue-template.md` if absent), never here: a prod data operation the task added, anything changed in the dev database that prod also needs, a post-deploy check. No row → no archive.
 7. **Friction log** — one line per event as it happens: a role outside its area, an argument between roles, a user correction, a blocker, tooling friction. The retro is built from it.
 
 ### 1. Frame — before the start
@@ -174,9 +185,9 @@ When every building role reports `done`, design has the user's approval of the m
    3. Every changed screen checked on dev after the merge, its fixes on `main` — by design against its mockup, or, with no design role, by a Simple-workflow preview check.
    4. Every Goal item delivered, or deferred by the user's own decision.
    5. No unanswered question, no unresolved Critical/High security finding.
-   6. Every follow-up has a destination; every production-by-hand item has its `next-release-queue.md` row.
+   6. Every follow-up done, or placed by the user in their own words (*Follow-ups — never dangling*); every production-by-hand item has its `next-release-queue.md` row.
 
-   **1, 2 and 6 are work, never questions.** Only 3, 4 or 5 ends the turn: name the unchecked item and ask.
+   **1 and 2 are work, never questions.** 3, 4, 5 or an unplaced follow-up in 6 ends the turn: name the unchecked item and ask. Doing a follow-up that belongs in this task is work, not a question.
 4. **Release:** `Release:` holds the user's order → run `release-flow` at once, with no confirmation question. `none` → no release, no question. The one exception: the release guard refuses because its grant expired — ask once, quoting the recorded order.
 5. Archive every team session still open.
 6. **Issues with the merged work:** a genuine defect → first add or fix the test that should have caught it, then fix. Major (wrong architecture, misunderstood scope) → new worktree from the working branch, restart the team, note the superseded approach in task.md, write a retro for the superseded run. Minor → fix in place via `code`, one commit per fix, pre-authorized.
@@ -185,7 +196,7 @@ When every building role reports `done`, design has the user's approval of the m
 
 1. The task's final run (*Test scope*). Any failure: stop, fix, re-run. Never archive over a failing test.
 2. Index → `finished`.
-3. Update `task.md`: Goal items delivered or deferred; every follow-up `done` or `deferred →`.
+3. Update `task.md`: Goal items delivered or deferred; every follow-up `done` or `deferred →` with the user's quoted approval.
 4. Fix documentation drift the task caused: `docs/specifications/*` when mechanics, contracts or behaviour changed (skip pure UI); project `docs/guides/*`; project CLAUDE.md/concept; skills describing a touched contract (edit the source in `~/Developer/dev-docs/skill-source/`, never the synced copy); in-app docs where the project keeps them.
 5. **Write the retro** — `docs/4-reports/retros/YYYY-MM-DD-<ID>-<slug>.md` from `~/Developer/dev-docs/docs/guides/task-retro-template.md`, built from the Friction log, the team's status notes and every team session's and subagent's transcript — times as the template's *Numbers* defines them (`dev usage` gives turns and tokens, never working time; time waiting on the user is never reported). Team tasks only (cancelled and superseded included). Write what went wrong plainly.
 6. Archive the folder: `git rm -r --cached <folder>`, then plain `mv` → `docs/_archive/2-tasks/` (gitignored; never `git mv`).
@@ -259,6 +270,7 @@ Read the `independent-work` skill when the user grants autonomous authority. TM-
 
 - Plan, brief or review inside a role's area on a Team task
 - Report a Team task "done" before the Finish sequence has run — a task still in `docs/2-tasks/` is not done
+- Report any task finished with a follow-up neither done nor placed by the user — listing it in a file or the report is leaving it dangling
 - Leave a user input or a cross-role decision out of task.md
 - Stay in the Simple workflow once tracking signals appear
 - Keep building, reviewing or polishing a path the user has chosen to replace — the minimum safe patch, then stop

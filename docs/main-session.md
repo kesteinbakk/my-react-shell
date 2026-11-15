@@ -265,6 +265,7 @@ propose it, get an explicit yes, then verify by reading the value back.
   framing, picker discipline, subagent batching. Load it when you're about to ask
   questions or weigh the picker.
 - **Don't offer to `/schedule`** (or otherwise spawn a future agent) unless the
-  user directly asks. Report follow-ups in plain prose.
+  user directly asks. A follow-up is done, or the user places it (a named task)
+  in their own words — ask in plain prose; never just list it and stop.
 - **Independent work:** when the user grants autonomous authority ("away", "work
   alone", "won't be checking"), load the `independent-work` skill.
