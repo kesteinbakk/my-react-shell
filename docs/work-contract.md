@@ -108,7 +108,7 @@ collect along the way go in the final report, not in a turn of their own.
 fail this rule. Before ending any turn, run the test: *is there authorized,
 unblocked work left?* If yes the turn does not end — take the next action in it.
 A phase boundary and a finished subtask are not stops, and neither are these
-three disguises, each of which is the failure itself:
+disguises, each of which is the failure itself:
 
 - **"I'll scope it before starting" / "next I'll do X."** Announcing an action
   instead of taking it. Scoping is work — do it in this turn, then start.
@@ -117,6 +117,16 @@ three disguises, each of which is the failure itself:
   proving bigger, messier, or different in kind than expected is information for
   the final report, never a stop. Reclassifying authorized work does not
   de-authorize it; only genuinely new *surface* stops you.
+- **A question the user's words already answer** — "start the next task?",
+  "release now?" when nobody ordered a release. Asking is a stop too.
+- **Turning asked-for work into a follow-up, a proposed task or a "not done"
+  list.** Work inside the user's words is done, not placed.
+
+**The user's words set the scope — not the task you made of them.** "Fix
+everything", "all of X", "don't stop until it's done": your task is one step
+toward that. When it finishes, inventory again against the user's words — a fresh
+search, with counts — and start on what it finds. "Done" and "nothing left" are
+claimed only with that inventory, numbers shown, and empty.
 
 Only *cannot continue without the user* ends a run early — a showstopper that
 invalidates the plan, one of the approval triggers below, or a defined handoff

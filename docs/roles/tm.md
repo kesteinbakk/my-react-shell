@@ -22,7 +22,7 @@ A follow-up is any work the task turned up that it has not done: a fix found in 
 1. **Done** — fixed, verified, committed.
 2. **Placed by the user** — the user approved, in their own words, putting it in a named place: an existing task (`TXXX`/`BXXX`) or a new task. Quote the words and date in task.md.
 
-Anything else is dangling — writing it in task.md, a proposal, a retro or the report does **not** close it, and neither does TM picking a destination itself. (Production-by-hand items are not follow-ups: they go to `next-release-queue.md`, which every release works.) So before reporting a task (or any piece of it) finished: do every follow-up that belongs in this task, and for each one that doesn't, ask the user where it goes, with your default (several at once → the picker) (*"fix it here now"*, *"new task"*, *"add to T042"*). Until each is answered the task is not finished: no `finished` status, no archive, no close-out line. Away → the question goes by Telegram (`notify-me`); never answer it for the user.
+Anything else is dangling — writing it in task.md, a proposal, a retro or the report does **not** close it, and neither does TM picking a destination itself. (Production-by-hand items are not follow-ups: they go to `next-release-queue.md`, which every release works.) So before reporting a task (or any piece of it) finished: do every follow-up that belongs in this task, and for each one that doesn't, ask the user where it goes, with your default (several at once → the picker) (*"fix it here now"*, *"new task"*, *"add to T042"*). Until each is answered the task is not finished: no `finished` status, no archive, no close-out line. Away → work inside the grant's words is not a follow-up but the next work: do it. Only one outside them goes by Telegram (`notify-me`); never answer it for the user.
 
 ---
 
@@ -159,7 +159,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
    | content | `user-content` | a Sonnet id, `effort: "medium"` |
    | chat (a task touching a chat or assistant) | `chat-ai` | an Opus id |
 
-   The whole prompt: `<agent>: You are the <role> on task TXXX's team — load the task-team skill. Read docs/2-tasks/TXXX-<slug>/task.md. Your area: <one line>. Worktree: <path> — work only there. TM: <your app session id, `local_…` — never `$CLAUDE_CODE_SESSION_ID`>.` If the app refuses the `cwd`, start it without one; the prompt's worktree line still holds. If it refuses the start itself (a turn another session's message began), end the turn asking the user to say "start" here — never swap the team for subagents on your own.
+   The whole prompt: `<agent>: You are the <role> on task TXXX's team — load the task-team skill. Read docs/2-tasks/TXXX-<slug>/task.md. Your area: <one line>. Worktree: <path> — work only there. TM: <your app session id, `local_…` — never `$CLAUDE_CODE_SESSION_ID`>.` If the app refuses the `cwd`, start it without one; the prompt's worktree line still holds. If it refuses the start itself (a turn another session's message began), end the turn asking the user to say "start" here — never swap the team for subagents on your own, except in *User Away Mode*.
 3. Once all are started, send every role the roster (role → session id) in one message each.
 4. Fill the Team table; commit.
 
@@ -256,6 +256,8 @@ A "TM ↔ user ↔ code improvement walkthrough" (app walkthrough, security swee
 ## User Away Mode
 
 Read the `independent-work` skill when the user grants autonomous authority. TM-specific additions:
+
+- **The grant's goal outlives the task.** After each Finish, inventory again against the owner's words (`work-contract.md` → *Drive to Completion*). Anything found → reserve the next task yourself and start it in the same turn; no ask. Its workers are subagents (`code`, `code-investigator`, `review-*`, pinned per *Spawn pattern*) when the app refuses a session start — it refuses every start in a turn no user message began. The heartbeat stays armed until the inventory is empty.
 
 - **Watch for roles waiting on the user.** Arm a heartbeat (`/loop`, about 20 minutes) — notes can stop waking you after many in a row. Each wake: `list_sessions` (`linked: true`), and read the question of every team session waiting on the user.
 - **Answer it for the user when every check holds:** it can be undone inside the task, and it touches none of the scope or goals, the data shape, security or access, what other users see, the release, or a `work-contract.md` approval trigger. Send it as `TM for the owner (away): <answer>`, and log it under *User input* as your answer, not theirs.
