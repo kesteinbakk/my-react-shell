@@ -131,6 +131,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 ### 1. Frame — before the start
 
 - Register the ID (`planning`) and create the folder; a task from a proposal → `git mv` it from `docs/1-proposals/` to `background.md` (TM-only reading). Write task.md 1–3. Ask scope questions only — the detail is the roles' to ask.
+- **The user's instruction is the goal; the task may be one part of it.** Read the open tasks in the index and list which ones the instruction covers. Unsure what it covers → ask now, in the opening questions — never mid-run. TM runs until the whole goal is done, task after task.
 - **Pick the team:**
   - **design** — a screen is added or reshaped. A tweak to an existing screen → no design role; frontend sketches it.
   - **build** — one `code` session for screens and backend together. **frontend** + **backend** as two sessions only when the task adds a backend domain (a new table and the functions around it) *and* changes screens.
@@ -159,7 +160,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
    | content | `user-content` | a Sonnet id, `effort: "medium"` |
    | chat (a task touching a chat or assistant) | `chat-ai` | an Opus id |
 
-   The whole prompt: `<agent>: You are the <role> on task TXXX's team — load the task-team skill. Read docs/2-tasks/TXXX-<slug>/task.md. Your area: <one line>. Worktree: <path> — work only there. TM: <your app session id, `local_…` — never `$CLAUDE_CODE_SESSION_ID`>.` If the app refuses the `cwd`, start it without one; the prompt's worktree line still holds. If it refuses the start itself (a turn another session's message began), end the turn asking the user to say "start" here — never swap the team for subagents on your own, except in *User Away Mode*.
+   The whole prompt: `<agent>: You are the <role> on task TXXX's team — load the task-team skill. Read docs/2-tasks/TXXX-<slug>/task.md. Your area: <one line>. Worktree: <path> — work only there. TM: <your app session id, `local_…` — never `$CLAUDE_CODE_SESSION_ID`>.` If the app refuses the `cwd`, start it without one; the prompt's worktree line still holds. If it refuses the start itself (a turn another session's message began): the user present → ask them to say "start" here; away → give the job to an open session you started, by message, or with none, run it on subagents and say so in the report.
 3. Once all are started, send every role the roster (role → session id) in one message each.
 4. Fill the Team table; commit.
 
@@ -235,7 +236,7 @@ Where a hook enforces this (Zingularis: `~/Developer/zingularis/.claude/hooks/ch
 
 **Commit every task-doc write immediately**, pathspec-scoped to those files (`dev tasks` commits the index itself). At any moment task.md answers what the goal is, what the user said, and where each role stands — current state, not a log.
 
-**After a context compaction, re-read `task.md` and the task's index row before your next action** — the file, not the summary, is the state. **One task per TM session.**
+**After a context compaction, re-read `task.md` and the task's index row before your next action** — the file, not the summary, is the state. **One goal per TM session** — its tasks one after another.
 
 ---
 
@@ -257,7 +258,7 @@ A "TM ↔ user ↔ code improvement walkthrough" (app walkthrough, security swee
 
 Read the `independent-work` skill when the user grants autonomous authority. TM-specific additions:
 
-- **The grant's goal outlives the task.** After each Finish, inventory again against the owner's words (`work-contract.md` → *Drive to Completion*). Anything found → reserve the next task yourself and start it in the same turn; no ask. Its workers are subagents (`code`, `code-investigator`, `review-*`, pinned per *Spawn pattern*) when the app refuses a session start — it refuses every start in a turn no user message began. The heartbeat stays armed until the inventory is empty.
+- **The grant's goal outlives the task.** After each Finish, inventory again against the owner's words (`work-contract.md` → *Drive to Completion*). Anything found → reserve the next task yourself and start its team in the same turn; no ask (a refused start: *2. Start the team*). The heartbeat stays armed until the inventory is empty.
 
 - **Watch for roles waiting on the user.** Arm a heartbeat (`/loop`, about 20 minutes) — notes can stop waking you after many in a row. Each wake: `list_sessions` (`linked: true`), and read the question of every team session waiting on the user.
 - **Answer it for the user when every check holds:** it can be undone inside the task, and it touches none of the scope or goals, the data shape, security or access, what other users see, the release, or a `work-contract.md` approval trigger. Send it as `TM for the owner (away): <answer>`, and log it under *User input* as your answer, not theirs.
