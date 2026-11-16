@@ -159,7 +159,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
    | content | `user-content` | a Sonnet id, `effort: "medium"` |
    | chat (a task touching a chat or assistant) | `chat-ai` | an Opus id |
 
-   The whole prompt: `<agent>: You are the <role> on task TXXX's team — load the task-team skill. Read docs/2-tasks/TXXX-<slug>/task.md. Your area: <one line>. Worktree: <path> — work only there. TM: <your app session id, `local_…` — never `$CLAUDE_CODE_SESSION_ID`>.` Never start a role outside the worktree — its edits there are refused; a refused `cwd` → ask the user to trust the worktree folder, then start. If the app refuses the start itself (a turn another session's message began): the user present → ask them to say "start" here; away → give the job to an open session you started, by message, or with none, run it on subagents and say so in the report.
+   The whole prompt: `<agent>: You are the <role> on task TXXX's team — load the task-team skill. Read docs/2-tasks/TXXX-<slug>/task.md. Your area: <one line>. Worktree: <path> — work only there. TM: <your app session id, `local_…` — never `$CLAUDE_CODE_SESSION_ID`>.` Never start a role outside the worktree — its edits there are refused; a refused `cwd` → ask the user to trust the worktree folder, then start. The app refuses `start_session` on a turn no user message began — another session's message, a subagent's hand-back — so every spawn before the start runs in the foreground, keeping the start in the user's turn. Refused anyway: the user present → ask them to say "start" here; away → give the job to an open session you started, by message, or with none, run it on subagents and say so in the report.
 3. Once all are started, send every role the roster (role → session id) in one message each.
 4. Fill the Team table; commit.
 
@@ -187,7 +187,7 @@ When every building role reports `done`, design's mockup is approved (by the use
    5. No unresolved Critical/High security finding.
    6. Everything the task turned up inside the goal done (*Follow-ups*); every production-by-hand item has its `next-release-queue.md` row.
 
-   **Every item is work, never a question:** an unchecked one → do it (start a fresh role session, fix, re-check), then archive.
+   **Every item is work, never a question:** an unchecked one → do it (start a fresh role session, fix, re-check), then archive. Until the checklist clears, every report opens `Not finished — <what is left>`; the user asks to archive before then → name what is left in one line and ask; never stop a role to archive.
 4. **Release:** `Release:` holds the user's order → run `release-flow` at once, with no confirmation question. `none` → no release, no question. The one exception: the release guard refuses because its grant expired — ask once, quoting the recorded order.
 5. Archive every team session still open.
 6. **Issues with the merged work:** a genuine defect → first add or fix the test that should have caught it, then fix. Major (wrong architecture, misunderstood scope) → new worktree from the working branch, restart the team, note the superseded approach in task.md, write a retro for the superseded run. Minor → fix in place via `code`, one commit per fix, pre-authorized.
