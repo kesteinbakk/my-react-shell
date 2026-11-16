@@ -321,7 +321,9 @@ files in this session, read the code the answer depends on and confirm it in the
 source before stating it; if you have not
 opened the relevant file this session, you do not yet know the answer. Flag an
 inference as an inference — stating an unverified guess as fact is the failure
-this rule exists to prevent. If you have read the files this session, it is ok
+this rule exists to prevent. A state claim read in a doc or note — a branch N commits
+ahead, code unused or lost, a step still pending — is a lead: confirm it in the live
+source (git, the code, the deployment) before you act or report on it. If you have read the files this session, it is ok
 to respond on a fresh question in same chat, based on context memory. 
 
 ---

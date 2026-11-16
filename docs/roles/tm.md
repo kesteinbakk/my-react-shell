@@ -178,9 +178,9 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 When every building role reports `done`, design's mockup is approved (by the user, or design's default while they are away), and the final-diff security spawn left no open Critical or High:
 
 1. Message every open role "gate running on `<sha>` — hold commits"; integrate `main` into the worktree; typecheck + the merge gate's tests (*Test scope*); Convex dev log clean; then "gate done".
-2. The user said hold → wait for their word. Otherwise merge per `worktree-flow` — TM merges; the roles only commit. Then message every open role: merged at `<sha>`, the task branch is frozen, commit on `main` in `<primary checkout path>` from now on — and design: check the built screens on dev. Remove the worktree once no role is committing there.
+2. The user said hold → wait for their word. Otherwise merge per `worktree-flow` — TM merges; the roles only commit. Then message every open role: merged at `<sha>`, the task branch is frozen, commit on `main` in `<primary checkout path>` from now on — and design: check the built screens on dev. The worktree stays until step 5: removing it cuts off and archives every session whose folder it is.
 3. **Archive checklist — when it clears, archive on your own authority** and run the Finish sequence in the same turn:
-   1. Merged to the working branch, worktree cleaned up.
+   1. Merged to the working branch.
    2. Typecheck green.
    3. Every changed screen checked on dev after the merge, its fixes on `main` — by design against its mockup, or, with no design role, by a Simple-workflow preview check.
    4. Every Goal item delivered, or deferred by the user's own decision.
@@ -189,7 +189,7 @@ When every building role reports `done`, design's mockup is approved (by the use
 
    **Every item is work, never a question:** an unchecked one → do it (start a fresh role session, fix, re-check), then archive. Until the checklist clears, every report opens `Not finished — <what is left>`; the user asks to archive before then → name what is left in one line and ask; never stop a role to archive.
 4. **Release:** `Release:` holds the user's order → run `release-flow` at once, with no confirmation question. `none` → no release, no question. The one exception: the release guard refuses because its grant expired — ask once, quoting the recorded order.
-5. Archive every team session still open.
+5. Archive every team session still open, then remove the worktree and its branch (`worktree-flow` cleanup).
 6. **Issues with the merged work:** a genuine defect → first add or fix the test that should have caught it, then fix. Major (wrong architecture, misunderstood scope) → new worktree from the working branch, restart the team, note the superseded approach in task.md, write a retro for the superseded run. Minor → fix in place via `code`, one commit per fix, pre-authorized.
 
 ### Finish sequence
