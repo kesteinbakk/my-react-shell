@@ -5,8 +5,8 @@ screen in every project: code agents build to them, and `review-ux` checks every
 here as its checklist.
 
 - **Kit.** Component names are `@kesteinbakk/my-kit`'s (React); how to use each one:
-  `~/Developer/my-kit/docs/guides/`. A Solid project uses its kit's equivalent — the
-  rule stands either way. Where the kit ships a component for a situation, a
+  `~/Developer/my-kit/docs/guides/`. A Solid or Svelte project uses its kit's equivalent;
+  where its kit has none, propose it — the rule stands either way. Where the kit ships a component for a situation, a
   hand-rolled one is a defect however well it renders: search the kit's API reference
   and catalog before drawing anything.
 - **Local layer.** A project adds or overrides rules in
@@ -416,7 +416,9 @@ An overlay is a screen of its own: its own box, scroll container and header slot
   bottom-right, named for the step (*Neste*, *Legg til passkey*, *Signer*). The abort —
   cancel, close, sign out, *not now* — is neutral and at the far left, never in the
   primary's place; the kit's `usePrimary` / `useCancel` lay this out, so never build that
-  footer by hand. A dialog that only reads ends on «Lukk» as its primary. In a Focus card's stacked actions the go action comes first, the abort
+  footer by hand. A go action with alternatives stays the filled primary, the alternatives
+  behind its ▾ — the kit's solid `SplitButton` in place of `usePrimary`, the abort still
+  `useCancel`. A dialog that only reads ends on «Lukk» as its primary. In a Focus card's stacked actions the go action comes first, the abort
   last as a quiet button. Instruction text and step descriptions carry no buttons: the
   action a step asks for is the footer's go action, moving on as the steps complete.
 - **[dialog-buttons-plain]** A dialog's confirm and cancel answer the dialog: plain
