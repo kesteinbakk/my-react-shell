@@ -113,7 +113,7 @@ tree's** copy (from any worktree) and commits it, so IDs can't collide:
   `docs/_archive/2-tasks/` (gitignored; never `git mv`), commit, then `dev tasks set
   <ID> --status archived --worktree —`.
 - **Bugs:** the same with `bug`, `docs/3-bugs/`, `docs/_archive/3-bugs/`; archiving
-  follows *Close a bug* below: `--status resolved --confirmed <date verified>`.
+  follows *Close a bug* below: `--status resolved --verified <date verified>`.
 
 `tm` layers planning, reviews and its Finish sequence on top.
 

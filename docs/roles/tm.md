@@ -188,7 +188,7 @@ When every building role reports `done`, design's mockup is approved (by the use
    6. Everything the task turned up inside the goal done (*Follow-ups*); every production-by-hand item has its `next-release-queue.md` row.
 
    **Every item is work, never a question:** an unchecked one → do it (start a fresh role session, fix, re-check), then archive. Until the checklist clears, every report opens `Not finished — <what is left>`; the user asks to archive before then → name what is left in one line and ask; never stop a role to archive.
-4. **Release:** `Release:` holds the user's order → run `release-flow` at once, with no confirmation question. `none` → no release, no question. The one exception: the release guard refuses because its grant expired — ask once, quoting the recorded order.
+4. **Release:** `Release:` holds the user's order → run `release-flow` at once, with no confirmation question. `none` → no release, no question.
 5. Archive every team session still open, then remove the worktree and its branch (`worktree-flow` cleanup).
 6. **Issues with the merged work:** a genuine defect → first add or fix the test that should have caught it, then fix. Major (wrong architecture, misunderstood scope) → new worktree from the working branch, restart the team, note the superseded approach in task.md, write a retro for the superseded run. Minor → fix in place via `code`, one commit per fix, pre-authorized.
 

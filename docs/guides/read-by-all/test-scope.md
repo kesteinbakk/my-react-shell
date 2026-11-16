@@ -3,8 +3,9 @@
 Synced to every project's `docs/guides/read-by-all/`. Outside a release only the tests
 covering your own change run; the release runs the full suite once.
 
-**Enforced, not advised.** The `heavy-guard` hook blocks, in every project:
-- any test run, typecheck or knip not prefixed `dev heavy --` — a machine-wide queue.
+**The `heavy-guard` hook blocks**, in every project:
+- any test run, typecheck, knip, `eslint .`/`pnpm lint`, build or playwright not prefixed
+  `dev heavy --` — a machine-wide queue, open to every session.
   A job runs on the mini PC worker when one of its three slots is free, else in one of
   two Mac slots (efficiency cores, several times slower). Give the Bash call
   `timeout: 600000`. A job still queued after 9 min gives up with exit 75 and names the
@@ -14,10 +15,6 @@ covering your own change run; the release runs the full suite once.
 - `dev heavy --local` only for a job that just failed on the worker because it needs
   `.git`, an env secret or macOS — never as a habit, worktrees included. It queues for
   the two Mac slots, which is where nearly all waiting comes from.
-- every whole-suite or whole-project run — `vitest` with no test files, `--project` or a
-  directory alone, `pnpm test`, `eslint .`/`pnpm lint`, `pnpm build` — unless the owner
-  told this session to release. Lint the files you changed with
-  `pnpm exec eslint <files>`.
 
 **The worker** (`minipc`, marked by a `dev heavy [worker]:` line) is Linux at the same
 absolute path with no `.git` and no `.env*` secrets: a job failing only there points at
@@ -77,11 +74,13 @@ narrower one.
 
 ## Releases
 
-*Told* is a hook's reading: an owner prompt that names release or ship and has no `?` (or
-`/release-flow`) grants this session a release for 6 hours. A question, or an accepted
-default, grants nothing — when a run will release, check the gate right away and ask for
-the words while the owner is there. A granted session runs whole-suite commands, its build
-and the release script as `dev heavy --release -- <cmd>` (`dev heavy --release -- pnpm release`). It
+*Told* is the `release-grant` hook's reading: `/release-flow`, or an owner prompt with a
+sentence that names release or ship and is not itself a question, grants this session a
+release until it ends. An accepted default grants nothing — when a run will release on no
+such words, ask for them while the owner is there. The grant lets `prod-gate` run the push
+to `prod`, `pnpm release` and `convex deploy` unprompted; a prod data change prompts every
+time. The release runs its suite, build and release script as `dev heavy --release -- <cmd>`
+(`dev heavy --release -- pnpm release`). It
 stops new agent jobs from starting, waits for running ones to finish, then runs alone
 on the Mac. A `dev heavy -- <cmd>` call inside it skips the queue and runs on the mini PC,
 so a release script runs its test gate that way; a test that times out only in a release
