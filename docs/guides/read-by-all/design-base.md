@@ -249,15 +249,16 @@ than improvising a layout.
   finishes, far left backs out, the corner ✕ closes. A **severe action** — hard to undo,
   reaching someone outside the screen (a letter, notice or mail; publishing), or
   changing someone's standing: reject, revoke, cancel, withdraw, sign, award, delete
-  without undo — never sits in a routine slot: a dialog's or card's primary (first in a
-  stacked Focus card), the abort slot, the header's close corner or beside ✕, or a lone
-  button that reads as continue, done or open. Like a delete, it lives where the thing
-  is listed — last in its `⋯`, after a separator — or in a page action that opens a
-  dialog made for that act, where the user picks the target; never inside a dialog that
-  exists to read or edit the thing. Only a dialog opened for that act, its title naming
-  act and target («Avvis tilbud: {leverandør}»), ends on it as a danger primary
-  ([dialog-buttons-plain]). Red, a ban glyph or a confirm step don't make a routine slot
-  safe, and moving the action to another slot on the same surface is the same defect.
+  without undo — never sits where the hand goes to finish or close: in, beside or in
+  place of a dialog's or card's primary (first in a stacked Focus card), in place of the
+  abort, in the header's close corner or beside ✕, or as a lone button that reads as
+  continue, done or open. In a footer it joins the abort's group at the left, the abort
+  first — `[Avbryt] [Forkast] ........ [Last opp]`; several negative actions there are
+  fine. Outside a footer, it lives where the thing is listed — last in its `⋯`, after a
+  separator — or in a page action that opens a dialog made for that act, where the user
+  picks the target. Only a dialog opened for that act, its title naming act and target
+  («Avvis tilbud: {leverandør}»), ends on it as a danger primary ([dialog-buttons-plain]).
+  Red, a ban glyph or a confirm step don't make a routine slot safe.
 - **[confirm-only-irreversible]** A confirm dialog guards only what cannot be undone —
   destroying data with no recovery, putting something into force, removing your own
   access. Everything else acts at once and offers undo ("Deleted X. [Undo]").
@@ -406,8 +407,9 @@ Which card, which grid, sizes, links: my-kit's `card-grid.md`.
 An overlay is a screen of its own: its own box, scroll container and header slot.
 
 - **[dialog-action-homes]** A dialog's actions have three homes: the header slot, the
-  footer, left of the primary (never a severe action — [severe-off-the-routine-path]), or
-  beside the content they act on (an add under its list).
+  footer — beside the primary, or in the abort's group at the left (a severe action only
+  there — [severe-off-the-routine-path]) — or beside the content they act on (an add
+  under its list).
   Never a row of their own between body and footer. An action beside its content sits
   clearly nearer that content than the footer ([closer-to-owner]), and an add wears the
   same look as the dialog's other adds ([same-action-same-look]).
