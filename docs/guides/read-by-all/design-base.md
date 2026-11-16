@@ -171,8 +171,10 @@ than improvising a layout.
   action button, never a plain button, and a page's or dialog's actions sit in the kit's
   header slot, never on a row of the writer's own above or below it. The page-header band
   shows one button — the page's only action, or the one marked primary (a create, when
-  nothing else is marked); every other action is in the band's ⋯. The band takes data
-  only: a page never puts its own element, badge or menu in it. Which component
+  nothing else is marked); every other action is in the band's ⋯. Any action's button
+  may carry alternatives behind its ▾ — other forms of that one act, never another action
+  nor a severe one. The band takes data only: a page never puts its own element, badge or
+  menu in it. Which component
   and which slot: the kit's affordance catalog (React: `~/Developer/my-kit/docs/guides/affordances.md`).
 - **[button-label-short]** A button's label is one word, two at most: "Nullstill", not
   "Nullstill mine poeng". A long label gets capped or wraps, and the surrounding
@@ -418,9 +420,8 @@ An overlay is a screen of its own: its own box, scroll container and header slot
   bottom-right, named for the step (*Neste*, *Legg til passkey*, *Signer*). The abort —
   cancel, close, sign out, *not now* — is neutral and at the far left, never in the
   primary's place; the kit's `usePrimary` / `useCancel` lay this out, so never build that
-  footer by hand. A go action with alternatives stays the filled primary, the alternatives
-  behind its ▾ — the kit's solid `SplitButton` in place of `usePrimary`, the abort still
-  `useCancel`. A dialog that only reads ends on «Lukk» as its primary. In a Focus card's stacked actions the go action comes first, the abort
+  footer by hand. A go action with alternatives ([kit-action]) stays the filled primary —
+  the kit's solid `SplitButton` in place of `usePrimary`, the abort still `useCancel`. A dialog that only reads ends on «Lukk» as its primary. In a Focus card's stacked actions the go action comes first, the abort
   last as a quiet button. Instruction text and step descriptions carry no buttons: the
   action a step asks for is the footer's go action, moving on as the steps complete.
 - **[dialog-buttons-plain]** A dialog's confirm and cancel answer the dialog: plain
