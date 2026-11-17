@@ -41,8 +41,8 @@ here as its checklist.
   today's text onto a screen you draw or touch is a decision, not a free pass. A line
   that passes answers only its question, in terms of what the user sees — never the
   team's discussion, decisions, specs, code or agent instructions: no internal word
-  ("Standard"), no role from the design talk where the user needs the general fact, no
-  gloss that rephrases its label. The other direction holds for everything else:
+  (a code value, the team's shorthand), no role from the design talk where the user
+  needs the general fact, no gloss that rephrases its label. The other direction holds for everything else:
   nothing already on screen is removed unless the task says so.
 - **[top-belongs-to-content]** After the page title comes the thing the route exists to
   show — the table, the form, the cards. Nothing stacked in between: secondary facts
@@ -325,7 +325,7 @@ than improvising a layout.
   only.** It is small text below or beside the control — one line, or the few sentences
   [only-what-was-asked] allows — and it changes when the choice changes. Never a legend
   explaining every option at once; never the option's name repeated as its prefix
-  («Takpris: …»). Information about the setting as a whole goes in the section's subtitle
+  ("Monthly: …"). Information about the setting as a whole goes in the section's subtitle
   or the page header, and is very seldom needed. A closed control or option that wraps to
   two lines is always a defect.
 - **[one-meaning-one-control]** Two controls, or two options, that mean the same thing
