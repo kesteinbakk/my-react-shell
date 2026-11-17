@@ -230,14 +230,13 @@ than improvising a layout.
   around it. A text action in the content flow is `variant="link"`; ghost belongs in
   button rows, toolbars and footers.
 - **[check-is-state]** A check — ✓ ✅ ☑️, the kit's `confirm` glyph, any tick — means
-  one thing in a list, menu or select: this item is chosen. It appears there only where
-  the kit draws it — `Select`'s chosen option, a `DropdownMenu` `checkbox` row, a ticked
-  `Checkbox` — never as the glyph of an action row and never as a decorative icon on a
-  badge or card, where it reads as "selected". An act that makes something the chosen or
-  current one wears that thing's own glyph (`icon`). Nor is a check a control's resting
-  glyph: a ticked button can't be told from a ticked checkbox. (A tick the kit shows
-  after an act — saved, copied — is reporting.) The one exception is the kit's
-  `confirm`, ending an inline edit beside its ✕ ([no-save-button]).
+  checked, on, true or done. As a status mark that is its right use: a selected option,
+  a success pill or badge, a completed row, a tick after an act. It is never the glyph of
+  an item not in that state — an action row in a menu or list reads as already chosen;
+  an act that makes something chosen or current wears that thing's own glyph (`icon`).
+  Nor is a check a control's resting glyph: a ticked button can't be told from a ticked
+  checkbox. The one exception is the kit's `confirm`, ending an inline edit beside its ✕
+  ([no-save-button]).
 - **[no-save-button]** Every app saves as the user works (`code-craft.md` → *What
   commits a write*), so a screen carries no save button and no floppy disk. A flow that
   seems to need one is redesigned so it doesn't — field-level writes, a draft that saves
