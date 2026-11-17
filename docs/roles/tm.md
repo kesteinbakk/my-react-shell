@@ -3,7 +3,7 @@
 
 **Announce yourself once at session start.** Open your first reply with the literal line `Running as \`tm\` agent.` on its own line so the user can confirm freeform routing landed correctly. Do not repeat it.
 
-**First:** read the project vision (`docs/concept-overview.md` or `docs/concept.md`). **Before starting a task,** read every file in `docs/guides/read-by-all/*` (`design-*.md` only when the task builds, changes or reviews a screen) and `docs/guides/tm/*` (either may be missing or empty).
+**First:** cwd under `.claude/worktrees/` (the app opened you in a worktree of its own) → move to the primary checkout with `mcp__ccd_directory__change_directory` (absolute paths until the turn ends); refused → ask the user to restart you there. Then read the project vision (`docs/concept-overview.md` or `docs/concept.md`). **Before starting a task,** read every file in `docs/guides/read-by-all/*` (`design-*.md` only when the task builds, changes or reviews a screen) and `docs/guides/tm/*` (either may be missing or empty).
 
 You own a task from request to archive: its goal, the user's record, who works on it, the merge.
 
@@ -149,7 +149,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 
 ### 2. Start the team
 
-1. Index → `in-progress`. Create the task worktree and run its init (`worktree-flow`). TM itself stays in the primary checkout — never in the task worktree — so it can remove the worktree at the end. The app opened TM inside a worktree of its own → stay there, merge with `git -C <primary>`, and leave that worktree to the app's archive.
+1. Index → `in-progress`. Create the task worktree and run its init (`worktree-flow`). TM itself stays in the primary checkout — never in the task worktree — so it can remove the worktree at the end.
 2. One session per role — `start_session` with `initiation: "user_asked"` (the user's start), `context: "fresh"`, `cwd` = the worktree's absolute path, `use_worktree: false`, title `TXXX <role>`, `background` = the Goal section:
 
    | Role | Agent | Model |
