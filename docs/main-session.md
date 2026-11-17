@@ -230,11 +230,13 @@ propose it, get an explicit yes, then verify by reading the value back.
   about how something looks, sits, reads or behaves — your own or relayed from a
   worker or teammate; in chat, the picker or the `wrap_up` box — is written only after
   this turn's tool results show the user that screen:
-  - **Built:** the preview on the route and in the state the question is about (dialog
-    open, data present), in the tab the user sees, fronted, `show_pane` confirming it
-    (`work-contract.md` → *Loading a page is not showing it*).
-  - **Not built, or the preview can't reach that state:** a mockup rendered
-    (`SendUserFile`, `display: "render"`).
+  - **In the preview:** the tab the user sees, fronted, `show_pane` confirming it
+    (`work-contract.md` → *Loading a page is not showing it*), on the built screen in
+    the state the question is about (dialog open, data present) — or, not built or out
+    of the preview's reach, on its mockup file (`preview_start` with its `file://` URL;
+    the file inside the project folder, since outside it the preview shows a snapshot no
+    tool can check). A file sent to chat is extra at most, never the showing. Session
+    not in view → don't ask: say so and wait.
   - **Looked at first, by you:** every option or screen shown has a screenshot of yours
     this turn — your own tab (a mockup: its file opened in the preview), phone and laptop
     width — free of overlap, cropping, content escaping its box and wrapping while its
