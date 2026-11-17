@@ -32,7 +32,10 @@ here as its checklist.
   Text that isn't the content — hint, helper line, subtitle, option gloss, info box —
   defaults to none and passes two binary gates, settled before you write it: **did the
   request name this text?** and **what does a smart user ask here that the control
-  itself doesn't answer?** Write that question down first; none → no line. The second
+  itself doesn't answer?** Write that question down first; none → no line. A domain term
+  or rule an ordinary user doesn't know is such a question — the control names it but
+  can't say what it means — so it gets a short line, or a few sentences where the owner
+  asks, saying what the choices mean in the user's words; a familiar word gets none. The second
   gate holds for a line the request named and for text already in the app: carrying
   today's text onto a screen you draw or touch is a decision, not a free pass. A line
   that passes answers only its question, in terms of what the user sees — never the
@@ -317,7 +320,8 @@ than improvising a layout.
 - **[option-is-its-name]** A select's option, and the closed control, carry the name
   only — no explanation ("Role — can prepare bids…") and no secondary data (an email
   after a name, an ID, a count) unless the user asked for it. A gloss that passes
-  [only-what-was-asked] is one small line below the select that follows the selected value. A closed
+  [only-what-was-asked] is small text below the select — one line, or the few sentences
+  that rule allows — that follows the selected value. A closed
   control or option that wraps to two lines is always a defect.
 - **[text-is-the-field]** A single short value — a name, a title, one line, a number — is
   never a lone input box with a label above it. It reads as text that becomes a borderless
