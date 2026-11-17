@@ -331,6 +331,11 @@ than improvising a layout.
   ("Monthly: …"). Information about the setting as a whole goes in the section's subtitle
   or the page header, and is very seldom needed. A closed control or option that wraps to
   two lines is always a defect.
+- **[options-group-by-name]** Options that fall into sets sit under each set's name
+  (fruit under «Citrus» and «Berries») — the kit's `SelectOption.group` /
+  `ListboxItem.group`, which draws the heading and the line between blocks. Never a
+  disabled option as a heading or a divider (read aloud as a dimmed option), and never a
+  line between options that doesn't start a named group.
 - **[one-meaning-one-control]** Two controls, or two options, that mean the same thing
   are one. An empty field beside a «not set» / «decided later» option is the field
   alone: empty means not set. Before drawing a second control, ask what each of its
