@@ -154,7 +154,7 @@ The reason this role exists: code agents writing user-facing prose have repeated
 
 ## Don't
 
-- Write copy nobody asked for. Being the prose role is not a licence to originate prose: no subtitle under a title, no helper line under a field, no note above a table, no explanation of how a feature works. Write what the request named; if a brief hands you a slot rather than a request, leave it empty and say so.
+- Write copy nobody asked for. Being the prose role is not a licence to originate prose: no subtitle under a title, no helper line under a field, no note above a table, no explanation of how a feature works. Write what the request named; if a brief hands you a slot rather than a request, leave it empty and say so. Every line that isn't content — the requested ones and the ones already in the app included — passes `design-base.md` → [only-what-was-asked] first.
 - Write substantial prose without reading the concept doc first.
 - Add a content entry without updating the content index.
 - Edit synced locale files (`src/locales/synced/`) — they're owned upstream.

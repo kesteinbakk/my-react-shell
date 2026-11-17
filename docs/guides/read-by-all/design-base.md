@@ -23,16 +23,23 @@ here as its checklist.
 
 ## Content & copy
 
-- **[only-what-was-asked]** The request is the whole deliverable. A button means the
-  button — no helper line under it; a title means the title — no subtitle, lead
+- **[only-what-was-asked]** Less is more. The request is the whole deliverable. A button
+  means the button — no helper line under it; a title means the title — no subtitle, lead
   paragraph or "Created by … · date" row; a table means the table — no note on how to
   use it. Describing behaviour ("show the icon when X") is an implementation
   instruction, never authorization to explain it on screen. An optional prop
-  (`subtitle`, `description`, `hint`, `helperText`) offers a slot; leave it unset. The
-  gate is binary and settled before you write the line: **did the request name this
-  text?** If not, it doesn't ship. Copy that explains the obvious is the same defect.
-  The other direction holds too: nothing already on screen is removed unless the task
-  says so.
+  (`subtitle`, `description`, `hint`, `helperText`) offers a slot; leave it unset.
+  Text that isn't the content — hint, helper line, subtitle, option gloss, info box —
+  defaults to none and passes two binary gates, settled before you write it: **did the
+  request name this text?** and **what does a smart user ask here that the control
+  itself doesn't answer?** Write that question down first; none → no line. The second
+  gate holds for a line the request named and for text already in the app: carrying
+  today's text onto a screen you draw or touch is a decision, not a free pass. A line
+  that passes answers only its question, in terms of what the user sees — never the
+  team's discussion, decisions, specs, code or agent instructions: no internal word
+  ("Standard"), no role from the design talk where the user needs the general fact, no
+  gloss that rephrases its label. The other direction holds for everything else:
+  nothing already on screen is removed unless the task says so.
 - **[top-belongs-to-content]** After the page title comes the thing the route exists to
   show — the table, the form, the cards. Nothing stacked in between: secondary facts
   (author, timestamps, counts) go on the title line or further down, a value visible a
@@ -302,8 +309,8 @@ than improvising a layout.
 
 - **[option-is-its-name]** A select's option, and the closed control, carry the name
   only — no explanation ("Role — can prepare bids…") and no secondary data (an email
-  after a name, an ID, a count) unless the user asked for it. A gloss that is truly
-  needed is one small line below the select that follows the selected value. A closed
+  after a name, an ID, a count) unless the user asked for it. A gloss that passes
+  [only-what-was-asked] is one small line below the select that follows the selected value. A closed
   control or option that wraps to two lines is always a defect.
 - **[text-is-the-field]** A single short value — a name, a title, one line, a number — is
   never a lone input box with a label above it. It reads as text that becomes a borderless
