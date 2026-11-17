@@ -427,11 +427,15 @@ Which card, which grid, sizes, links: my-kit's `card-grid.md`.
 - **[empty-state-adds]** An empty region that can be added to shows the kit's
   `EmptyStateAddButton`, which **replaces** "no items yet" prose — the two never ship
   together. Nothing to add → `EmptyState`.
-- **[alerts-stay-short]** An alert, warning or notice is one or two lines that fit at
-  every width, whatever the data. It never lists items or carries anything that can
-  grow: it states the count ("5 items are not resolved") and, where the user can act
-  on them, a link-style button opens the details (a dialog, or the screen where they
-  are fixed).
+- **[count-not-list]** (was [alerts-stay-short]) A set of the user's data can hold one
+  item or hundreds ([any-size]), so no text and no confirm or warning dialog spells it
+  out — no sentence naming each item, no row per item. It states the count ("5 items
+  are not resolved") as a link-style button that opens the full list in a bounded,
+  scrolling area (the kit's `Popover`, or a `Dialog`), or the screen where they are
+  fixed. An alert, warning or notice is one or two lines that fit at every width. A list
+  that is the screen's content scrolls in its own pane ([pane-fills-parent]). A choice
+  among the user's records is a `Select` or `Combobox`, never segments, tabs or radios —
+  those hold a fixed set. Check it with 1, 5 and 100 items.
 - **[error-inside-chrome]** An error renders inside the frame of the nearest layout that
   still works — header and navigation intact — never a notice on a bare page.
 
