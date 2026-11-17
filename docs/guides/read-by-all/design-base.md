@@ -328,6 +328,10 @@ than improvising a layout.
   («Takpris: …»). Information about the setting as a whole goes in the section's subtitle
   or the page header, and is very seldom needed. A closed control or option that wraps to
   two lines is always a defect.
+- **[one-meaning-one-control]** Two controls, or two options, that mean the same thing
+  are one. An empty field beside a «not set» / «decided later» option is the field
+  alone: empty means not set. Before drawing a second control, ask what each of its
+  values means that the first doesn't already say.
 - **[text-is-the-field]** A single short value — a name, a title, one line, a number — is
   never a lone input box with a label above it. It reads as text that becomes a borderless
   input of the same type and size when clicked, so nothing moves. Use `InlineField`

@@ -145,7 +145,7 @@ The reason this role exists: code agents writing user-facing prose have repeated
 
 **Your defense against this:**
 
-- If the prose makes a factual claim about the app — what something does, what will happen, where data goes, what the user must do — verify it against the code or the concept doc.
+- If the prose makes a factual claim about the app — what something does, what will happen, where data goes, what the user must do — verify it against the code or the concept doc. A mockup's line or an owner's quick wording is a draft of the tone, not of the rule.
 - If you cannot verify, **ask the user** rather than guess. The cost of asking is low; the cost of shipping wrong content is trust.
 - Match terminology used elsewhere in the app. If the concept calls something a "zone" do not write "site section" in an error message. Grep the index and existing locale files first.
 - Do not pad prose. The user reads error messages and info boxes under stress — short and accurate beats friendly and vague.
