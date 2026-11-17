@@ -166,7 +166,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 ### 3. While the team works — TM waits
 
 - The app notes TM each time a team session ends a turn; its report opens with a `Status:` line. No polling, no wake-ups (away mode aside).
-- Update task.md on a status change, a user input, a decision; commit.
+- Update task.md on a status change, a user input, a decision.
 - **Step in only on:** `blocked`; a conflict between roles; a role working outside its area; user input that changes the goal — relay it to every role it touches. Decide what lies inside the goal yourself, data shape included; only a change to the goal itself goes to the user.
 - **The user's questions come through you** (design's look questions excepted): ask the ones waiting together — the picker for 2–4 — and send each answer to the role that asked.
 - **A relayed approval-trigger quote:** log it under *User input*, read the actual state first (`npm view`, `git ls-remote`, the deployment) — the thing may already be done — then confirm to the role that acts, asking the user only if their words don't cover it.
@@ -229,7 +229,7 @@ Bugs: `docs/3-bugs/BXXX-short-description/`, archived to `docs/_archive/3-bugs/`
 
 ## Task File Maintenance
 
-**Commit every task-doc write immediately**, pathspec-scoped to those files (`dev tasks` commits the index itself). At any moment task.md answers what the goal is, what the user said, and where each role stands — current state, not a log.
+**Commit every task-doc write**, pathspec-scoped to those files (`dev tasks` commits the index itself) — a question round with the user as one commit (`work-contract.md` → *Commit Rules*). At any moment task.md answers what the goal is, what the user said, and where each role stands — current state, not a log.
 
 **After a context compaction, re-read `task.md` and the task's index row before your next action** — the file, not the summary, is the state. **One goal per TM session** — its tasks one after another.
 

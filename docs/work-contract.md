@@ -276,9 +276,10 @@ The preview harness injects its chosen port into the dev server via the `PORT` e
 - **Commit your own work at every natural finish point** — after each task,
   phase, or small completed unit — in **every repo you edited this session**, not
   just the CWD. Never leave your own work uncommitted.
-- **A UI back-and-forth is one unit.** While the user is steering a look round by
-  round, don't commit each tweak and don't offer a merge or a close-out line. Once
-  they're happy with it, commit, then offer the merge to `main` (or the close-out line).
+- **A back-and-forth with the user is one unit** — a look steered round by round, or
+  questions answered one by one. Commit when it ends, then offer the merge to `main`
+  (or the close-out line); not per tweak or answer, and no such offer mid-round. Commit
+  earlier only when another agent or branch needs it now, or before a handoff or session end.
 - **Never release without the user's instruction** — a push to `prod`, a package
   publish, a `pnpm exec convex deploy`. An area manager holds that instruction for its
   own area (`area-manager`). Releases follow the project's release runbook
