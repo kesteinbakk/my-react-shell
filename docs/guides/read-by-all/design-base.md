@@ -160,7 +160,7 @@ than improvising a layout.
 
 | Type | Shape |
 |---|---|
-| **Hub** — rows to go one level deeper | Config, not a component: the page's `PageEntry` is marked `hub` and the kit draws one navigation row ([content-or-way-in]) per child page the reader can open. Its body is the rows alone; actions and a status for the area go on its page header (an admin's «New tenant»). One row and `PageEntry.hub.jumpWhenSingle()` true for this reader → the kit goes straight in and the hub leaves the trail ([fewest-clicks]). Give `jumpWhenSingle` the rights check that decides whether the hub's actions matter: an admin who creates things there is never jumped. None → an error: nobody may be led into an empty hub. A destination list built from data (projects, competitions) is not a hub: it is a List page or rows the app draws. |
+| **Hub** — rows to go one level deeper | Config, not a component: the page's `PageEntry` is marked `hub` and the kit draws one navigation row ([content-or-way-in]) per child page the reader can open. Its body is the rows alone; actions and a status for the area go on its page header (an admin's «New tenant»). One row and `PageEntry.hub.jumpWhenSingle()` true for this reader → the kit goes straight in and the hub leaves the trail ([fewest-clicks]). Give `jumpWhenSingle` the rights check that decides whether the hub's actions matter: an admin who creates things there is never jumped. None → an error: nobody may be led into an empty hub. A destination list built from data (projects, teams) is not a hub: it is a List page or rows the app draws. |
 | **List** — rows to scan and open | The framed table on the page, under a heading that names the rows unless the page title already does ([table-names-its-rows]). Its filter in the table ([filter-with-its-list]). |
 | **Record** — read or edit one thing | `ContentTemplate`: the record on the page, capped to a reading measure — no card. |
 | **Focus** — one step: sign-in, confirm, an error or crash screen, a lone empty state | `FocusTemplate`: one card centred on the page, one primary action ([go-right-abort-left]). |
@@ -291,7 +291,7 @@ than improvising a layout.
   upload's first click opens the file picker, and the crop dialog opens on the file's
   return. Stop only where they must decide or do work. A reader with one way forward and
   nothing to do on a hub is jumped through it (`hub.jumpWhenSingle`) — never a
-  hand-written redirect; a data-built list (projects, competitions) follows the same rule
+  hand-written redirect; a data-built list (projects, teams) follows the same rule
   in app code.
 - **[disabled-says-why]** A disabled control is never silent: the user sees what is
   missing without doing anything — nothing that opens on hover or tap (no tooltip,
@@ -456,7 +456,7 @@ An overlay is a screen of its own: its own box, scroll container and header slot
   cancel, close, sign out, *not now* — is neutral and at the far left, never in the
   primary's place; the kit's `usePrimary` / `useCancel` lay this out, so never build that
   footer by hand. A go action with alternatives ([kit-action]) stays the filled primary —
-  the kit's solid `SplitButton` in place of `usePrimary`, the abort still `useCancel`. A dialog that only reads ends on «Lukk» as its primary. In a Focus card's stacked actions the go action comes first, the abort
+  the kit's solid `SplitButton` in place of `usePrimary`, the abort still `useCancel`. A dialog that only reads ends on «Close» as its primary. In a Focus card's stacked actions the go action comes first, the abort
   last as a quiet button. Instruction text and step descriptions carry no buttons: the
   action a step asks for is the footer's go action, moving on as the steps complete.
 - **[dialog-buttons-plain]** A dialog's confirm and cancel answer the dialog: plain
