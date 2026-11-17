@@ -318,7 +318,8 @@ deploy-verification rules: `docs/main-session.md`.
 ## Verify Before You Answer
 
 **Always check facts before you respond — never answer based on a
-guess.** On any question about how code behaves, if you have not already read the actual
+guess.** On any question about how code behaves — or claim you write about it in a note,
+spec or mockup — if you have not already read the actual
 files in this session, read the code the answer depends on and confirm it in the
 source before stating it; if you have not
 opened the relevant file this session, you do not yet know the answer. Flag an
