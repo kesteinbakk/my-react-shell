@@ -31,7 +31,9 @@ a glob; the size test is one). A gate that runs covering tests runs the guards w
 by name: the test files under `src/`, `convex/`, `scripts/` that `grep -lE` finds those
 words in. `related` follows imports transitively, so a change to a hub file (locales,
 error maps, shared helpers) selects nearly the whole suite. A `related` run that dies on
-the worker (heap, `SIGABRT`) is too big, not red: re-run the same list in pieces of 8 files. A named test file runs with
+the worker (heap, `SIGABRT`) is too big, not red: re-run the list in pieces of 8 files —
+or, with a hub file in it, skip `related` and run the suite in shards
+(`vitest run --shard=1/4` … `4/4`). A named test file runs with
 `dev heavy -- pnpm exec vitest run <file.test.ts>`; to update its snapshots, `-u` goes
 **after** the file (`vitest run <file.test.ts> -u`) — `-u` takes an optional value and
 swallows a file named after it, running the whole suite. A file list from `git diff` in zsh
