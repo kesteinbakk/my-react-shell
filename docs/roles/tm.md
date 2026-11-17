@@ -182,7 +182,7 @@ When every building role reports `done`, design's mockup is approved (by the use
 3. **Archive checklist — when it clears, archive on your own authority** and run the Finish sequence in the same turn:
    1. Merged to the working branch.
    2. Typecheck green.
-   3. Every changed screen checked on dev after the merge, its fixes on `main` — by design against its mockup, or, with no design role, by a Simple-workflow preview check.
+   3. Every changed screen checked on dev after the merge, its fixes on `main` — with no design role, by a Simple-workflow preview check. With one: design's check passed, **then TM confirms the match itself** — each screen in a tab of its own, in every state the approved mockup draws, at phone and laptop width, beside the mockup file. A mismatch, found by design or by TM → a Friction log line, then a fresh design and/or build session (design when the mockup is unclear or can't be built as drawn, build when the build deviated) to find why the two diverged and fix it on `main`; re-compare until they match. Each mismatch goes in the retro under *Traps*, with its cause and the instruction that would have prevented it.
    4. Every Goal item delivered, or deferred by the user's own decision.
    5. No unresolved Critical/High security finding.
    6. Everything the task turned up inside the goal done (*Follow-ups*); every production-by-hand item has its `next-release-queue.md` row.
