@@ -35,7 +35,8 @@ here as its checklist.
   itself doesn't answer?** Write that question down first; none → no line. A domain term
   or rule an ordinary user doesn't know is such a question — the control names it but
   can't say what it means — so it gets a short line, or a few sentences where the owner
-  asks, saying what the choices mean in the user's words; a familiar word gets none. The second
+  asks, saying in the user's words what it means — on a choice, what the active choice
+  means, never all of them ([option-is-its-name]); a familiar word gets none. The second
   gate holds for a line the request named and for text already in the app: carrying
   today's text onto a screen you draw or touch is a decision, not a free pass. A line
   that passes answers only its question, in terms of what the user sees — never the
@@ -317,12 +318,16 @@ than improvising a layout.
 
 ## Inputs & selects
 
-- **[option-is-its-name]** A select's option, and the closed control, carry the name
-  only — no explanation ("Role — can prepare bids…") and no secondary data (an email
-  after a name, an ID, a count) unless the user asked for it. A gloss that passes
-  [only-what-was-asked] is small text below the select — one line, or the few sentences
-  that rule allows — that follows the selected value. A closed
-  control or option that wraps to two lines is always a defect.
+- **[option-is-its-name]** Every choice control — select, segmented control, radio
+  group, switch — shows each option, and a select its closed value, by name only: no
+  explanation ("Role — can prepare bids…") and no secondary data (an email after a name,
+  an ID, a count) unless the user asked for it. **A gloss explains the active choice
+  only.** It is small text below or beside the control — one line, or the few sentences
+  [only-what-was-asked] allows — and it changes when the choice changes. Never a legend
+  explaining every option at once; never the option's name repeated as its prefix
+  («Takpris: …»). Information about the setting as a whole goes in the section's subtitle
+  or the page header, and is very seldom needed. A closed control or option that wraps to
+  two lines is always a defect.
 - **[text-is-the-field]** A single short value — a name, a title, one line, a number — is
   never a lone input box with a label above it. It reads as text that becomes a borderless
   input of the same type and size when clicked, so nothing moves. Use `InlineField`
