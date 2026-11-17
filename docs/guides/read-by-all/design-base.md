@@ -187,8 +187,9 @@ than improvising a layout.
   group, select, chip row) goes in the content: right of its title row, or atop the list
   it governs. A view switch that is the page's navigation is a tab strip
   (`usePageHeader` `tabs`).
-- **[tabs-phone-dropdown]** On a phone the kit draws a horizontal `Tabs` and the
-  `PageSections` strip as a select of their tabs, with no page code; wider, too many tabs
+- **[tabs-phone-dropdown]** On a phone the kit draws a horizontal `Tabs`, the
+  `PageSections` strip and the `PageTabs` strip as a select of their tabs, with no page
+  code; wider, too many tabs
   scroll inside the strip. Never wrap a tab row or build your own phone fallback. A row
   stays a row on a phone (`phoneLayout="row"`) only where a select would lose something —
   renamable tabs; `ListPane`'s section row keeps it on its own.
