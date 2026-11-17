@@ -240,7 +240,8 @@ propose it, get an explicit yes, then verify by reading the value back.
   - **Looked at first, by you:** every option or screen shown has a screenshot of yours
     this turn — your own tab (a mockup: its file opened in the preview), phone and laptop
     width — free of overlap, cropping, content escaping its box and wrapping while its
-    row has room. A defect → fix that option or drop it; never show it with a caveat.
+    row has room; a mockup has also passed `design-mockup` → *Before showing*. A defect →
+    fix that option or drop it; never show it with a caveat.
 
   No such result this turn → you may not ask; set the screen up first. A relayed
   question without a route → find the route yourself. "Show me X" and UX-review flags

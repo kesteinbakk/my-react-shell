@@ -83,7 +83,8 @@ here as its checklist.
   shows the full label.
 - **[components-on-the-page]** The page is the content surface: headings, prose, fields,
   toolbars, tables, tabs, lists and card grids stand straight on it, groups split by a
-  heading with a line (`PageSection`, its default) and space. A box names one of four
+  heading with a line (`PageSection`, its default) and space — every group headed, the
+  first too, all at one heading level. A box names one of four
   reasons: a table (a framed `Table`, no wrapper); a unit you would collapse, save, move
   or compare as one — a settings block, a summary beside others, a side panel by a table
   (a panel: `PageSection type="card"`, untitled `Surface variant="outline"` — border, no
@@ -121,7 +122,9 @@ here as its checklist.
   sign. Measure both gaps — the gap to the owner is the smaller one.
 - **[balanced-view]** Judge the whole view at once: open space in one region while
   another is packed, weight piled on one side, over-packed or dead-gapped containers,
-  headings crowding or floating free of what they head.
+  headings crowding or floating free of what they head. Content of a fixed size — a
+  settings or set-up page — that leaves half of every desktop width empty is such a gap:
+  its sections sit side by side, stacking below desktop.
 - **[text-keeps-its-width]** A control never takes a column beside text it squeezes.
   The warning sign, in any box — toast, alert, banner, card, row: one column holds a
   lone element (a button, a badge) centred on the height of the other, and the other is
@@ -133,6 +136,8 @@ here as its checklist.
   miss is worse than an obvious difference. Text of one role — every label, every value
   in a set of like cards or fields — shares weight, size and colour; a value in regular
   weight beside values in bold is a defect, and weight is never picked per component.
+  The rows of one form share one shape: label left, control right, every control
+  starting at one column — switch, select and segment alike.
   A control in a stack of siblings that fill
   their container fills it too (a kit input needs its `fullWidth`).
 - **[no-idle-wrappers]** A wrapper with no styling or role, or two nested wrappers that
@@ -299,7 +304,9 @@ than improvising a layout.
 - **[show-only-what-applies]** A field, section or container that doesn't apply in the
   current state isn't shown — not drawn disabled, not with a placeholder or hint naming
   what would make it apply. A field that hangs on a switch or choice appears when it is
-  on and goes when it is off, keeping what was typed. Never steer the user to a setting
+  on and goes when it is off, keeping what was typed — as a row of its own in line with
+  the rest, never indented under its parent. A choice that applies only while a switch
+  is on merges with it: one `SegmentedControl` whose first option is off. Never steer the user to a setting
   to unlock a field ("Slå på Fysisk for å …"): the setting is a decision about the thing,
   not the price of a field. Disabled is only for a control that applies now and is
   blocked by something fixable on the same screen. A box, card or section with nothing
