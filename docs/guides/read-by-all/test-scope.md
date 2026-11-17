@@ -29,11 +29,14 @@ only: dynamic imports, shared setup, mocks and config are invisible to it — an
 every **guard**, a test that reads source as text (`readFileSync`, `readdirSync`, `?raw`,
 a glob; the size test is one). A gate that runs covering tests runs the guards with them,
 by name: the test files under `src/`, `convex/`, `scripts/` that `grep -lE` finds those
-words in. `related` follows imports transitively, so a change to a hub file (locales,
-error maps, shared helpers) selects nearly the whole suite. A `related` run that dies on
-the worker (heap, `SIGABRT`) is too big, not red: re-run the list in pieces of 8 files —
-or, with a hub file in it, skip `related` and run the suite in shards
-(`vitest run --shard=1/4` … `4/4`). A named test file runs with
+words in. `related` walks the import graph of every test file in every vitest project
+before it runs any, so in a config with several `projects` scope it to those whose tests
+can import the files (`--project <name>`, repeatable). It follows imports transitively: a
+hub file (locales, error maps, shared helpers), or any file in a directory a test loads
+whole through `import.meta.glob` (convex-test's module map), selects nearly all of its
+project — skip `related` for it and run that project whole (`vitest run --project <name>`).
+A run that dies on the worker (heap, `SIGABRT`) is too big, not red: re-run a `related`
+list in pieces of 8 files, a whole project in shards (`--shard=1/4` … `4/4`). A named test file runs with
 `dev heavy -- pnpm exec vitest run <file.test.ts>`; to update its snapshots, `-u` goes
 **after** the file (`vitest run <file.test.ts> -u`) — `-u` takes an optional value and
 swallows a file named after it, running the whole suite. A file list from `git diff` in zsh
