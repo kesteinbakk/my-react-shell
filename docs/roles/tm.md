@@ -154,7 +154,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 
    | Role | Agent | Model |
    |---|---|---|
-   | design | `design` | an Opus id — never omitted (a Fable TM would leak Fable) |
+   | design | `design` | an Opus id — never omitted (a Fable TM would leak Fable) — `effort: "medium"` |
    | build, frontend, backend | `code` | a Sonnet id, `effort: "medium"` |
    | content | `user-content` | a Sonnet id, `effort: "medium"` |
    | chat (a task touching a chat or assistant) | `chat-ai` | an Opus id |
