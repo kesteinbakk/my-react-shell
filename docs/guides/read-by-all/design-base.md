@@ -205,6 +205,9 @@ than improvising a layout.
   Never redraw one in an app registry, never override a preset's glyph with `icon`,
   never ship the control without it. An app registry holds domain glyphs only; where the
   kit can't put its glyph, propose the kit change.
+- **[menu-item-has-glyph]** Every item of a `⋯` or right-click menu carries a leading glyph:
+  the kit's action glyph (`action`) where one names the act, else a domain glyph (`icon`).
+  A menu with glyphs on some items only is a defect.
 - **[ghost-is-bare]** A labelled ghost `Button` carries no icon and never sits in a
   column of content (under a field, helper text or heading): its padding stays but its
   frame shows only on hover, so a glyph floats and the label sits indented from the text
