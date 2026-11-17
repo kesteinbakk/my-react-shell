@@ -52,7 +52,7 @@ here as its checklist.
 
 - **[full-when-room]** Where the space is there, show the content itself — the full
   name, label or value — never a code, abbreviation, initials or a cut-off form of it.
-  A badge reading "FO1" beside a "Fagområde:" label with the rest of the row empty is the
+  A badge reading "DP2" beside a "Department:" label with the rest of the row empty is the
   defect. Shorten only where room runs out (phone, a crowded table cell), by the planned
   narrow layout ([narrow-header-planned]), not as the default at every width. Judge it by
   the free space on screen, not by what the data's short form happens to be.
@@ -279,7 +279,7 @@ than improvising a layout.
   fine. Outside a footer, it lives where the thing is listed — last in its `⋯`, after a
   separator — or in a page action that opens a dialog made for that act, where the user
   picks the target. Only a dialog opened for that act, its title naming act and target
-  («Avvis tilbud: {leverandør}»), ends on it as a danger primary ([dialog-buttons-plain]).
+  ("Remove member: {name}"), ends on it as a danger primary ([dialog-buttons-plain]).
   Red, a ban glyph or a confirm step don't make a routine slot safe.
 - **[confirm-only-irreversible]** A confirm dialog guards only what cannot be undone —
   destroying data with no recovery, putting something into force, removing your own
@@ -311,7 +311,7 @@ than improvising a layout.
   on and goes when it is off, keeping what was typed — as a row of its own in line with
   the rest, never indented under its parent. A choice that applies only while a switch
   is on merges with it: one `SegmentedControl` whose first option is off. Never steer the user to a setting
-  to unlock a field ("Slå på Fysisk for å …"): the setting is a decision about the thing,
+  to unlock a field ("Turn on Shipping to …"): the setting is a decision about the thing,
   not the price of a field. Disabled is only for a control that applies now and is
   blocked by something fixable on the same screen. A box, card or section with nothing
   usable in it isn't drawn.
