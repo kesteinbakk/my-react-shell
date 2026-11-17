@@ -420,6 +420,12 @@ Which card, which grid, sizes, links: my-kit's `card-grid.md`.
   the reader must not miss. Several facts → pick one; the others go in the content.
 - **[badges-side-by-side]** Badges in one spot sit in a row; stacked vertically is
   seldom right — flag it, don't fix it.
+- **[count-in-pill]** In a menu or navigation row a number and a state mark never stand
+  side by side. With both, the number goes inside one pill in the state's tone — no dot,
+  glyph or number beside it — and the state stays in the row's accessible name. A state
+  alone is a dot or a pill carrying its mark (✓ for done, [check-is-state]); a number
+  alone may be plain text or a pill. The kit's sidebar and drawer menu rows draw this
+  already — never rebuild it.
 - **[status-text-reads]** Status text takes the tone's text colour — `text-<tone>`, or
   `--color-<tone>-on-bg` in CSS — never the fill `--color-<tone>`, which fails contrast
   on the page and on sunken tiles. The fill is for dots, rails, borders and solid
