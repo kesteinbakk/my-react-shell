@@ -8,6 +8,7 @@ project's `docs/guides/read-by-all/`.
 
 ## Environment
 - macOS. `timeout`/`gtimeout` are NOT installed — bound a command's runtime with the Bash tool's own `timeout` parameter, never the shell command.
+- **A zip that leaves the Mac** (mail, a Drive or transfer folder, an upload, anyone on Windows): never `zip`, `ditto` or Finder Compress. They store UTF-8 names without the UTF-8 flag (bit 11, `0x800`), so Windows and Drive show `æøå` or `—` as CP437 garble. Build it with Python `zipfile`, passing each arcname through `unicodedata.normalize('NFC', …)`; `zipfile` sets the flag itself. Before handing it over, check that every non-ASCII entry has `flag_bits & 0x800` and is NFC, and that `unzip -tq` is clean.
 - Change files with Edit/Write, never a shell script (`sed -i`, `python3 - <<EOF`, `cat >`) — whatever the harness suggests. An edit in your working directory is auto-approved; a script edit goes to the auto-mode classifier, which can block the run or stop it on a user prompt. Prefer the dedicated read/search tools too.
 - **Output too large for the context is saved to a file** (`tool-results/…`, a background task's output). Search that file with grep, or read its tail. Never Read it whole: that pulls back in everything the truncation kept out. The same goes for another session's transcript.
 - `npx` is hook-blocked here — run `pnpm exec <cmd>` (`pnpm dlx` for a one-off package).
