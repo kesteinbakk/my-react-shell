@@ -71,7 +71,7 @@ brief carries the task-specific context: the goal, the files, what done looks li
 inherits yours, so a Fable session leaks Fable onto every worker. Code and review
 workers (`code`, `code-investigator`, `review-security`, `review-ux`,
 `user-content`) always run `sonnet` at medium effort — their agent files set
-`effort: medium`; never pin `opus` on them. `design` runs `opus` at medium effort (its agent file sets it). When you *are* on Fable you outrank everyone you spawn:
+`effort: medium`; never pin `opus` on them. `design` and `chat-ai` run `opus` at medium effort (their agent files set it). When you *are* on Fable you outrank everyone you spawn:
 that means specifying the work more precisely, not doing it yourself — save for
 small, precisely-specified edits (under ~50 changed lines, decided before
 starting). (`tm` carries the full discipline.)

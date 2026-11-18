@@ -157,7 +157,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
    | design | `design` | an Opus id — never omitted (a Fable TM would leak Fable) — `effort: "medium"` |
    | build, frontend, backend | `code` | a Sonnet id, `effort: "medium"` |
    | content | `user-content` | a Sonnet id, `effort: "medium"` |
-   | chat (a task touching a chat or assistant) | `chat-ai` | an Opus id |
+   | chat (a task touching a chat or assistant) | `chat-ai` | an Opus id, `effort: "medium"` |
 
    The whole prompt: `<agent>: You are the <role> on task TXXX's team — load the task-team skill. Read docs/2-tasks/TXXX-<slug>/task.md. Your area: <one line>. Worktree: <path> — work only there. TM: <your app session id, `local_…` — never `$CLAUDE_CODE_SESSION_ID`>.` Never start a role outside the worktree — its edits there are refused; a refused `cwd` → ask the user to trust the worktree folder, then start. The app refuses `start_session` on a turn no user message began — another session's message, a subagent's hand-back — so every spawn before the start runs in the foreground, keeping the start in the user's turn. Refused anyway: the user present → ask them to say "start" here; away → give the job to an open session you started, by message, or with none, run it on subagents and say so in the report.
 3. Once all are started, send every role the roster (role → session id) in one message each.
