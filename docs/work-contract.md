@@ -191,11 +191,25 @@ name, e-mail, phone, address, national ID, employer or photo of a person; an
 organisation's legal name, number, domain or address (the owner's own companies and the
 project's customers included); a record copied from production or a document.
 
-- **Invent instead:** clearly fictional names (Kari Nordmann, Eksempel Leverandør AS);
-  addresses on `.test` or `example.com`/`.org`/`.net`, never `gmail.com` or another real
-  provider; organisation numbers from the project's documented fake range; reserved
-  phone numbers. A test needing a realistic shape (Norwegian letters, a long legal name)
-  invents one.
+- **Dummy data follows recognisable patterns** — told apart by its shape, never by a list:
+  - **Person:** first and last name share an initial, and the last name names the
+    role: Are Administrator, Eva Evaluerer, Lars Lesebruker.
+  - **Company:** an adjective sharing its noun's initial: Nyttige Nordlys AS, Vakre
+    Våpen AS, Late Leveranser AB.
+  - **E-mail:** `firstname.lastname@<company-slug>.test`
+    (`eva.evaluerer@nyttige-nordlys.test`) or a domain on `example.com`/`.org`/`.net` —
+    never `gmail.com` or another real provider or domain.
+  - **Numbers** (phone, postcode, account and the like) start and/or end with 999 and
+    count upward (999 00 001, 999 00 002…). Where a register keeps a synthetic range,
+    use it with a valid check digit, since 999 is real ground there: a Norwegian
+    organisation number starts 3999 (Brønnøysund's synthetic range starts 2 or 3, real
+    ones 8 or 9: 399 900 018, 399 900 026…); a national ID adds 80 to the month, like
+    Skatteetaten's synthetic people. A 999 phone number may still be someone's, so dev
+    code never calls or texts one.
+
+  Data on these patterns is dummy: no approval, no register check. Anything else is
+  possibly real. An older value the owner recorded as dummy moves onto the pattern when
+  you next touch it.
 - **Approval is per value, from the owner in chat,** recorded where the value lives (a
   comment naming the decision, e.g. an `owner-decisions.md` row). An existing real value
   is no precedent. Operational config that has to be real (an alert recipient, a sender
