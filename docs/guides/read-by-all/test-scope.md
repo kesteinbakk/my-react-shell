@@ -36,7 +36,7 @@ hub file (locales, error maps, shared helpers), or any file in a directory a tes
 whole through `import.meta.glob` (convex-test's module map), selects nearly all of its
 project — skip `related` for it and run that project whole (`vitest run --project <name>`).
 A run that dies on the worker (heap, `SIGABRT`) is too big, not red: re-run a `related`
-list in pieces of 8 files, a whole project in shards (`--shard=1/4` … `4/4`). A named test file runs with
+list in pieces of 8 files; a whole project — or the project of a piece that still dies — in shards (`--shard=1/4` … `4/4`). A named test file runs with
 `dev heavy -- pnpm exec vitest run <file.test.ts>`; to update its snapshots, `-u` goes
 **after** the file (`vitest run <file.test.ts> -u`) — `-u` takes an optional value and
 swallows a file named after it, running the whole suite. A file list from `git diff` in zsh
