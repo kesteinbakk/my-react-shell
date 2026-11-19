@@ -351,7 +351,8 @@ to respond on a fresh question in same chat, based on context memory.
   are in English. A Norwegian word or phrase in an instruction is translated at once
   and its proper English term used from then on — both shown where it helps
   (tilbud/bid). Norwegian lives only in the Norwegian locale files: an English string,
-  key or sample never carries a Norwegian word (seeded names: `code-craft.md`).
+  key or sample never carries a Norwegian word (seeded names: `code-craft.md`). A dummy
+  person or company name on the pattern above is a name, not a word.
 - **No time estimates for code work** (no hours/days/"an afternoon"). Use
   `simple` / `modest` / `major` / `massive`.
 - **File size: a source file stays under 400 lines, a test file under 600**, held by the
