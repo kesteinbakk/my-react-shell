@@ -378,6 +378,16 @@ spellings of the "same" value.
   path (a generated document, a summary line, a badge) will otherwise print the
   raw key.
 
+## Tests assert behaviour and data, never copy
+
+Copy lives in the locale files and changes freely; the project's locale tests cover it
+once (key parity, and that the translation layer resolves a key). No other test asserts
+wording. A UI test finds an element by role — its name, where one is needed, taken from
+the translation layer by key, or a test id; never a literal string — and asserts what
+happens and what data shows. A test of generated text (e-mail, PDF, notification)
+asserts its structure and the data filled in, not its sentences. Literal wording only
+where the wording is the feature (legal text).
+
 ## Dates and times follow the reader's locale
 
 Every date and time a reader sees — screen, e-mail, PDF, generated text — is formatted
