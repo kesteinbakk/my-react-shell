@@ -76,7 +76,7 @@ Other agents read the index to decide whether to start, wait, or hand off. Task 
 **Escalate to the Team workflow when any signal appears:** more than one one-shot spawn; multi-file change beyond a trivial rename; resumable work; research needed before acting; follow-ups worth tracking; the user asks for design or planning dialog. Mid-work → escalate yourself and say so in the next report.
 
 1. Do the work — directly (small-edit carve-out, *What You Do*) or with a single `code` spawn.
-2. Verify: typecheck + the covering tests (*Test scope*).
+2. Verify: `dev check` (*Test scope*).
 3. **Convex:** backend touched → confirm the project's Convex dev log (Zingularis: `~/Developer/zingularis/logs/<short>-cvx.log`) shows no build errors.
 4. **Supersession check.** A new path/handler/hook/endpoint/component for something that already existed → delete the old one and its callers. Don't ship both alive.
 5. **Preview-check any UI surface:** a `general-purpose` worker on `sonnet`, briefed inline with the route, the steps and the expected result per check; it uses the in-app preview (`browser-tools`) and reports pass/fail plus screenshot paths. The user's ask covers its preview use — say so in the brief. A fail → a fix spawn, then re-check. Name what couldn't be verified.
@@ -178,7 +178,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 
 When every building role reports `done`, design's mockup is approved (by the user, or design's default while they are away), and the final-diff security spawn left no open Critical or High:
 
-1. Message every open role "gate running on `<sha>` — hold commits"; integrate `main` into the worktree; typecheck + the merge gate's tests (*Test scope*); Convex dev log clean; then "gate done".
+1. Message every open role "gate running on `<sha>` — hold commits"; integrate `main` into the worktree; the merge gate (*Test scope*); Convex dev log clean; then "gate done".
 2. The user said hold → wait for their word. Otherwise merge per `worktree-flow` — TM merges; the roles only commit. Then message every open role: merged at `<sha>`, the task branch is frozen, commit on `main` in `<primary checkout path>` from now on — and design: check the built screens on dev. The worktree stays until step 5: removing it cuts off and archives every session whose folder it is.
 3. **Archive checklist — when it clears, archive on your own authority** and run the Finish sequence in the same turn:
    1. Merged to the working branch.
