@@ -12,6 +12,12 @@ covering your own change run; the release runs the full suite once.
   jobs holding the slots; nothing ran, so run it again later. Keep the `dev heavy:` lines
   visible: a job that waited ends with one line (wait, run time, slot holders), and a
   filter like `grep -v queued` hides why a call is slow.
+- a test, typecheck or lint whose exact command already completed on exactly the same code
+  (uncommitted changes, `.env*` files and installed packages included), in any worktree of
+  the repo within the last day, is not run again: `dev heavy` prints its stored output
+  between two `dev heavy: reused …` lines and returns its exit code, pass or fail. Change
+  the code to rerun it; `dev heavy --fresh -- <cmd>` only for a suspected flaky test, never
+  as a habit. Releases, builds, `preflight` and file-writing jobs always run.
 - `dev heavy --local` only for a job that just failed on the worker because it needs
   `.git`, an env secret or macOS — never as a habit, worktrees included. It queues for
   the two Mac slots, which is where nearly all waiting comes from.
@@ -73,9 +79,8 @@ a migration or a `run_in_background` job, spawned or not.
 report while the user steers the work, a round of a look being iterated — runs no
 typecheck and no tests; the task's gate covers it.
 
-**Never repeat a green run.** A run already green on this commit (same
-`git rev-parse HEAD`, clean tree) covers every later gate asking for the same set or a
-narrower one.
+**A run already green on the same code covers** a later gate asking for a narrower set,
+under whatever command; the same command is reused by `dev heavy` itself.
 
 ## Releases
 
