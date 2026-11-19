@@ -66,6 +66,9 @@ orchestration, read `~/.claude/agents/tm.md` and run as tm yourself — never sp
 **A worker gets only what its task needs.** Spawned workers load `work-contract.md`,
 `concept.md` and their role's guides — not this file, not the task history. Your
 brief carries the task-specific context: the goal, the files, what done looks like.
+Work under a task file → the brief names its `task.md` path, so the worker reads
+the Goal (`work-contract.md` → *Initialization*); a sub-task's brief is written from
+that Goal, not from how today's code works.
 
 **Every spawn pins `model` — never Fable, never omitted.** An omitted model
 inherits yours, so a Fable session leaks Fable onto every worker. Code and review
