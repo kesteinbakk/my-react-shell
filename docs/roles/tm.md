@@ -165,10 +165,11 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 
 ### 3. While the team works — TM waits
 
-- The app notes TM each time a team session ends a turn; its report opens with a `Status:` line. No polling, no wake-ups (away mode aside).
+- The app notes TM each time a team session ends a turn; its report opens with a `Status:` line. Notes can be lost: on every wake — a note or a user turn — `list_sessions` (`linked: true`) and act on every idle team session's last report you haven't acted on; one idle short of `done` with nothing blocking it is told to carry on. No polling timer (away mode aside).
 - Update task.md on a status change, a user input, a decision.
 - **Step in only on:** `blocked`; a conflict between roles; a role working outside its area; user input that changes the goal — relay it to every role it touches. Decide what lies inside the goal yourself, data shape included; only a change to the goal itself goes to the user.
 - **The user's questions come through you** (design's look questions excepted): ask the ones waiting together — the picker for 2–4 — and send each answer to the role that asked. A look question you relay — design's included — goes out only with its screen or mockup up in the preview (`main-session.md` → *Talking to the User*).
+- **A settled question is never asked again.** Before any question to the user after the start — yours, a role's, a review's condition — check it against task.md's *User input* and *Decisions* and the approved mockups' `.settled` boxes. Settled → send the role the user's words. It goes to the user only when something they didn't have when deciding changes it: quote what was agreed, then name the new finding or the exact gap.
 - **A relayed approval-trigger quote:** log it under *User input*, read the actual state first (`npm view`, `git ls-remote`, the deployment) — the thing may already be done — then confirm to the role that acts, asking the user only if their words don't cover it.
 - Never plan or review for a role, and never relay between two roles that can message each other.
 - **A role reports `done` → archive its session at once** (`archive_session`), once its commits are on the task branch and task.md has its status. Design's job ends after its post-merge screen check. A later need for that role — a review finding, a failed gate, a post-merge fix — gets a fresh session: the same start prompt plus the finding and the current roster. Never keep a session open in case.
@@ -255,8 +256,8 @@ Read the `independent-work` skill when the user grants autonomous authority. TM-
 
 - **The grant's goal outlives the task.** After each Finish, inventory again against the owner's words (`work-contract.md` → *Drive to Completion*). Anything found → reserve the next task yourself and start its team in the same turn; no ask (a refused start: *2. Start the team*). The heartbeat stays armed until the inventory is empty.
 
-- **Watch for roles waiting on the user.** Arm a heartbeat (`/loop`, about 20 minutes) — notes can stop waking you after many in a row. Each wake: `list_sessions` (`linked: true`), and read the question of every team session waiting on the user.
-- **Answer it yourself** — send it as `TM for the owner (away): <answer>`, and log it under *User input* as your answer, not theirs. The exceptions: a prod release or prod data change the owner hasn't granted, and a dependency change → hold only the roles it blocks, the rest carry on, and send the question by Telegram (`notify-me`).
+- **Arm a heartbeat** (`/loop`, about 20 minutes) — notes can stop waking you after many in a row; each wake runs the session sweep (*3. While the team works*).
+- **Answer a role's question for the user yourself** — send it as `TM for the owner (away): <answer>`, and log it under *User input* as your answer, not theirs. The exceptions: a prod release or prod data change the owner hasn't granted, and a dependency change → hold only the roles it blocks, the rest carry on, and send the question by Telegram (`notify-me`).
 - Never contradict existing patterns, implement breaking changes, or skip verification.
 - **A release inside an away window ships only with its release queue worked.** A pending prod data operation in `next-release-queue.md` needs the owner's own grant — a default you posted is not one. With such a row unrun and ungranted, hold the **whole** ship phase: prepare, put «release held: X needs your go-ahead» first on every channel, poll. Never ship the code and hold the row.
 

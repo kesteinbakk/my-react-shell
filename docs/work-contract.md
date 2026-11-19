@@ -349,11 +349,11 @@ to respond on a fresh question in same chat, based on context memory.
 
 - **One language: English.** Code, identifiers, comments, docs, specs and task files
   are in English only; a Norwegian term from the owner is translated at once to its
-  proper English term. In dialog with the owner both may stand where it helps
-  (tilbud/bid). UI text lives in the locale files, one per language the app supports
-  — an English string, key or sample never carries a Norwegian word (seeded names:
-  `code-craft.md`). A dummy person or company name on the pattern above is a name, not
-  a word.
+  proper English term. In dialog with the owner the English term leads; the owner's
+  word or the on-screen label may follow it (bid/tilbud), never stand alone. UI text
+  lives in the locale files, one per language the app supports — an English string,
+  key or sample never carries a Norwegian word (seeded names: `code-craft.md`). A
+  dummy person or company name on the pattern above is a name, not a word.
 - **No time estimates for code work** (no hours/days/"an afternoon"). Use
   `simple` / `modest` / `major` / `massive`.
 - **File size: a source file stays under 400 lines, a test file under 600**, held by the
