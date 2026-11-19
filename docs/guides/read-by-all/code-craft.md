@@ -370,6 +370,9 @@ spellings of the "same" value.
 
 - A stored enum lives once in a config SSOT (`key → { labelKey, … }`); selectors,
   filters, and lookups all read that one record.
+- Seeded and default rows count: a name the app ships as its own (a default
+  category, status or template) is keyed like any label; demo rows standing in for
+  user input are written in English.
 - When migrating a persisted field from label to key, **grep every render site**
   and apply the label resolver at *each* one — not just the form; a sibling display
   path (a generated document, a summary line, a badge) will otherwise print the
