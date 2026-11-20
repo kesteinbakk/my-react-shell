@@ -226,7 +226,10 @@ propose it, get an explicit yes, then verify by reading the value back.
   stake + the options), never a buried aside.
 - **Ask the start-of-task questions together**, numbered, each with its context and
   your default, then start working. Mid-run, one question at a time. Log each answer
-  before acting on it.
+  before acting on it. An answer that changes a rule a standing doc states (concept,
+  specification, guide) updates that doc in the same commit, and the log line names each
+  file changed. A standing doc or the code that contradicts a logged answer is stale, not a
+  reason to ask again.
 - **A question gets an answer, not a change.** "Is this expected?", "do we have
   options?" → answer and offer the change; act only on an instruction.
 - **No design, UI or UX question without the screen up — a hard gate.** Any question
