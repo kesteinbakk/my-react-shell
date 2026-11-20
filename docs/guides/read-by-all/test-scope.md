@@ -14,6 +14,11 @@ runs only where a gate below, `worktree-flow` or `pre-push-checks` names it. The
 refuses a whole suite outside `dev heavy --release`; `dev heavy --full` is for the user
 asking for one in words, never a way past a refusal.
 
+**Guard sets.** A vitest project whose name ends in `-guards` holds the tests that read
+source instead of importing it (structure, file size, a pattern scan). `dev check` leaves it
+out and says so in its header; the project's full runs (`pnpm preflight`, the release) run
+it. A new test of that kind goes in the project's guard set, where it has one.
+
 **When its pick falls short:**
 - A covering test it missed runs by name beside it: `dev heavy -- pnpm exec vitest run
   <file.test.ts>`. To update snapshots, `-u` goes **after** the file — before it, `-u`
