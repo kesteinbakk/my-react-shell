@@ -5,8 +5,8 @@ covering your change run; the release runs the full suite once.
 
 **While working, check with `dev check`**, from inside the project or worktree. It takes
 the scope from the git diff (merge-base with `main`, plus uncommitted and untracked files)
-and runs the tests covering it and a typecheck of the projects it reaches, each as a `dev
-heavy` job. The header says what it picked and why, the last line is the verdict, and a
+and runs the tests covering it, a typecheck of the projects it reaches and eslint over the
+changed files, each as a `dev heavy` job. The header says what it picked and why, the last line is the verdict, and a
 repeat on unchanged code is reused in a second. A branch cut from another branch than
 `main` passes `--base <that branch>`; `--dry-run` shows the plan without running it. It is
 not the release gate: a bare whole suite (`vitest run` with no files) or `pnpm typecheck`
@@ -44,9 +44,9 @@ takes the normal row.
 | Gate | Runs |
 |---|---|
 | `code` invoked directly, task done (before its merge) | `dev check` |
-| Role on a TM task team, once, right before `Status: done` — never per commit or unit | `dev check` + `pnpm exec eslint` over its changed files + `pnpm preflight` where defined |
+| Role on a TM task team, once, right before `Status: done` — never per commit or unit | `dev check` + `pnpm preflight` where defined |
 | `code` spawned by TM (Simple, Urgent) | the test files it added or edited, by name |
-| Worktree merge, TM's final run, push to `main` outside a release | `dev check` once `main` is integrated (on `main` itself: `--base origin/main`) + `pnpm exec eslint` over `git diff --name-only --diff-filter=d origin/main...HEAD` + `pnpm preflight` where defined; the merged tip's typecheck per `worktree-flow` |
+| Worktree merge, TM's final run, push to `main` outside a release | `dev check` once `main` is integrated (on `main` itself: `--base origin/main`) + `pnpm preflight` where defined; the merged tip's typecheck per `worktree-flow` |
 | Release | *Releases* below |
 
 **`pnpm preflight` runs bare, never under `dev heavy --`** — it needs `git` on the Mac and
