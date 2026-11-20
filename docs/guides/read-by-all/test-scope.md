@@ -10,7 +10,9 @@ changed files, each as a `dev heavy` job. The header says what it picked and why
 repeat on unchanged code is reused in a second. A branch cut from another branch than
 `main` passes `--base <that branch>`; `--dry-run` shows the plan without running it. It is
 not the release gate: a bare whole suite (`vitest run` with no files) or `pnpm typecheck`
-runs only where a gate below, `worktree-flow` or `pre-push-checks` names it.
+runs only where a gate below, `worktree-flow` or `pre-push-checks` names it. The queue
+refuses a whole suite outside `dev heavy --release`; `dev heavy --full` is for the user
+asking for one in words, never a way past a refusal.
 
 **When its pick falls short:**
 - A covering test it missed runs by name beside it: `dev heavy -- pnpm exec vitest run
