@@ -14,10 +14,10 @@ runs only where a gate below, `worktree-flow` or `pre-push-checks` names it. The
 refuses a whole suite outside `dev heavy --release`; `dev heavy --full` is for the user
 asking for one in words, never a way past a refusal.
 
-**Guard sets.** A vitest project whose name ends in `-guards` holds the tests that read
-source instead of importing it (structure, file size, a pattern scan). `dev check` leaves it
-out and says so in its header; the project's full runs (`pnpm preflight`, the release) run
-it. A new test of that kind goes in the project's guard set, where it has one.
+**Guard sets.** A test that reads the source tree instead of importing it (a scan, a size or
+shape ratchet) goes in a vitest project whose name ends in `-guards`; a project without one
+adds it with that test. `dev check` never runs those projects and says so in its header; a
+bare `vitest run` in `pnpm preflight` or the release does.
 
 **When its pick falls short:**
 - A covering test it missed runs by name beside it: `dev heavy -- pnpm exec vitest run
