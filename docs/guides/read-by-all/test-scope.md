@@ -59,6 +59,10 @@ takes the normal row.
 **`pnpm preflight` runs bare, never under `dev heavy --`** — it needs `git` on the Mac and
 queues its own test run.
 
+**A gate's verdict is its own exit code.** A pipe reports its last command's status, so a
+gate piped into `tail` or `grep` never stops a chained commit, merge or push — run the
+gate alone and read its result, or `set -o pipefail` first.
+
 **One suite-sized run per task.** A rerun after fixing a red gate: `dev check --base <the
 sha the gate ran on>`, the failed tests by name, and `pnpm preflight`.
 
