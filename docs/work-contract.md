@@ -24,7 +24,8 @@ ecosystem specifics live in that project's `docs/concept.md` / role guides.
   relevant unread skill or guide before starting.
 - **Work under a task file** (your brief or start prompt names a `task.md`, or you
   own it) → read its Goal before you plan. Plan from the Goal: today's code is what
-  you change, never the model to keep where the Goal changes it. A step of your
+  you change, never the model to keep where the Goal changes it — keeping production
+  safe decides the order of the steps, never the model they build toward. A step of your
   instructions that conflicts with the Goal → ask whoever gave them, quoting both,
   before acting on that step; carry on with the rest.
 - **If you need no feedback to proceed, start** — don't wait for approval. Guides
