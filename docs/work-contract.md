@@ -243,7 +243,10 @@ project's customers included); a record copied from production or a document.
   deployment, a first push, a dev deployment that must be current while the watcher
   is down — named in your report. On a deployment others use, run it from the
   **primary tree** only: from a worktree the push serves that branch's functions and
-  schema to everyone. Data is free to
+  schema to everyone. `pnpm exec convex codegen` is not offline either — it uploads
+  the code to the configured deployment for analysis, stopping short of making it
+  live — so the same primary-tree rule holds; a worktree hand-writes
+  `convex/_generated/*` (`worktree-flow`). Data is free to
   read anywhere and to change in dev — create, delete, backfill, migrate, reseed, via
   `pnpm exec convex run` / `import` / the dashboard; changing **prod** data needs a
   clear, explicit instruction to change it (GDPR), never your own initiative. `dev
