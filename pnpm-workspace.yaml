@@ -5,6 +5,7 @@
 minimumReleaseAge: 10080 # 7 days — nothing published this week gets installed
 minimumReleaseAgeStrict: true # block + prompt instead of auto-approving
 minimumReleaseAgeIgnoreMissingTime: false # no publish date = no install
+blockExoticSubdeps: true # only a direct dependency may come from git or a tarball
 # ─── END managed: supply-chain policy ─────────────────────────────────────
 
 # pnpm reads project settings here (pnpm 10.4+), not just .npmrc.
