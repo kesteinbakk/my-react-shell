@@ -71,7 +71,9 @@ the Goal (`work-contract.md` → *Initialization*); a sub-task's brief is writte
 that Goal, not from how today's code works.
 
 **Every spawn pins `model` — never Fable, never omitted.** An omitted model
-inherits yours, so a Fable session leaks Fable onto every worker. Code and review
+inherits yours, so a Fable session leaks Fable onto every worker. A `start_session`
+also passes `effort` and opens its prompt with `<agent>:` (a hook refuses one without
+`model` and `effort`). Code and review
 workers (`code`, `code-investigator`, `review-security`, `review-ux`,
 `user-content`) always run `sonnet` at medium effort — their agent files set
 `effort: medium`; never pin `opus` on them. `design` and `chat-ai` run `opus` at medium effort (their agent files set it). When you *are* on Fable you outrank everyone you spawn:
