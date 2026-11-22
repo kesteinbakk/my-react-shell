@@ -236,8 +236,9 @@ project's customers included); a record copied from production or a document.
   servers and runs `dev` scripts directly (`dev start|stop|restart`, …). Every other
   agent assumes servers are up; one of your project's that is down → `dev restart
   <short>` (`projects.toml`) and carry on — never `pnpm dev` / `vite` / `vinxi dev`. The preview's own server
-  (dev port + 500, via `preview_start`) is not the user's session — any agent may
-  start it. Away mode lifts nothing further. The one exception: an agent restarting the
+  (dev port + 500, via `preview_start`) and a task branch's own dev deployment with its
+  preview (`dev branch-db`, `~/Developer/scripts/dev-readme.md`) are not the user's
+  session — any agent may run them. Away mode lifts nothing further. The one exception: an agent restarting the
   preview server (below, or `release-flow`) restarts the dev server with it — `dev
   restart <short>` (`projects.toml`).
 - **Never start a Convex dev watcher — the data is yours.** `pnpm exec convex dev`
@@ -249,8 +250,11 @@ project's customers included); a record copied from production or a document.
   **primary tree** only: from a worktree the push serves that branch's functions and
   schema to everyone. `pnpm exec convex codegen` is not offline either — it uploads
   the code to the configured deployment for analysis, stopping short of making it
-  live — so the same primary-tree rule holds; a worktree hand-writes
-  `convex/_generated/*` (`worktree-flow`). Data is free to
+  live — so the same primary-tree rule holds. A worktree with its own branch
+  deployment (`dev branch-db list`) pushes there only — `dev branch-db push|refresh
+  <task>`, which also regenerates `convex/_generated/*`, or `pnpm exec convex dev --once
+  --env-file .env.local`; any other worktree hand-writes `convex/_generated/*`
+  (`worktree-flow`). Data is free to
   read anywhere and to change in dev — create, delete, backfill, migrate, reseed, via
   `pnpm exec convex run` / `import` / the dashboard; changing **prod** data needs a
   clear, explicit instruction to change it (GDPR), never your own initiative. `dev

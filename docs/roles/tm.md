@@ -150,7 +150,7 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 
 ### 2. Start the team
 
-1. Index → `in-progress`. Create the task worktree and run its init (`worktree-flow`). TM itself stays in the primary checkout — never in the task worktree — so it can remove the worktree at the end.
+1. Index → `in-progress`. Create the task worktree and run its init (`worktree-flow`). A task branch that will live for days and changes the backend then gets its own dev deployment: `dev branch-db up <short> <task-slug> --long-lived` (`~/Developer/scripts/dev-readme.md`); refused → the team works without one. TM itself stays in the primary checkout — never in the task worktree — so it can remove the worktree at the end.
 2. One session per role — `start_session` with `initiation: "user_asked"` (the user's start), `context: "fresh"`, `cwd` = the worktree's absolute path, `use_worktree: false`, title `TXXX <role>`, `background` = the Goal section:
 
    | Role | Agent | Model |
@@ -177,25 +177,25 @@ Which tests each gate runs: `docs/guides/read-by-all/test-scope.md`. TM runs the
 - **A settled question is never asked again.** Before any question to the user after the start — yours, a role's, a review's condition — check it against task.md's *User input* and *Decisions* and the approved mockups' `.settled` boxes — a standing doc or the code that says otherwise is stale, not a new question. Settled → send the role the user's words. It goes to the user only when something they didn't have when deciding changes it: quote what was agreed, then name the new finding or the exact gap.
 - **A relayed approval-trigger quote:** log it under *User input*, read the actual state first (`npm view`, `git ls-remote`, the deployment) — the thing may already be done — then confirm to the role that acts, asking the user only if their words don't cover it.
 - Never plan or review for a role, and never relay between two roles that can message each other.
-- **A role reports `done` → archive its session at once** (`archive_session`), once its commits are on the task branch and task.md has its status. Design's job ends after its post-merge screen check. A later need for that role — a review finding, a failed gate, a post-merge fix — gets a fresh session: the same start prompt plus the finding and the current roster. Never keep a session open in case.
+- **A role reports `done` → archive its session at once** (`archive_session`), once its commits are on the task branch and task.md has its status. Design's job ends after its check of the built screens. A later need for that role — a review finding, a failed gate, a post-merge fix — gets a fresh session: the same start prompt plus the finding and the current roster. Never keep a session open in case.
 
 ### 4. Finish
 
-When every building role reports `done`, design's mockup is approved (by the user, or design's default while they are away), and the final-diff security spawn left no open Critical or High:
+When every building role reports `done`, design's mockup is approved (by the user, or design's default while they are away), on a task with a branch deployment the changed screens pass item 3.3 on its preview, and the final-diff security spawn left no open Critical or High:
 
 1. Message every open role "gate running on `<sha>` — hold commits"; integrate `main` into the worktree; the merge gate (*Test scope*); Convex dev log clean; then "gate done".
-2. The user said hold, or the release lands with the merge and `Release:` is `none` → wait for their word. Otherwise merge per `worktree-flow` — TM merges; the roles only commit. Then message every open role: merged at `<sha>`, the task branch is frozen, commit on `main` in `<primary checkout path>` from now on — and design: check the built screens on dev. The worktree stays until step 5: removing it cuts off and archives every session whose folder it is.
+2. The user said hold, or the release lands with the merge and `Release:` is `none` → wait for their word. Otherwise merge per `worktree-flow` — TM merges; the roles only commit. Then message every open role: merged at `<sha>`, the task branch is frozen, commit on `main` in `<primary checkout path>` from now on — and design, unless it checked them on the branch preview: check the built screens on dev. The worktree stays until step 5: removing it cuts off and archives every session whose folder it is.
 3. **Archive checklist — when it clears, archive on your own authority** and run the Finish sequence in the same turn:
    1. Merged to the working branch.
    2. Typecheck green.
-   3. Every changed screen checked on dev after the merge, its fixes on `main` — with no design role, by a Simple-workflow preview check. With one: design's check passed, **then TM confirms the match itself** — each screen in a tab of its own, in every state the approved mockup draws, at phone and laptop width, beside the mockup file. A mismatch, found by design or by TM → a Friction log line, then a fresh design and/or build session (design when the mockup is unclear or can't be built as drawn, build when the build deviated) to find why the two diverged and fix it on `main`; re-compare until they match. Each mismatch goes in the retro under *Traps*, with its cause and the instruction that would have prevented it.
+   3. Every changed screen checked — before the merge on the branch preview when the task has a branch deployment, else on dev after it — with no design role, by a Simple-workflow preview check. With one: design's check passed, **then TM confirms the match itself** — each screen in a tab of its own, in every state the approved mockup draws, at phone and laptop width, beside the mockup file. A mismatch, found by design or by TM → a Friction log line, then a fresh design and/or build session (design when the mockup is unclear or can't be built as drawn, build when the build deviated) to find why the two diverged and fix it — on the task branch before the merge, on `main` after; re-compare until they match. Each mismatch goes in the retro under *Traps*, with its cause and the instruction that would have prevented it.
    4. Every Goal item delivered, or deferred by the user's own decision. A Goal that replaces something: its old routes, screens, readers and tables counted, the count zero — a still-working old screen keeps every test green.
    5. No unresolved Critical/High security finding.
    6. Everything the task turned up inside the goal done (*Follow-ups*); every production-by-hand item has its `next-release-queue.md` row.
 
    **Every item is work, never a question:** an unchecked one → do it (start a fresh role session, fix, re-check), then archive. Until the checklist clears, every report opens `Not finished — <what is left>`; the user asks to archive before then → name what is left in one line and ask; never stop a role to archive.
 4. **Release:** `Release:` holds the user's order → run `release-flow` at once, with no confirmation question. `none` → no release, no question.
-5. Archive every team session still open, then remove the worktree and its branch (`worktree-flow` cleanup).
+5. Archive every team session still open, then remove the worktree and its branch (`worktree-flow` cleanup, which takes a branch deployment down first).
 6. **Issues with the merged work:** a genuine defect → first add or fix the test that should have caught it, then fix. Major (wrong architecture, misunderstood scope) → new worktree from the working branch, restart the team, note the superseded approach in task.md, write a retro for the superseded run. Minor → fix in place via `code`, one commit per fix, pre-authorized.
 
 ### Finish sequence
