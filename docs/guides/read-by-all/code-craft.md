@@ -187,6 +187,10 @@ A data operation **takes an `apply` argument and defaults to a dry run** that re
 would change. One whose first run is the real one against production has no safe rehearsal,
 whatever the queue says.
 
+**A project with `docs/release-steps.json`:** a backfill, migration or check a program can run
+is a step in that file instead of a queue row, in the same change
+(`~/Developer/dev-docs/docs/guides/release-steps-template.md`). The queue keeps the rest.
+
 ## Don't silently reduce scope on a port or refactor
 
 Moving or reimplementing code carries **all** of its behavior across. If a port
