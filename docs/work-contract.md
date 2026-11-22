@@ -339,6 +339,11 @@ my-kit-solid) has no `prod`: it releases by tag from `main`, per its runbook. A 
 working or deploy branch is stale — report it, don't follow it. Release and
 deploy-verification rules: `docs/main-session.md`.
 
+**`main` stays releasable** — a hotfix ships from it any day. Work that cannot ship as it
+stands stays on its task branch; a branch whose release needs more than one deploy, or
+writes stopped while data moves, merges only in the session that releases it, with nothing
+else merged in between.
+
 ---
 
 ## Verify Before You Answer
