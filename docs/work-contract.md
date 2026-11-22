@@ -366,8 +366,8 @@ to respond on a fresh question in same chat, based on context memory.
 - **No time estimates for code work** (no hours/days/"an afternoon"). Use
   `simple` / `modest` / `major` / `massive`.
 - **File size: a source file stays under 400 lines, a test file under 600**, held by the
-  project's size test (a ratchet for files already over: they may not grow, and a row is
-  deleted once the file is back under). Split by responsibility, never to dodge the number.
+  project's size test — a guard `dev check` skips, so `wc -l` each file you grew before
+  committing (files already over sit on a ratchet: they may not grow). Split by responsibility, never to dodge the number.
 - **Docs reflect current state**, or the approved state about to ship — not
   history. No task/bug IDs (`T042`, `B017`), no `post-T178` framing, no dated
   change annotations, no "used by X / added for Y" code comments. Git history and
