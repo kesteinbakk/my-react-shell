@@ -97,6 +97,9 @@ dated the day it is written, committed. No index — the folder listing is the l
 - **Flow:** commit `Status: in progress — <branch>` at the order's top on `main`, so
   no one else takes it → build in a worktree (`worktree-flow`) → squash-merge to
   `main` once checks are green → show the user the result.
+- **Batch:** open orders that change only UI or text (components, styles, locale
+  strings) go to one executor in one worktree — one commit per order, one gate run,
+  one squash-merge naming each order.
 - **Too big once started** (several phases) → reserve it as a task (`dev tasks
   reserve`) and carry on with it.
 - **Done** → after the merge, on `main`: `git rm --cached` the order, plain `mv` it
