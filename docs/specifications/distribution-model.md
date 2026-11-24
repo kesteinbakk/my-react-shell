@@ -3,7 +3,7 @@
 last updated: 2026-09-01
 
 **The canonical doc lives in `my-kit`:**
-[`~/Developer/my-kit/docs/guides/distribution-model.md`](../../../my-kit/docs/guides/distribution-model.md).
+[`~/Developer/my-kit/docs/specifications/distribution-model.md`](../../../my-kit/docs/specifications/distribution-model.md).
 
 It covers **both** kits — `@kesteinbakk/my-kit` (React) and
 `@kesteinbakk/my-kit-solid` (SolidJS) — which now share one model: our self-hosted

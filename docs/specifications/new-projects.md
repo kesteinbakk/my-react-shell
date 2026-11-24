@@ -12,7 +12,7 @@ kit stays imported from `@kesteinbakk/my-kit/*`; nothing of it is copied in.
   only — the committed-link guard (`.githooks/pre-commit`, enabled by
   `pnpm setup:hooks`) rejects it staged. The `resolve.dedupe` / `server.fs.allow`
   entries a `link:` loop needs are in the kit's
-  [`distribution-model.md`](../../../my-kit/docs/guides/distribution-model.md); a
+  [`distribution-model.md`](../../../my-kit/docs/specifications/distribution-model.md); a
   registry install needs neither.
 - `vite.config.ts`: `server.port = process.env.PORT ? Number(process.env.PORT) : <port>`
   with `strictPort: !process.env.PORT` — the port the registry assigns, never an
