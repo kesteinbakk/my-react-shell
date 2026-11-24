@@ -5,7 +5,7 @@ screen in every project: code agents build to them, and `review-ux` checks every
 here as its checklist.
 
 - **Kit.** Component names are `@kesteinbakk/my-kit`'s (React); how to use each one:
-  `~/Developer/my-kit/docs/guides/`. A Solid or Svelte project uses its kit's equivalent;
+  `~/Developer/my-kit/docs/specifications/`. A Solid or Svelte project uses its kit's equivalent;
   where its kit has none, propose it — the rule stands either way. Where the kit ships a component for a situation, a
   hand-rolled one is a defect however well it renders: search the kit's API reference
   and catalog before drawing anything.
@@ -191,7 +191,7 @@ than improvising a layout.
   may carry alternatives behind its ▾ — other forms of that one act, never another action
   nor a severe one. The band takes data only: a page never puts its own element, badge or
   menu in it. Which component
-  and which slot: the kit's affordance catalog (React: `~/Developer/my-kit/docs/guides/affordances.md`).
+  and which slot: the kit's affordance catalog (React: `~/Developer/my-kit/docs/specifications/affordances.md`).
 - **[button-label-short]** A button's label is one word, two at most: "Nullstill", not
   "Nullstill mine poeng". A long label gets capped or wraps, and the surrounding
   heading, row or dialog already names what it acts on. The same holds for every action a

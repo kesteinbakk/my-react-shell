@@ -16,8 +16,8 @@ it answers. A chat change you have not seen work is not done.
 | Topic | Source |
 |---|---|
 | Every chat prop, type and the AiChat wiring contract (reactions, threads, streaming, tool calls, errors, attachments) | `~/Developer/my-kit/docs/specifications/api-reference.md` → *Chat surfaces* |
-| Where a chat stands in the shell | `~/Developer/my-kit/docs/guides/app-shell.md` → *The app's chat — `aside`* |
-| Solid twins (`ChatThread`, `ChatComposer`) | `~/Developer/my-kit-solid/docs/guides/chat-feature.md` |
+| Where a chat stands in the shell | `~/Developer/my-kit/docs/specifications/app-shell.md` → *The app's chat — `aside`* |
+| Solid twins (`ChatThread`, `ChatComposer`) | `~/Developer/my-kit-solid/docs/specifications/chat-feature.md` |
 | The Zingularis AI platform (`zing.ai`: chat, status, usage, `AI_*` errors, billing to the user's credit) | `~/Developer/zingularis/zing-sdk/src/ai/chat.ts`, `~/Developer/zingularis/zing-sdk/docs/internal/security.md` → *AI Chat*, `~/Developer/zingularis/user-zingularis/convex/ai/` |
 | Who may see a conversation | `code-craft.md` → *User data separation* (private to the author by default) |
 | A Convex-backed LLM or chat feature | the `convex-expert` skill (`@convex-dev/agent`, `@convex-dev/workflow`) |
