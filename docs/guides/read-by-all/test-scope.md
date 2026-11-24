@@ -53,7 +53,7 @@ takes the normal row.
 | `code` invoked directly, task done (before its merge) | `dev check` |
 | `code` spawned by a TM | the test files it added or edited, by name |
 | Worktree merge (a TM's into its feature branch, a plan's into `main`), push to `main` outside a release | `dev check` once the target branch is integrated (`--base <target>` when it is not `main`; on `main` itself: `--base origin/main`) + `pnpm preflight` where defined; the merged tip's typecheck per `worktree-flow` |
-| Release | *Releases* below |
+| Release | `release-flow` → *Tests* |
 
 **`pnpm preflight` runs bare, never under `dev heavy --`** — it needs `git` on the Mac and
 queues its own test run.
@@ -71,26 +71,3 @@ nothing. Never a dev server, a watcher, `convex dev` / `deploy`, a migration or 
 
 **A step inside a task needs no check** — a dependency bump, a turn's report while the
 user steers, a round of a look; the task's gate covers it.
-
-## Releases
-
-*Told* is the `release-grant` hook's reading: `/release-flow`, or an owner sentence naming
-release or ship that is not itself a question, grants the session a release until it ends;
-an accepted default grants nothing, so ask for the words while the owner is there. The
-grant lets `prod-gate` run the push to `prod`, `pnpm release` and `convex deploy`
-unprompted; a prod data change prompts every time. Suite, build and release script run as
-`dev heavy --release -- <cmd>`: it stops new agent jobs, waits for running ones, then runs
-alone on the Mac. A `dev heavy -- <cmd>` inside it skips the queue onto the mini PC; a test
-timing out only in a release points at Mac load, not the test.
-
-**The full suite runs once per release** — at the runbook's test gate (or inside its
-release script), else at the release's `main` push. A push made while following the
-runbook reuses that run.
-
-**Patch release → covering tests only**, no full suite, no flow or e2e steps, when both
-hold: every commit in `origin/prod..main` was made or merged by you this session; and
-`git diff --name-only origin/prod...main` lists only UI files (components, styles, locale
-strings) — nothing under `convex/`, no server, auth, schema, config or dependency file, no
-Feature task. Its tests are the `dev check` at the worktree merge — for commits made on
-`main`, `dev check --base origin/prod`. A release script that runs the suite itself still
-runs it; that run is the release's one.

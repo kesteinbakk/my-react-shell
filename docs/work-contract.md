@@ -8,7 +8,7 @@ Universal rules every agent shares, spawned workers included — they hold for e
 project. The session talking to the user also reads `docs/main-session.md`
 (roles, spawning, task index, close-out, release branches, talking to the user).
 Code-craft universals live in `docs/guides/read-by-all/code-craft.md`, design rules in
-`design-base.md` beside it (project additions: `design-local.md`); project or
+`design-base.md` and `design-writes.md` beside it (project additions: `design-local.md`); project or
 ecosystem specifics live in that project's `docs/concept.md` / role guides.
 
 ---
@@ -30,7 +30,8 @@ ecosystem specifics live in that project's `docs/concept.md` / role guides.
   before acting on that step; carry on with the rest.
 - **If you need no feedback to proceed, start** — don't wait for approval. Guides
   missing or contradicting each other → follow the more specific one and say so in
-  the report.
+  the report — except *Mandatory User Approval*, *No Real Data Without Approval* and
+  *Branch Model*, which a project file changes only by quoting the owner's decision.
 
 ---
 
@@ -64,7 +65,8 @@ hands the need to its orchestrator instead.
 
 ## Guides
 
-Creating a new guide? A guide for **every** agent → `docs/guides/read-by-all/`; a
+Every agent reads `docs/guides/read-by-all/` at startup — `design-*.md` only when the
+task builds, changes or reviews a screen. Creating a new guide? A guide for **every** agent → `docs/guides/read-by-all/`; a
 **role-specific** guide → `docs/guides/<role>/`. Nothing outside those two
 locations is read at startup — never repo root, never an ad-hoc folder.
 `read-by-all/` mixes synced and project-owned files; `docs/.synced-by-agent-docs.json`
@@ -77,9 +79,9 @@ project-only one stays local.
 ## Task & Bug Index
 
 The monthly task/bug index (`docs/2-tasks/_index/`, `docs/3-bugs/_index/`) is
-written by the main session only through `dev tasks reserve` / `dev
-tasks set`, never a hand edit (detail: `docs/main-session.md`). A spawned worker
-leaves it to its orchestrator.
+written only through `dev tasks reserve` / `dev tasks set`, never a hand edit
+(detail: `docs/main-session.md`), by a session — one the user started or a Plan
+Manager started. A spawned subagent leaves it to its orchestrator.
 
 ---
 
@@ -94,8 +96,8 @@ plan is a Plan Manager's instead (`plan-flow`).
 
 - **Content:** what to change and why, where (screens, files), and when it is done —
   enough for an agent with none of your context. No plan.
-- **Executor:** one `code` agent, end to end. It builds the change itself; subagents
-  only investigate or take an isolated sub-job.
+- **Executor:** its author, end to end, building the change itself; subagents only
+  investigate or take an isolated sub-job.
 - **Flow:** commit `Status: in progress — <branch>` at the order's top on `main`, so
   no one else takes it → build in a worktree (`worktree-flow`) → squash-merge to
   `main` once checks are green → show the user the result.
@@ -163,10 +165,12 @@ default — wherever you can foresee it:**
   and name file and key (never the value — `gotchas.md` → *Secrets*) in the report.
 - **Editing any project other than the one you were invoked in** — unless the
   invoked project's instruction file grants it, the user did, or the
-  `area-manager` grants cover it. A live `link:` to the sibling is not a grant.
+  `area-manager` grants cover it. A live `link:` to the sibling is not a grant. The
+  design-system family (`my-kit`, `my-kit-solid`, `my-kit-svelte`, `my-kit-demo`,
+  `my-shell*`, `foundation-demos`) counts as one project here.
 
 **A plan the user asked for waits for their go**; an instruction to build, fix or
-do something is the go. A question is not an instruction.
+do something is the go; a question is not (`code-craft.md`).
 
 **Never, in a shared working tree:** `git stash`, `git checkout -- <path>` on a file
 you didn't touch, `git clean`, or anything else that rewrites it — other agents'
@@ -243,63 +247,23 @@ project's customers included); a record copied from production or a document.
   session — any agent may run them. Away mode lifts nothing further. The one exception: an agent restarting the
   preview server (below, or `release-flow`) restarts the dev server with it — `dev
   restart <short>` (`projects.toml`).
-- **Never start a Convex dev watcher — the data is yours.** `pnpm exec convex dev`
-  already runs centrally; no agent (`dev-manager` included) starts a second one. The
-  one-shot `pnpm exec convex dev --once` (pushes and exits; with `--configure` it
-  provisions a deployment) is yours whenever your task needs it — setting up a
-  deployment, a first push, a dev deployment that must be current while the watcher
-  is down — named in your report. On a deployment others use, run it from the
-  **primary tree** only: from a worktree the push serves that branch's functions and
-  schema to everyone. `pnpm exec convex codegen` is not offline either — it uploads
-  the code to the configured deployment for analysis, stopping short of making it
-  live — so the same primary-tree rule holds. A worktree with its own branch
-  deployment (`dev branch-db list`) pushes there only — `dev branch-db push|refresh
-  <task>`, which also regenerates `convex/_generated/*`, or `pnpm exec convex dev --once
-  --env-file .env.local`; any other worktree hand-writes `convex/_generated/*`
-  (`worktree-flow`). Data is free to
-  read anywhere and to change in dev — create, delete, backfill, migrate, reseed, via
-  `pnpm exec convex run` / `import` / the dashboard; changing **prod** data needs a
-  clear, explicit instruction to change it (GDPR), never your own initiative. `dev
-  start`'s Convex sidecars are fine for `dev-manager`; `pnpm exec convex deploy`
-  (code to prod) is release-flow only.
+- **Convex: never start a dev watcher** — `pnpm exec convex dev` already runs
+  centrally. The one-shot `convex dev --once` and `convex codegen` both upload code,
+  so on a shared deployment run them from the **primary tree** only; a worktree with
+  its own branch deployment uses `dev branch-db push|refresh <task>`, any other
+  worktree hand-writes `convex/_generated/*` (`worktree-flow`). Dev data is yours to
+  change; prod data needs the user's explicit instruction. `pnpm exec convex deploy`
+  always targets prod — a release (`release-flow`), never a way to sync dev.
 - **Never leave background processes orphaned.** If you spawn anything with
   `run_in_background`, track the PID and kill it before the task ends. This does
-  **not** apply to the Claude Desktop preview server — see below.
-- **Verify your own UI work in the preview / in-app browser (`mcp__Claude_Browser__*`)
-  — freely, no go-ahead needed.** Asking first is the error. Don't pre-judge from
-  ports, worktrees, or a cautionary note whether it'll work, and don't ask the user
-  which server to attach to — diagnose only if the call itself errors. **The first tab is the user's** — verify in tabs of your own (`tabs_create`) and close them when done; drive the user's tab only to show something they asked to see. If the preview genuinely can't verify something, tell
-  the user — don't reach for chrome-devtools instead. **The preview server stays up when
-  you finish** — never `preview_stop` it as cleanup (the orphaned-process rule doesn't
-  cover it). **Restart it** (`preview_stop` → `preview_start`, plus `dev restart <short>`)
-  whenever it serves stale or broken state: a dependency or config change it doesn't
-  hot-reload, a crash, a hang.
-- **Loading a page is not showing it** — every browser tool works while the pane is
-  hidden. Before telling the user something is open: bring its tab to the front
-  (`tabs_select`), call `mcp__ccd_view__show_pane({pane: "preview"})` (ToolSearch-load
-  it if deferred), and say it's on screen only if that result confirms it. Otherwise
-  you have shown nothing — don't describe the screen; say this session wasn't in view,
-  ask the user to open its preview pane, and set the scene up again when they do.
-- **The preview is for dev only; real web work goes to Claude in Chrome
-  (`mcp__claude-in-chrome__*`).** Prod, real data, any page that needs the user's
-  sign-in, and any other live site → open it in Chrome, never the preview. No
-  go-ahead needed; the sign-ins there are the user's.
-- **Chrome DevTools (`mcp__chrome-devtools__*`) is a different tool — user-instruction
-  only, never a verification fallback.** It hijacks the user's real Chrome window, so
-  use it *only* when the user explicitly asks you to look at their browser ("show me /
-  screenshot / check the console in my Chrome"). Never self-initiate — a
-  "chrome-devtools wouldn't connect" error means you grabbed the wrong tool (the user
-  hasn't started debug Chrome, and it isn't yours to start); verify in the preview.
-  `review-ux` is the one role exempt — it may reach for Chrome when the preview cannot
-  render a screen it has to review.
-
----
-
-## Dev Ports
-
-Port assignments live in one place: `~/Developer/scripts/projects.toml` (the `port` field). Never hardcode a port number in a CLAUDE.md or any guide — it becomes stale the moment the registry changes. To find a project's port, read that file. The agent-preview port is dev port + 500, regenerated into `.claude/launch.json` by `dev sync config` — that +500 offset is by design, never a mismatch to "fix", and the file is generated (hand-edits are overwritten on the next sync; its `_comment` block carries the full contract).
-
-The preview harness injects its chosen port into the dev server via the `PORT` env var, so a vite/astro config must forward it — `server.port: process.env.PORT ? Number(process.env.PORT) : <devPort>`, with no unconditional `strictPort` — or previews bind the wrong port and time out. `dev sync config` lints exactly this; when its gate is red, fix the vite/astro config, never launch.json.
+  **not** apply to the Claude Desktop preview server, which stays up.
+- **Browsers** (`browser-tools`): verify your own UI work in the preview freely, in
+  tabs of your own — the first tab is the user's. Loading a page is not showing it:
+  the user sees it only once `show_pane` confirms. Prod, real data and live sites go
+  to Claude in Chrome; Chrome DevTools only on the user's instruction.
+- **Ports** live only in `~/Developer/scripts/projects.toml` — never hardcode one in a
+  doc. The preview's dev port + 500 and the generated `.claude/launch.json` are by
+  design; when `dev sync config` flags a port, fix the vite/astro config.
 
 ---
 
@@ -312,10 +276,9 @@ The preview harness injects its chosen port into the dev server via the `PORT` e
   questions answered one by one. Commit when it ends, then offer the merge to `main`
   (or the close-out line); not per tweak or answer, and no such offer mid-round. Commit
   earlier only when another agent or branch needs it now, or before a handoff or session end.
-- **Never release without the user's instruction** — a push to `prod`, a package
-  publish, a `pnpm exec convex deploy`. An area manager holds that instruction for its
-  own area (`area-manager`). Releases follow the project's release runbook
-  (`release-flow`). Pushing `main` or a working branch needs no approval.
+- **Releases** need the user's instruction (*Mandatory User Approval*; an area manager
+  holds it for its own area) and follow the project's runbook (`release-flow`).
+  Pushing `main` or a working branch needs no approval.
 - **Every `git push` runs the `pre-push-checks` skill first** — from every agent,
   on every branch, for every reason, and aborts the push on any failed check.
 - **Commit your own changes only — and that is yours to do, never the user's.** A
@@ -342,8 +305,8 @@ The preview harness injects its chosen port into the dev server via the `PORT` e
 **Every project works on `main` and releases from `prod`** — worktree work lands on
 `main`; anything published deploys from `prod`. A package library (my-kit,
 my-kit-solid) has no `prod`: it releases by tag from `main`, per its runbook. A project doc naming another
-working or deploy branch is stale — report it, don't follow it. Release and
-deploy-verification rules: `docs/main-session.md`.
+working or deploy branch is stale — report it, don't follow it. Deploy
+verification: `release-flow`.
 
 **`main` stays releasable** — a hotfix ships from it any day. Work that cannot ship as it
 stands stays on its task or feature branch; a branch whose release needs more than one deploy, or
@@ -377,6 +340,8 @@ to respond on a fresh question in same chat, based on context memory.
   lives in the locale files, one per language the app supports — an English string,
   key or sample never carries a Norwegian word (seeded names: `code-craft.md`). A
   dummy person or company name on the pattern above is a name, not a word.
+- **A project whose `docs/concept.md` says `Frozen — pending deletion`** gets no work
+  unless the owner names it, and every review, audit, sync and sweep skips it.
 - **No time estimates for code work** (no hours/days/"an afternoon"). Use
   `simple` / `modest` / `major` / `massive`.
 - **File size: a source file stays under 400 lines, a test file under 600**, held by the

@@ -82,8 +82,7 @@ workers (`code`, `code-investigator`, `review-security`, `review-ux`,
 `effort: medium`; never pin `opus` on them (the one exception: a Plan Manager's review of
 the existing code). `design`, `design-reviewer` and `chat-ai` run `opus` at medium effort (their agent files set it). When you *are* on Fable you outrank everyone you spawn:
 that means specifying the work more precisely, not doing it yourself — save for
-small, precisely-specified edits (under ~50 changed lines, decided before
-starting).
+small edits fully specified before you start.
 
 **If a worker reports a workaround, surface it to the user.**
 
@@ -156,8 +155,8 @@ you cannot see yourself (the user's device, real data, prod) waits for the user:
 Built it yourself and it changed what a screen
 shows → once merged and every check is done, open each changed screen in the
 preview before the final report: one tab per screen, in the state that shows the
-change, at most 5 (the most important), pane opened (`work-contract.md` →
-*Loading a page is not showing it*). No UI change → no preview.
+change, at most 5 (the most important), pane opened (`browser-tools` →
+*Showing the user*). No UI change → no preview.
 
 ---
 
@@ -191,41 +190,6 @@ you committed — is finished and on `main`.
 
 ---
 
-## Branch Model — `main` Works, `prod` Deploys
-
-The rule is in `work-contract.md` → *Branch Model*. On Vercel, the project's
-**Production Branch** setting must read `prod`. Two traps, both silent:
-
-1. **A `prod` branch the provider can't see** — never pushed, so the provider
-   watches a ref that does not exist and no push ever deploys.
-2. **A renamed or moved repository** — the provider's git link does **not** follow
-   the rename; it keeps watching the old repo (which usually still exists), so
-   production can serve months-old code while every local check stays green.
-
-Both fail the same way: **nothing errors.** The host keeps serving its last
-deployment, the dashboard looks healthy, and the push *did* succeed — into a repo
-nobody is deploying from.
-
-So a green push is not evidence of a deploy:
-
-- Before flipping a project to `prod`, confirm the branch exists on the remote the
-  provider actually watches: `git ls-remote --heads origin` must list `prod`, and
-  that remote must match the provider's configured repo.
-- If the branch is missing, it has to be created and pushed first — that push
-  deploys, so it is a release (`work-contract.md` → *Commit Rules*). Report it; don't
-  flip a project into a frozen state and leave it.
-- **After any release push, read the deployment back** and name the commit
-  production is actually serving. If no new deployment appeared, say so rather
-  than reporting the release as shipped. "The setting is correct" and "the push
-  succeeded" are both weaker claims than "production is current."
-- After any repo rename or remote change, re-check the provider's git link in the
-  same session. It is not carried over.
-
-Changing a hosting provider's project settings is an account-settings change:
-propose it, get an explicit yes, then verify by reading the value back.
-
----
-
 ## Talking to the User
 
 - **Lead with the conclusion, in as few words as it takes.** Answer first; add
@@ -245,14 +209,12 @@ propose it, get an explicit yes, then verify by reading the value back.
   specification, guide) updates that doc in the same commit, and the log line names each
   file changed. A standing doc or the code that contradicts a logged answer is stale, not a
   reason to ask again.
-- **A question gets an answer, not a change.** "Is this expected?", "do we have
-  options?" → answer and offer the change; act only on an instruction.
 - **No design, UI or UX question without the screen up — a hard gate.** Any question
   about how something looks, sits, reads or behaves — your own or relayed from a
   worker or another session; in chat, the picker or the `wrap_up` box — is written only after
   this turn's tool results show the user that screen:
   - **In the preview:** the tab the user sees, fronted, `show_pane` confirming it
-    (`work-contract.md` → *Loading a page is not showing it*), on the built screen in
+    (`browser-tools` → *Showing the user*), on the built screen in
     the state the question is about (dialog open, data present) — or, not built or out
     of the preview's reach, on its mockup file (`preview_start` with its `file://` URL;
     the file inside the project folder, since outside it the preview shows a snapshot no

@@ -16,7 +16,7 @@ here as its checklist.
   line that contradicts a base rule without naming it is a conflict: follow the base and
   report it.
 - **Writes** — commit semantics, the field as save unit, never losing typed input,
-  silent save feedback, the screen changing on the action — live in `code-craft.md` →
+  silent save feedback, the screen changing on the action — live in `design-writes.md` →
   *What commits a write*. They are design rules too, and `review-ux` checks them.
 
 ---
@@ -237,7 +237,7 @@ than improvising a layout.
   Nor is a check a control's resting glyph: a ticked button can't be told from a ticked
   checkbox. The one exception is the kit's `confirm`, ending an inline edit beside its ✕
   ([no-save-button]).
-- **[no-save-button]** Every app saves as the user works (`code-craft.md` → *What
+- **[no-save-button]** Every app saves as the user works (`design-writes.md` → *What
   commits a write*), so a screen carries no save button and no floppy disk. A flow that
   seems to need one is redesigned so it doesn't — field-level writes, a draft that saves
   itself — never given the button. An inline
