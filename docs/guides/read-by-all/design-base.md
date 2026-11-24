@@ -175,8 +175,10 @@ than improvising a layout.
   (`filterFrom`, its lead column by default) do this themselves; anywhere else gate it
   yourself.
 - **[filter-with-its-list]** The filter sits with the list it narrows: a table through
-  its own column filters (`TableColumn.filterValue`, which the phone layout gathers into
-  the list's own bar), a card grid in its toolbar, a dropdown inside the dropdown. Never
+  its own column filters — a search (`TableColumn.filterValue`) or, for a column of fixed
+  values such as a status, a value filter (`TableColumn.valueFilter`); the phone layout
+  gathers both into the list's own bar — a card grid in its toolbar, a dropdown inside
+  the dropdown. Never
   in the page-header band, not its search slot nor among its actions — up there it
   reads as page chrome, detached from the list it changes. A sectioned list's filter
   goes in the `PageSections` `toolbar`, beside the tabs it narrows.
@@ -349,7 +351,9 @@ than improvising a layout.
     a screen may show the pencil on hover only, leave it out where the context already
     says the text is editable, or use another glyph.
   - In a labelled row, clicking the label, text or pencil starts the edit. It saves itself
-    (debounced and on blur, [no-save-button]); Enter commits, Escape restores.
+    (debounced and on blur, [no-save-button]); Enter commits, Escape restores. A value
+    another party reads live (a chat subject, a shared title) commits only on Enter or on
+    leaving the field (`commitOn="leave"`), so nobody sees half-typed text.
   - Empty → its label as a muted placeholder where the value would be. Read-only → the
     same text, no pencil, no hover. No background of its own.
   - A form of several fields keeps its labelled inputs.

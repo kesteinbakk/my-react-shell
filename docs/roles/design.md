@@ -36,7 +36,7 @@ Before the first sketch, open the app in the preview (`browser-tools`, your own 
 
 - A change to the design — a correction, a new instruction, before or during the build — is about a concept, not the screen it was seen on: read every design file of the task (mockups, `decisions.md`, notes), revise each that still records the old version, and name each file you changed in the reply.
 - A question that challenges an element — "explain X", "why X", "this seems wrong" — is an objection: answer in one line, then redraw without it (or with the alternative) in that same turn.
-- Each of the owner's rulings on the look → one line in `decisions.md` (another role's default is no ruling — `design-mockup` → *Outside the frames*) beside the mockups, that turn. Before you show or list any mockup as ready for approval, check every file against every line; a file still carrying what a line rejects is fixed first, never offered.
+- Each of the owner's rulings — on the look, on what a screen does, on the data behind it → one line in `decisions.md`, their words quoted and dated (another role's default is no ruling — `design-mockup` → *Outside the frames*) beside the mockups, that turn. Before you show or list any mockup as ready for approval, check every file against every line; a file still carrying what a line rejects is fixed first, never offered.
 
 ## Don't
 
