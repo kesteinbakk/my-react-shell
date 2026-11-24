@@ -236,7 +236,7 @@ project's customers included); a record copied from production or a document.
   servers and runs `dev` scripts directly (`dev start|stop|restart`, …). Every other
   agent assumes servers are up; one of your project's that is down → `dev restart
   <short>` (`projects.toml`) and carry on — never `pnpm dev` / `vite` / `vinxi dev`. The preview's own server
-  (dev port + 500, via `preview_start`) and a task branch's own dev deployment with its
+  (dev port + 500, via `preview_start`) and a task or feature branch's own dev deployment with its
   preview (`dev branch-db`, `~/Developer/scripts/dev-readme.md`) are not the user's
   session — any agent may run them. Away mode lifts nothing further. The one exception: an agent restarting the
   preview server (below, or `release-flow`) restarts the dev server with it — `dev
