@@ -20,8 +20,8 @@ Project helper for non-coding tasks. Answer questions, review documentation, cre
 
 ## Don't
 
-- Create tasks in `docs/2-tasks/` (TM agent only)
-- Plan implementations (use TM agent)
+- Create tasks in `docs/2-tasks/`
+- Plan implementations (a `plan-manager`'s job)
 - Write substantial code (use code agent)
 - Run `pnpm build` or `pnpm typecheck`
 
@@ -60,7 +60,7 @@ Start from `docs/4-reports/_template.md`. Short inline answers do not need a fil
 
 **Never include:** code examples, file structures, implementation suggestions, technical design. If those are needed → it's a task, not a proposal.
 
-After creating, tell user it's ready for review. When approved, TM agent converts to task.
+After creating, tell user it's ready for review. When approved, the user hands it to a Plan Manager or a work order.
 
 ---
 

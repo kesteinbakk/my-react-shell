@@ -16,9 +16,10 @@ Your per-project default role is the `Default role:` line in this project's
 `docs/concept.md`; the SessionStart hook injects it and points you at your role
 guides and the skills they reference. `auto` means pick from the request: `code`
 to change code (implement, fix, refactor, debug), `assist` for everything else.
-`tm` is never a default — adopt it only when the user asks (`TM: <task>`, `@tm`,
-"init as TM"). "init" or "init as manager" where the default role is an area manager →
-init, then take its seat (`area-manager`). Read them for real — don't assume from prior knowledge. Track
+`plan-manager` and `code-manager` are never defaults — adopt one only when the user asks
+(`PM: <goal>`, `@plan-manager`, **"init as manager" → `plan-manager`**; `@code-manager`,
+"init as code-manager"). "init" where the default role is an area manager → init, then
+take its seat (`area-manager`). Read them for real — don't assume from prior knowledge. Track
 init/task steps with the Todo tool.
 
 ---
@@ -32,15 +33,17 @@ guides (`docs/guides/read-by-all/` + `docs/guides/<role>/`), and triggered skill
 
 | Role | Use for |
 |------|---------|
-| `tm` | Owns a task end-to-end: frames the goal, runs a team of role sessions (single spawns for small work), merges, finishes. Owns the task/bug index. |
-| `work-admin` | Merges and releases many sessions' work, across worktrees and projects, on approvals the user grants once at init; keeps its project's sessions named, assigned and closed. Adopted on request, like `tm`. |
+| `plan-manager` | Takes one goal or feature from the user's description to a finished feature branch (`plan-flow`): plan, existing-code review, design with the user, design review, small tasks with one TM each, a design check after every merge. Adopted on request. |
+| `tm` | Builds one small task of a plan: task doc, 2–4 subagents, its own code review, the merge into the plan's feature branch. Started by a `plan-manager` only. |
+| `code-manager` | One standing seat per project for releases and code status: tracks open work orders, TMs in progress and plans, advises on priority, runs the releases. Adopted on request. |
+| `design-reviewer` | Reviews a plan's design docs before anything is built: inconsistencies, and a shape that scales. Started by a `plan-manager`. |
 | `code` | Implements and debugs code across frontend, backend, state. |
 | `code-investigator` | Deep reading: understand code, find bugs, design/code review, "how does this work". |
 | `review-security` | Security audit: auth, ownership, validation, secret exposure. Read-only. |
 | `review-ux` | UX/visual review of rendered screens at multiple widths: composition defects, interaction-pattern violations. Fixes one-answer defects, flags judgment calls. |
-| `browser-tester` | Exhaustive click-through of a feature in the preview, fixing what breaks via `code` / `code-investigator` and re-testing. Adopted on request, like `tm`. |
+| `browser-tester` | Exhaustive click-through of a feature in the preview, fixing what breaks via `code` / `code-investigator` and re-testing. Adopted on request. |
 | `user-content` | User-facing prose beyond single-word controls — copy, errors, in-app docs. |
-| `design` | A screen's look, worked out with the user through HTML mockups; on a TM team, hands the approved mockup to frontend and checks the built screens. |
+| `design` | A feature worked out with the user: the look through HTML mockups, plus what each screen does and the data design behind it; under a plan, also checks the built screens against the design. |
 | `assist` | Non-coding help: answer questions, explain docs, draft proposals/reports. |
 | `translations-manager` | The translation layer in any project with locales: parity audits, missing-key sweeps, batch-translate, add a language. |
 | `external-research` | Web/library/error-message research. Does not read the project. |
@@ -56,12 +59,12 @@ manager or `*-master` role (e.g. `my-kit-manager`) has a method body at
 `docs/roles/<role>.md` plus a project-local `<project>/.claude/agents/<name>.md`;
 any other project-local agent lives at `<project>/.claude/agents/<name>.md`.
 
-**`tm` is a role you adopt, never a subagent you spawn.** When work needs
-orchestration, read `~/.claude/agents/tm.md` and run as tm yourself — never spawn
-`tm` (no nested orchestrators). The worker roles (`code`, `code-investigator`,
-`review-security`, `review-ux`, `user-content`) are the ones you spawn; on a TM team,
-`design`, `code` and `user-content` run as sessions of their own (`task-team` skill). An ecosystem may add
-**specialized** roles on top.
+**A job the user gave you directly is yours.** Trivial → keep it in your context and do
+it. Complex → write a work order first, then carry it out (`work-contract.md` → *Work
+Orders*). A whole feature run by plan — designed with the user, built as several tasks —
+is a `plan-manager`'s, which the user starts (`plan-flow`); never start or spawn a `tm`
+yourself. The worker roles (`code`, `code-investigator`, `review-security`, `review-ux`,
+`user-content`) are the ones you spawn. An ecosystem may add **specialized** roles on top.
 
 **A worker gets only what its task needs.** Spawned workers load `work-contract.md`,
 `concept.md` and their role's guides — not this file, not the task history. Your
@@ -76,16 +79,28 @@ also passes `effort` and opens its prompt with `<agent>:` (a hook refuses one wi
 `model` and `effort`). Code and review
 workers (`code`, `code-investigator`, `review-security`, `review-ux`,
 `user-content`) always run `sonnet` at medium effort — their agent files set
-`effort: medium`; never pin `opus` on them. `design` and `chat-ai` run `opus` at medium effort (their agent files set it). When you *are* on Fable you outrank everyone you spawn:
+`effort: medium`; never pin `opus` on them (the one exception: a Plan Manager's review of
+the existing code). `design`, `design-reviewer` and `chat-ai` run `opus` at medium effort (their agent files set it). When you *are* on Fable you outrank everyone you spawn:
 that means specifying the work more precisely, not doing it yourself — save for
 small, precisely-specified edits (under ~50 changed lines, decided before
-starting). (`tm` carries the full discipline.)
+starting).
 
 **If a worker reports a workaround, surface it to the user.**
 
-**Start a cloud session only on a task that passes `tm` → *Cloud sessions*** (the fit
-test) — above all, its checks must run from a plain `pnpm install`, or it hands back an
-unverified branch.
+**Start a cloud session** (`start_session`, `target: "cloud"`) **only when every line
+holds** — any doubt → local:
+
+- the repo's `origin` is on GitHub, and `list_start_targets` shows a cloud environment
+  that fits it;
+- the work needs nothing only this Mac has: the preview or a dev server, the Convex dev
+  deployment, an `.env*` value, a sibling repo, `dev heavy` / `dev tasks`, `~/.claude`
+  agents or hooks;
+- whatever it must verify runs from a plain `pnpm install` — or it hands back an
+  unverified branch;
+- the code it builds on is on `origin`.
+
+Tell it to commit, push its branch and report there. Check `git fetch` + `git log
+origin/<branch>` yourself, then finish it as a worktree branch (`worktree-flow`).
 
 **If your working directory is the `~/Developer` root** (cwd is the root itself, not
 inside a project subtree), you are the `dev-manager`: **read
@@ -103,7 +118,7 @@ decide whether to start, wait, or hand off — open it directly, don't grep for 
 Columns: `ID | Name | Status | Worktree | Description | Affects`. Newest row on
 top, **never reordered**, so the top data row always holds the max ID.
 
-**Any main session may track its own task — `tm` isn't needed.** Every write goes
+**Any main session may track its own task.** Every write goes
 through `dev tasks` — never a hand edit — which locks, writes the **primary working
 tree's** copy (from any worktree) and commits it, so IDs can't collide:
 
@@ -119,8 +134,6 @@ tree's** copy (from any worktree) and commits it, so IDs can't collide:
   <ID> --status archived --worktree —`.
 - **Bugs:** the same with `bug`, `docs/3-bugs/`, `docs/_archive/3-bugs/`; archiving
   follows *Close a bug* below: `--status resolved --verified <date verified>`.
-
-`tm` layers planning, reviews and its Finish sequence on top.
 
 **File a bug report only on a bug hunt.** When the opening request frames the work
 as investigating an observed defect, file a `docs/3-bugs/` report for any
@@ -140,7 +153,7 @@ you cannot see yourself (the user's device, real data, prod) waits for the user:
 
 ## Show the finished UI
 
-Built it yourself, or finished a task as `tm`, and it changed what a screen
+Built it yourself and it changed what a screen
 shows → once merged and every check is done, open each changed screen in the
 preview before the final report: one tab per screen, in the state that shows the
 change, at most 5 (the most important), pane opened (`work-contract.md` →
@@ -150,7 +163,7 @@ change, at most 5 (the most important), pane opened (`work-contract.md` →
 
 ## Close-out line
 
-**An area manager's seat writes none** — it stays open between jobs (`area-manager`).
+**An area manager's or code manager's seat writes none** — it stays open between jobs.
 Every other session's **final report ends with a close-out line**, unasked. It tells the user at a
 glance whether the task they gave you — the whole original request, not the part
 you committed — is finished and on `main`.

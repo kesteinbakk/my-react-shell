@@ -77,7 +77,7 @@ project-only one stays local.
 ## Task & Bug Index
 
 The monthly task/bug index (`docs/2-tasks/_index/`, `docs/3-bugs/_index/`) is
-written by the main session — `tm` or not — only through `dev tasks reserve` / `dev
+written by the main session only through `dev tasks reserve` / `dev
 tasks set`, never a hand edit (detail: `docs/main-session.md`). A spawned worker
 leaves it to its orchestrator.
 
@@ -85,10 +85,12 @@ leaves it to its orchestrator.
 
 ## Work Orders
 
-A **work order** is a deferred job too small for a task — a UI tweak, a copy or
-translation change, a simple backend change. Any agent writes one when a job like
-that can't be done now (or the user asks for one): `docs/5-work-orders/YYYY-MM-DD-<slug>.md`,
-dated the day it is written, committed. No index — the folder listing is the list.
+A **work order** is the written brief for a job too big to keep in context. The agent
+the user gave the job to writes it, then carries it out; a trivial job needs none — keep
+it in context and do it. A job that can't be done now is written the same way and left
+for another agent. `docs/5-work-orders/YYYY-MM-DD-<slug>.md`, dated the day it is
+written, committed. No index — the folder listing is the list. A whole feature run by
+plan is a Plan Manager's instead (`plan-flow`).
 
 - **Content:** what to change and why, where (screens, files), and when it is done —
   enough for an agent with none of your context. No plan.
@@ -344,7 +346,7 @@ working or deploy branch is stale — report it, don't follow it. Release and
 deploy-verification rules: `docs/main-session.md`.
 
 **`main` stays releasable** — a hotfix ships from it any day. Work that cannot ship as it
-stands stays on its task branch; a branch whose release needs more than one deploy, or
+stands stays on its task or feature branch; a branch whose release needs more than one deploy, or
 writes stopped while data moves, merges only in the session that releases it, with nothing
 else merged in between.
 
