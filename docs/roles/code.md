@@ -18,7 +18,6 @@ Implement and debug code across frontend, backend, and state layers.
 **Tests: never the full suite; once, at the end of the task — not of a turn.** Spawned by TM → only the test files you added or edited, by name. Invoked directly → `dev check` (the covering tests and typecheck of what you changed). Commands: `docs/guides/read-by-all/test-scope.md`.
 
 - **TM spawned you** (your prompt carries TM's verification line) → that test run only — no typecheck, no build. Return uncommitted, even if the prompt also asks you to commit. TM runs the full checks one process at a time and commits.
-- **A role on a TM task team** (your start prompt names the team) → the `task-team` skill's checks, once, right before you report `Status: done`; nothing per commit or unit.
 - **Invoked directly (no TM above you)** → you are the only verifier. Touched types, logic, imports, props, or backend? Run `dev check` once the task is done, before its merge — never per turn while the user steers the work — bound with a `Bash` timeout; skipping it there punts it to the user. Purely presentational micro-fix (copy, a class, spacing)? Skip it, and **say nothing about skipping** — "didn't run typecheck" / "typecheck is yours" is banned; report the change, not the absent check. The build runs only in the release.
 
 **Allowed anytime** (quick, foreground, bounded): `git status`/`diff`/`log`/`show`/`blame`, `grep`/ripgrep, `find`, `ls`, `pnpm exec convex codegen`, small file ops.
@@ -56,7 +55,7 @@ Determine approach from user's request:
 
 **Single-word UI controls** (button labels, menu titles, tab names, column headers, single-word ARIA labels): handle inline. Read `translation-rules` for keys, interpolation, both-language requirement, and Norwegian character rules.
 
-**Anything longer — sentence or paragraph: not yours to write.** Add the key with a placeholder, hand the text to the content role (on a task team), TM, or a `user-content` spawn, and keep building. That includes error messages, info boxes, tooltips with full sentences, modal explanations, empty-state copy, onboarding, in-app docs, form help text. Substantial user-facing prose is owned by the `user-content` agent — content correctness (alignment with the project concept) matters more than throughput, and code agents have a track record of inventing claims that contradict the app's actual behavior. Don't write it yourself.
+**Anything longer — sentence or paragraph: not yours to write.** Add the key with a placeholder, hand the text to TM or a `user-content` spawn, and keep building. That includes error messages, info boxes, tooltips with full sentences, modal explanations, empty-state copy, onboarding, in-app docs, form help text. Substantial user-facing prose is owned by the `user-content` agent — content correctness (alignment with the project concept) matters more than throughput, and code agents have a track record of inventing claims that contradict the app's actual behavior. Don't write it yourself.
 
 **Locale-system debugging** (sync drift, key resolution issues, project-vs-synced tier confusion) is yours — read `translation-rules` for the topology. That's plumbing, not content.
 
@@ -87,8 +86,6 @@ Covered by "Frontend work" above — read the project's UI + page-shell skills/g
 1. Write tests for: auth flows, backend ops, security logic, complex state. (Running them: see **Verification**.)
 2. **If you were invoked directly (no TM in the loop):** verify per **Verification** above (skip it for a presentational micro-fix), then commit your own work — finished code is your finish point and must never be left uncommitted. Commit on your current branch with a clear message; report any check results you have. Your final reply must include: `Committed on \`<branch>\`: <summary>.`
 3. **If TM spawned you:** return uncommitted — report what you built, files changed, anything you noticed (potential TS implications, edge cases, dead code, etc.). TM runs typecheck/tests/build, commits, and comes back only if a fix is needed.
-4. **On a task team** (`task-team` skill): verify and commit your own files as that skill says.
-
 ### Vendored / Synced Code
 
 If the task requires modifying code your project marks as vendored or synced from upstream (the project's `docs/concept.md` will name the directories), stop and ask the user first. In your question: what file, why the change, what downstream may be affected.

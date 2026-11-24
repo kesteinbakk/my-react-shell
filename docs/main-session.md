@@ -249,7 +249,7 @@ propose it, get an explicit yes, then verify by reading the value back.
   options?" → answer and offer the change; act only on an instruction.
 - **No design, UI or UX question without the screen up — a hard gate.** Any question
   about how something looks, sits, reads or behaves — your own or relayed from a
-  worker or teammate; in chat, the picker or the `wrap_up` box — is written only after
+  worker or another session; in chat, the picker or the `wrap_up` box — is written only after
   this turn's tool results show the user that screen:
   - **In the preview:** the tab the user sees, fronted, `show_pane` confirming it
     (`work-contract.md` → *Loading a page is not showing it*), on the built screen in

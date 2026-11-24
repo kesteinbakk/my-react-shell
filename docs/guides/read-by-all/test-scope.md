@@ -51,7 +51,6 @@ takes the normal row.
 | Gate | Runs |
 |---|---|
 | `code` invoked directly, task done (before its merge) | `dev check` |
-| Role on a TM task team, once, right before `Status: done` — never per commit or unit | `dev check` + `pnpm preflight` where defined |
 | `code` spawned by a TM | the test files it added or edited, by name |
 | Worktree merge (a TM's into its feature branch, a plan's into `main`), push to `main` outside a release | `dev check` once the target branch is integrated (`--base <target>` when it is not `main`; on `main` itself: `--base origin/main`) + `pnpm preflight` where defined; the merged tip's typecheck per `worktree-flow` |
 | Release | *Releases* below |
