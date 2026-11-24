@@ -1,16 +1,10 @@
-# Branch, commit & dev-loop model
+# Commit & dev-loop model
 
-**Maintainer guide — not shipped to consumers.** Project-specific deltas over the
-universal work-contract; session/orchestration basics (approval gates, push rules) live
-there.
+**Maintainer guide — not shipped to consumers.** Project-specific detail only; branches,
+commits and approvals follow the universal work-contract.
 
-## Branch & commit
+## Commits & remotes
 
-- Single long-lived branch: **`main`.** No feature branches unless asked.
-- **Many agents commit to `main` concurrently.** Commit history here is **disposable**,
-  collisions are normal: your staged work may get swept into another agent's commit, the
-  tree may hold other sessions' in-flight changes, commits may land bundled or
-  oddly-messaged. Expected and fine.
 - **Never rewrite shared history to tidy up.** No `reset` / `rebase` / `amend` / force on
   commits you didn't just create.
 - Git remotes: `origin` is `git@github.com:kesteinbakk/my-react-shell.git` — GitHub still
@@ -27,11 +21,6 @@ Nothing else is guarded: this repo has no library build. `my-shell` is copied, n
 installed, so there is no `dist/`, no `build:lib`, and no `src/`↔`dist/` lockstep to
 enforce. `pnpm build` builds the `src/routes/**` dev harness into `dist-harness/`, which
 is gitignored.
-
-## Package manager
-
-**pnpm — never `npm install`.** `npm install` desyncs the lockfile and Convex dev then
-crash-loops. Use `pnpm add` / `pnpm <script>` / `pnpm dlx`.
 
 ## The `link:` dev-loop — this repo is the consumer end
 
@@ -56,16 +45,12 @@ downstream build. What it consumes is `@kesteinbakk/my-kit`.
   `src/index.css` is a one-line `@import`.
 - **A scaffold change reaches nobody automatically.** It lands only in projects copied
   *afterwards*. That is the whole reason drift accumulates downstream and why the
-  scaffold's own shape has to stay honest: see
-  [docs/2-tasks/T035-scaffold-drift/task.md](../../2-tasks/T035-scaffold-drift/task.md).
+  scaffold's own shape has to stay honest.
 
-Full mechanics: [docs/guides/distribution-model.md](../../guides/distribution-model.md).
+Full mechanics: [docs/specifications/distribution-model.md](../../specifications/distribution-model.md).
 
-## Dev servers
+## Preview
 
-Governed by the universal work-contract. This repo runs no build watcher of its own —
-it is not registered with `run` or `watch` in `~/Developer/scripts/projects.toml`,
-because there is no library build here. To verify UI use `preview_start("vite")`, which
-serves this repo's own `src/routes/**` harness — a theme/wiring smoke-test, not a
-showcase (showcasing lives in `my-kit-demo`). Leave it running, never `preview_stop`.
-Mechanics: `browser-tools` skill.
+This repo runs no build watcher of its own (no library build, so no `run` or `watch` in
+`projects.toml`). The preview serves this repo's `src/routes/**` harness — a
+theme/wiring smoke-test, not a showcase (showcasing lives in `my-kit-demo`).

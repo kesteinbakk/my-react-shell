@@ -8,7 +8,7 @@ Sign-in ships in two halves, both copied source you own outright:
   `@convex-dev/auth`: a mailed one-time code redeemed through a credentials provider,
   plus registration, gates, prunes and erasure.
 
-The backend implements [`sign-in-identity.md`](../specifications/sign-in-identity.md).
+The backend implements [`sign-in-identity.md`](sign-in-identity.md).
 The specification is the contract; this guide is what a project copied from here has to
 know to run, change and deploy what shipped. The long form of every reason below is in
 the code comments of the file each section names.
@@ -120,11 +120,11 @@ goes in [`sendCode`](#first-deploy). A project that does register one makes thes
 in the same change:
 
 - **An e-mail or phone provider makes the ticket mandatory**, on the request and the
-  redemption step ([The ticket](../specifications/sign-in-identity.md#the-ticket)). An
+  redemption step ([The ticket](sign-in-identity.md#the-ticket)). An
   OAuth provider brings [its own rule](#adding-an-oauth-provider) instead.
 - `createOrUpdateUser` becomes live: rewrite it to the specification's closed set
   ([The callback's contract is a closed
-  set](../specifications/sign-in-identity.md#the-callbacks-contract-is-a-closed-set)) —
+  set](sign-in-identity.md#the-callbacks-contract-is-a-closed-set)) —
   never a bare lookup.
 - `authVerificationCodes` and `authVerifiers` get prunes, and `authVerifiers` is restated
   in `schema.ts` with a `sessionId` index so `eraseMember` can walk it.
@@ -176,7 +176,7 @@ redemption gets no session.
    enough distinct addresses can trip it, and the per-refusal log line becomes a flood
    anyone can cause. Log it once per window, and add the specification's operator alert
    at half the ceiling, which is also the trigger for a bot gate ([What bounds the
-   tables](../specifications/sign-in-identity.md#what-bounds-the-tables)). Under open
+   tables](sign-in-identity.md#what-bounds-the-tables)). Under open
    sign-up the send budgets are the whole bound on how many `users` rows strangers can
    create.
 5. **Mail deliverability becomes a security property.** The send now reaches addresses
@@ -188,7 +188,7 @@ redemption gets no session.
    nothing about the address, and the caller gets the same `null`. The table holds addresses, so it gets a
    retention, a prune and a place in `memberRemoval`'s address walk. Send from
    `no-reply@<domain>`, and send nothing but the code ([Mail
-   deliverability](../specifications/sign-in-identity.md#mail-deliverability-is-a-security-property)).
+   deliverability](sign-in-identity.md#mail-deliverability-is-a-security-property)).
 6. **`users` needs a dormancy rule.** A self-registered row is a verified person and is
    never swept as junk. State how long a dormant account is kept and what warning precedes
    deletion, and delete through `eraseMember`. `users` has no activity timestamp today,
@@ -258,7 +258,7 @@ the provider actually makes — Google's `email_verified` — and the sign-in is
 it is false or absent. Adopting an existing row on a matching address needs proof on both
 sides, and the callback re-stamps the profile on every sign-in, not only on insert. The
 specification works all of it out: [The account-takeover
-default](../specifications/sign-in-identity.md#the-account-takeover-default).
+default](sign-in-identity.md#the-account-takeover-default).
 
 ## Limits
 

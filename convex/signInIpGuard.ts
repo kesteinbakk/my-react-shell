@@ -179,7 +179,7 @@ export function ipKey(raw: string): string | null {
  *
  * ────────────────────────────────────────────────────────────────────────────
  * THE TRACE A REFUSAL LEAVES — two log lines, each matched by an alert rule
- * (`docs/guides/auth.md` → *First deploy*, step 4):
+ * (`docs/specifications/auth.md` → *First deploy*, step 4):
  *
  *     [sign-in] PER-IP REQUEST CEILING REACHED
  *

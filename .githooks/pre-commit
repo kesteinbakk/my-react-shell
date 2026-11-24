@@ -1,6 +1,6 @@
 #!/bin/sh
 # pre-commit — committed-link guard: reject a local link:/file: dependency specifier.
-# See docs/guides/distribution-model.md.
+# See docs/specifications/distribution-model.md.
 #
 # This repo is a SCAFFOLD — a project is set up by copying from it, never by
 # installing it — so the guard has a doubled job here: a committed link: breaks every

@@ -33,7 +33,7 @@ The scaffold's own task/bug history stays behind. The copy carries:
 ## Sign-in
 
 The copy starts with a working sign-in under `convex/`, built to
-[`sign-in-identity.md`](../specifications/sign-in-identity.md): a mailed one-time code,
+[`sign-in-identity.md`](sign-in-identity.md): a mailed one-time code,
 closed membership, the gates, the prunes and the erase path. [`auth.md`](auth.md) is the
 guide to it. Two decisions are already made, and both can be revisited:
 

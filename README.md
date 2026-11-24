@@ -15,12 +15,12 @@ doesn't own:
 - **auth** — a pluggable client **seam** (a TypeScript contract) plus the Convex Auth
   default, with a bring-your-own path — and the sign-in **backend** under `convex/`: a
   mailed one-time code, closed membership, the gate builders, the retention prunes and the
-  erase path. See [`docs/guides/auth.md`](docs/guides/auth.md).
+  erase path. See [`docs/specifications/auth.md`](docs/specifications/auth.md).
 - a working **Vite + TanStack Router + Tailwind v4** app skeleton, already wired to the
   kit's stylesheet and theme provider.
 
 See [`docs/concept.md`](docs/concept.md) for what this is and its boundary, and
-[`docs/guides/distribution-model.md`](docs/guides/distribution-model.md) for how the
+[`docs/specifications/distribution-model.md`](docs/specifications/distribution-model.md) for how the
 packages underneath it (`@kesteinbakk/my-kit`, and the SolidJS `my-kit-solid`) are
 distributed and consumed.
 
@@ -30,7 +30,7 @@ Copy the repo, then make it yours: rename the package, point it at your own remo
 Convex deployment, and delete the parts you don't want. The `@kesteinbakk/my-kit`
 dependency is the one thing to keep — it is what makes the design layer show up. The
 checklist, including the docs tree a copy needs, is
-[`docs/guides/new-projects.md`](docs/guides/new-projects.md).
+[`docs/specifications/new-projects.md`](docs/specifications/new-projects.md).
 
 `version` is `0.0.0` and `private: true` by design: nothing is released from here, and a
 copied project starts its own version history rather than inheriting one.
@@ -51,7 +51,7 @@ Wrap your router in `AppProviders` and pass an auth provider:
 Sign-in is wired end to end: the backend under `convex/`, the form under `src/auth/`, and
 the harness route `/login`. On a deployment it needs signing keys, a mail transport
 behind `sendCode` and a first registered person before anyone can sign in —
-[`docs/guides/auth.md`](docs/guides/auth.md) → *First deploy*.
+[`docs/specifications/auth.md`](docs/specifications/auth.md) → *First deploy*.
 
 The design layer is imported from the kit directly — that is the idiom to keep:
 
@@ -136,7 +136,7 @@ copied from it starts with. `link:../my-kit` is only ever a temporary local redi
 iterating on the kit against this checkout; the committed-link guard below refuses it at
 commit, here and in every copy. The mechanics, and the `resolve.dedupe` React fix a
 `link:` loop requires, are in
-[`docs/guides/distribution-model.md`](docs/guides/distribution-model.md).
+[`docs/specifications/distribution-model.md`](docs/specifications/distribution-model.md).
 
 ## Repo setup (contributors)
 

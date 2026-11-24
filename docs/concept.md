@@ -15,8 +15,8 @@ own version history. There is no tag to pin, no dependency edge back to here, an
 version bump that ripples a change into an existing app.
 
 What *does* ripple is **[`my-kit`](../../my-kit)**, the design system: every project —
-this scaffold included — takes it as a **direct dependency on the published npm
-package `@kesteinbakk/my-kit`**. That is
+this scaffold included — takes it as a **direct dependency on `@kesteinbakk/my-kit`**,
+published to our self-hosted `@kesteinbakk` registry (not npmjs). That is
 where "solve it once, propagate everywhere" lives. The scaffold is the one-time head
 start; the kit is the ongoing shared base.
 
@@ -102,7 +102,7 @@ Each is one capability an app can opt into:
   redeemed through a credentials provider, closed membership by default, registration as
   the only `users` insert, the gate builders every function is defined with, the
   retention prunes, and the erase path. The one piece a copy must fill in is the mail
-  transport behind the `sendCode` seam. Guide: [`guides/auth.md`](guides/auth.md).
+  transport behind the `sendCode` seam. Guide: [`specifications/auth.md`](specifications/auth.md).
 - **i18n** — the `t()` seam at `@kesteinbakk/my-kit/i18n`: `<I18nProvider>` +
   `useTranslation`, a central-key catalog, `{{param}}` interpolation, opt-in
   compile-time typed keys (`createTypedI18n`, defaulting to `string` so it stays
@@ -157,42 +157,20 @@ The kit offers both ready-made drop-ins *and* contracts to implement:
 
 ## Module rules (the kit's)
 
-These govern **`my-kit`**, where the modules live; they are stated here because this
-scaffold is authored against them. The kit's own
-[concept](../../my-kit/docs/concept.md) is the authority.
-
-1. **Independently importable** — from the kit barrel (`import { ICON_GLYPH_PX } from
-   '@kesteinbakk/my-kit'`) or a sub-path (`@kesteinbakk/my-kit/theme`, `/components`,
-   `/app-shell`, `/i18n`, `/icons`, `/templates`).
-2. **Self-contained** — a module never hard-depends on another module's *runtime*; only
-   small pure types are shared. `theme` works without `i18n`. The one
-   sanctioned exception is **soft optional integration**: a module may read a sibling's
-   context to follow it automatically, but only via a `…Optional()` hook that returns
-   `null` with no provider mounted, with a sensible default when absent and an explicit
-   prop that overrides — so it still stands alone (e.g. the `Dialog`/`Sheet` close ✕
-   following the icons↔emojis mode). The other exception is that **i18n is core**:
-   `components` may depend on it at runtime for built-in chrome copy (Close, Cancel, …)
-   — a soft context read plus the kit's bundled `mrs.*` catalog. See
-   `docs/maintainers/module-authoring.md`.
-3. **Optional/heavy peers behind sub-paths** — anything pulling an optional dependency
-   lives at `@kesteinbakk/my-kit/<module>[/<impl>]`, keeping the barrel dependency-light.
-4. **Documented** — every export is in the single API reference
-   (`my-kit/docs/specifications/api-reference.md`), the authority for *what* each module
-   exports and how to use it. A module additionally ships a `my-kit/docs/guides/<module>.md`
-   for the *why* + deeper contract when there is more to say than the reference carries.
-   Both live in the kit, with the code they describe — this scaffold documents only the
-   source it owns.
+The modules live in `my-kit`, and so do their rules; this scaffold is authored against
+them. Read them in the kit's [concept](../../my-kit/docs/concept.md) and API reference
+(`my-kit/docs/specifications/api-reference.md`).
 
 **Adding to the kit:** a capability is built for the app that needs it first, then
 refined into a module or component in the kit as it is re-used. Every app gets it on the
 next kit version bump. **Adding to the scaffold** is different — it reaches only projects
 copied from here *afterwards*, never one already copied.
 
-## Relationship to the SolidJS `foundation`
+## Relationship to `my-kit-solid` (SolidJS)
 
 `my-kit-solid` (`~/Developer/my-kit-solid`, `@kesteinbakk/my-kit-solid`) is the opinionated base for SolidJS
-apps; **`my-kit` + `my-shell` together are its React-era counterpart** — the kit is the
-design layer foundation's kit/shell/primitives were re-implemented into, and this
+apps; **`my-kit` + `my-shell` together are its React counterpart** — the kit is the
+design layer my-kit-solid's kit/shell/primitives were re-implemented into, and this
 scaffold is the app wiring around it. The idiom changes (signals→hooks, inline
 utilities→`mrs-` CSS); the feature set does not. React and Solid **share their theme
 tokens** through the framework-neutral `themes` package — colors are edited once and
@@ -205,7 +183,7 @@ This repo contains **no** showcase or demo files — it is a scaffold and a dev 
 nothing more. All visual showcasing lives in **[`my-kit-demo`](../../my-kit-demo)**, the
 single demo for `my-kit`. Since the kit owns every component, the demo pairs with the
 **kit**, not with this repo: component work is done in the kit source and shown in the
-kit's demo. (`my-shell-demo` is retired — it imported nothing my-shell owned.)
+kit's demo.
 
 The scaffold's own `src/routes/**` harness is for development and behavior verification
 only — a theme smoke-test inside the base frame that catches what typecheck can't, and
@@ -217,13 +195,13 @@ the `/login` route that hosts the sign-in form. It is not where anything is show
 install, no `dist/` to ship, and no release. `private: true` and `version: 0.0.0` say so
 in `package.json`.
 
-What *is* distributed is **`@kesteinbakk/my-kit`** — a published npm package that every
-project copied from this scaffold depends on directly. This repo carries the same
+What *is* distributed is **`@kesteinbakk/my-kit`** — published to the self-hosted
+`@kesteinbakk` registry, and every project copied from this scaffold depends on it directly. This repo carries the same
 registry spec a copied project starts from; `link:../my-kit` is only ever a temporary
 local dev redirect, blocked from commit by the pre-commit guard. That model — now shared
 with the SolidJS `@kesteinbakk/my-kit-solid` — is documented in the kit's own
 [distribution-model.md](../../my-kit/docs/guides/distribution-model.md), which
-[guides/distribution-model.md](guides/distribution-model.md) points at.
+[specifications/distribution-model.md](specifications/distribution-model.md) points at.
 
 ## Stack
 
@@ -235,10 +213,8 @@ implements the seam itself and replaces the backend with it. pnpm · React 19 ·
 Tailwind v4. Full framework rationale in the
 [react-framework guide](../.claude/skills/react-framework/react-framework-notes.md).
 
-**The design-system family is one project for the working contract's cross-project
-rule.** `my-kit`, `my-kit-demo`, `my-shell`, `my-kit-solid`, `my-shell-solid` and
-`foundation-demos` are treated as if they shared one working directory: an agent invoked
-in any of them edits, commits and releases in the others without per-edit approval,
-exactly as it would in its own repo. Every sibling outside the family still needs the
-user's yes per edit; the standing rules on pushing, dependencies and env files are
-unchanged.
+## Commands
+
+- `pnpm typecheck` · `pnpm lint` · `pnpm test` · `pnpm build` (builds the dev harness into `dist-harness/`)
+- `pnpm setup:hooks` — enables the pre-commit guard against a committed `link:`
+- Dev servers are dev-manager's; never run `pnpm dev`.

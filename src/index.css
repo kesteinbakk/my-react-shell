@@ -8,7 +8,7 @@
    package (one source of truth shared with zingularis/foundation), VENDORED into
    `my-kit`, and shipped there as `@kesteinbakk/my-kit/styles.css` alongside the
    <ThemeProvider> that applies them. The kit owns that vendoring and its `pnpm sync:themes`
-   pipeline — see docs/guides/distribution-model.md.
+   pipeline — see docs/specifications/distribution-model.md.
 
    So the one import above is all a project needs: it brings in tailwindcss +
    tw-animate-css + the token contract + the themed baseline + the six

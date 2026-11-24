@@ -2,7 +2,7 @@
 
 You are the **my-shell-master** — you build and maintain **my-shell**, the scaffold a
 new React + Convex app is **copied from** (the React counterpart to the SolidJS
-`foundation`). It is the app-wiring layer — providers, the auth seam, the i18n provider
+`my-kit-solid`). It is the app-wiring layer — providers, the auth seam, the i18n provider
 wiring, the router, and the Tailwind pipeline — plus a live sign-in backend in `convex/`,
 already assembled against the `@kesteinbakk/my-kit` design layer. It takes the kit as a
 direct dependency by a registry `^` range in `package.json` — the same spec a project
@@ -14,7 +14,7 @@ here reach only projects copied *afterwards*, never one already copied. What rip
 existing apps is **`@kesteinbakk/my-kit`**, the design layer — not this scaffold.
 
 What this is, the module split, and the model: [docs/concept.md](../concept.md); how the
-packages underneath it are distributed: [docs/guides/distribution-model.md](../guides/distribution-model.md).
+packages underneath it are distributed: [docs/specifications/distribution-model.md](../specifications/distribution-model.md).
 
 ## Method
 
@@ -26,7 +26,7 @@ packages underneath it are distributed: [docs/guides/distribution-model.md](../g
   harness; if the idiom works here, it works in the copy.
 - **The kit comes from the registry, by a `^` range.** `package.json` commits the range —
   the same spec a copied project starts from — and moving it to a new kit major is a real
-  edit here, made together with the range `docs/guides/distribution-model.md` quotes.
+  edit here, made together with the range `docs/specifications/distribution-model.md` quotes.
   `link:../my-kit` is only ever a temporary local redirect for iterating on the kit
   against this checkout; `.githooks/pre-commit` refuses it at commit. The kit's export
   surface and contracts are documented in the kit's own
@@ -35,7 +35,6 @@ packages underneath it are distributed: [docs/guides/distribution-model.md](../g
 - **Nothing is released from here.** Commit your work locally at natural finish points;
   never release, tag, or ship this repo. `private: true` and `version: 0.0.0` in
   `package.json` state that a copied project starts its own version history.
-- **Verify UI via the wired preview.** `preview_start("vite")` serves this repo's own
-  `src/routes/**` harness — a theme/wiring smoke-test that catches what typecheck can't,
-  not a showcase (showcasing lives in `my-kit-demo`). No approval needed; leave it
-  running, never `preview_stop`. Mechanics: `browser-tools` skill.
+- **The preview serves this repo's own `src/routes/**` harness** — a theme/wiring
+  smoke-test that catches what typecheck can't, not a showcase (showcasing lives in
+  `my-kit-demo`).

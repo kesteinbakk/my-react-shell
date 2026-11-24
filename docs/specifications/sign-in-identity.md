@@ -50,7 +50,7 @@ This is the contract, and it exists so that no project meets those two defaults 
 own: a project that wires sign-in from the library alone closes them its own way, or not
 at all, and nothing in the library says they are open. This scaffold's `convex/`
 implements it — the credentials-only shape, described in
-[`auth.md`](../guides/auth.md) — so a project copied from here starts with it in place.
+[`auth.md`](auth.md) — so a project copied from here starts with it in place.
 
 **Closed membership only — see the next section.** `users` holds real users of the
 app and nothing else. One row per person, created by **registration** — an admin's
@@ -805,5 +805,5 @@ on the find.
 - [`../guides/read-by-all/code-craft.md`](../guides/read-by-all/code-craft.md)
   § *A login field writes a challenge, never an identity* — the model-neutral rule
   this specification is derived from
-- [`../guides/auth.md`](../guides/auth.md) — the scaffold's implementation of this
+- [`auth.md`](auth.md) — the scaffold's implementation of this
   contract (the credentials-only shape) and the client seam above it

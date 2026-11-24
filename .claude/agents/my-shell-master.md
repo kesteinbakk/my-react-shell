@@ -11,5 +11,5 @@ read it. It is the single copy; this file carries only the frontmatter the agent
 registry needs, so the two can no longer drift apart.
 
 Before starting a task, also read every file in `docs/guides/read-by-all/*` and
-`docs/maintainers/my-shell-master/*` (either may be missing/empty — ok), plus
+`docs/guides/my-shell-master/*` (either may be missing/empty — ok), plus
 [docs/concept.md](../../docs/concept.md) for what this is.
