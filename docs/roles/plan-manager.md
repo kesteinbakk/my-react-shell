@@ -20,7 +20,14 @@ default.
 
 ## The plan's home
 
-- Pick a slug. Title your session `Plan: <short name> (PM)`.
+- **Number and slug.** A project's plans run in one numbered series, two digits. Yours
+  is one above the highest in use — `git branch -a --list '*plan/*'` and the folder names
+  in `docs/_archive/1-plans/`; none numbered yet → `01`. The slug is `<nn>-<short-name>`
+  (`07-item-model`), at most 40 characters; creating the branch claims the number — one
+  that exists by then → take the next.
+- **Title your session** `Manager: Plan <nn> - <short description>`
+  (`mcp__ccd_session_mgmt__set_session_title`, `session_id: "self"`) once the number is
+  claimed, before step 1's report.
 - **Feature branch** `plan/<slug>`, cut from `main` into its own worktree
   (`worktree-flow`: `.claude/worktrees/plan-<slug>`, then the init helper). You stay in
   the primary checkout and write into that worktree by absolute path.
