@@ -306,8 +306,12 @@ than improvising a layout.
   body beside a fixed footer, or a notice once atop a long page, does not count. No line
   of text under a button (in a band or action bar it grows the bar); the one opt-in,
   drawn and approved per screen, replaces the button with its reason while it is off
-  (kit `replaceWithReason`). A dialog keeps its fixed line above its actions (kit
-  `submitBlockedReason`). What enables the control is on the same screen. A bare `disabled`, a
+  (kit `replaceWithReason`). In a dialog the unmet requirement shows on the field it
+  concerns, as that field's own validation: its error state and a message under it — a
+  fragment with no full stop ("Enter a name"). Only a status that belongs to no field
+  goes in the dialog header's status, top right beside ✕, toned as the page header's
+  ([one-status]). A dialog's footer holds buttons only: no reason line, no label beside
+  them. What enables the control is on the same screen. A bare `disabled`, a
   dimmed button or a count in the label ("Send (0)") is not a reason. A control the user
   can never use (no permission) is hidden, or replaced by read-only text.
 - **[show-only-what-applies]** A field, section or container that doesn't apply in the
