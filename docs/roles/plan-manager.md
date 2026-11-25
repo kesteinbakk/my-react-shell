@@ -73,10 +73,15 @@ before your next action.
 - A session reports by ending its turn on a `Status:` line; the app notes you. Notes can
   be lost: on every wake, `list_sessions` (`linked: true`) and act on every idle session's
   last report you have not acted on.
-- A start the app refuses (the turn began on another session's message) → ask the user to
-  say "go" here; away → run that step on subagents and say so in the report.
-- **Close a session the moment its step is done** (`archive_session`). A later need gets
-  a fresh one — never a reused design, reviewer or TM session.
+- A session whose last turn the user drove — the step 3 design session always, a reviewer
+  the user answered — sends its report as a message instead (`plan-flow` → *A report
+  counts only once the PM has it*). The turn that message begins cannot start a session:
+  do everything else the hand-over calls for first (check the files, update `plan.md`,
+  close the finished session), then ask the user for one "go" (`wrap_up`, `blocked:
+  true`). Away → run that step on subagents and say so in the report.
+- **Close a session the moment its step is done** (`archive_session`) — the owner's
+  standing order (`plan-flow`), never a question. A later need gets a fresh one — never
+  a reused design, reviewer or TM session.
 
 ## Carrying out the steps
 
@@ -91,6 +96,8 @@ approval is yours.
 mockups, and per screen or feature one description file holding what the UI does and the
 data and backend choices behind it. **Until step 5 you read its reports, never the design
 files.** A gap it reports in the plan or the code review → fix that file, and tell it.
+Its hand-back names the `plan.md` lines it rewrote from the user's rulings: check each
+against the ruling it quotes, and log the rulings under *User input*.
 
 **4 — Design review.** Start it only after every design session is closed. Its report
 says `approved`, or that it changed much — then a fresh reviewer runs after it.

@@ -38,7 +38,9 @@ and a verdict, never app code.
 ## Verdict
 
 Write `design/review.md`: what you checked, each change made and why, each answer the
-user gave (quoted). End your turn on one line:
+user gave (quoted). Commit, then report one line — ending your turn on it, or, when the
+user's message began that turn, by `SendMessage` to the PM (`plan-flow` → *A report
+counts only once the PM has it*):
 
 - `Status: approved` — the designs and what they mean for backend and state hold.
 - `Status: changed much` — approved after many changes or redesigns; the PM runs another
