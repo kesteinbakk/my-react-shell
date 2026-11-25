@@ -309,8 +309,8 @@ than improvising a layout.
   (kit `replaceWithReason`). In a dialog the unmet requirement shows on the field it
   concerns, as that field's own validation: its error state and a message under it — a
   fragment with no full stop ("Enter a name"). Only a status that belongs to no field
-  goes in the dialog header's status, top right beside ✕, toned as the page header's
-  ([one-status]). A dialog's footer holds buttons only: no reason line, no label beside
+  goes in the dialog header's status (kit `Dialog` `status`), top right beside ✕, toned
+  as the page header's ([one-status]). A dialog's footer holds buttons only: no reason line, no label beside
   them. What enables the control is on the same screen. A bare `disabled`, a
   dimmed button or a count in the label ("Send (0)") is not a reason. A control the user
   can never use (no permission) is hidden, or replaced by read-only text.
