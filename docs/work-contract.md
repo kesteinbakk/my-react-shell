@@ -231,9 +231,10 @@ project's customers included); a record copied from production or a document.
   address) needs the same approval.
 - **Approved in every project** — no approval and no record needed, in any repo: the
   owner's own name («Karl Erik», «Karl Erik Steinbakk») and the dummy names «Kari
-  Nordmann», «Ola Nordmann», «Kari Innkjøper», «Eksempel Leverandør AS» and «Eksempel
-  Kommune IKS». The owner approves a value for all projects → send it to the Dev-doc
-  manager, who adds it here.
+  Nordmann», «Ola Nordmann», «Kari Innkjøper», «Eksempel Leverandør» and «Eksempel
+  Kommune». An approved dummy company name holds with or without a company-form suffix
+  (AS, IKS, AB and the like). The owner approves a value for all projects → send it to
+  the Dev-doc manager, who adds it here.
 - **Meet real data with no recorded approval → name it in your report,** with file,
   line and what it is, whatever your task. Don't move or delete it; the owner decides.
   In a review it is a **blocking** finding.
