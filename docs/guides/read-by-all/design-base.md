@@ -360,6 +360,13 @@ than improvising a layout.
     leaving the field (`commitOn="leave"`), so nobody sees half-typed text.
   - Empty → its label as a muted placeholder where the value would be. Read-only → the
     same text, no pencil, no hover. No background of its own.
+  - A value picked from a set — a date, an option, a record — that reads in running text
+    or among `InlineField` rows works the same way: the value is the trigger, its picker
+    opens under it, a pick commits and Escape leaves it as it was. `Select`, `DatePicker`
+    and the single-choice `Combobox` take `variant="bare"` in running text and
+    `variant="row"` among rows; a picker among a form's fields keeps the bordered field.
+  - In running text every bare value, `InlineField` included, passes `inText`, so the
+    line keeps its height and a comma or full stop after the value sits flush.
   - A form of several fields keeps its labelled inputs.
 - **[field-fits-its-value]** Fields share a row only where each shows a typical value
   whole — a full email address, a full name. Otherwise they stack, or the overlay takes
