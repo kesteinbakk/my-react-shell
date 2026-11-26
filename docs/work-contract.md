@@ -228,9 +228,12 @@ project's customers included); a record copied from production or a document.
 - **Approval is per value, from the owner in chat,** recorded where the value lives (a
   comment naming the decision, e.g. an `owner-decisions.md` row). An existing real value
   is no precedent. Operational config that has to be real (an alert recipient, a sender
-  address) needs the same approval. Standing exceptions, approved everywhere:
-  the owner's own name («Karl Erik», «Karl Erik Steinbakk») and the placeholder names
-  «Kari Nordmann» and «Ola Nordmann».
+  address) needs the same approval.
+- **Approved in every project** — no approval and no record needed, in any repo: the
+  owner's own name («Karl Erik», «Karl Erik Steinbakk») and the dummy names «Kari
+  Nordmann», «Ola Nordmann», «Kari Innkjøper», «Eksempel Leverandør AS» and «Eksempel
+  Kommune IKS». The owner approves a value for all projects → send it to the Dev-doc
+  manager, who adds it here.
 - **Meet real data with no recorded approval → name it in your report,** with file,
   line and what it is, whatever your task. Don't move or delete it; the owner decides.
   In a review it is a **blocking** finding.
