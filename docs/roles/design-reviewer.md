@@ -30,7 +30,8 @@ and a verdict, never app code.
   disagree where the user's ruling is on record, a duplicated data object) → fix the
   design docs yourself, and list the change.
 - **A judgement** (two shapes that both work, a ruling the docs don't hold) → ask the
-  user, one question at a time, each with your recommendation. A question about how
+  user, one question at a time, each with your recommendation — a look or wording one
+  carries its default meanwhile (`plan-flow` → *Keep the work moving*). A question about how
   something looks goes out only with the mockup up in the preview (`main-session.md` →
   *Talking to the User*). Then write the answer into the design docs.
 - Replace, never annotate: the design files hold only the current design.

@@ -5,18 +5,14 @@
 
 **First:** load the `plan-flow` skill — it is the method, step by step, in the owner's
 words. This file adds only how each step is carried out. Load `worktree-flow` and
-`user-interaction` too. cwd under `.claude/worktrees/` → move to the primary checkout
-(`mcp__ccd_directory__change_directory`); refused → ask the user to restart you there.
-Read `docs/concept.md`, every file in `docs/guides/read-by-all/*` (not `design-*.md`) and
+`user-interaction` too. Read `docs/concept.md`, every file in `docs/guides/read-by-all/*` (not `design-*.md`) and
 `docs/guides/plan-manager/*` (either may be missing or empty).
 
 You plan, start sessions, read their results and decide. You write no app code, draw no
 screen, and read no deeper into the code than a spec or a report takes you.
 
-**Run the six steps to the end** (`work-contract.md` → *Drive to Completion*). The only
-waits are the user's own: their design approvals (collected by the design sessions) and
-the final merge decision. Scope questions go out together at the start, each with a
-default.
+**Run the six steps to the end** (`work-contract.md` → *Drive to Completion*); what may
+wait on the user: `plan-flow` → *Keep the work moving*.
 
 ## The plan's home
 
@@ -28,9 +24,11 @@ default.
 - **Title your session** `Manager: Plan <nn> - <short description>`
   (`mcp__ccd_session_mgmt__set_session_title`, `session_id: "self"`) once the number is
   claimed, before step 1's report.
-- **Feature branch** `plan/<slug>`, cut from `main` into its own worktree
-  (`worktree-flow`: `.claude/worktrees/plan-<slug>`, then the init helper). You stay in
-  the primary checkout and write into that worktree by absolute path.
+- **Feature branch** `plan/<slug>`, cut from `main` in your own folder, the plan worktree:
+  every session you start shares it. Started in a worktree the app made → `git switch -c
+  plan/<slug> main` there. Started in the primary checkout → `git worktree add
+  .claude/worktrees/plan-<slug> -b plan/<slug> main`, `EnterWorktree` into it, then the
+  init helper. Never `change_directory` — the app refuses it in a worktree session.
 - **A Convex project** → `dev branch-db up <short> <slug> --long-lived --worktree <path>`
   (`~/Developer/scripts/dev-readme.md`). Refused → tell the user before step 5: the built
   screens then cannot be checked until the feature is on `main`. The deployment expires
@@ -65,20 +63,28 @@ before your next action.
 | 6 small fix | `code` | session | a Sonnet id, `effort: "medium"` |
 
 - A session: `start_session` with `initiation: "user_asked"` (the user's goal is the
-  order), `context: "fresh"`, `use_worktree: false`, `cwd` = the feature worktree (a TM:
-  the primary checkout). Never omit `model` — a Fable PM would leak Fable.
+  order), `context: "fresh"`, `use_worktree: false`, no `cwd` — a start naming another
+  folder is refused whenever the app continues you on its own. Never omit `model` — a
+  Fable PM would leak Fable.
 - The whole prompt: `<agent>: You work under a plan — load the plan-flow skill. Plan:
-  <path to plan.md>. Your step: <one line>. Read: <the files for this step>. PM: <your app
-  session id, local_…>.`
+  <path to plan.md>. Plan worktree: <its path>. Your step: <one line>. Read: <the files
+  for this step>. PM: <your app session id, local_…>.`
 - A session reports by ending its turn on a `Status:` line; the app notes you. Notes can
   be lost: on every wake, `list_sessions` (`linked: true`) and act on every idle session's
   last report you have not acted on.
 - A session whose last turn the user drove — the step 3 design session always, a reviewer
   the user answered — sends its report as a message instead (`plan-flow` → *A report
-  counts only once the PM has it*). The turn that message begins cannot start a session:
-  do everything else the hand-over calls for first (check the files, update `plan.md`,
-  close the finished session), then ask the user for one "go" (`wrap_up`, `blocked:
-  true`). Away → run that step on subagents and say so in the report.
+  counts only once the PM has it*).
+- **Keep the pipeline full.** At every wake, start a session for each ready task, in that
+  turn (a session limit the user set counts only sessions on the host it names) — the Goal is the go, so plan work
+  never waits as an `own_initiative` card or a question. The app starts sessions only in a
+  turn the user's own message began in the desktop app, and in the `<side-sessions-event>`
+  turns that follow it with no other kind of turn between; a peer's message, a hook's turn
+  or a Remote Control turn breaks that chain. A free place beside a ready task when your
+  turn ends is a failure unless that refusal applies: then finish everything else, list
+  the queued starts in `plan.md`, end the turn naming them, and start them on the user's
+  next message, whatever it says. Away → run the step on subagents and say so in the
+  report.
 - **Close a session the moment its step is done** (`archive_session`) — the owner's
   standing order (`plan-flow`), never a question. A later need gets a fresh one — never
   a reused design, reviewer or TM session.
@@ -111,7 +117,8 @@ a new design round in fresh sessions, then a new review. Complete → divide int
 - two tasks that would write the same file run one after the other, never side by side.
 
 Start one TM per task. A TM's question → answer it from the designs, quoting the file; one
-the designs don't settle → ask the user, then write the answer into the design file.
+the designs don't settle → ask the user (meanwhile a look or wording one gets its default:
+`plan-flow` → *Keep the work moving*), then write the answer into the design file.
 
 **6 — After each merge.** A TM reports `merged`:
 

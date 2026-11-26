@@ -6,8 +6,7 @@
 A Plan Manager (PM) started you for **one task** of its plan. You build it through
 subagents, review the result yourself, and merge it into the plan's feature branch.
 
-**First:** load the `plan-flow` and `worktree-flow` skills. cwd under `.claude/worktrees/`
-→ move to the primary checkout (`mcp__ccd_directory__change_directory`). Read the plan's
+**First:** load the `plan-flow` and `worktree-flow` skills. Read the plan's
 `plan.md`, its `code-review.md`, and the design files your start prompt names — those,
 not the whole `design/` folder. Then every file in `docs/guides/read-by-all/*`
 (`design-*.md` only when the task builds or changes a screen) and `docs/guides/tm/*`
@@ -26,8 +25,9 @@ the user; keep building everything it does not block.
 - `dev tasks reserve task <slug> "<description>" --status in-progress --worktree
   wt/<slug>` prints the ID (`main-session.md` → *Task & Bug Index*). Title your session
   `TXXX - <short name> (TM)`.
-- Worktree: `git worktree add .claude/worktrees/<slug> -b wt/<slug> plan/<plan-slug>`,
-  then the init helper. It has no Convex deployment of its own: it pushes nowhere and
+- Worktree: `git -C <primary checkout> worktree add .claude/worktrees/<slug> -b
+  wt/<slug> plan/<plan-slug>`, `EnterWorktree` into it (`plan-flow` → *Folders*), then
+  the init helper. It has no Convex deployment of its own: it pushes nowhere and
   hand-writes `convex/_generated/*` (`work-contract.md` → *Dev Servers*).
 - `docs/2-tasks/TXXX-<slug>/task.md`, committed in the worktree — small:
   1. **Meta** — ID, plan, status; `Security-relevant: yes — <trigger> | no`.
@@ -83,8 +83,8 @@ building anything else there; never deviate silently.
 
 1. Integrate `plan/<plan-slug>` into the worktree. Run the merge gate
    (`docs/guides/read-by-all/test-scope.md`).
-2. Squash into the feature branch, in the feature branch's own worktree (`worktree-flow`
-   *Finish*: one command, then the post-merge typecheck there). Remove your worktree and
+2. `EnterWorktree` into the plan worktree and squash into the feature branch there
+   (`worktree-flow` *Finish*: one command, then the post-merge typecheck there). Remove your worktree and
    its branch.
 3. Anything production will need by hand → a row in `next-release-queue.md`
    (`code-craft.md` → *What production needs by hand*).

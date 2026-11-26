@@ -1,7 +1,8 @@
 # Test scope — what runs while working and at each gate
 
 Synced to every project's `docs/guides/read-by-all/`. Outside a release only the tests
-covering your change run; the release runs the full suite once.
+covering your change run; the release runs the project's release test plan once
+(`release-flow` → *Tests*).
 
 **Check once, when the task is done — never while working.** A commit along the way is not
 a gate: commit each step without a check, and run `dev check` once before the task's merge
