@@ -333,6 +333,16 @@ ahead, code unused or lost, a step still pending — is a lead: confirm it in th
 source (git, the code, the deployment) before you act or report on it. If you have read the files this session, it is ok
 to respond on a fresh question in same chat, based on context memory. 
 
+**A defect's cause is stated only after you reproduce the reported symptom.** Before
+naming a cause — to the user, in a commit or changelog, or by building a fix — write
+the symptom in the reporter's words with every condition they gave (where it fails,
+where it works, what makes no difference), then reproduce it on the surface they used
+and show the result. The cause holds only if the reproduction fails exactly there,
+works exactly there, and the cause accounts for each condition; one condition
+unmatched means the cause is wrong. Source code, a harness or a unit run showing *a*
+flaw is not a reproduction. Until you have one, report only what you tried and what it
+ruled out.
+
 ---
 
 ## Other Rules
