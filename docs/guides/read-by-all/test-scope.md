@@ -3,7 +3,18 @@
 Synced to every project's `docs/guides/read-by-all/`. Outside a release only the tests
 covering your change run; the release runs the full suite once.
 
-**While working, check with `dev check`**, from inside the project or worktree. It takes
+**Check once, when the task is done — never while working.** A commit along the way is not
+a gate: commit each step without a check, and run `dev check` once before the task's merge
+or push. A red result is fixed and checked again per *One suite-sized run per task* below.
+
+**UI fixes with the user at the screen: no check at all.** A main session where the user
+steers screen fixes round by round — copy, styles, layout, a component's markup or props
+on one screen — runs no `dev check`, typecheck or tests: show it in the preview, commit,
+take the next round. The next gate (a merge, a push, the release) catches what slipped. It
+stops being one once the work reaches `convex/`, a schema, shared logic or types, or a new
+feature; from then it is a task, checked once at its end.
+
+**`dev check`** runs from inside the project or worktree. It takes
 the scope from the git diff (merge-base with `main`, plus uncommitted and untracked files)
 and runs the tests covering it, a typecheck of the projects it reaches and eslint over the
 changed files, each as a `dev heavy` job. The header says what it picked and why, the last line is the verdict, and a
@@ -50,6 +61,8 @@ takes the normal row.
 
 | Gate | Runs |
 |---|---|
+| A round of UI fixes the user steers at the screen | nothing |
+| A commit inside a task | nothing |
 | `code` invoked directly, task done (before its merge) | `dev check` |
 | `code` spawned by a TM | the test files it added or edited, by name |
 | Worktree merge (a TM's into its feature branch, a plan's into `main`), push to `main` outside a release | `dev check` once the target branch is integrated (`--base <target>` when it is not `main`; on `main` itself: `--base origin/main`) + `pnpm preflight` where defined; the merged tip's typecheck per `worktree-flow` |
