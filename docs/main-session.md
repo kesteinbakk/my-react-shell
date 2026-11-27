@@ -80,7 +80,8 @@ also passes `effort` and opens its prompt with `<agent>:` (a hook refuses one wi
 workers (`code`, `code-investigator`, `review-security`, `review-ux`,
 `user-content`) always run `sonnet` at medium effort — their agent files set
 `effort: medium`; never pin `opus` on them (the one exception: a Plan Manager's review of
-the existing code). `design`, `design-reviewer` and `chat-ai` run `opus` at medium effort (their agent files set it). When you *are* on Fable you outrank everyone you spawn:
+the existing code). A `tm` session runs `sonnet` at medium effort too («most of them
+should have been sonnet agents and only design opus», owner, 2026-11-27). `design`, `design-reviewer` and `chat-ai` run `opus` at medium effort (their agent files set it). When you *are* on Fable you outrank everyone you spawn:
 that means specifying the work more precisely, not doing it yourself — save for
 small edits fully specified before you start.
 

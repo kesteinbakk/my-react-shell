@@ -37,7 +37,8 @@ wait on the user: `plan-flow` → *Keep the work moving*.
   - `plan.md` — the plan and the state of the run;
   - `code-review.md` — step 2's report;
   - `design/` — step 3's final design docs.
-- Take `main` into the feature branch daily (`worktree-flow`).
+- Take `main` into the feature branch daily and before each TM start (`worktree-flow`):
+  a task worktree's agents read the rules on its branch, not `main`'s.
 
 ### plan.md — a page or two
 
@@ -59,7 +60,7 @@ before your next action.
 | 2 more detail | `code-investigator` | subagent | `sonnet` |
 | 3 design, 6 design check | `design` | session | an Opus id, `effort: "medium"` |
 | 4 design review | `design-reviewer` | session | an Opus id, `effort: "medium"` |
-| 5 task | `tm` | session | an Opus id, `effort: "medium"` |
+| 5 task | `tm` | session | a Sonnet id, `effort: "medium"` |
 | 6 small fix | `code` | session | a Sonnet id, `effort: "medium"` |
 
 - A session: `start_session` with `initiation: "user_asked"` (the user's goal is the
