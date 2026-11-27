@@ -177,6 +177,10 @@ you didn't touch, `git clean`, or anything else that rewrites it — other agent
 uncommitted work lives there. Use your own worktree, or `git diff`/`git show`
 against a commit for a clean baseline.
 
+**A hook or the app refusing an action is never routed around** — no shell write,
+script or other tool doing what the refused call may not. Stop that step, report the
+refusal with its message, and carry on with the rest.
+
 **Everything else is yours** — the approach, the data shape inside the goal, a new
 route or file the work needs. Decide, record it in the task file, list it in the
 final report. **No workarounds shipped** — a cast or `as` to make it compile, one

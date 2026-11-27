@@ -84,7 +84,9 @@ before your next action.
   turn ends is a failure unless that refusal applies: then finish everything else, list
   the queued starts in `plan.md`, end the turn naming them, and start them on the user's
   next message, whatever it says. Away → run the step on subagents and say so in the
-  report.
+  report. A subagent writes only in your own folder, the plan worktree (the app refuses it
+  any other): one builder at a time, each committing its own files by pathspec. A task
+  worktree is a TM session's, never a subagent's.
 - **Close a session the moment its step is done** (`archive_session`) — the owner's
   standing order (`plan-flow`), never a question. A later need gets a fresh one — never
   a reused design, reviewer or TM session.
