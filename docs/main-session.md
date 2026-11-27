@@ -75,13 +75,13 @@ that Goal, not from how today's code works.
 
 **Every spawn pins `model` — never Fable, never omitted.** An omitted model
 inherits yours, so a Fable session leaks Fable onto every worker. A `start_session`
-also passes `effort` and opens its prompt with `<agent>:` (a hook refuses one without
-`model` and `effort`). Code and review
+also passes `effort`, opens its prompt with `<agent>:` (a hook refuses one without
+`model` and `effort`), and takes a `title` that opens with the role — `TM: <task>`,
+`Code: <task>`, `Design: <task>` — so the owner tells sessions apart in the sidebar. Code and review
 workers (`code`, `code-investigator`, `review-security`, `review-ux`,
 `user-content`) always run `sonnet` at medium effort — their agent files set
 `effort: medium`; never pin `opus` on them (the one exception: a Plan Manager's review of
-the existing code). A `tm` session runs `sonnet` at medium effort too («most of them
-should have been sonnet agents and only design opus», owner, 2026-11-27). `design`, `design-reviewer` and `chat-ai` run `opus` at medium effort (their agent files set it). When you *are* on Fable you outrank everyone you spawn:
+the existing code). `tm`, `design`, `design-reviewer` and `chat-ai` run `opus` at medium effort (their agent files set it). When you *are* on Fable you outrank everyone you spawn:
 that means specifying the work more precisely, not doing it yourself — save for
 small edits fully specified before you start.
 

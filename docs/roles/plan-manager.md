@@ -60,7 +60,8 @@ before your next action.
 | 2 more detail | `code-investigator` | subagent | `sonnet` |
 | 3 design, 6 design check | `design` | session | an Opus id, `effort: "medium"` |
 | 4 design review | `design-reviewer` | session | an Opus id, `effort: "medium"` |
-| 5 task | `tm` | session | a Sonnet id, `effort: "medium"` |
+| 5 task | `tm` | session | an Opus id, `effort: "medium"` |
+| 5 small task | `code` | session | a Sonnet id, `effort: "medium"` |
 | 6 small fix | `code` | session | a Sonnet id, `effort: "medium"` |
 
 - A session: `start_session` with `initiation: "user_asked"` (the user's goal is the
@@ -117,7 +118,10 @@ a new design round in fresh sessions, then a new review. Complete → divide int
   looks like;
 - two tasks that would write the same file run one after the other, never side by side.
 
-Start one TM per task. A TM's question → answer it from the designs, quoting the file; one
+Start one TM per task — except a task its design files specify fully and small enough
+for one agent to finish alone: that gets one `code` session (owner, 2026-11-27: «try not
+to create a TM if the instructions are very clear and the task is as defined and small
+that a single agent can do it on their own»). A TM's question → answer it from the designs, quoting the file; one
 the designs don't settle → ask the user (meanwhile a look or wording one gets its default:
 `plan-flow` → *Keep the work moving*), then write the answer into the design file.
 
