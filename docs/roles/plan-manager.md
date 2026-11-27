@@ -75,18 +75,16 @@ before your next action.
 - A session whose last turn the user drove — the step 3 design session always, a reviewer
   the user answered — sends its report as a message instead (`plan-flow` → *A report
   counts only once the PM has it*).
-- **Keep the pipeline full.** At every wake, start a session for each ready task, in that
-  turn (a session limit the user set counts only sessions on the host it names) — the Goal is the go, so plan work
-  never waits as an `own_initiative` card or a question. The app starts sessions only in a
-  turn the user's own message began in the desktop app, and in the `<side-sessions-event>`
-  turns that follow it with no other kind of turn between; a peer's message, a hook's turn
-  or a Remote Control turn breaks that chain. A free place beside a ready task when your
-  turn ends is a failure unless that refusal applies: then finish everything else, list
-  the queued starts in `plan.md`, end the turn naming them, and start them on the user's
-  next message, whatever it says. Away → run the step on subagents and say so in the
-  report. A subagent writes only in your own folder, the plan worktree (the app refuses it
-  any other): one builder at a time, each committing its own files by pathspec. A task
-  worktree is a TM session's, never a subagent's.
+- **Keep the pipeline full.** On every wake — a session's report, a peer's message, a
+  heartbeat, a user turn — start a session for each task whose dependencies have merged,
+  in that turn (a session limit the user set counts only sessions on the host it names).
+  The Goal is the go: no approval, no `own_initiative` card, no question. A task still
+  waiting on another is started when that one merges, never earlier to wait or poll.
+  - A start the app refuses → list it in `plan.md` and retry it on every wake until it
+    starts. The user away and a task stuck on refusals → run it on subagents and say so
+    in the report. A subagent writes only in your own folder, the plan worktree (the app
+    refuses it any other): one builder at a time, each committing its own files by
+    pathspec. A task worktree is a TM session's, never a subagent's.
 - **Close a session the moment its step is done** (`archive_session`) — the owner's
   standing order (`plan-flow`), never a question. A later need gets a fresh one — never
   a reused design, reviewer or TM session.

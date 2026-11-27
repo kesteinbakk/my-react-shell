@@ -231,12 +231,14 @@ than improvising a layout.
   frame shows only on hover, so a glyph floats and the label sits indented from the text
   around it. A text action in the content flow is `variant="link"`; ghost belongs in
   button rows, toolbars and footers.
-- **[nothing-under-the-primary]** No second action takes a row of its own directly
-  under or over a card's, form's or panel's primary button — a text link stacked beneath
-  «Bekreft» is a defect. Its homes: the abort's group at the left of the primary's row
+- **[nothing-under-the-primary]** Stacked buttons belong to the Focus card alone: a
+  `FocusTemplate` is one narrow card centred on an otherwise empty page, so its go action
+  and a quiet abort under it are the whole screen. Everywhere else — a card, form or panel
+  on a working screen, with room around it — a second action never takes a row of its
+  own under or over the primary; a text link stacked beneath «Bekreft» is a defect. It
+  gets a home of its own: the abort's group at the left of the primary's row
   ([go-right-abort-left]), beside the content it acts on, or the `⋯`. Before building it,
-  ask the user which home it gets; a review flags it and asks the same. The one stacked
-  exception is a Focus card's quiet abort, last.
+  ask the user which home it gets; a review flags it and asks the same.
 - **[check-is-state]** A check — ✓ ✅ ☑️, the kit's `confirm` glyph, any tick — means
   checked, on, true or done. As a status mark that is its right use: a selected option,
   a success pill or badge, a completed row, a tick after an act. It is never the glyph of
