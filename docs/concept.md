@@ -20,3 +20,6 @@ the kit/scaffold split, the modules, distribution and commands:
 [`specifications/scaffold.md`](specifications/scaffold.md); every spec:
 [`specifications/README.md`](specifications/README.md); the builder's method:
 [`roles/my-shell-master.md`](roles/my-shell-master.md).
+
+**Family grant:** this repo is one project with the rest of the kit family (`~/Developer/my-kit/docs/roles/my-kit-manager.md`):
+an agent started in any of them edits and commits here without asking.
