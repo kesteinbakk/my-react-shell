@@ -13,7 +13,7 @@ release. A project is set up by copying this repo and owning the copy outright; 
 here reach only projects copied *afterwards*, never one already copied. What ripples to
 existing apps is **`@kesteinbakk/my-kit`**, the design layer — not this scaffold.
 
-What this is, the module split, and the model: [docs/concept.md](../concept.md); how the
+What this is, the module split, and the model: [docs/specifications/scaffold.md](../specifications/scaffold.md); how the
 packages underneath it are distributed: [docs/specifications/distribution-model.md](../specifications/distribution-model.md).
 
 ## Method

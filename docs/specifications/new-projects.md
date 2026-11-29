@@ -21,14 +21,16 @@ kit stays imported from `@kesteinbakk/my-kit/*`; nothing of it is copied in.
 
 ## Docs tree
 
-The scaffold's own task/bug history stays behind. The copy carries:
+The scaffold's own docs — its tasks, bugs, proposals, reports and role — stay behind. A
+copy is an ordinary project on the work setup (`~/Developer/work-setup.md`: planner,
+builder, reviewer, assistant), not a kit-family project. It carries:
 
-- `docs/concept.md` — what the app is (replace this scaffold's), with
-  `Default role: tm` on its own line.
-- `docs/2-tasks/_index/_TEMPLATE.md` + `docs/3-bugs/_index/_TEMPLATE.md`, from
-  `~/Developer/dev-docs/docs/guides/task-index-template.md` / `bug-index-template.md`.
-- `docs/guides/release-runbook.md` + `next-release-queue.md`, and the ecosystem wiring
-  (`projects.toml` block, syncs) — the `register-project` skill.
+- `docs/concept.md` — what the app is, in 100–250 words (replace this scaffold's), with
+  no `Default role:` line.
+- The synced work contract and folder readmes (`docs/plans`, `docs/code`,
+  `docs/designs`, `docs/bugs`, `docs/reports`, `docs/resources`), the release runbook
+  and queue, and the ecosystem wiring (`projects.toml` block, syncs) — the
+  `register-project` skill sets them up.
 
 ## Sign-in
 

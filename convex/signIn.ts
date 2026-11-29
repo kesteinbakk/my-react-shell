@@ -216,8 +216,8 @@ export type SendSignInCode = (mail: SignInCodeMail) => Promise<void>
  * thing that can select it.
  *
  * A POSITIVE ALLOW-SIGNAL COMPARED TO A LITERAL — `=== 'true'` — the shape a
- * dev-only sign-in path is gated with (`code-craft.md` → *Auth and access checks
- * fail closed*): selected by exactly this comparison, and absent for every other
+ * dev-only sign-in path is gated with (`docs/code/readme.md` → *Rules*: a guard
+ * names the one safe case): selected by exactly this comparison, and absent for every other
  * value.
  *
  * WHY IT MUST BE THIS SHAPE AND NOT ANY OF THE OBVIOUS ONES. A Convex function

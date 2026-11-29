@@ -16,7 +16,7 @@
  * **`null` IS NOT DEFAULTED.** It is typed `string | null` and handed on as it
  * came; the ceiling refuses a null like an over-limit caller. A public call always
  * carries an address, so a null there is an anomaly to surface, never a case to
- * wave through (`code-craft.md` → *Auth and access checks fail closed*).
+ * wave through (`docs/code/readme.md` → *Rules*: a guard names the one safe case).
  *
  * **ONE FUNCTION IN ITS OWN MODULE ON PURPOSE.** `convex-test` builds contexts
  * with no `meta`, so every suite that drives the public endpoint replaces this

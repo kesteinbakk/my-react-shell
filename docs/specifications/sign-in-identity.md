@@ -88,8 +88,7 @@ What does **not** change with the answer:
   an escalation.
 - **Erasure is one path**: one delete that takes the row and everything keyed on it.
 
-That list is the general rule in
-[`../guides/read-by-all/code-craft.md`](../guides/read-by-all/code-craft.md)
+That list is the general rule in the `email-otp-door` skill
 § *A login field writes a challenge, never an identity*, which is model-neutral and
 is where this specification is derived from. Everything past it here is either the
 `@convex-dev/auth` mechanics that rule runs into, or one of the two answers above —
@@ -525,8 +524,8 @@ bounds sending is what bounds the table, and nothing else does.
 
   When it does land: server-verified, because a client-side score is a suggestion;
   fail-closed, because a gate that admits the request when the verifier is
-  unreachable is not a gate ([code-craft](../guides/read-by-all/code-craft.md) §
-  *Auth and access checks fail closed*). A hosted challenge needs no npm package —
+  unreachable is not a gate ([`../code/readme.md`](../code/readme.md) → *Rules*: a
+  guard names the one safe case and refuses the rest). A hosted challenge needs no npm package —
   its server half is one `fetch` — so **a bot gate is a decision, not a dependency**,
   and must not be queued behind an approval it does not need.
 - **Retention on unredeemed challenges.** A challenge whose code has expired serves
@@ -785,8 +784,8 @@ on the find.
   sign-in and say why, or admit the person and ask for an address in-app, verified on
   the app's own terms. What it must not do is store whatever arrived and treat it as
   reachable and proven: an absent value is checked, never defaulted
-  ([code-craft](../guides/read-by-all/code-craft.md) § *No silent defaults for absent
-  values*).
+  ([`../code/readme.md`](../code/readme.md) → *Rules*: absent values are checked, not
+  defaulted).
 
 ## Key code
 
@@ -802,7 +801,7 @@ on the find.
 
 ## Related
 
-- [`../guides/read-by-all/code-craft.md`](../guides/read-by-all/code-craft.md)
+- the `email-otp-door` skill
   § *A login field writes a challenge, never an identity* — the model-neutral rule
   this specification is derived from
 - [`auth.md`](auth.md) — the scaffold's implementation of this

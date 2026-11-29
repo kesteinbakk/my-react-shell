@@ -45,15 +45,15 @@
  * reaches through each.
  *
  * **THE ADDRESS KEY IS A DELIBERATE EXCEPTION TO *References are IDs*, NOT AN
- * OVERSIGHT** (`docs/guides/read-by-all/code-craft.md`). That rule says a
+ * OVERSIGHT** (`docs/code/readme.md` → *Rules*). That rule says a
  * reference is the target's `_id` and never a mutable value, because joining on
  * a value turns a rename into a migration. It cannot apply here: a challenge is
  * written by an unauthenticated login field, at a moment when **no identity
  * exists yet and may never exist** — the address is a claim, not a person.
  * Keying it on a `users._id` would mean minting the identity to hold the claim,
  * which is the precise defect this whole backend is built against
- * (`docs/specifications/sign-in-identity.md`; code-craft → *A login field writes
- * a challenge, never an identity*). The exception is legitimate, and it is
+ * (`docs/specifications/sign-in-identity.md`; `email-otp-door` → *A login field
+ * writes a challenge, never an identity*). The exception is legitimate, and it is
  * charged for here: the cost of not having an id is that erasure, retention,
  * and any future "everything about this person" question each need both keys.
  * Said once, in this header, rather than rediscovered per table.

@@ -2,7 +2,7 @@
  * THE PER-IP CEILING — the one sign-in limit that binds the CALLER rather than
  * the address they name, and the one decision the request path makes.
  *
- * Spec: `docs/specifications/sign-in-identity.md`; the rule is `code-craft.md` →
+ * Spec: `docs/specifications/sign-in-identity.md`; the rule is `email-otp-door` →
  * *A login field writes a challenge, never an identity*: the unauthenticated send
  * endpoint carries a per-IP ceiling beside its per-address budget, because a
  * per-address limit alone bounds nothing when the attacker picks the addresses.

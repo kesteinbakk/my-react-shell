@@ -69,7 +69,7 @@
  *      since the sign-in path has no insert to reach.
  *   2. **A bootstrap address in an env var, auto-registered on first boot.** An
  *      allow decision keyed on an environment-provided literal is fail-open by
- *      construction (`code-craft.md` → *Auth and access checks fail closed*): a
+ *      construction (`docs/code/readme.md` → *Rules*: a guard names the one safe case): a
  *      typo, an unset variable or a copied `.env` decides who owns the app, and
  *      the failure is silent. It also leaves a standing auto-insert path in the
  *      code forever to serve a one-time act.
