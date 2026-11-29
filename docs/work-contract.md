@@ -126,10 +126,10 @@ without a recorded approval → name it in your report with file and line; leave
 - **Close what you started.** When a session you started reports: check its result,
   take what you need from its report, and archive it (`archive_session`) in that same
   turn. Only one that waits on the owner stays open.
-- **Every spawn names its model.** A Planner runs on Fable or Opus. Whatever a Planner
-  or anyone else spawns runs on Sonnet at medium effort unless the owner said otherwise.
-  Never Fable for a spawned agent, never an omitted model. An area manager's job
-  sessions run on Opus.
+- **Every session and worker you start names its model** — a hook refuses one that
+  does not. Sonnet at medium effort is the default; a Planner and an area manager's job
+  session run on Opus; anything else only when the owner said so. Fable is set by the
+  owner alone, on a session they start themselves — never by an agent.
 - **A brief carries what the work needs**: the goal, the files, what done looks like. A
   worker reports to whoever started it; the starter checks the result before passing it
   on.
