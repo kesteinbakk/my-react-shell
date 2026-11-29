@@ -23,12 +23,11 @@ for a short report on the components in question.
    waits for an answer.
 4. **The tasks.** One task file per Builder job, each naming its components, small
    enough to build without reading beyond them.
-5. **The build.** Start one Builder session per ready task. After every merge or
-   finished Builder job: read `issues.md`, check the result against task and design,
-   update the task table and the master plan. A fix goes to a new Builder, never back
-   to the old one.
-6. **The end.** Every task verified → designs copied to `docs/designs/`, the owner
-   verifies, the plan moves to `completed/`.
+5. **The build.** *Running a plan* in the readme. When a Builder has reported and you
+   have checked its result, archive its session. A fix goes to a new Builder, never
+   back to the old one. A session start the app refuses → retry at your next turn; if
+   the task cannot wait, spawn the Builder as a subagent instead.
+6. **The end.** Every task verified → *Running a plan*, step 4, in the readme.
 
 Keep the work moving: start every task that is ready, and never wait for the owner on
 something a default covers.

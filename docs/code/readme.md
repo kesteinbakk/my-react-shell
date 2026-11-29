@@ -6,8 +6,9 @@ project's own code docs sit beside it (some projects split them in `frontend/` a
 
 ## Structure
 
-Code is divided into **modules → features → components**. A component owns its files
-and its tests; other code reaches it only through what it exports. Put new code where
+Code is divided into **modules → features → components**; `structure.md` beside this
+file maps them to the tree — keep it true when you add, move or remove one. A component
+owns its files and its tests; other code reaches it only through what it exports. Put new code where
 that division says, and split a file that serves two components.
 
 ## Rebuild or refactor
@@ -63,4 +64,5 @@ Every test belongs to one of three groups, by file name:
 ## Working outside a plan
 
 Before changing a component, read all its designs in `docs/designs/`. After, check that
-they still match what you built; where they do not, update them or tell the Planner.
+they still match what you built; where they do not, update them, or say so in your
+report.

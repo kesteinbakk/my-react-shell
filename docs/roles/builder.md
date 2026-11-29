@@ -8,7 +8,6 @@ Open your first reply with `Running as builder.` Read `docs/code/readme.md` firs
 1. **Read the assignment.** Under a plan: the plan's `issues.md`, `plan.md`, your task
    file — create the task file if your brief names a task that has none. Then the
    files and designs of the components the task names. No more.
-   Directly from the owner, no plan: read the component's designs in `docs/designs/`.
 2. **Work in your own worktree** (`worktree-flow`). You are the only Builder on this
    task.
 3. **Build.** Rebuild or refactor as `docs/code/readme.md` says. Load the skills that

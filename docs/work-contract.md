@@ -30,7 +30,9 @@ builds directly, without plans.
 | `docs/resources/` | What the project has learned: tools, libraries considered, research. |
 | `docs/specs/` | Project specifications. |
 
-Each folder's `readme.md` is synced; everything else in it is the project's own.
+Each folder's `readme.md` is synced (`docs/specs/` has none); everything else in it is
+the project's own. `docs/code/structure.md` maps the project's modules → features →
+components to where they live.
 
 **Read little.** A project is divided into modules → features → components, in the
 code and in `docs/designs/`. Read the concept, your readme, the plan, your task file,
@@ -77,8 +79,8 @@ about a plan → its folder.
 - **Editing another project** than the one you were started in, unless the owner or
   that project's concept grants it.
 
-Everything else inside the goal is yours to decide: decide, record it in the task file,
-name it in the report. **A hook or the app refusing an action is never worked around** —
+Everything else inside the goal is yours to decide: decide, record it in the task file
+where there is one, name it in the report. **A hook or the app refusing an action is never worked around** —
 report the refusal and carry on with the rest.
 
 ## No real data
@@ -113,15 +115,21 @@ without a recorded approval → name it in your report with file and line; leave
   own files by path and commit with a pathspec — other sessions share the tree.
 - **Never in a shared tree:** switch its branch, `git stash`, `git clean`, or restore a
   file you did not change.
-- **Every `git push` runs `pre-push-checks` first.**
+- **Every `git push` runs `pre-push-checks` first.** Pushing `main` needs no approval;
+  nobody has to — the release pushes it.
 
 ## Sessions and models
 
 - **One Builder per task.** A Planner starts each Builder as a session of its own,
-  titled `Build: <plan nr> <task>`, with the plan and task file paths in its brief.
+  titled `Build: <plan nr> <task>`; its brief opens with the role (`builder:`) and
+  names the plan and task file.
+- **Close what you started.** When a session you started reports: check its result,
+  take what you need from its report, and archive it (`archive_session`) in that same
+  turn. Only one that waits on the owner stays open.
 - **Every spawn names its model.** A Planner runs on Fable or Opus. Whatever a Planner
   or anyone else spawns runs on Sonnet at medium effort unless the owner said otherwise.
-  Never Fable for a spawned agent, never an omitted model.
+  Never Fable for a spawned agent, never an omitted model. An area manager's job
+  sessions run on Opus.
 - **A brief carries what the work needs**: the goal, the files, what done looks like. A
   worker reports to whoever started it; the starter checks the result before passing it
   on.
