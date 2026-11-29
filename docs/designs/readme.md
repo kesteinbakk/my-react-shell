@@ -1,0 +1,92 @@
+# docs/designs — the design of what is built
+
+Synced from `dev-docs/agent-source/designs/readme.md`. Read before any work that
+changes what a screen shows or how it behaves.
+
+```
+docs/designs/
+  local.md                          this project's own design rules (optional)
+  <feature>/<component>/
+    main.html                       the component's overall look — always named `main`
+    main-mobile.html                other states beside it, freely named:
+    context-menu-open.html          context-menu-open, scrolled-down, empty, …
+```
+
+- **One folder per component**, under its feature. The extension is whatever the
+  design was made in.
+- **A design here matches what is built.** While a plan is being built its designs live
+  in the plan's `designs/`; the Planner copies a design here only after checking it
+  against the built screen.
+- **Planners keep them current** and recreate one that is missing or stale.
+- **A Builder working outside a plan** reads all of a component's designs before
+  changing it, and afterwards checks they still match — updating them, or telling the
+  Planner.
+- **`local.md`** adds to the rules below. It replaces one only by naming its `[id]`:
+  `Overrides [id]: … — because …`.
+
+## Design rules
+
+The few that most change what gets built. The project's UI kit documents its own
+components; where the kit ships a component for the job, a hand-rolled one is a defect.
+
+**What goes on a screen**
+
+- **[only-what-was-asked]** The request is the whole screen. A button means the button:
+  no helper line, subtitle, hint or info box nobody asked for. Nothing already on
+  screen is removed unless the task says so.
+- **[earns-its-pixels]** Everything shown gives the user something to do or learn. A
+  value that opens nothing and informs no decision is dropped.
+- **[show-only-what-applies]** A field or section that does not apply in the current
+  state is not shown — not drawn disabled, not hinted at.
+- **[option-is-its-name]** A choice shows each option by name only. An explanation, if
+  any, covers the active choice and changes with it.
+- **[every-action-reachable]** Everything the feature does has a live control at every
+  width; every view you can enter you can leave.
+- **[own-is-editable]** What a user wrote, that user can edit and delete.
+
+**Layout**
+
+- **[any-size]** Every width, height and amount of data happens. Check phone, tablet,
+  laptop and wide, with few and many items; fix structure — what scrolls, stacks,
+  wraps, stays pinned — never a number tuned to one size.
+- **[nothing-cropped]** No text cut off, nothing escaping its box, no horizontal page
+  scroll, at any width.
+- **[pane-fills-parent]** A list, thread or editor with its own scroller fills the
+  height its parent has left. One scrollbar per axis.
+- **[mobile-is-a-phone]** "Mobile" means under 768 px; tablets keep the desktop answer
+  unless the owner says otherwise.
+- **[count-not-list]** A set of user data can be one item or hundreds: state the count
+  and open the list in a scrolling area; never spell items out in a sentence or dialog.
+
+**Actions**
+
+- **[kit-action]** Create, add, edit, delete and upload are the kit's action buttons
+  with the kit's glyphs, in the kit's header slots.
+- **[same-action-same-look]** One action has one icon, label, tone and place across the
+  app.
+- **[go-right-abort-left]** A dialog or card ends on its one primary action,
+  bottom-right; cancel is neutral, far left.
+- **[severe-off-the-routine-path]** An action that is hard to undo or reaches someone
+  outside the screen never sits where the hand goes to finish or close.
+- **[confirm-only-irreversible]** A confirm dialog guards only what cannot be undone.
+  Everything else acts at once and offers undo. Never both.
+- **[disabled-says-why]** A disabled control shows, on the screen and without hover,
+  what is missing — on the field or section that lacks it. A control the user may
+  never use is hidden.
+
+**Writes**
+
+- **[no-save-button]** What only the author sees saves itself — text debounced, a click
+  or toggle at once. What others will see is committed by an explicit action (Send,
+  Publish). Unsure who sees it → ask the owner before building.
+- **The screen changes on the action, never on the reply.** Every write is optimistic;
+  a failed write rolls back and says so. A control disabled or spinning until the
+  server answers is a defect.
+- **The field is the unit of saving**, never the form: each field patches only what it
+  changed.
+- **Never lose typed input** — not on reload, navigation or an accidental close.
+- **What is sent is what the user approved.** Nothing is added, removed or reworded at
+  or after Send, Publish or a sign-off.
+- **Saving is silent**; a failure always speaks.
+- **[input-warns-first]** Whatever the server would reject, the field flags while the
+  user is still on it, with what is allowed — one shared validator for both sides.
