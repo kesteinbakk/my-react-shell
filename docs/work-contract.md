@@ -140,8 +140,8 @@ without a recorded approval → name it in your report with file and line; leave
 - **`main` holds the app as it is, `prod` deploys.** `main` stays releasable and takes
   ad hoc work directly. A plan is planned and built on its own branch `plan/<nr>-<name>`,
   cut from `main`, with its own dev deployment and preview. Its docs merge to `main`
-  when the owner has approved the plan; its code only when its tests, code review and
-  security review have passed and the owner has approved.
+  when the owner has approved the plan; its code only when its tests and its
+  reviews — code, screens, security — have passed and the owner has approved.
 - **Builders work in a worktree** (`worktree-flow`) and merge themselves once their
   checks are green: a plan's task to the plan's branch, ad hoc work to `main`. Doc work is
   committed with no tests: a plan's docs on the plan's branch, everything else
