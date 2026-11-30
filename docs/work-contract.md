@@ -16,8 +16,8 @@ setup: `~/Developer/work-setup.md`.
 
 Role files: `~/.claude/agents/<role>.md`. No role named → Builder for a request to
 change code, Assistant for anything else. A project whose `docs/concept.md` names its
-own role (the kit, shell and theme projects, the area managers) uses that role and
-builds directly, without plans.
+own role (the kit, shell and theme projects, dev-docs, infrastructure) uses that role
+and builds directly, without plans.
 
 | Folder | Holds |
 |---|---|
@@ -64,7 +64,8 @@ context re-read on every tool call; 0.3% was output.** Each cause has its answer
 | Each plan inherited the leftovers of the one before | A plan is finished and moved to `completed/`; the master plan holds no history. |
 
 A rule or routine that brings one of these back — more to read, more steps per task,
-more manual work for the owner — is a fault in the setup: write it in `issues.md`.
+more manual work for the owner — is a fault in the setup: report it (*Sessions and
+models* → *Outside your project*).
 The full report:
 `~/Developer/dev-docs/docs/reports/learning-by-doing/2026-11-27-where-the-tokens-go.md`.
 
@@ -84,7 +85,7 @@ The full report:
   the source. A bug's cause is named only after you have reproduced the symptom as
   reported.
 - **Something went wrong** — a plan step that does not fit the code, a tool that fails,
-  time lost on a search → write it in the plan's `issues.md` (no plan: tell the owner).
+  time lost on a search → write it in the plan's `issues.md` (no plan: your report).
   Read that file before any work on a plan; add `+1` to an issue you hit too.
 - **No workarounds.** A cast to make it compile, a fallback that hides a missing value,
   a deviation that hides the cause: find the real fix, or name it first in your report.
@@ -95,11 +96,12 @@ The full report:
 ## Needs the owner's yes
 
 - **Merging a plan to `main`**, and **the design of a screen** before it is built: every
-  screen a plan adds or changes, and a new screen in ad hoc work.
+  screen a plan adds or changes, and a new screen in ad hoc work. Owner away → a Planner
+  builds to its own drawing and lists the screen first in its report.
 - **A release to production** (a push to `prod`, a package publish, `convex deploy`)
   and **any change to production data** — always, from the owner directly, in your own
   chat. A yes given to another session is not yours. The one standing grant: the My-kit
-  manager releases a kit change another session asked for (`area-manager`).
+  manager releases a kit change another session asked for.
 - **Adding, removing or changing a dependency** — except upgrading
   `@kesteinbakk/my-kit` to a newer release.
 - **A `.env*` value that points at production.** Dev values are yours to change; name
@@ -159,22 +161,28 @@ without a recorded approval → name it in your report with file and line; leave
   take what you need from its report. Archive it (`archive_session`) when its work is
   verified; one that may get a fix, or waits on the owner, stays open.
 - **Every session and worker you start names its model** — a hook refuses one that
-  does not. Sonnet at medium effort is the default; a Planner and an area manager's job
-  session run on Opus; anything else only when the owner said so. Fable is set by the
+  does not. Sonnet at medium effort is the default; a Planner runs on Opus; anything
+  else only when the owner or your role file said so. Fable is set by the
   owner alone, on a session they start themselves — never by an agent.
 - **Builders and Reviewers work with code tools only** — a hook refuses mail, calendar,
   documents and Claude in Chrome for them. What needs those goes to an Assistant.
 - **A brief carries what the work needs**: the goal, the files, what done looks like. A
   worker reports to whoever started it; the starter checks the result before passing it
   on.
-- **Dev servers are the Developer manager's.** Assume yours is up; down → `dev restart
+- **Dev servers are the Infrastructure manager's.** Assume yours is up; down → `dev restart
   <short>`. Never start a dev server, a watcher or `convex dev` yourself, and leave no
   background process behind. The preview's own server is yours to use.
-- **A change or new feature in my-kit** → a Planner or Builder messages the My-kit
-  manager (`ListAgents`, `SendMessage`): the need, where, your suggested cure. None
-  open → tell the owner. A fault anywhere else outside your project — a skill, these
-  synced files, the `dev` CLI, a hook — goes in your report to the owner; you approach
-  another area only when the owner tells you to.
+- **Outside your project** there are three managers, each a session you can message
+  (`ListAgents`, `SendMessage`):
+  - **My-kit manager** — a change or new feature in my-kit: the need, where, your
+    suggested cure.
+  - **Dev-doc manager** — a fault in a skill or in these synced files: the symptom and
+    where.
+  - **Infrastructure manager** — a fault in the `dev` CLI, a script, a hook, a dev
+    server or the machines: the symptom and where.
+
+  Not open → name it in your report. Under a plan, a fault that does not stop you goes
+  in the plan's `issues.md` instead.
 - **Skills and synced files are never edited in a project** — the next sync overwrites
   them.
 
