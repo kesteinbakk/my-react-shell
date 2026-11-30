@@ -98,8 +98,8 @@ The full report:
   screen a plan adds or changes, and a new screen in ad hoc work.
 - **A release to production** (a push to `prod`, a package publish, `convex deploy`)
   and **any change to production data** — always, from the owner directly, in your own
-  chat. A yes given to another session is not yours. The one standing grant: an area
-  manager releasing inside its own area (`area-manager`).
+  chat. A yes given to another session is not yours. The one standing grant: the My-kit
+  manager publishes kit releases without asking (`area-manager`).
 - **Adding, removing or changing a dependency** — except upgrading
   `@kesteinbakk/my-kit` to a newer release.
 - **A `.env*` value that points at production.** Dev values are yours to change; name
