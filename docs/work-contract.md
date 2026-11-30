@@ -36,7 +36,9 @@ components to where they live.
 
 **Know where to look.** A project is divided into modules → features → components;
 `docs/designs/` has a folder per module, feature and component. Start from the concept, your readme, the plan and your
-task file, find the components on the map, and read what the task needs.
+task file, find the components on the map, and read what the task needs. A project that
+rebuilds another names it in its concept: before you plan, build or review an area, read
+that area's digest in `docs/resources/<old project>/` — never guess what the old project did.
 
 **Two kinds of work.** *Ad hoc* — a quick fix or a small piece of work, straight from
 the owner, built from `main` and merged straight back. *A plan* — larger work that can take days, planned and built on

@@ -33,7 +33,8 @@ docs/designs/
 ## Design rules
 
 The few that most change what gets built. The project's UI kit documents its own
-components; where the kit ships a component for the job, a hand-rolled one is a defect.
+components in the spec its framework skill names (`svelte-framework`, `my-kit`); where
+the kit ships a component for the job, a hand-rolled one is a defect.
 
 **What goes on a screen**
 
