@@ -6,14 +6,14 @@ changes what a screen shows or how it behaves.
 ```
 docs/designs/
   local.md                          this project's own design rules (optional)
-  <feature>/<component>/
+  <module>/<feature>/<component>/
     main.html                       the component's overall look — always named `main`
     main-mobile.html                other states beside it, freely named:
     context-menu-open.html          context-menu-open, scrolled-down, empty, …
 ```
 
 - **Every screen in the app has a design here** — one folder per component, under its
-  feature. The extension is whatever the design was made in.
+  module and feature as `docs/code/structure.md` names them. The extension is whatever the design was made in.
 - **In a plan, the Planner designs first.** It draws or updates the `main` design of
   every screen the plan adds or changes (`design-mockup`), shows it to the owner in
   the preview, and starts the task that builds it once it is approved. The Builder

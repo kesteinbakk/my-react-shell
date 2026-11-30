@@ -24,7 +24,7 @@ builds directly, without plans.
 | `docs/concept.md` | The project in up to 1000 words: stack, structure, what every agent must know. |
 | `docs/plans/` | `master-plan.md`, one folder per plan, `completed/`, `on-hold/`. |
 | `docs/code/` | How code is written here. |
-| `docs/designs/` | The design of every screen: `<feature>/<component>/main.*`. |
+| `docs/designs/` | The design of every screen: `<module>/<feature>/<component>/main.*`. |
 | `docs/bugs/` | One file per bug; `closed/`. |
 | `docs/reports/` | Reviews and reports that belong to no plan. |
 | `docs/resources/` | What the project has learned: tools, libraries considered, research. |
@@ -35,11 +35,11 @@ the project's own. `docs/code/structure.md` maps the project's modules → featu
 components to where they live.
 
 **Know where to look.** A project is divided into modules → features → components;
-`docs/designs/` has a folder per feature and component. Start from the concept, your readme, the plan and your
+`docs/designs/` has a folder per module, feature and component. Start from the concept, your readme, the plan and your
 task file, find the components on the map, and read what the task needs.
 
 **Two kinds of work.** *Ad hoc* — a quick fix or a small piece of work, straight from
-the owner, built on `main`. *A plan* — larger work that can take days, planned and built on
+the owner, built from `main` and merged straight back. *A plan* — larger work that can take days, planned and built on
 its own feature branch; its code is merged to `main` once, when it is tested, reviewed
 and approved.
 Nothing is hidden on `main`: a thing is either part of the app or it is not there.
@@ -98,7 +98,8 @@ The full report:
   screen a plan adds or changes, and a new screen in ad hoc work.
 - **A release to production** (a push to `prod`, a package publish, `convex deploy`)
   and **any change to production data** — always, from the owner directly, in your own
-  chat. A yes given to another session is not yours.
+  chat. A yes given to another session is not yours. The one standing grant: an area
+  manager releasing inside its own area (`area-manager`).
 - **Adding, removing or changing a dependency** — except upgrading
   `@kesteinbakk/my-kit` to a newer release.
 - **A `.env*` value that points at production.** Dev values are yours to change; name
@@ -152,7 +153,7 @@ without a recorded approval → name it in your report with file and line; leave
 
 - **One Builder per task.** A Planner starts each Builder as a session of its own,
   titled `Build: <plan nr> <task>`; its brief opens with the role (`builder:`) and
-  names the plan and task file. The Builder keeps the task to its end — fixes included
+  names the plan, the task file and the path of the plan's worktree. The Builder keeps the task to its end — fixes included
   — and may use workers of its own for parts of it.
 - **Close what you started.** When a session you started reports: check its result and
   take what you need from its report. Archive it (`archive_session`) when its work is

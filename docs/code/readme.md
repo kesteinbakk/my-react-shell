@@ -59,8 +59,8 @@ Every test belongs to one of three groups, by file name:
 | `*.test.ts` | about once a week — **the default** |
 | `*.biweekly.test.ts` | about every 14 days |
 
-- **`always` is for the few** that guard what is essential to the user, could cause
-  serious or hard-to-trace bugs, and that TypeScript does not catch.
+- **`always` is for the few** that guard what is essential to the user, or a serious
+  or hard-to-trace bug that TypeScript does not catch.
 - **Never write a test** that has a timeout, runs long, or passes only sometimes. A test
   that touches a database leaves no data behind and gives the same result every run.
 - Tests assert behaviour and data, never wording.
