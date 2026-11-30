@@ -170,11 +170,11 @@ without a recorded approval → name it in your report with file and line; leave
 - **Dev servers are the Developer manager's.** Assume yours is up; down → `dev restart
   <short>`. Never start a dev server, a watcher or `convex dev` yourself, and leave no
   background process behind. The preview's own server is yours to use.
-- **Need something from another area?** Message its manager (`ListAgents`,
-  `SendMessage`): the symptom, where, your suggested cure. Developer manager —
-  `~/Developer` root, `dev` CLI, hooks, sync. Dev-doc manager — skills and these synced
-  files. My-kit manager — the kit and shell projects. None open → a dated proposal file
-  in that area's `proposals/` folder, and tell the owner.
+- **A change or new feature in my-kit** → a Planner or Builder messages the My-kit
+  manager (`ListAgents`, `SendMessage`): the need, where, your suggested cure. None
+  open → tell the owner. A fault anywhere else outside your project — a skill, these
+  synced files, the `dev` CLI, a hook — goes in your report to the owner; you approach
+  another area only when the owner tells you to.
 - **Skills and synced files are never edited in a project** — the next sync overwrites
   them.
 
