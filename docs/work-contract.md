@@ -155,10 +155,15 @@ without a recorded approval → name it in your report with file and line; leave
 
 ## Sessions and models
 
-- **One Builder per task.** A Planner starts each Builder as a session of its own,
-  titled `Build: <plan nr> <task>`; its brief opens with the role (`builder:`) and
-  names the plan, the task file and the path of the plan's worktree. The Builder keeps the task to its end — fixes included
-  — and may use workers of its own for parts of it.
+- **One Builder per task.** A Planner starts each Builder as a session of its own; its
+  brief opens with the role (`builder:`) and names the plan, the task file and the path
+  of the plan's worktree. The Builder keeps the task to its end — fixes included — and
+  may use workers of its own for parts of it.
+- **A session's title names its role and its work**: `Planner: Plan 04 - Sign-in`,
+  `Builder: Plan 04 - Task 02 - Passkeys`, `Reviewer: Plan 04 - Security`; with no plan,
+  `Builder: <the work in a few words>`. Start a session under that title; a session
+  that has another sets it itself as soon as it knows its work (`set_session_title`,
+  `session_id: "self"`). A manager keeps the title its role file gives.
 - **Close what you started.** When a session you started reports: check its result and
   take what you need from its report. Archive it (`archive_session`) when its work is
   verified; one that may get a fix, or waits on the owner, stays open.
