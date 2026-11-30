@@ -14,13 +14,16 @@ docs/designs/
 
 - **Every screen in the app has a design here** — one folder per component, under its
   feature. The extension is whatever the design was made in.
-- **Design first.** A Builder whose task adds a screen, or changes how one looks or
-  behaves, starts by drawing or updating its design here (`design-mockup`), shows it
-  to the owner in the preview, and builds once it is approved. A change the design
-  does not show yet — found while building, or asked for later — updates the design in
-  the same task.
-- **A screen with no design** gets one, drawn from the built screen, before it is
-  changed.
+- **In a plan, the Planner designs first.** It draws or updates the `main` design of
+  every screen the plan adds or changes (`design-mockup`), shows it to the owner in
+  the preview, and starts the task that builds it once it is approved. The Builder
+  builds to it and draws the other states itself, without asking; the owner sees them
+  when the plan is approved. Adding to or removing from an approved screen goes back
+  to the Planner.
+- **Ad hoc work:** the owner's request is the approval — build, and update the design
+  in the same task. A whole new screen is drawn and approved first.
+- **A screen with no design** gets one, drawn from the built screen, in the task that
+  changes it.
 - **A design matches what is built** when the work merges: the Builder compares them
   in the preview before its merge, and a plan's screen review checks every screen the
   plan touched.

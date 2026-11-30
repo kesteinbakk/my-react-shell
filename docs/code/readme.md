@@ -71,9 +71,9 @@ Every test belongs to one of three groups, by file name:
 ## Your task is yours
 
 A task is defined by its goals. How you reach them — the order, the files, doing it all
-yourself or giving parts to workers you start — is your choice. Two things come first:
-read the designs of the components you will change, and get the design of every screen
-you add or change approved (`docs/designs/readme.md`).
+yourself or giving parts to workers you start — is your choice. First read the designs
+of the components you will change; who draws and approves a design is in
+`docs/designs/readme.md`.
 
 Ad hoc work — a quick fix or small job straight from the owner — is built from `main`
 and merged to `main`. Work that turns out to be days long is a plan: say so before you
