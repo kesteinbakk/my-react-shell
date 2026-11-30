@@ -217,4 +217,4 @@ Tailwind v4. Full framework rationale in the
 
 - `pnpm typecheck` · `pnpm lint` · `pnpm test` · `pnpm build` (builds the dev harness into `dist-harness/`)
 - `pnpm setup:hooks` — enables the pre-commit guard against a committed `link:`
-- Dev servers are dev-manager's; never run `pnpm dev`.
+- Dev servers are the Infrastructure manager's; never run `pnpm dev`.
