@@ -173,12 +173,12 @@ without a recorded approval → name it in your report with file and line; leave
   <short>`. Never start a dev server, a watcher or `convex dev` yourself, and leave no
   background process behind. The preview's own server is yours to use.
 - **Outside your project** there are three managers, each a session you can message
-  (`ListAgents`, `SendMessage`):
-  - **My-kit manager** — a change or new feature in my-kit: the need, where, your
+  (`ListAgents`, `SendMessage`) and each with its own project under `~/Developer/`:
+  - **My-kit manager** (`my-kit/`) — a change or new feature in my-kit: the need, where, your
     suggested cure.
-  - **Dev-doc manager** — a fault in a skill or in these synced files: the symptom and
+  - **Dev-doc manager** (`dev-docs/`) — a fault in a skill or in these synced files: the symptom and
     where.
-  - **Infrastructure manager** — a fault in the `dev` CLI, a script, a hook, a dev
+  - **Infrastructure manager** ("infra", `infrastructure/`) — a fault in the `dev` CLI, a script, a hook, a dev
     server or the machines: the symptom and where.
 
   Not open → name it in your report. Under a plan, a fault that does not stop you goes
