@@ -17,7 +17,9 @@ setup: `~/Developer/work-setup.md`.
 Role files: `~/.claude/agents/<role>.md`. No role named → Builder for a request to
 change code, Assistant for anything else. A project whose `docs/concept.md` names its
 own role (the kit, shell and theme projects, dev-docs, infrastructure) uses that role
-and builds directly, without plans.
+and builds directly, without plans: it has no `docs/plans/`, `docs/bugs/`,
+`docs/reports/` or `docs/resources/` readme, and any other role started there reads that
+role's file (`docs/roles/`) for where its work is kept.
 
 | Folder | Holds |
 |---|---|
