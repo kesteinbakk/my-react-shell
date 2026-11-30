@@ -8,8 +8,8 @@ setup: `~/Developer/work-setup.md`.
 
 | Role | Does | Reads at start |
 |---|---|---|
-| **Planner** | Plans, designs, coordinates builders. Writes no code. | `docs/plans/readme.md`, `docs/plans/master-plan.md` |
-| **Builder** | Builds one task, in its own worktree. | `docs/code/readme.md`, then the plan and task file |
+| **Planner** | Plans, coordinates builders, runs a plan to its review and merge. Writes no code. | `docs/plans/readme.md`, `docs/plans/master-plan.md` |
+| **Builder** | Designs and builds one task — a plan's task or ad hoc work — in its own worktree. | `docs/code/readme.md`, then the plan and task file |
 | **Reviewer** | Reviews code, security and screens; writes reports. | `docs/reports/readme.md` |
 | **Assistant** | Answers, researches, writes copy and translations. | `docs/resources/readme.md` |
 | **Code manager** | Releases and project service work. | its role file |
@@ -24,7 +24,7 @@ builds directly, without plans.
 | `docs/concept.md` | The project in 100–250 words: stack, structure, what every agent must know. |
 | `docs/plans/` | `master-plan.md`, one folder per plan, `completed/`, `on-hold/`. |
 | `docs/code/` | How code is written here. |
-| `docs/designs/` | The design of every built component: `<feature>/<component>/main.*`. |
+| `docs/designs/` | The design of every screen: `<feature>/<component>/main.*`. |
 | `docs/bugs/` | One file per bug; `closed/`. |
 | `docs/reports/` | Reviews and reports that belong to no plan. |
 | `docs/resources/` | What the project has learned: tools, libraries considered, research. |
@@ -34,11 +34,14 @@ Each folder's `readme.md` is synced (`docs/specs/` has none); everything else in
 the project's own. `docs/code/structure.md` maps the project's modules → features →
 components to where they live.
 
-**Read little.** A project is divided into modules → features → components, in the
-code and in `docs/designs/`. Read the concept, your readme, the plan, your task file,
-and the files and designs of the components the task names — nothing else without a
-reason you can state. A task that cannot be done from those is reported in the plan's
-`issues.md`, not solved by reading the project.
+**Know where to look.** A project is divided into modules → features → components, in
+the code and in `docs/designs/`. Start from the concept, your readme, the plan and your
+task file, find the components on the map, and read what the task needs.
+
+**Two kinds of work.** *Ad hoc* — a quick fix or a small piece of work, straight from
+the owner, built on `main`. *A plan* — larger work that can take days, built on its own
+feature branch and merged to `main` once, when it is tested, reviewed and approved.
+Nothing is hidden on `main`: a thing is either part of the app or it is not there.
 
 **Knowledge goes in a file, not in memory**: about the project → `docs/resources/`;
 about a plan → its folder.
@@ -50,12 +53,12 @@ context re-read on every tool call; 0.3% was output.** Each cause has its answer
 
 | What it cost | What prevents it |
 |---|---|
-| Agents reading files: two thirds of all tool output; one plan file read 342 times | Read little. A task names its components. A plan holds the current state, not a log. |
-| A cleanup grew into a rebuild: 6 outcomes became 60 tasks in ten tracks | A plan is at most 10 tasks in one module; more is a new plan. |
+| Agents reading files: two thirds of all tool output; one plan file read 342 times | Code divided so you know where to look. A plan holds the current state, not a log. |
+| A cleanup grew into a rebuild: 6 outcomes became 60 tasks in ten tracks | A request beyond a plan's scope is a new plan, never a new track. |
 | New screens built on code that was about to be deleted | Rebuild, don't refactor: delete first, then build. |
-| Stacked long-lived branches: 600 merges in three days, 500 commits unreleased | `main` is the working branch and stays releasable. |
+| Branches stacked on each other: 600 merges in three days, 500 commits unreleased | A plan's branch is cut from `main`, never from another branch, and merges back once. |
 | Deleting one model: 171M tokens, most of it rewriting guard and snapshot tests | Few tests run always; a rebuilt file's tests are deleted with it. |
-| A manager, 2–4 workers and three reviews for every small task | One Builder per task; a review when a Planner or the owner asks for one. |
+| A manager, 2–4 workers and three reviews for every small task; each agent started from nothing | Few, large tasks defined by their goals. One Builder keeps a task and its context to the end. The reviews run once, on the finished plan. |
 | Every deletion counted, queued and rehearsed for a production of 3 projects | Care is sized to what is at stake. |
 | Each plan inherited the leftovers of the one before | A plan is finished and moved to `completed/`; the master plan holds no history. |
 
@@ -90,6 +93,8 @@ The full report:
 
 ## Needs the owner's yes
 
+- **Merging a plan to `main`**, and **the design of a new or changed screen** before it
+  is built.
 - **A release to production** (a push to `prod`, a package publish, `convex deploy`)
   and **any change to production data** — always, from the owner directly, in your own
   chat. A yes given to another session is not yours.
@@ -126,11 +131,12 @@ without a recorded approval → name it in your report with file and line; leave
 
 ## Git
 
-- **`main` is the working branch, `prod` deploys.** `main` stays releasable:
-  unfinished work is merged but kept out of the user's reach in the app. A plan's
-  feature branch exists only when the owner says so.
-- **Builders work in a worktree** (`worktree-flow`) and merge to the plan's branch or
-  `main` themselves once their checks are green. Doc work — Planner, Reviewer,
+- **`main` holds the app as it is, `prod` deploys.** `main` stays releasable and takes
+  ad hoc work directly. A plan is built on its own branch `plan/<nr>-<name>`, cut from
+  `main`, with its own dev deployment and preview; it merges to `main` only when its
+  tests, code review and security review have passed and the owner has approved.
+- **Builders work in a worktree** (`worktree-flow`) and merge themselves once their
+  checks are green: a plan's task to the plan's branch, ad hoc work to `main`. Doc work — Planner, Reviewer,
   Assistant — commits straight to `main` with no tests; started in a worktree, it
   merges at once.
 - **Commit your own work at every finish point**, in every repo you edited. Stage your
@@ -144,10 +150,11 @@ without a recorded approval → name it in your report with file and line; leave
 
 - **One Builder per task.** A Planner starts each Builder as a session of its own,
   titled `Build: <plan nr> <task>`; its brief opens with the role (`builder:`) and
-  names the plan and task file.
-- **Close what you started.** When a session you started reports: check its result,
-  take what you need from its report, and archive it (`archive_session`) in that same
-  turn. Only one that waits on the owner stays open.
+  names the plan and task file. The Builder keeps the task to its end — fixes included
+  — and may use workers of its own for parts of it.
+- **Close what you started.** When a session you started reports: check its result and
+  take what you need from its report. Archive it (`archive_session`) when its work is
+  verified; one that may get a fix, or waits on the owner, stays open.
 - **Every session and worker you start names its model** — a hook refuses one that
   does not. Sonnet at medium effort is the default; a Planner and an area manager's job
   session run on Opus; anything else only when the owner said so. Fable is set by the

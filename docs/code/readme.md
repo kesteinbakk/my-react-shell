@@ -68,8 +68,13 @@ Every test belongs to one of three groups, by file name:
   tests covering your change, a typecheck and lint. Not while working. Heavy commands
   (tests, typecheck, build) run as `dev heavy -- <cmd>`.
 
-## Working outside a plan
+## Your task is yours
 
-Before changing a component, read all its designs in `docs/designs/`. After, check that
-they still match what you built; where they do not, update them, or say so in your
-report.
+A task is defined by its goals. How you reach them — the order, the files, doing it all
+yourself or giving parts to workers you start — is your choice. Two things come first:
+read the designs of the components you will change, and get the design of every screen
+you add or change approved (`docs/designs/readme.md`).
+
+Ad hoc work — a quick fix or small job straight from the owner — is built from `main`
+and merged to `main`. Work that turns out to be days long is a plan: say so before you
+build it.

@@ -12,15 +12,18 @@ docs/designs/
     context-menu-open.html          context-menu-open, scrolled-down, empty, …
 ```
 
-- **One folder per component**, under its feature. The extension is whatever the
-  design was made in.
-- **A design here matches what is built.** While a plan is being built its designs live
-  in the plan's `designs/`; the Planner copies a design here only after checking it
-  against the built screen.
-- **Planners keep them current** and recreate one that is missing or stale.
-- **A Builder working outside a plan** reads all of a component's designs before
-  changing it, and afterwards checks they still match — updating them, or telling the
-  Planner.
+- **Every screen in the app has a design here** — one folder per component, under its
+  feature. The extension is whatever the design was made in.
+- **Design first.** A Builder whose task adds a screen, or changes how one looks or
+  behaves, starts by drawing or updating its design here (`design-mockup`), shows it
+  to the owner in the preview, and builds once it is approved. A change the design
+  does not show yet — found while building, or asked for later — updates the design in
+  the same task.
+- **A screen with no design** gets one, drawn from the built screen, before it is
+  changed.
+- **A design matches what is built** when the work merges: the Builder compares them
+  in the preview before its merge, and a plan's screen review checks every screen the
+  plan touched.
 - **`local.md`** adds to the rules below. It replaces one only by naming its `[id]`:
   `Overrides [id]: … — because …`.
 
