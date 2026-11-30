@@ -126,8 +126,9 @@ without a recorded approval → name it in your report with file and line; leave
 
 ## Git
 
-- **`main` is the working branch, `prod` deploys.** `main` stays releasable; work that
-  cannot ship as it stands lives on a plan's feature branch.
+- **`main` is the working branch, `prod` deploys.** `main` stays releasable:
+  unfinished work is merged but kept out of the user's reach in the app. A plan's
+  feature branch exists only when the owner says so.
 - **Builders work in a worktree** (`worktree-flow`) and merge to the plan's branch or
   `main` themselves once their checks are green. Doc work — Planner, Reviewer,
   Assistant — commits straight to `main` with no tests; started in a worktree, it
