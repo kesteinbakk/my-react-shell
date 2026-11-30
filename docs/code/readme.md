@@ -41,6 +41,13 @@ that division says, and split a file that serves two components.
   larger value.
 - **What production needs by hand** — a migration, a seed, a check after deploy — is
   written into the project's release queue in the same change.
+- **A function that fixes or cleans up production data** is one of two kinds, decided
+  when you write it:
+  - **one-off** — for one case: its queue row ends with deleting the function once it
+    has run on prod and been read back.
+  - **reusable** — general maintenance: listed in `prod-data-functions.md` beside this
+    file (function, what it does, its arguments), kept true when you add, change or
+    remove one. Look there before writing a new one.
 
 ## Tests
 
