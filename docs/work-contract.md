@@ -43,6 +43,27 @@ reason you can state. A task that cannot be done from those is reported in the p
 **Knowledge goes in a file, not in memory**: about the project → `docs/resources/`;
 about a plan → its folder.
 
+## Why the setup is this way
+
+One project built the old way, measured over a month: **98.5% of all tokens were
+context re-read on every tool call; 0.3% was output.** Each cause has its answer here:
+
+| What it cost | What prevents it |
+|---|---|
+| Agents reading files: two thirds of all tool output; one plan file read 342 times | Read little. A task names its components. A plan holds the current state, not a log. |
+| A cleanup grew into a rebuild: 6 outcomes became 60 tasks in ten tracks | A plan is at most 10 tasks in one module; more is a new plan. |
+| New screens built on code that was about to be deleted | Rebuild, don't refactor: delete first, then build. |
+| Stacked long-lived branches: 600 merges in three days, 500 commits unreleased | `main` is the working branch and stays releasable. |
+| Deleting one model: 171M tokens, most of it rewriting guard and snapshot tests | Few tests run always; a rebuilt file's tests are deleted with it. |
+| A manager, 2–4 workers and three reviews for every small task | One Builder per task; a review when a Planner or the owner asks for one. |
+| Every deletion counted, queued and rehearsed for a production of 3 projects | Care is sized to what is at stake. |
+| Each plan inherited the leftovers of the one before | A plan is finished and moved to `completed/`; the master plan holds no history. |
+
+A rule or routine that brings one of these back — more to read, more steps per task,
+more manual work for the owner — is a fault in the setup: write it in `issues.md`.
+The full report:
+`~/Developer/dev-docs/docs/reports/learning-by-doing/2026-11-27-where-the-tokens-go.md`.
+
 ## Doing the work
 
 - **Start when you can.** Ask what only the owner can answer — together, numbered, each
