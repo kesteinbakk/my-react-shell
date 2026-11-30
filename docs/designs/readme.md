@@ -57,6 +57,9 @@ components; where the kit ships a component for the job, a hand-rolled one is a 
   wraps, stays pinned — never a number tuned to one size.
 - **[nothing-cropped]** No text cut off, nothing escaping its box, no horizontal page
   scroll, at any width.
+- **[sized-to-content]** A dialog or card is sized to what it holds: a form, a detail
+  list or several choice groups get the kit's wider size or a page of their own, never
+  the narrow default.
 - **[pane-fills-parent]** A list, thread or editor with its own scroller fills the
   height its parent has left. One scrollbar per axis.
 - **[mobile-is-a-phone]** "Mobile" means under 768 px; tablets keep the desktop answer
@@ -70,8 +73,9 @@ components; where the kit ships a component for the job, a hand-rolled one is a 
   with the kit's glyphs, in the kit's header slots.
 - **[same-action-same-look]** One action has one icon, label, tone and place across the
   app.
-- **[go-right-abort-left]** A dialog or card ends on its one primary action,
-  bottom-right; cancel is neutral, far left.
+- **[go-right-abort-left]** A dialog or card ends on its one primary action — the step
+  it exists for, never a side step — bottom-right; cancel is neutral, far left. Stacked
+  buttons: the primary first, the abort last and quiet.
 - **[severe-off-the-routine-path]** An action that is hard to undo or reaches someone
   outside the screen never sits where the hand goes to finish or close.
 - **[confirm-only-irreversible]** A confirm dialog guards only what cannot be undone.
