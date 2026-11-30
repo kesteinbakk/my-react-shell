@@ -21,7 +21,7 @@ builds directly, without plans.
 
 | Folder | Holds |
 |---|---|
-| `docs/concept.md` | The project in 100–250 words: stack, structure, what every agent must know. |
+| `docs/concept.md` | The project in up to 1000 words: stack, structure, what every agent must know. |
 | `docs/plans/` | `master-plan.md`, one folder per plan, `completed/`, `on-hold/`. |
 | `docs/code/` | How code is written here. |
 | `docs/designs/` | The design of every screen: `<feature>/<component>/main.*`. |
