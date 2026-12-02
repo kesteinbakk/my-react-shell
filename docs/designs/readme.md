@@ -71,7 +71,8 @@ the kit ships a component for the job, a hand-rolled one is a defect.
 **Actions**
 
 - **[kit-action]** Create, add, edit, delete and upload are the kit's action buttons
-  with the kit's glyphs, in the kit's header slots.
+  with the kit's glyphs, in the kit's header slots. The colour is the kit's for that
+  action: the app gives it no tone and no option that changes it.
 - **[same-action-same-look]** One action has one icon, label, tone and place across the
   app.
 - **[go-right-abort-left]** A dialog or card ends on its one primary action — the step
