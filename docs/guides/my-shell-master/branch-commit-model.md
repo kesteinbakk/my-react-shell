@@ -7,9 +7,8 @@ commits and approvals follow the universal work-contract.
 
 - **Never rewrite shared history to tidy up.** No `reset` / `rebase` / `amend` / force on
   commits you didn't just create.
-- Git remotes: `origin` is `git@github.com:kesteinbakk/my-react-shell.git` — GitHub still
-  carries the project's former name; `bitbucket` is the
-  `git@ssh.bitbucket.org:kesteinbakk/my-shell.git` mirror.
+- Git remote: `origin` is `git@github.com:kesteinbakk/my-react-shell.git` — GitHub
+  carries the project's former name.
 
 ## Pre-commit guard
 
