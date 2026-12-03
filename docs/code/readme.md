@@ -6,10 +6,25 @@ project's own code docs sit beside it (some projects split them in `frontend/` a
 
 ## Structure
 
-Code is divided into **modules → features → components**; `structure.md` beside this
-file maps them to the tree — keep it true when you add, move or remove one. A component
-owns its files and its tests; other code reaches it only through what it exports. Put new code where
-that division says, and split a file that serves two components.
+Code is divided into **modules → features → components**, and the folders follow it:
+
+- **Frontend:** `src/<module>/<feature>/<component>/`.
+- **Backend:** `<backend root>/<module>/<feature>/<file>` (in Convex the path is the
+  function's name: `api.<module>.<feature>.<file>`).
+- **Shared code** lives at the lowest level that covers all its users:
+  `<module>/shared/` for features of one module, top-level `shared/` for several
+  modules. It moves up when a user from another feature or module arrives. Look in
+  the kit before you add to the top-level `shared/`.
+- **Boundaries.** A component owns its files and its tests; other code reaches it only
+  through what it exports. A feature never imports another feature's inner files, and
+  a module reaches another only through `shared/` or that module's exports.
+- **Routes stay thin**: a route file connects a URL to a module's component and holds
+  no logic of its own.
+
+`structure.md` beside this file lists the modules and features and any place the tree
+departs from this — keep it true when you add, move or remove one. Put new code where
+the division says, and split a file that serves two components. An older project
+moves to this layout only as a plan of its own.
 
 ## Rebuild or refactor
 
