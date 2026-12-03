@@ -79,6 +79,9 @@ Every test belongs to one of three groups, by file name:
 - **Never write a test** that has a timeout, runs long, or passes only sometimes. A test
   that touches a database leaves no data behind and gives the same result every run.
 - Tests assert behaviour and data, never wording.
+- **A field that can hold a new value** — null, an optional id, a new kind — gets, in
+  the same task, a test of each reader of that field with that value; search for the
+  readers, client and server.
 - **Before your merge:** `dev check` once, from your worktree — it runs the `always`
   tests covering your change, a typecheck and lint. Not while working. Heavy commands
   (tests, typecheck, build) run as `dev heavy -- <cmd>`.
