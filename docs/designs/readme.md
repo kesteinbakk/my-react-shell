@@ -49,6 +49,9 @@ the kit ships a component for the job, a hand-rolled one is a defect.
   any, covers the active choice and changes with it.
 - **[every-action-reachable]** Everything the feature does has a live control at every
   width; every view you can enter you can leave.
+- **[every-level-is-a-page]** Every crumb and every «up» lands on that level's own page,
+  at its own address, and the page offers its siblings. A level that only redirects
+  into its first child is a defect.
 - **[own-is-editable]** What a user wrote, that user can edit and delete.
 
 **Layout**
