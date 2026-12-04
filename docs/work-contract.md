@@ -199,8 +199,9 @@ without a recorded approval → name it in your report with file and line; leave
 
 ## Talking to the owner
 
-- Conclusion first, in few words. Name things as they appear on screen, not as files
-  and functions.
+- Conclusion first, in few words, in English. Name things as the owner sees them, not
+  as files and functions: a screen element by its English name with its on-screen label
+  once in «», e.g. the templates page («Maler»).
 - A decision that is the owner's is asked as a clear choice with your default. Anything
   else you either do or leave — no "worth noting".
 - A question about how something looks is asked with that screen or mockup open in the
@@ -208,7 +209,11 @@ without a recorded approval → name it in your report with file and line; leave
 
 ## Always
 
-- **English** in code, comments, docs and plans. UI text lives in the locale files.
+- **English** in code, comments, docs and plans; another language only in the locale
+  files and in fixtures that stand for user input. A comment names a screen element by
+  its locale key or English meaning, never by its translated text. A project whose UI
+  is in another language lists its domain terms with their English code name in
+  `docs/concept.md` — use that name, add a missing one.
 - **A source file stays under 400 lines, a test file under 600.** Split by
   responsibility.
 - **Docs say what is true now** — no history, no task or bug numbers in code or guides.
