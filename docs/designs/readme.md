@@ -47,7 +47,7 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
 4. **Follow every crumb, «up» and sibling**: each lands on its own level's page.
 5. **Action buttons** (create, edit, delete, upload): each has the colour of the same
    action on other screens.
-6. **Numbers** follow [counts-agree] and [shares-one-level].
+6. **Numbers** follow [counts-agree], [shares-one-level] and [progress-is-done-of-total].
 
 The report lists the walks and where each stopped, every crumb, «up» and sibling with
 the address it landed on, and every action button with its rendered colour — without
@@ -123,6 +123,9 @@ the kit ships a component for the job, a hand-rolled one is a defect.
   children, with a test that they agree.
 - **[shares-one-level]** Shares in one view (weights, percentages) belong to one set of
   siblings and add up to 100 %; never a parent's share beside its children's.
+- **[progress-is-done-of-total]** Progress in a tab, title or heading is the bare
+  fraction done/total — `2/4` in the warning colour while items are open, `4/4` in the
+  success colour when all are done. No word beside it ("missing", "left", "remaining").
 
 **Writes**
 
