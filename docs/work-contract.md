@@ -83,7 +83,9 @@ The full report:
   then everything it does not block is done first. What you noticed along the way goes
   in the final report.
 - **The owner's words set the scope.** "All of X" means all: when your part is done,
-  search again and continue with what it finds.
+  search again and continue with what it finds. A request made on a screen is for that
+  screen's user: whose data it is and who sees it follow the screen unless the owner
+  says otherwise — what the code does elsewhere does not decide it.
 - **Check before you state.** Read the code before you say how it behaves. A claim in a
   doc — a branch ahead, a step pending, code unused — is a lead to confirm in git or
   the source. A bug's cause is named only after you have reproduced the symptom as
