@@ -35,8 +35,9 @@ One list for the Builder before its merge (the screens it built or changed) and 
 screens review (every screen in its area). First load the skills the rules below name
 for the kit and framework. In the preview at phone, tablet and laptop width:
 
-1. **Compare it with its design**, and read it as its user would: a text that reads
-   wrong or space poorly used is a finding even where the design has it. No design →
+1. **Compare it with its design**, frame by frame and every settled ruling, and read it
+   as its user would: a text that reads wrong or space poorly used is a finding even
+   where the design has it. No design →
    judge by the rules alone and say it lacks one.
 2. **Press every control** and stage each state its content can be in — draft,
    published, past a deadline, empty, many.
@@ -49,8 +50,8 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
    action on other screens.
 6. **Numbers** follow [counts-agree], [shares-one-level] and [progress-is-done-of-total].
 
-The report lists the walks and where each stopped, every crumb, «up» and sibling with
-the address it landed on, and every action button with its rendered colour — without
+The report lists every difference from the design, the walks and where each stopped,
+every crumb, «up» and sibling with the address it landed on, and every action button with its rendered colour — without
 them the check has not been done — and the screens, widths and states covered and not
 covered. It replaces one only by naming its `[id]`:
   `Overrides [id]: … — because …`.
