@@ -51,6 +51,9 @@ moves to this layout only as a plan of its own.
 - **Reuse before you build.** Look in the project's UI library and the component's
   neighbours first; a second use means one shared piece.
 - **Screens follow `docs/designs/readme.md`** and the component's own designs.
+- **No blind "try again".** Every failure text the code gives a user — screen, server
+  error, CLI, e-mail — follows `[no-blind-retry]` in `docs/designs/readme.md`: it asks
+  for another try only after something has changed that makes that try likely to work.
 - **Dates and times** are formatted by `Intl` in the reader's locale.
 - **A change with no effect means a wrong diagnosis** — find out why before trying a
   larger value.
