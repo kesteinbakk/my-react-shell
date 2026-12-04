@@ -113,5 +113,8 @@ the kit ships a component for the job, a hand-rolled one is a defect.
 - **What is sent is what the user approved.** Nothing is added, removed or reworded at
   or after Send, Publish or a sign-off.
 - **Saving is silent**; a failure always speaks.
+- **[no-blind-retry]** A failure message says what happened and, if there is one, what
+  the user can do instead. It offers "try again" only when the app has changed something
+  that makes the next try likely to work — the connection is back, a fault was fixed.
 - **[input-warns-first]** Whatever the server would reject, the field flags while the
   user is still on it, with what is allowed — one shared validator for both sides.
