@@ -27,7 +27,32 @@ docs/designs/
 - **A design matches what is built** when the work merges: the Builder compares them
   in the preview before its merge, and a plan's screen review checks every screen the
   plan touched.
-- **`local.md`** adds to the rules below. It replaces one only by naming its `[id]`:
+- **`local.md`** adds to the rules below.
+
+## Checking a screen
+
+One list for the Builder before its merge (the screens it built or changed) and for a
+screens review (every screen in its area). First load the skills the rules below name
+for the kit and framework. In the preview at phone, tablet and laptop width:
+
+1. **Compare it with its design**, and read it as its user would: a text that reads
+   wrong or space poorly used is a finding even where the design has it. No design →
+   judge by the rules alone and say it lacks one.
+2. **Press every control** and stage each state its content can be in — draft,
+   published, past a deadline, empty, many.
+3. **Walk each role's main task** end to end at phone width with the sidebar closed,
+   from the app's front page to the task's last step (a vendor to a filed offer), once
+   for every variant of the item the server can send (main and call-off, published or
+   not).
+4. **Follow every crumb, «up» and sibling**: each lands on its own level's page.
+5. **Action buttons** (create, edit, delete, upload): each has the colour of the same
+   action on other screens.
+6. **Numbers** follow [counts-agree] and [shares-one-level].
+
+The report lists the walks and where each stopped, every crumb, «up» and sibling with
+the address it landed on, and every action button with its rendered colour — without
+them the check has not been done — and the screens, widths and states covered and not
+covered. It replaces one only by naming its `[id]`:
   `Overrides [id]: … — because …`.
 
 ## Design rules
