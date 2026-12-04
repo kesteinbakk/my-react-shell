@@ -135,7 +135,9 @@ Each is one capability an app can opt into:
 - **app-shell — the base frame.** The router-coupled shell at
   **`@kesteinbakk/my-kit/app-shell`**: the chrome (header-or-sidebar + a below-`screen`
   drawer + optional bottom nav), the URL-derived breadcrumb band, `usePageHeader`, the
-  page-tab primitives — and **the page container, the one scroller every page lives in**.
+  page-tab primitives, and **one app tree** — `config.pages` plus `useAppPages` — that
+  the breadcrumbs and the sidebar both read (a page's `crumb` / `menu` override one side;
+  its `count` shows in both) — and **the page container, the one scroller every page lives in**.
   The scaffold mounts it as `src/shell/AppFrame.tsx` around every route under
   `src/routes/_app/`, with the kit's defaults, and that frame is **the base every copied
   app keeps**: the default view, the same in every app and in `my-kit-demo`. An app adds
