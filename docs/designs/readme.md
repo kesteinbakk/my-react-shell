@@ -36,8 +36,8 @@ screens review (every screen in its area). First load the skills the rules below
 for the kit and framework. In the preview at phone, tablet and laptop width:
 
 1. **Compare it with its design**, frame by frame and every settled ruling, and read it
-   as its user would: a text that reads wrong or space poorly used is a finding even
-   where the design has it. No design →
+   as its user would: a text that reads wrong, space poorly used or a sentence that
+   breaks [no-explaining] is a finding even where the design has it. No design →
    judge by the rules alone and say it lacks one.
 2. **Press every control** and stage each state its content can be in — draft,
    published, past a deadline, empty, many.
@@ -67,12 +67,16 @@ the kit ships a component for the job, a hand-rolled one is a defect.
 - **[only-what-was-asked]** The request is the whole screen. A button means the button:
   no helper line, subtitle, hint or info box nobody asked for. Nothing already on
   screen is removed unless the task says so.
+- **[no-explaining]** How the product behaves, as a brief, plan or task describes it,
+  is what to build, never text to show. A sentence that explains how the product works
+  goes on a screen only when the owner asked for that text in words. A notice of an
+  event, a validation message, a disabled reason and a confirm are not explanations.
 - **[earns-its-pixels]** Everything shown gives the user something to do or learn. A
   value that opens nothing and informs no decision is dropped.
 - **[show-only-what-applies]** A field or section that does not apply in the current
   state is not shown — not drawn disabled, not hinted at.
-- **[option-is-its-name]** A choice shows each option by name only. An explanation, if
-  any, covers the active choice and changes with it.
+- **[option-is-its-name]** A choice shows each option by name only. An explanation the
+  owner asked for covers the active choice and changes with it.
 - **[every-action-reachable]** Everything the feature does has a live control at every
   width; every view you can enter you can leave.
 - **[every-level-is-a-page]** Every crumb and every «up» lands on that level's own page,
