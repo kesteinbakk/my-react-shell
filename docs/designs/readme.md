@@ -25,13 +25,13 @@ docs/designs/
 - **A screen with no design** gets one, drawn from the built screen, in the task that
   changes it.
 - **A design matches what is built** when the work merges: the Builder compares them
-  in the preview before its merge, and a plan's screen review checks every screen the
-  plan touched.
+  in the preview (`docs/roles/builder.md` → *Check your screens*), and a plan's
+  screen review checks every screen the plan touched.
 - **`local.md`** adds to the rules below.
 
 ## Checking a screen
 
-One list for the Builder before its merge (the screens it built or changed) and for a
+One list for the Builder (the screens it built or changed) and for a
 screens review (every screen in its area). First load the skills the rules below name
 for the kit and framework. In the preview at phone, tablet and laptop width:
 
