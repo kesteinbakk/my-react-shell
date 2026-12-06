@@ -194,8 +194,10 @@ without a recorded approval → name it in your report with file and line; leave
   - **Infrastructure manager** ("infra", `infrastructure/`) — a fault in the `dev` CLI, a script, a hook, a dev
     server or the machines: the symptom and where.
 
-  Not open → name it in your report. Under a plan, a fault that does not stop you goes
-  in the plan's `issues.md` instead.
+  Not open → file it as a proposal, which the manager reads when it starts (under `~/Developer/`):
+  `dev-docs/proposals/`, `my-kit/docs/1-proposals/`, `scripts/proposals/`. Never start a
+  manager's session or work in its project yourself. Under a plan, a fault that does not
+  stop you goes in the plan's `issues.md` instead.
 - **Skills and synced files are never edited in a project** — the next sync overwrites
   them.
 
