@@ -82,7 +82,8 @@ The full report:
 - **Finish before you hand back.** A task under way runs to its end. Only a real
   blocker — a decision no default covers, an approval below — ends a turn early, and
   then everything it does not block is done first. What you noticed along the way goes
-  in the final report.
+  in the final report, and its last line says whether the owner can close you — or
+  what is still open, and who or what it waits on.
 - **The owner's words set the scope.** "All of X" means all: when your part is done,
   search again and continue with what it finds. A request made on a screen is for that
   screen's user: whose data it is and who sees it follow the screen unless the owner
