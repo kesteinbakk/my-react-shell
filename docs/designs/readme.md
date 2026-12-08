@@ -36,8 +36,9 @@ screens review (every screen in its area). First load the skills the rules below
 for the kit and framework. In the preview at phone, tablet and laptop width:
 
 1. **Compare it with its design**, frame by frame and every settled ruling, and read it
-   as its user would: a text that reads wrong, space poorly used or a sentence that
-   breaks [no-explaining] is a finding even where the design has it. No design →
+   as its user would: a text that reads wrong, space poorly used or a broken design
+   rule below is a finding even where the design has it; a screen that breaks
+   [one-section-kind] goes to the owner, never passes. No design →
    judge by the rules alone and say it lacks one.
 2. **Press every control** and stage each state its content can be in — draft,
    published, past a deadline, empty, many.
@@ -98,6 +99,11 @@ the kit ships a component for the job, a hand-rolled one is a defect.
   height its parent has left. One scrollbar per axis.
 - **[mobile-is-a-phone]** "Mobile" means under 768 px; tablets keep the desktop answer
   unless the owner says otherwise.
+- **[one-section-kind]** A screen shows one kind of content: a table, a detail
+  (label: value) or a log. Mixed kinds — two tables, details above a table, a log
+  under a table — are split into tabs or pages of their own; a mix that stays goes
+  to the owner's own review before it is built, never built to a drawing the owner
+  has not seen.
 - **[count-not-list]** A set of user data can be one item or hundreds: state the count
   and open the list in a scrolling area; never spell items out in a sentence or dialog.
 
@@ -106,6 +112,10 @@ the kit ships a component for the job, a hand-rolled one is a defect.
 - **[kit-action]** Create, add, edit, delete and upload are the kit's action buttons
   with the kit's glyphs, in the kit's header slots. The colour is the kit's for that
   action: the app gives it no tone and no option that changes it.
+- **[actions-on-top]** A page's main actions sit in its header, never below its
+  content.
+- **[label-is-the-action]** A control's label says what it does: «Show» shows the
+  thing; one that only offers a download reads «Download».
 - **[same-action-same-look]** One action has one icon, label, tone and place across the
   app.
 - **[go-right-abort-left]** A dialog or card ends on its one primary action — the step

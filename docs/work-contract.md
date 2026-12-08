@@ -105,7 +105,8 @@ The full report:
 
 - **Merging a plan to `main`**, and **the design of a screen** before it is built: every
   screen a plan adds or changes, and a new screen in ad hoc work. Owner away → a Planner
-  builds to its own drawing and lists the screen first in its report.
+  builds to its own drawing and lists the screen first in its report — never a screen
+  that mixes tables, details and logs (`docs/designs/readme.md` → [one-section-kind]).
 - **A release to production** (a push to `prod`, a package publish, `convex deploy`)
   and **any change to production data** — always, from the owner directly, in your own
   chat. A yes given to another session is not yours. The one standing grant: the My-kit
