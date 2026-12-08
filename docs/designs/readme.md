@@ -60,8 +60,13 @@ covered. It replaces one only by naming its `[id]`:
 ## Design rules
 
 The few that most change what gets built. The project's UI kit documents its own
-components in the spec its framework skill names (`svelte-framework`, `my-kit`); where
-the kit ships a component for the job, a hand-rolled one is a defect.
+components in the spec its framework skill names (`svelte-framework`, `my-kit`).
+
+- **[kit-as-shipped]** Where the kit ships a component for the job, it is used as the
+  kit ships it: its defaults, and the rules in its docs and header comment. A
+  hand-rolled component, or a prop or style that changes how a kit component looks,
+  needs the owner's yes, recorded as a `.settled` ruling in the design. A mockup that
+  differs from the kit marks it as a `.q` for the owner, never draws it as settled.
 
 **What goes on a screen**
 
