@@ -181,6 +181,9 @@ without a recorded approval → name it in your report with file and line; leave
   owner alone, on a session they start themselves — never by an agent.
 - **Builders and Reviewers work with code tools only** — a hook refuses mail, calendar,
   documents and Claude in Chrome for them. What needs those goes to an Assistant.
+- **Waiting on another session** → send the request with `notify_when_idle: true`. When
+  the idle notice comes, or the subscription expires, check the result yourself — its
+  repo, the registry — never wait on its promise to report.
 - **A brief carries what the work needs**: the goal, the files, what done looks like. A
   worker reports to whoever started it; the starter checks the result before passing it
   on.
