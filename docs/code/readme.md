@@ -87,7 +87,7 @@ Every test belongs to one of three groups, by file name:
   readers, client and server.
 - **Before your merge:** `dev check` once, from your worktree — it runs the `always`
   tests covering your change, a typecheck and lint. Not while working. Heavy commands
-  (tests, typecheck, build) run as `dev heavy -- <cmd>`.
+  (tests, typecheck, build) run as `dev heavy -- <cmd>`; an install never does.
 
 ## Your task is yours
 
