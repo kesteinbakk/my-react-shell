@@ -183,7 +183,9 @@ without a recorded approval → name it in your report with file and line; leave
   documents and Claude in Chrome for them. What needs those goes to an Assistant.
 - **Waiting on another session** → send the request with `notify_when_idle: true`. When
   the idle notice comes, or the subscription expires, check the result yourself — its
-  repo, the registry — never wait on its promise to report.
+  repo, the registry — never wait on its promise to report. **A request you accepted**
+  is your task like any other: end no turn with it open without telling the requester
+  what it waits on; a blocker only the owner can clear goes to the owner the same turn.
 - **A brief carries what the work needs**: the goal, the files, what done looks like. A
   worker reports to whoever started it; the starter checks the result before passing it
   on.
