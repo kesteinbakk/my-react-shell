@@ -160,8 +160,7 @@ without a recorded approval → name it in your report with file and line; leave
   own files by path and commit with a pathspec — other sessions share the tree.
 - **Never in a shared tree:** switch its branch, `git stash`, `git clean`, or restore a
   file you did not change.
-- **Every `git push` runs `pre-push-checks` first.** Pushing `main` needs no approval;
-  nobody has to — the release pushes it.
+- **Every `git push` runs `pre-push-checks` first.** Pushing `main` needs no approval.
 
 ## Sessions and models
 
