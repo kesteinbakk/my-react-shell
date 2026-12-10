@@ -47,7 +47,10 @@ moves to this layout only as a plan of its own.
 - **References are IDs**, never a name or another editable value. **Stored values are
   language-neutral keys**, never a translated label.
 - **Security ships with the feature.** User content is private to its author unless the
-  owner decided wider. A guard names the one safe case and refuses the rest.
+  owner decided wider. A guard — an access check, an environment gate, a feature switch
+  — names the one safe case and refuses the rest: an allowlist, never a denylist.
+  Missing or unexpected data (undefined, a wrong type, an unknown deployment) resolves
+  to the refusal.
 - **Reuse before you build.** Look in the project's UI library and the component's
   neighbours first; a second use means one shared piece.
 - **Screens follow `docs/designs/readme.md`** and the component's own designs.
