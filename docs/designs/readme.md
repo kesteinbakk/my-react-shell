@@ -6,6 +6,7 @@ changes what a screen shows or how it behaves.
 ```
 docs/designs/
   local.md                          this project's own design rules (optional)
+  template.html                     every new mockup starts here (`design-mockup`)
   <module>/<feature>/<component>/
     main.html                       the component's overall look — always named `main`
     main-mobile.html                other states beside it, freely named:
@@ -24,9 +25,9 @@ docs/designs/
   in the same task. A whole new screen is drawn and approved first.
 - **A screen with no design** gets one, drawn from the built screen, in the task that
   changes it.
-- **The app's shell** — header, sidebar, menus — has one design, `core/shell/main.html`,
-  and every other design copies its shell from there. A change to the shell updates
-  that file in the same change.
+- **The app's shell** — header, sidebar, menus — has one design, `core/shell/main.html`;
+  `template.html` carries it, with the app's tokens, into every new design. A change to
+  the shell or the app's colours and type updates both files in the same change.
 - **A design matches what is built** when the work merges: the Builder compares them
   in the preview (`docs/roles/builder.md` → *Check your screens*), and a plan's
   screen review checks every screen the plan touched.
