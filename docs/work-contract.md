@@ -83,7 +83,9 @@ The full report:
   blocker — a decision no default covers, an approval below — ends a turn early, and
   then everything it does not block is done first. What you noticed along the way goes
   in the final report, and its last line says whether the owner can close you — or
-  what is still open, and who or what it waits on.
+  what is still open, and who or what it waits on. Closing you closes every session
+  you started: "close me" only once none of them is still at work or waiting on the
+  owner.
 - **Asked for a plan proposal** (or a plan draft, a plan suggestion) → write one file
   (`docs/plans/readme.md` → *Plan proposals*), commit it and go back to your own work.
   Never take the Planner role or start a session for it.
