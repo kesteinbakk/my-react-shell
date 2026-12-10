@@ -24,7 +24,7 @@ role's file (`docs/roles/`) for where its work is kept.
 | Folder | Holds |
 |---|---|
 | `docs/concept.md` | The project in up to 1000 words: stack, structure, what every agent must know. |
-| `docs/plans/` | `master-plan.md`, one folder per plan, `completed/`, `on-hold/`. |
+| `docs/plans/` | `master-plan.md`, one folder per plan, `completed/`, `on-hold/`, `proposals/`. |
 | `docs/code/` | How code is written here. |
 | `docs/designs/` | The design of every screen: `<module>/<feature>/<component>/main.*`. |
 | `docs/bugs/` | One file per bug; `closed/`. |
@@ -84,6 +84,9 @@ The full report:
   then everything it does not block is done first. What you noticed along the way goes
   in the final report, and its last line says whether the owner can close you — or
   what is still open, and who or what it waits on.
+- **Asked for a plan proposal** (or a plan draft, a plan suggestion) → write one file
+  (`docs/plans/readme.md` → *Plan proposals*), commit it and go back to your own work.
+  Never take the Planner role or start a session for it.
 - **The owner's words set the scope.** "All of X" means all: when your part is done,
   search again and continue with what it finds. A request made on a screen is for that
   screen's user: whose data it is and who sees it follow the screen unless the owner
