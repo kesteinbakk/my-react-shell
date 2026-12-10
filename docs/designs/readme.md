@@ -46,7 +46,8 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
    from the app's front page to the task's last step (a vendor to a filed offer), once
    for every variant of the item the server can send (main and call-off, published or
    not).
-4. **Follow every crumb, «up» and sibling**: each lands on its own level's page.
+4. **Follow every crumb, «up» and sibling**: each lands on its own level's page, and no
+   heading there repeats the last crumb ([no-title-echo]).
 5. **Action buttons** (create, edit, delete, upload): each has the colour of the same
    action on other screens.
 6. **Numbers** follow [counts-agree], [shares-one-level] and [progress-is-done-of-total].
@@ -88,6 +89,8 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
 - **[every-level-is-a-page]** Every crumb and every «up» lands on that level's own page,
   at its own address, and the page offers its siblings. A level that only redirects
   into its first child is a defect.
+- **[no-title-echo]** No heading repeats the trail's last crumb. A heading stays only
+  when it adds something: an item's own title under a generic crumb, an error message.
 - **[own-is-editable]** What a user wrote, that user can edit and delete.
 
 **Layout**
