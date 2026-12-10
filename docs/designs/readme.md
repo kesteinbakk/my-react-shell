@@ -48,9 +48,11 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
    not).
 4. **Follow every crumb, «up» and sibling**: each lands on its own level's page, and no
    heading there repeats the last crumb ([no-title-echo]).
-5. **Action buttons** (create, edit, delete, upload): each has the colour of the same
+5. **Every table at tablet and laptop width**, with the longest data it can hold: no
+   sideways scroll ([table-fits]).
+6. **Action buttons** (create, edit, delete, upload): each has the colour of the same
    action on other screens.
-6. **Numbers** follow [counts-agree], [shares-one-level] and [progress-is-done-of-total].
+7. **Numbers** follow [counts-agree], [shares-one-level] and [progress-is-done-of-total].
 
 The report lists every difference from the design, the walks and where each stopped,
 every crumb, «up» and sibling with the address it landed on, and every action button with its rendered colour — without
@@ -100,6 +102,9 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   wraps, stays pinned — never a number tuned to one size.
 - **[nothing-cropped]** No text cut off, nothing escaping its box, no horizontal page
   scroll, at any width.
+- **[table-fits]** No table scrolls sideways at tablet, laptop or wider. Every column
+  with free text has a bounded width; long text wraps or truncates inside it. Under
+  768 px the table takes its stacked form.
 - **[sized-to-content]** A dialog or card is sized to what it holds: a form, a detail
   list or several choice groups get the kit's wider size or a page of their own, never
   the narrow default.
