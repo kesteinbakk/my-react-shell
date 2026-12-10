@@ -24,6 +24,9 @@ docs/designs/
   in the same task. A whole new screen is drawn and approved first.
 - **A screen with no design** gets one, drawn from the built screen, in the task that
   changes it.
+- **The app's shell** — header, sidebar, menus — has one design, `core/shell/main.html`,
+  and every other design copies its shell from there. A change to the shell updates
+  that file in the same change.
 - **A design matches what is built** when the work merges: the Builder compares them
   in the preview (`docs/roles/builder.md` → *Check your screens*), and a plan's
   screen review checks every screen the plan touched.
