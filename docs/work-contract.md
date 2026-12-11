@@ -115,8 +115,9 @@ The full report:
   that mixes tables, details and logs (`docs/designs/readme.md` → [one-section-kind]).
 - **A release to production** (a push to `prod`, a package publish, `convex deploy`)
   and **any change to production data** — always, from the owner directly, in your own
-  chat. A yes given to another session is not yours. The one standing grant: the My-kit
-  manager releases a kit change another session asked for.
+  chat. A yes given to another session is not yours. The one standing grant: the kit
+  family's Code manager releases a kit change the My-kit manager hands it — the My-kit
+  manager itself when no Code manager is open.
 - **Adding, removing or changing a dependency** — except upgrading a
   `@kesteinbakk/my-kit*` package to a newer release.
 - **A `.env*` value that points at production.** Dev values are yours to change; name
