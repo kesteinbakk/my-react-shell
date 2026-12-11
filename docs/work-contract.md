@@ -8,7 +8,8 @@ setup: `~/Developer/work-setup.md`.
 
 | Role | Does | Reads at start |
 |---|---|---|
-| **Planner** | Plans, designs the plan's screens, coordinates builders, runs a plan to its review and merge. Writes no code. | `docs/plans/readme.md`, `docs/plans/master-plan.md` |
+| **Planner** | Plans, coordinates the plan's Designer and Builders, runs a plan to its review and merge. Writes no code. | `docs/plans/readme.md`, `docs/plans/master-plan.md` |
+| **Designer** | Draws a plan's screens and gets them approved with the owner; one per plan. Writes no code. | `docs/designs/readme.md` |
 | **Builder** | Builds one task — a plan's task or ad hoc work — in its own worktree. | `docs/code/readme.md`, then the plan and task file |
 | **Reviewer** | Reviews code, security and screens; writes reports. | `docs/reports/readme.md` |
 | **Assistant** | Answers, researches, writes copy and translations. | `docs/resources/readme.md` |
@@ -110,14 +111,14 @@ The full report:
 
 - **Merging a plan to `main`**, and **the design of a screen** before it is built: every
   screen a plan adds or changes, and a new screen in ad hoc work. Owner away → a Planner
-  builds to its own drawing and lists the screen first in its report — never a screen
+  builds to its Designer's drawing and lists the screen first in its report — never a screen
   that mixes tables, details and logs (`docs/designs/readme.md` → [one-section-kind]).
 - **A release to production** (a push to `prod`, a package publish, `convex deploy`)
   and **any change to production data** — always, from the owner directly, in your own
   chat. A yes given to another session is not yours. The one standing grant: the My-kit
   manager releases a kit change another session asked for.
-- **Adding, removing or changing a dependency** — except upgrading
-  `@kesteinbakk/my-kit` to a newer release.
+- **Adding, removing or changing a dependency** — except upgrading a
+  `@kesteinbakk/my-kit*` package to a newer release.
 - **A `.env*` value that points at production.** Dev values are yours to change; name
   file and key in the report, never the value.
 - **Editing another project** than the one you were started in, unless the owner or
@@ -163,6 +164,8 @@ without a recorded approval → name it in your report with file and line; leave
 - **Never in a shared tree:** switch its branch, `git stash`, `git clean`, or restore a
   file you did not change.
 - **Every `git push` runs `pre-push-checks` first.** Pushing `main` needs no approval.
+- **A chain stops at its first failure**: `&&`, and `set -o pipefail` before a check
+  piped into `tail`/`head`. A commit waits for the result of the edit it commits.
 
 ## Sessions and models
 
@@ -171,7 +174,7 @@ without a recorded approval → name it in your report with file and line; leave
   of the plan's worktree. The Builder keeps the task to its end — fixes included — and
   may use workers of its own for parts of it.
 - **A session's title names its role and its work**: `Planner: Plan 04 - Sign-in`,
-  `Builder: Plan 04 - Task 02 - Passkeys`, `Reviewer: Plan 04 - Security`; with no plan,
+  `Designer: Plan 04 - Sign-in`, `Builder: Plan 04 - Task 02 - Passkeys`, `Reviewer: Plan 04 - Security`; with no plan,
   `Builder: <the work in a few words>`. Start a session under that title; a session
   that has another sets it itself as soon as it knows its work (`set_session_title`,
   `session_id: "self"`). A manager keeps the title its role file gives.
@@ -180,7 +183,7 @@ without a recorded approval → name it in your report with file and line; leave
   verified — without asking: this is the owner's standing yes. One that waits on the
   owner stays open. A finished session never gets new work; new work gets a new one.
 - **Every session and worker you start names its model** — a hook refuses one that
-  does not. Sonnet at medium effort is the default; a Planner runs on Opus; anything
+  does not. Sonnet at medium effort is the default; a Planner and a Designer run on Opus; anything
   else only when the owner or your role file said so. Fable is set by the
   owner alone, on a session they start themselves — never by an agent.
 - **Builders and Reviewers work with code tools only** — a hook refuses mail, calendar,
@@ -205,8 +208,11 @@ without a recorded approval → name it in your report with file and line; leave
   - **Infrastructure manager** ("infra", `infrastructure/`) — a fault in the `dev` CLI, a script, a hook, a dev
     server or the machines: the symptom and where.
 
-  Not open → file it as a proposal, which the manager reads when it starts (under `~/Developer/`):
-  `dev-docs/proposals/`, `my-kit/docs/1-proposals/`, `scripts/proposals/`. Never start a
+  A question or a small request → message the manager. Something larger, or the manager
+  not open → file it as a proposal (under `~/Developer/`): `dev-docs/proposals/`,
+  `my-kit/docs/1-proposals/`, `scripts/proposals/`. **Every file you put in a manager's
+  project** — a proposal, a report — is followed by a message to that manager with its
+  path, if the manager is open; one not open reads it when it starts. Never start a
   manager's session or work in its project yourself. Under a plan, a fault that does not
   stop you goes in the plan's `issues.md` instead.
 - **Skills and synced files are never edited in a project** — the next sync overwrites

@@ -15,12 +15,12 @@ docs/designs/
 
 - **Every screen in the app has a design here** — one folder per component, under its
   module and feature as `docs/code/structure.md` names them. The extension is whatever the design was made in.
-- **In a plan, the Planner designs first.** It draws or updates the `main` design of
-  every screen the plan adds or changes (`design-mockup`), shows it to the owner in
-  the preview, and starts the task that builds it once it is approved. The Builder
-  builds to it and draws the other states itself, without asking; the owner sees them
-  when the plan is approved. Adding to or removing from an approved screen goes back
-  to the Planner.
+- **In a plan, the Designer designs first** (`docs/roles/designer.md`). It draws or
+  updates the `main` design of every screen the plan adds or changes (`design-mockup`)
+  and gets the owner's approval in the preview; the Planner starts the task that builds
+  it. The Builder builds to it and draws the other states itself, without asking; the
+  owner sees them when the plan is approved. Adding to or removing from an approved
+  screen goes back to the Designer.
 - **Ad hoc work:** the owner's request is the approval — build, and update the design
   in the same task. A whole new screen is drawn and approved first.
 - **A screen with no design** gets one, drawn from the built screen, in the task that
