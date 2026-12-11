@@ -142,7 +142,14 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
 - **[severe-off-the-routine-path]** An action that is hard to undo or reaches someone
   outside the screen never sits where the hand goes to finish or close.
 - **[confirm-only-irreversible]** A confirm dialog guards only what cannot be undone.
-  Everything else acts at once and offers undo. Never both.
+  Everything else acts at once. Never both.
+- **[undo-when-out-of-reach]** An undo notice follows a step whose result leaves the
+  view or is hard to find again (delete, archive, move, withdraw, disconnect) or
+  reaches other people. A small step the user can reverse in place, from the same
+  control (approve an assistant's draft, toggle a mark, add a favourite), acts with no
+  notice.
+- **[notices-bottom-right]** Every undo or confirmation notice stands at the bottom
+  right, where the kit puts it. An app never moves the stack.
 - **[disabled-says-why]** A disabled control shows, on the screen and without hover,
   what is missing — on the field or section that lacks it. A control the user may
   never use is hidden.
