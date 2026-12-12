@@ -89,7 +89,10 @@ Every test belongs to one of three groups, by file name:
   the same task, a test of each reader of that field with that value; search for the
   readers, client and server.
 - **Before your merge:** `dev check` once, from your worktree — it runs the `always`
-  tests covering your change, a typecheck and lint. Not while working. Heavy commands
+  tests covering your change, a typecheck and lint. A plan's task runs `dev check --base
+  plan/<nr>-<name> --all-tests` instead: the covering tests of every cadence for your
+  task's files alone, so a test your merge breaks shows up before the next task does.
+  Not while working. Heavy commands
   (tests, typecheck, build) run as `dev heavy -- <cmd>`; an install never does.
 - **A test fails** → fix it and rerun only the failing files until they pass; never the
   whole suite, the whole check or a release again to confirm a fix.
