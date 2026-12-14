@@ -59,6 +59,7 @@ The design layer is imported from the kit directly — that is the idiom to keep
 import { ThemeProvider, useTheme } from '@kesteinbakk/my-kit/theme'
 import { Button, EmptyState } from '@kesteinbakk/my-kit/components'
 import '@kesteinbakk/my-kit/components/styles.css'
+import '@kesteinbakk/my-kit/app-shell/styles.css' // the shell chrome (AppFrame)
 ```
 
 ## The version footer and the "new version" alert

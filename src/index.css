@@ -28,5 +28,5 @@
    … are working utilities here with no wiring. A shadcn-shaped bridge (those same
    tokens re-exposed under shadcn's `--background` / `--primary` / … names) is still
    app wiring, not something the kit ships, and a `@theme` block you write below wins
-   over the kit's where the names overlap — see docs/guides/theme.md → "Using these
-   tokens with shadcn/ui". */
+   over the kit's where the names overlap — see the kit's docs/specifications/theme.md → "Tailwind utilities
+   for the tokens". */

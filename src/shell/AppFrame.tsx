@@ -15,7 +15,7 @@ import { shellConfig } from './shellConfig'
  *   `usePageHeader({ bleed: true })`; a chat beside the page → the `aside` prop;
  * - no `contentPadding="none"`, no `html`/`body` overflow rules, no override of the
  *   chrome's look in the shell config.
- * Rules and the why: `@kesteinbakk/my-kit` docs/guides/app-shell.md.
+ * Rules and the why: `@kesteinbakk/my-kit` docs/specifications/app-shell.md.
  *
  * In a copied app, pass the version footer once `AppProviders` mounts Convex:
  * `footer={() => <AppVersionFooter />}`. The harness here runs without Convex.
