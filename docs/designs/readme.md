@@ -52,7 +52,7 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
    for every variant of the item the server can send (main and call-off, published or
    not).
 4. **Follow every crumb, «up» and sibling**: each lands on its own level's page, and no
-   heading there repeats the last crumb ([no-title-echo]).
+   heading there repeats the last crumb or the open tab ([no-title-echo]).
 5. **Every table at tablet and laptop width**, with the longest data it can hold: no
    sideways scroll ([table-fits]), and no row with two or more buttons
    ([one-row-button]).
@@ -97,8 +97,10 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
 - **[every-level-is-a-page]** Every crumb and every «up» lands on that level's own page,
   at its own address, and the page offers its siblings. A level that only redirects
   into its first child is a defect.
-- **[no-title-echo]** No heading repeats the trail's last crumb. A heading stays only
-  when it adds something: an item's own title under a generic crumb, an error message.
+- **[no-title-echo]** No heading, pane title or list header says what the trail's last
+  crumb, the open tab or the selected segment already says: a section that is a tab is
+  named by its tab alone. A heading stays only when it adds something: an item's own
+  title under a generic crumb, an error message.
 - **[own-is-editable]** What a user wrote, that user can edit and delete.
 
 **Layout**
