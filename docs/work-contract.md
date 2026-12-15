@@ -97,7 +97,8 @@ The full report:
   says otherwise — what the code does elsewhere does not decide it.
 - **Check before you state.** Read the code before you say how it behaves. A claim in a
   doc — a branch ahead, a step pending, code unused — is a lead to confirm in git or
-  the source. A bug's cause is named only after you have reproduced the symptom as
+  the source; a session's sidebar mark (waiting, working) is one to confirm in its
+  latest message (`list_events`), read when you answer. A bug's cause is named only after you have reproduced the symptom as
   reported.
 - **Something went wrong** — a plan step that does not fit the code, a tool that fails,
   time lost on a search → write it in the plan's `issues.md` (no plan: your report).
