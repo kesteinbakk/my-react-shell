@@ -165,7 +165,8 @@ without a recorded approval → name it in your report with file and line; leave
 - **Commit your own work at every finish point**, in every repo you edited. Stage your
   own files by path and commit with a pathspec — other sessions share the tree.
 - **Never in a shared tree:** switch its branch, `git stash`, `git clean`, or restore a
-  file you did not change.
+  file you did not change. One mid-merge, cherry-pick or rebase (`git status`) is
+  another session's: wait, never continue or abort it.
 - **Every `git push` runs `pre-push-checks` first.** Pushing `main` needs no approval.
 - **A chain stops at its first failure**: `&&`, and `set -o pipefail` before a check
   piped into `tail`/`head`. A commit waits for the result of the edit it commits.
