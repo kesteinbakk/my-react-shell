@@ -92,8 +92,8 @@ Every test belongs to one of three groups, by file name:
   tests covering your change, a typecheck and lint. A plan's task runs `dev check --base
   plan/<nr>-<name> --all-tests` instead: the covering tests of every cadence for your
   task's files alone, and the guard tests your change wakes, so a test or guard your
-  merge breaks shows up before the next task does.
-  Not while working. Heavy commands
+  merge breaks shows up before the next task does. Then the merge gate this folder
+  names, if it names one: `dev check` does not run it. Not while working. Heavy commands
   (tests, typecheck, build) run as `dev heavy -- <cmd>`; an install never does.
 - **A test fails** → fix it and rerun only the failing files until they pass; never the
   whole suite, the whole check or a release again to confirm a fix.
