@@ -32,7 +32,8 @@ docs/designs/
 - **A design matches what is built** when the work merges: the Builder compares them
   in the preview (`docs/roles/builder.md` → *Check your screens*), and a plan's
   screen review checks every screen the plan touched.
-- **`local.md`** adds to the rules below.
+- **`local.md`** adds to the rules below. It replaces one only by naming its `[id]`:
+  `Overrides [id]: … — because …`.
 
 ## Checking a screen
 
@@ -63,8 +64,7 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
 The report lists every difference from the design, the walks and where each stopped,
 every crumb, «up» and sibling with the address it landed on, and every action button with its rendered colour — without
 them the check has not been done — and the screens, widths and states covered and not
-covered. It replaces one only by naming its `[id]`:
-  `Overrides [id]: … — because …`.
+covered.
 
 ## Design rules
 
