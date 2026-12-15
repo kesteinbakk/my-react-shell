@@ -83,8 +83,10 @@ The full report:
 - **Finish before you hand back.** A task under way runs to its end. Only a real
   blocker — a decision no default covers, an approval below — ends a turn early, and
   then everything it does not block is done first. What you noticed along the way goes
-  in the final report, and its last line says whether the owner can close you — or
-  what is still open, and who or what it waits on. Closing you closes every session
+  in the final report and never stops or widens your task. Its last line says whether
+  the owner can close you — or what is still open, each item waiting on the owner or on
+  a session `list_sessions` shows working now; anything else is your own step, done
+  before you end the turn. Closing you closes every session
   you started: "close me" only once none of them is still at work or waiting on the
   owner. A manager — a Code manager, a kit manager, the Dev-doc or Infrastructure
   manager — stays open for good: its last line says only what is still open.
@@ -97,8 +99,9 @@ The full report:
   says otherwise — what the code does elsewhere does not decide it.
 - **Check before you state.** Read the code before you say how it behaves. A claim in a
   doc — a branch ahead, a step pending, code unused — is a lead to confirm in git or
-  the source; a session's sidebar mark (waiting, working) is one to confirm in its
-  latest message (`list_events`), read when you answer. A bug's cause is named only after you have reproduced the symptom as
+  the source; a session's sidebar mark (waiting, working) or note is one to confirm in
+  its transcript (`list_events`), read when you answer — a note quotes only its latest
+  turn. A bug's cause is named only after you have reproduced the symptom as
   reported.
 - **Something went wrong** — a plan step that does not fit the code, a tool that fails,
   time lost on a search → write it in the plan's `issues.md` (no plan: your report).
