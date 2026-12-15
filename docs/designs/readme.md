@@ -177,6 +177,10 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
 - **[no-save-button]** What only the author sees saves itself — text debounced, a click
   or toggle at once. What others will see is committed by an explicit action (Send,
   Publish). Unsure who sees it → ask the owner before building.
+- **[modal-commits-on-primary]** In a dialog, edited values are written by its primary,
+  which names the act («Gi nytt navn», never «Lagre»); Esc, «Avbryt» and ✕ leave
+  everything as it was. A draft may keep itself until the primary sends it. A discrete
+  act in a dialog (add, remove) acts at once and offers undo.
 - **The screen changes on the action, never on the reply.** Every write is optimistic;
   a failed write rolls back and says so. A control disabled or spinning until the
   server answers is a defect.
