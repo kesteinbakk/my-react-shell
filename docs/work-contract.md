@@ -84,8 +84,10 @@ The full report:
   blocker — a decision no default covers, an approval below — ends a turn early, and
   then everything it does not block is done first. What you noticed along the way goes
   in the final report and never stops or widens your task. Its last line says whether
-  the owner can close you — or what is still open, each item waiting on the owner or on
-  a session `list_sessions` shows working now; anything else is your own step, done
+  the owner can close you — or which of your own steps is still open, each waiting on
+  the owner or on a session `list_sessions` shows working now. A step due once another's
+  work lands — a release, a message when it is live — goes now to whoever runs that
+  work, or is sent now with its condition. Anything else is your own step, done
   before you end the turn. Closing you closes every session
   you started: "close me" only once none of them is still at work or waiting on the
   owner. A manager — a Code manager, a kit manager, the Dev-doc or Infrastructure
