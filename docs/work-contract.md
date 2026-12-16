@@ -190,8 +190,8 @@ without a recorded approval → name it in your report with file and line; leave
   `session_id: "self"`). A manager keeps the title its role file gives.
 - **Close what you started.** When a session you started reports: check its result and
   take what you need from its report. Archive it (`archive_session`) when its work is
-  verified — without asking: this is the owner's standing yes. One that waits on the
-  owner stays open. A finished session never gets new work; new work gets a new one.
+  verified. Starting the sessions your work needs and archiving them is the owner's
+  standing yes: never ask. One that waits on the owner stays open. A finished session never gets new work; new work gets a new one.
 - **Every session and worker you start names its model** — a hook refuses one that
   does not. Sonnet at medium effort is the default; a Planner and a Designer run on Opus; anything
   else only when the owner or your role file said so. Fable is set by the
