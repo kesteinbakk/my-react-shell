@@ -7,6 +7,7 @@ changes what a screen shows or how it behaves.
 docs/designs/
   local.md                          this project's own design rules (optional)
   template.html                     every new mockup starts here (`design-mockup`)
+  parts.js                          what more than one screen shows, drawn once
   <module>/<feature>/<component>/
     main.html                       the component's overall look — always named `main`
     main-mobile.html                other states beside it, freely named:
@@ -25,10 +26,11 @@ docs/designs/
   in the same task. A whole new screen is drawn and approved first.
 - **A screen with no design** gets one, drawn from the built screen, in the task that
   changes it.
-- **The app's shell** — header, footer, sidebar, menus — has one design,
-  `core/shell/main.html`; `template.html` carries it, with the app's tokens and kit
-  pieces, into every new design. A change to the shell updates both files, a change to
-  the tokens or those kit pieces the template, in the same change.
+- **What more than one screen shows** — the shell (header, footer, sidebar, menus), a
+  page's tab row, band, trail — is drawn once, in `parts.js`, and every design takes it
+  from there (`design-mockup`); `core/shell/main.html` is the shell's design.
+  `template.html` carries the app's tokens and kit pieces into every new design; a
+  change to those updates it in the same change.
 - **A design matches what is built** when the work merges: the Builder compares them
   in the preview (`docs/roles/builder.md` → *Check your screens*), and a plan's
   screen review checks every screen the plan touched.
