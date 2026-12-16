@@ -60,6 +60,10 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
 6. **Action buttons** (create, edit, delete, upload): each has the colour of the same
    action on other screens.
 7. **Numbers** follow [counts-agree], [shares-one-level] and [progress-is-done-of-total].
+8. **Every dialog**, per [modal-commits-on-primary]: edit, close and check that nothing
+   was stored; reopen and see it kept or fresh as its kind requires; close with more
+   than 60 changed characters asks, with fewer it does not; its primary's label is the
+   act; a list filled past its height scrolls inside it.
 
 The report lists every difference from the design, the walks and where each stopped,
 every crumb, «up» and sibling with the address it landed on, and every action button with its rendered colour — without
@@ -117,7 +121,9 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   action shows none as buttons: a ⋯ menu on the row lists each.
 - **[sized-to-content]** A dialog or card is sized to what it holds: a form, a detail
   list or several choice groups get the kit's wider size or a page of their own, never
-  the narrow default.
+  the narrow default. A list in a dialog that can grow scrolls inside it, never
+  stretches the dialog; a list dialog has its search right below the title, the list's
+  add button at that row's right, and a switch or setting above the list at the left.
 - **[pane-fills-parent]** A list, thread or editor with its own scroller fills the
   height its parent has left. One scrollbar per axis.
 - **[mobile-is-a-phone]** "Mobile" means under 768 px; tablets keep the desktop answer
@@ -177,16 +183,23 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
 - **[no-save-button]** What only the author sees saves itself — text debounced, a click
   or toggle at once. What others will see is committed by an explicit action (Send,
   Publish). Unsure who sees it → ask the owner before building.
-- **[modal-commits-on-primary]** In a dialog, edited values are written by its primary,
-  which names the act («Gi nytt navn», never «Lagre»); Esc, «Avbryt» and ✕ leave
-  everything as it was. A draft may keep itself until the primary sends it. A discrete
-  act in a dialog (add, remove) acts at once and offers undo.
+- **[modal-commits-on-primary]** In a dialog nothing is written before its primary;
+  Esc, cancel and ✕ leave stored data as it was. The primary names the act («Gi nytt
+  navn», or save with its object and a count when several are held), never a bare
+  «Lagre» or «OK». A discrete act in a dialog (add, remove) acts at once and offers
+  undo; a dialog that holds nothing — view-only, or only discrete acts — has a lone
+  close button instead. Closed unsent, a dialog about one record that opens the same
+  each time keeps what was typed; one that creates an item, or opens for a different
+  row each time, starts fresh; a secret (PIN, code) always resets. A close asks before
+  discarding only when the main text has changed and holds more than 60 characters
+  (one shared constant).
 - **The screen changes on the action, never on the reply.** Every write is optimistic;
   a failed write rolls back and says so. A control disabled or spinning until the
   server answers is a defect.
 - **The field is the unit of saving**, never the form: each field patches only what it
   changed.
-- **Never lose typed input** — not on reload, navigation or an accidental close.
+- **Never lose typed input** on reload or navigation; a dialog's close follows
+  [modal-commits-on-primary].
 - **What is sent is what the user approved.** Nothing is added, removed or reworded at
   or after Send, Publish or a sign-off.
 - **Saving is silent**; a failure always speaks.
