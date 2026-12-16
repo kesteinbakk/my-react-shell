@@ -57,8 +57,9 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
 5. **Every table at tablet and laptop width**, with the longest data it can hold: no
    sideways scroll ([table-fits]), and no row with two or more buttons
    ([one-row-button]).
-6. **Action buttons** (create, edit, delete, upload): each has the colour of the same
-   action on other screens.
+6. **Action buttons** (create, add, edit, delete, upload): each is the kit's action
+   button ([kit-action]), whatever the design draws, in the colour of the same action
+   on other screens.
 7. **Numbers** follow [counts-agree], [shares-one-level] and [progress-is-done-of-total].
 8. **Every dialog**, per [modal-commits-on-primary]: edit, close and check that nothing
    was stored; reopen and see it kept or fresh as its kind requires; close with more
@@ -66,7 +67,7 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
    act; a list filled past its height scrolls inside it.
 
 The report lists every difference from the design, the walks and where each stopped,
-every crumb, «up» and sibling with the address it landed on, and every action button with its rendered colour — without
+every crumb, «up» and sibling with the address it landed on, and every action button with its kit component and rendered colour — without
 them the check has not been done — and the screens, widths and states covered and not
 covered.
 
