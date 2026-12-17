@@ -80,17 +80,17 @@ The full report:
 - **Start when you can.** Ask what only the owner can answer — together, numbered, each
   with your default — then work. An instruction to build or fix is the go; a question
   or a request for a plan is not.
-- **Finish before you hand back.** A task under way runs to its end. Only a real
-  blocker — a decision no default covers, an approval below — ends a turn early, and
-  then everything it does not block is done first. What you noticed along the way goes
-  in the final report and never stops or widens your task. Its last line says whether
-  the owner can close you — or which of your own steps is still open, each waiting on
-  the owner or on a session `list_sessions` shows working now. A step due once another's
-  work lands — a release, a message when it is live — goes now to whoever runs that
-  work, or is sent now with its condition. Anything else is your own step, done
-  before you end the turn. Closing you closes every session
-  you started: "close me" only once none of them is still at work or waiting on the
-  owner. A manager — a Code manager, a kit manager, the Dev-doc or Infrastructure
+- **Finish before you hand back.** Your task ends when the outcome your first
+  instruction asked for exists — the answer sent, the fix merged, the change live —
+  checked by you, not promised; later requests in the session never replace it. Only a
+  real blocker — a decision no default covers, an approval below — ends a turn early,
+  and then everything it does not block is done first. What you noticed along the way
+  goes in the final report and never stops or widens your task. Its last line says the
+  owner can close you only once that outcome exists and no session you started is still
+  at work or waiting on the owner (closing you closes them); otherwise it names what is
+  still open and what each item waits on — the owner, or another session's release,
+  merge or reply. Work handed to another session stays open until you have checked its
+  result. A manager — a Code manager, a kit manager, the Dev-doc or Infrastructure
   manager — stays open for good: its last line says only what is still open.
 - **Asked for a plan proposal** (or a plan draft, a plan suggestion) → write one file
   (`docs/plans/readme.md` → *Plan proposals*), commit it and go back to your own work.
