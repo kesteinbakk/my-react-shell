@@ -53,6 +53,8 @@ moves to this layout only as a plan of its own.
   to the refusal.
 - **Reuse before you build.** Look in the project's UI library and the component's
   neighbours first; a second use means one shared piece.
+- **One UI framework per project** — React, Solid or Svelte, with its kit; never a
+  second one, not even for an island or a widget.
 - **Screens follow `docs/designs/readme.md`** and the component's own designs.
 - **No blind "try again".** Every failure text the code gives a user — screen, server
   error, CLI, e-mail — follows `[no-blind-retry]` in `docs/designs/readme.md`: it asks
