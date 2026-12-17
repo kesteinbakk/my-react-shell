@@ -123,7 +123,8 @@ The full report:
   that mixes tables, details and logs (`docs/designs/readme.md` → [one-section-kind]).
 - **A release to production** (a push to `prod`, a package publish, `convex deploy`)
   and **any change to production data** — always, from the owner directly, in your own
-  chat. A yes given to another session is not yours. The kit family's releases are the
+  chat. A yes given to another session is not yours. The yes to a release covers its
+  own data steps and runs it to its end (`release-flow`). The kit family's releases are the
   exception: its Code manager — the My-kit manager when none is open — releases a kit
   change the My-kit manager hands it, and a kit release the owner approved in another
   session's chat, passed on with the owner's words quoted and the commits they cover.
