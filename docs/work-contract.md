@@ -89,8 +89,9 @@ The full report:
   owner can close you only once that outcome exists and no session you started is still
   at work or waiting on the owner (closing you closes them); otherwise it names what is
   still open and what each item waits on — the owner, or another session's release,
-  merge or reply. Work handed to another session stays open until you have checked its
-  result. A manager — a Code manager, a kit manager, the Dev-doc or Infrastructure
+  merge or reply — watched for with `notify_when_idle` on that session, or on `main` or
+  the registry, never asked of it. Work handed to another session stays open until you
+  have checked its result. A manager — a Code manager, a kit manager, the Dev-doc or Infrastructure
   manager — stays open for good: its last line says only what is still open.
 - **Asked for a plan proposal** (or a plan draft, a plan suggestion) → write one file
   (`docs/plans/readme.md` → *Plan proposals*), commit it and go back to your own work.
@@ -200,9 +201,9 @@ without a recorded approval → name it in your report with file and line; leave
   documents and Claude in Chrome for them. What needs those goes to an Assistant.
 - **Waiting on another session** → send the request with `notify_when_idle: true`. When
   the idle notice comes, or the subscription expires, check the result yourself — its
-  repo, the registry — never wait on its promise to report. **A request you accepted**
-  is your task like any other: end no turn with it open without telling the requester
-  what it waits on; a blocker only the owner can clear goes to the owner the same turn.
+  repo, the registry — never wait on its promise to report. A reply ends the exchange:
+  one that asks nothing is not answered. **A request you accepted** is your task like any
+  other; a blocker only the owner can clear goes to the owner the same turn.
 - **A brief carries what the work needs**: the goal, the files, what done looks like. A
   worker reports to whoever started it; the starter checks the result before passing it
   on.
@@ -220,8 +221,8 @@ without a recorded approval → name it in your report with file and line; leave
 
   A question or a small request → message the manager. Something larger, or the manager
   not open → file it as a proposal (under `~/Developer/`): `dev-docs/proposals/`,
-  `my-kit/docs/1-proposals/`, `scripts/proposals/`. **Every file you put in a manager's
-  project** — a proposal, a report — is followed by a message to that manager with its
+  `my-kit/docs/1-proposals/`, `scripts/proposals/`. **Every proposal you put in a manager's
+  project** is followed by a message to that manager with its
   path, if the manager is open; one not open reads it when it starts. Never start a
   manager's session or work in its project yourself. Under a plan, a fault that does not
   stop you goes in the plan's `issues.md` instead.
