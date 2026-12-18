@@ -66,8 +66,10 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
 7. **Numbers** follow [counts-agree], [shares-one-level] and [progress-is-done-of-total].
 8. **Every dialog and card that ends on an action** ends per [go-right-abort-left]:
    nothing outweighs its primary, and buttons stack only where that rule lets them.
-   Count every button label's words ([label-is-the-action]: at most three) and check
-   the footer is one row at phone, tablet and laptop width outside the kit's stacking.
+   Count every button label's words in every shipped locale ([label-is-the-action]: at
+   most three; a translation over it is a finding) and check, in the locale with the
+   longest labels, the footer is one row at phone, tablet and laptop width outside the
+   kit's stacking.
    **Every dialog**, per [modal-commits-on-primary]: edit, close and check that nothing
    was stored; reopen and see it kept or fresh as its kind requires; close with more
    than 60 changed characters asks, with fewer it does not; its primary's label is the
@@ -76,7 +78,7 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
 The report lists every difference from the design, the walks and where each stopped,
 every crumb, «up» and sibling with the address it landed on, every action button with
 its kit component and rendered colour, and every dialog and card button with its label
-and word count — without them the check has not been done — and the screens, widths
+and word count per locale — without them the check has not been done — and the screens, widths
 and states covered and not covered.
 
 ## Design rules
@@ -152,8 +154,8 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   action: the app gives it no tone and no option that changes it.
 - **[actions-on-top]** A page's main actions sit in its header, never below its
   content.
-- **[label-is-the-action]** A control's label is its act in one to three words — a verb,
-  maybe its object: «Show» shows the thing; one that only offers a download reads
+- **[label-is-the-action]** A control's label is its act in one to three words, in every
+  locale the app ships — a verb, maybe its object: «Show» shows the thing; one that only offers a download reads
   «Download». What follows the act (it goes on in the background, it reaches every
   vendor) is never in the label: it is a short line by the button or in the dialog's
   body, a notice ([no-explaining]). A footer's buttons stay on one row except where
