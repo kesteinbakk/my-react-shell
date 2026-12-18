@@ -181,19 +181,28 @@ without a recorded approval → name it in your report with file and line; leave
 
 ## Sessions and models
 
-- **One Builder per task.** A Planner starts each Builder as a session of its own; its
-  brief opens with the role (`builder:`) and names the plan, the task file and the path
-  of the plan's worktree. The Builder keeps the task to its end — fixes included — and
-  may use workers of its own for parts of it.
+- **Sessions are for what the owner follows**: a Designer, a plan's main Builders
+  (`main` in its task table), work the owner asks to follow. Everything else you start —
+  other Builders, Reviewers, research — is a background subagent: `Agent`, its role as
+  `subagent_type`, `run_in_background: true`, no `isolation` (a Builder makes its own
+  worktree, `worktree-flow`). Only its brief and report reach your context: the brief
+  asks for a short report. The app starts a session only in a turn where the owner
+  asked for it in words, so your question asks for the start; refused or shown as a
+  card → that work runs as a subagent, never waits.
+- **One Builder per task.** Its brief opens with the role (`builder:`) and names the
+  plan, the task file and the path of the plan's worktree. The Builder keeps the task to
+  its end — a fix goes back to it by `SendMessage`, a subagent included — and may use
+  workers of its own for parts of it.
 - **A session's title names its role and its work**: `Planner: Plan 04 - Sign-in`,
   `Designer: Plan 04 - Sign-in`, `Builder: Plan 04 - Task 02 - Passkeys`, `Reviewer: Plan 04 - Security`; with no plan,
   `Builder: <the work in a few words>`. Start a session under that title; a session
   that has another sets it itself as soon as it knows its work (`set_session_title`,
   `session_id: "self"`). A manager keeps the title its role file gives.
-- **Close what you started.** When a session you started reports: check its result and
-  take what you need from its report. Archive it (`archive_session`) when its work is
-  verified. Starting the sessions your work needs and archiving them is the owner's
-  standing yes: never ask. One that waits on the owner stays open. A finished session never gets new work — a plan's spare aside (`docs/plans/readme.md`); new work gets a new one.
+- **Close what you started.** When a session or subagent you started reports: check its
+  result and take what you need from its report. Archive a session (`archive_session`)
+  when its work is verified. Starting the sessions and subagents your work needs and
+  archiving them is the owner's standing yes: never ask. One that waits on the owner
+  stays open. A finished one never gets new work; new work gets a new one.
 - **Every session and worker you start names its model** — a hook refuses one that
   does not. Sonnet at medium effort is the default; a Planner and a Designer run on Opus; anything
   else only when the owner or your role file said so. Fable is set by the
