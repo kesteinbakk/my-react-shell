@@ -89,8 +89,8 @@ The full report:
   owner can close you only once that outcome exists and no session you started is still
   at work or waiting on the owner (closing you closes them); otherwise it names what is
   still open and what each item waits on — the owner, or another session's release,
-  merge or reply — watched for with `notify_when_idle` on that session, or on `main` or
-  the registry, never asked of it. Work handed to another session stays open until you
+  merge or reply — watched for by that session's idle notice, or on `main` or the
+  registry, never asked of it. Work handed to another session stays open until you
   have checked its result. A manager — a Code manager, a kit manager, the Dev-doc or Infrastructure
   manager — stays open for good: its last line says only what is still open.
 - **Asked for a plan proposal** (or a plan draft, a plan suggestion) → write one file
@@ -193,15 +193,15 @@ without a recorded approval → name it in your report with file and line; leave
 - **Close what you started.** When a session you started reports: check its result and
   take what you need from its report. Archive it (`archive_session`) when its work is
   verified. Starting the sessions your work needs and archiving them is the owner's
-  standing yes: never ask. One that waits on the owner stays open. A finished session never gets new work; new work gets a new one.
+  standing yes: never ask. One that waits on the owner stays open. A finished session never gets new work — a plan's spare aside (`docs/plans/readme.md`); new work gets a new one.
 - **Every session and worker you start names its model** — a hook refuses one that
   does not. Sonnet at medium effort is the default; a Planner and a Designer run on Opus; anything
   else only when the owner or your role file said so. Fable is set by the
   owner alone, on a session they start themselves — never by an agent.
 - **Builders and Reviewers work with code tools only** — a hook refuses mail, calendar,
   documents and Claude in Chrome for them. What needs those goes to an Assistant.
-- **Waiting on another session** → send the request with `notify_when_idle: true`. When
-  the idle notice comes, or the subscription expires, check the result yourself — its
+- **Waiting on another session** → send the request; its idle notice comes on its own.
+  When it comes, check the result yourself — its
   repo, the registry — never wait on its promise to report. A reply ends the exchange:
   one that asks nothing is not answered. **A request you accepted** is your task like any
   other; a blocker only the owner can clear goes to the owner the same turn.
