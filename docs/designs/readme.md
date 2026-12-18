@@ -66,15 +66,18 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
 7. **Numbers** follow [counts-agree], [shares-one-level] and [progress-is-done-of-total].
 8. **Every dialog and card that ends on an action** ends per [go-right-abort-left]:
    nothing outweighs its primary, and buttons stack only where that rule lets them.
+   Count every button label's words ([label-is-the-action]: at most three) and check
+   the footer is one row at phone, tablet and laptop width outside the kit's stacking.
    **Every dialog**, per [modal-commits-on-primary]: edit, close and check that nothing
    was stored; reopen and see it kept or fresh as its kind requires; close with more
    than 60 changed characters asks, with fewer it does not; its primary's label is the
    act; a list filled past its height scrolls inside it.
 
 The report lists every difference from the design, the walks and where each stopped,
-every crumb, «up» and sibling with the address it landed on, and every action button with its kit component and rendered colour — without
-them the check has not been done — and the screens, widths and states covered and not
-covered.
+every crumb, «up» and sibling with the address it landed on, every action button with
+its kit component and rendered colour, and every dialog and card button with its label
+and word count — without them the check has not been done — and the screens, widths
+and states covered and not covered.
 
 ## Design rules
 
@@ -149,8 +152,12 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   action: the app gives it no tone and no option that changes it.
 - **[actions-on-top]** A page's main actions sit in its header, never below its
   content.
-- **[label-is-the-action]** A control's label says what it does: «Show» shows the
-  thing; one that only offers a download reads «Download».
+- **[label-is-the-action]** A control's label is its act in one to three words — a verb,
+  maybe its object: «Show» shows the thing; one that only offers a download reads
+  «Download». What follows the act (it goes on in the background, it reaches every
+  vendor) is never in the label: it is a short line by the button or in the dialog's
+  body, a notice ([no-explaining]). A footer's buttons stay on one row except where
+  [go-right-abort-left] lets the kit stack them.
 - **[same-action-same-look]** One action has one icon, label, tone and place across the
   app.
 - **[go-right-abort-left]** A dialog or card ends on its one primary action — the step
@@ -163,6 +170,9 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   own where the kit draws the pair.
 - **[severe-off-the-routine-path]** An action that is hard to undo or reaches someone
   outside the screen never sits where the hand goes to finish or close.
+- **[work-goes-on]** A dialog that waits on work that goes on without it (an export, a
+  PDF, an upload) ends on «Close» with a line saying the work goes on; stopping the
+  work, if offered, sits off its footer ([severe-off-the-routine-path]).
 - **[confirm-only-irreversible]** A confirm dialog guards only what cannot be undone.
   Everything else acts at once. Never both.
 - **[undo-when-out-of-reach]** An undo notice follows a step whose result leaves the
