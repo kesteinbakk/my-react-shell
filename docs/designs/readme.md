@@ -49,7 +49,8 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
    [one-section-kind] goes to the owner, never passes. No design →
    judge by the rules alone and say it lacks one.
 2. **Press every control** and stage each state its content can be in — draft,
-   published, past a deadline, empty, many.
+   published, past a deadline, empty, many. A control disabled in a state says why
+   there ([disabled-says-why]).
 3. **Walk each role's main task** end to end at phone width with the sidebar closed,
    from the app's front page to the task's last step (a vendor to a filed offer), once
    for every variant of the item the server can send (main and call-off, published or
@@ -63,7 +64,9 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
    button ([kit-action]), whatever the design draws, in the colour of the same action
    on other screens.
 7. **Numbers** follow [counts-agree], [shares-one-level] and [progress-is-done-of-total].
-8. **Every dialog**, per [modal-commits-on-primary]: edit, close and check that nothing
+8. **Every dialog and card that ends on an action** ends per [go-right-abort-left]:
+   nothing outweighs its primary, and buttons stack only where that rule lets them.
+   **Every dialog**, per [modal-commits-on-primary]: edit, close and check that nothing
    was stored; reopen and see it kept or fresh as its kind requires; close with more
    than 60 changed characters asks, with fewer it does not; its primary's label is the
    act; a list filled past its height scrolls inside it.
@@ -151,8 +154,13 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
 - **[same-action-same-look]** One action has one icon, label, tone and place across the
   app.
 - **[go-right-abort-left]** A dialog or card ends on its one primary action — the step
-  it exists for, never a side step — bottom-right; cancel is neutral, far left. Stacked
-  buttons: the primary first, the abort last and quiet.
+  it exists for, never a side step — bottom-right; cancel is neutral, far left. The
+  kit's `usePrimary` / `useCancel` lay this footer out; never build it by hand. No
+  control in it outweighs the primary. Buttons stack only in a Focus card, alone on its
+  page, and in a dialog's footer on a phone where the kit stacks it — never by hand
+  ([nothing-under-the-primary] in the kit's design base): the primary first, the abort
+  under it as a small text button — no fill, no border, never full width — the kit's
+  own where the kit draws the pair.
 - **[severe-off-the-routine-path]** An action that is hard to undo or reaches someone
   outside the screen never sits where the hand goes to finish or close.
 - **[confirm-only-irreversible]** A confirm dialog guards only what cannot be undone.
