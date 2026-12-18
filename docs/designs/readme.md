@@ -157,8 +157,8 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
 - **[label-is-the-action]** A control's label is its act in one to three words, in every
   locale the app ships — a verb, maybe its object: «Show» shows the thing; one that only offers a download reads
   «Download». What follows the act (it goes on in the background, it reaches every
-  vendor) is never in the label: it is a short line by the button or in the dialog's
-  body, a notice ([no-explaining]). A footer's buttons stay on one row except where
+  vendor) is never in the label: it is a short line in the dialog's or card's body,
+  never under the primary, a notice ([no-explaining]). A footer's buttons stay on one row except where
   [go-right-abort-left] lets the kit stack them.
 - **[same-action-same-look]** One action has one icon, label, tone and place across the
   app.
@@ -166,7 +166,8 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   it exists for, never a side step — bottom-right; cancel is neutral, far left. The
   kit's `usePrimary` / `useCancel` lay this footer out; never build it by hand. No
   control in it outweighs the primary. Buttons stack only in a Focus card, alone on its
-  page, and in a dialog's footer on a phone where the kit stacks it — never by hand
+  page, and in a dialog's footer where the kit stacks it because its groups do not
+  fit — never by hand
   ([nothing-under-the-primary] in the kit's design base): the primary first, the abort
   under it as a small text button — no fill, no border, never full width — the kit's
   own where the kit draws the pair.
