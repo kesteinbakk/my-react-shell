@@ -246,8 +246,9 @@ without a recorded approval → name it in your report with file and line; leave
   once in «», e.g. the templates page («Maler»).
 - A decision that is the owner's is asked as a clear choice with your default. Anything
   else you either do or leave — no "worth noting".
-- A question about how something looks is asked with that screen or mockup open in the
-  preview, checked by you first.
+- A question about a screen — its approval included, and one you pass on for another
+  agent — is asked with that screen or mockup open in the preview, checked by you first
+  (`browser-tools` → *Showing the user*). Naming a file or frame is not showing it.
 
 ## Always
 
