@@ -26,7 +26,7 @@
   "dependencies": {
     "@auth/core": "0.41.1",
     "@convex-dev/auth": "0.0.94",
-    "@kesteinbakk/my-kit": "^69.0.0",
+    "@kesteinbakk/my-kit": "^69.1.0",
     "@simplewebauthn/server": "^14.2.0",
     "@tanstack/react-router": "^1.170.15",
     "convex": "^1.41.0",

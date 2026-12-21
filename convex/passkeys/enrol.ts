@@ -198,19 +198,6 @@ export const finishRegistration = memberMutation({
       createdAt: now,
       createdSessionId: sessionId,
     })
-    const settings = await ctx.db
-      .query('passkeySettings')
-      .withIndex('by_user', (q) => q.eq('userId', ctx.user._id))
-      .first()
-    if (settings === null) {
-      await ctx.db.insert('passkeySettings', {
-        userId: ctx.user._id,
-        offerAnswer: 'accepted',
-        offerAnsweredAt: now,
-      })
-    } else {
-      await ctx.db.patch(settings._id, { offerAnswer: 'accepted', offerAnsweredAt: now })
-    }
     return { ok: true, passkeyId }
   },
 })

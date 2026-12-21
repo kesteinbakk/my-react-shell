@@ -86,9 +86,9 @@ function SignInCard() {
 }
 
 /**
- * Right after a sign-in with the mailed code: the offer to add a passkey — once per person,
- * answered on the server — and then on to the app. A browser that does not do passkeys, and
- * a person who has answered, go straight on.
+ * Right after a sign-in with the mailed code: the offer to add a passkey — on every device
+ * that holds none of the person's passkeys — and then on to the app. A browser that does not
+ * do passkeys, a device with the person's passkey, and a stored «Don't ask again» go straight on.
  */
 function AfterCodeSignIn({ onDone }: { onDone: () => void }) {
   const due = usePasskeyOfferDue()

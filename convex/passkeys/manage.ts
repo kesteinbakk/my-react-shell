@@ -1,5 +1,5 @@
-// A PERSON'S OWN PASSKEYS: the list, the state of the once-only offer, a rename, a removal and
-// the answer to the offer. Every row touched is the caller's own (`ownPasskey`).
+// A PERSON'S OWN PASSKEYS: the list, what the offer needs, a rename, a removal and a
+// «Don't ask again» to the offer. Every row touched is the caller's own (`ownPasskey`).
 //
 // Removing a passkey ends the sessions it signed in (sparing the caller's own) — a person who
 // removes a passkey because a device is lost expects that device to be out. It needs a recent
@@ -50,13 +50,16 @@ export const myPasskeys = memberQuery({
   },
 })
 
-/** Has the caller answered the once-only offer? A passkey added counts as «accepted». */
+/**
+ * What the browser needs to decide whether the offer is due on this device: a stored
+ * «Don't ask again», and the caller's passkey ids (the ids «this device» marks).
+ */
 export const myPasskeyOffer = memberQuery({
   args: {},
-  returns: v.object({ answered: v.boolean(), count: v.number() }),
+  returns: v.object({ declined: v.boolean(), passkeyIds: v.array(v.id('passkeys')) }),
   handler: async (ctx) => ({
-    answered: (await settingsOf(ctx, ctx.user._id)) !== null,
-    count: (await passkeysOf(ctx, ctx.user._id)).length,
+    declined: (await settingsOf(ctx, ctx.user._id)) !== null,
+    passkeyIds: (await passkeysOf(ctx, ctx.user._id)).map((p) => p._id),
   }),
 })
 
@@ -114,17 +117,16 @@ export const removePasskey = memberMutation({
   },
 })
 
-/** Answer the once-only offer with «Not now». Accepting is enrolling; a second answer changes nothing. */
+/**
+ * «Don't ask again»: the offer never comes again, on any device. «Not now» calls nothing.
+ * A second call changes nothing.
+ */
 export const answerPasskeyOffer = memberMutation({
-  args: { answer: v.literal('declined') },
+  args: { never: v.literal(true) },
   returns: v.null(),
-  handler: async (ctx, { answer }) => {
+  handler: async (ctx) => {
     if ((await settingsOf(ctx, ctx.user._id)) !== null) return null
-    await ctx.db.insert('passkeySettings', {
-      userId: ctx.user._id,
-      offerAnswer: answer,
-      offerAnsweredAt: Date.now(),
-    })
+    await ctx.db.insert('passkeySettings', { userId: ctx.user._id, offerDeclinedAt: Date.now() })
     return null
   },
 })

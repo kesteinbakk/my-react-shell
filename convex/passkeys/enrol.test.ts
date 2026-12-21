@@ -107,7 +107,7 @@ describe('beginRegistration', () => {
 })
 
 describe('finishRegistration', () => {
-  it('stores the passkey, the answer to the offer, and spends the challenge', async () => {
+  it('stores the passkey, no answer to the offer, and spends the challenge', async () => {
     const who = await person(t, EMAIL)
     const { done, response } = await enrol(who, undefined, { name: '  My laptop ' })
     expect(done.ok).toBe(true)
@@ -120,7 +120,7 @@ describe('finishRegistration', () => {
       counter: 0,
     })
     expect(row.publicKey.byteLength).toBeGreaterThan(0)
-    expect(await all(t, 'passkeySettings')).toMatchObject([{ userId: who.userId, offerAnswer: 'accepted' }])
+    expect(await all(t, 'passkeySettings')).toEqual([])
     expect(await all(t, 'webauthnChallenges')).toEqual([])
   })
 
@@ -321,15 +321,17 @@ describe('the person’s own passkeys', () => {
     expect(await all(t, 'passkeys')).toHaveLength(1)
   })
 
-  it('stores «Not now» once, on the server, and counts an enrolment as accepted', async () => {
+  it("stores only «Don't ask again», once, and an enrolment stores no answer", async () => {
     const who = await person(t, EMAIL)
-    expect(await who.as.query(api.passkeys.manage.myPasskeyOffer, {})).toEqual({ answered: false, count: 0 })
-    await who.as.mutation(api.passkeys.manage.answerPasskeyOffer, { answer: 'declined' })
-    await who.as.mutation(api.passkeys.manage.answerPasskeyOffer, { answer: 'declined' })
-    expect(await all(t, 'passkeySettings')).toMatchObject([{ offerAnswer: 'declined' }])
-    expect(await who.as.query(api.passkeys.manage.myPasskeyOffer, {})).toEqual({ answered: true, count: 0 })
-    await enrol(who)
-    expect(await all(t, 'passkeySettings')).toMatchObject([{ offerAnswer: 'accepted' }])
+    expect(await who.as.query(api.passkeys.manage.myPasskeyOffer, {})).toEqual({ declined: false, passkeyIds: [] })
+    const { done } = await enrol(who)
+    const passkeyId = done.ok ? done.passkeyId : null
+    expect(await all(t, 'passkeySettings')).toEqual([])
+    expect(await who.as.query(api.passkeys.manage.myPasskeyOffer, {})).toEqual({ declined: false, passkeyIds: [passkeyId] })
+    await who.as.mutation(api.passkeys.manage.answerPasskeyOffer, { never: true })
+    await who.as.mutation(api.passkeys.manage.answerPasskeyOffer, { never: true })
+    expect(await all(t, 'passkeySettings')).toMatchObject([{ userId: who.userId, offerDeclinedAt: FIXED_NOW }])
+    expect(await who.as.query(api.passkeys.manage.myPasskeyOffer, {})).toEqual({ declined: true, passkeyIds: [passkeyId] })
   })
 
   it('refuses every call from somebody who is not signed in', async () => {
@@ -341,7 +343,7 @@ describe('the person’s own passkeys', () => {
       t.query(api.passkeys.manage.myPasskeyOffer, {}),
       t.mutation(api.passkeys.manage.renamePasskey, { passkeyId: row._id, name: 'x' }),
       t.mutation(api.passkeys.manage.removePasskey, { passkeyId: row._id }),
-      t.mutation(api.passkeys.manage.answerPasskeyOffer, { answer: 'declined' }),
+      t.mutation(api.passkeys.manage.answerPasskeyOffer, { never: true }),
     ]) {
       expect((await refusalOf(call)).data).toEqual({ code: 'not_signed_in' })
     }

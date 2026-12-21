@@ -47,14 +47,14 @@ export const passkeyTables = {
     .index('by_user', ['userId']),
 
   /**
-   * At most one row per person: the answer to the once-only offer to add a passkey.
-   * Absent → never answered. «Not now» is stored here, on the server, so the answer
-   * follows the person to every browser.
+   * At most one row per person: «Don't ask again», the answer to the offer to add a passkey.
+   * Present → the offer never comes again, on any device.
+   * Absent → the offer is due on every device that holds none of the person's passkeys
+   * (decided in the browser, `passkeyOfferDue`). Owner decision (2026-12-21) — keep.
    */
   passkeySettings: defineTable({
     userId: v.id('users'),
-    offerAnswer: v.union(v.literal('accepted'), v.literal('declined')),
-    offerAnsweredAt: v.number(),
+    offerDeclinedAt: v.number(),
   }).index('by_user', ['userId']),
 
   /**

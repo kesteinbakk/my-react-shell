@@ -186,9 +186,9 @@ removing a passkey — the kit's `failure.error` carries `passkey_fresh_sign_in_
 `src/auth/passkeyText.tsx` says what to do. At most ten passkeys a person.
 
 **Management** (`passkeys/manage.ts`): `myPasskeys` (and which one the current session signed
-in with, for «This device»), `myPasskeyOffer`, `renamePasskey`, `removePasskey` (ends the
-sessions that passkey signed in, sparing the caller's own), `answerPasskeyOffer` («Not now»,
-stored on the server so it follows the person). Every row touched is the caller's own. Erasing
+in with, for «This device»), `myPasskeyOffer` (a stored «Don't ask again» and the caller's passkey ids), `renamePasskey`, `removePasskey` (ends the
+sessions that passkey signed in, sparing the caller's own), `answerPasskeyOffer` («Don't ask again»,
+stored on the server so it follows the person; «Not now» stores nothing). Every row touched is the caller's own. Erasing
 a member deletes their passkeys and links (`memberRemoval.eraseMember`).
 
 **Origins.** No Convex function sees an `Origin` header, so the browser names its origin and
@@ -200,9 +200,10 @@ from `PASSKEY_RP_ID`. Unset, nothing is admitted. A passkey is bound to its rpID
 - `/login` (`src/routes/login.tsx`) is the kit's `SignInForm` with
   `usePasskeySignIn({ backend, hint: passkeyHint, rpId })` as its `passkey` prop,
   `requestSignInCode` as `onRequestCode` and `signIn('otp-redeem', …)` as `onRedeemCode`.
-- After a **code** sign-in `PasskeyOffer` shows `PasskeyOfferDialog` once per person — only on
-  a browser that does passkeys and for a person with no answer on the server — then moves on.
-  A passkey sign-in goes straight on.
+- After a **code** sign-in `PasskeyOffer` shows `PasskeyOfferDialog` per device — on a browser
+  that does passkeys, when none of the person's passkeys is marked in `thisDevice`, unless the
+  person answered «Don't ask again» (`passkeyOfferDue`) — then moves on. A passkey sign-in goes
+  straight on. (Owner decision, 2026-12-21.)
 - `/account` (`AccountPasskeys`) holds `PasskeyList` (rename, remove, «Add passkey») and
   sign-out. **Sign-out on a shared device** calls `passkeyHint.clear()` (`signOutOf`).
 - `ToastProvider` is mounted in `AppProviders` and the harness root: the list edits names in

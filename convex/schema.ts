@@ -311,7 +311,7 @@ export default defineSchema({
     .index('by_window', ['windowStart']),
 
   /**
-   * Passkeys: the credential store, the answer to the once-only offer, the link from a
+   * Passkeys: the credential store, a stored «Don't ask again» to the offer, the link from a
    * session to the passkey that signed it in, and the one-shot ceremony challenges.
    * See `passkeys/tables.ts`.
    */
