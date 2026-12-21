@@ -50,8 +50,10 @@ its own feature branch; its code is merged to `main` once, when it is tested, re
 and approved.
 Nothing is hidden on `main`: a thing is either part of the app or it is not there.
 
-**Knowledge goes in a file, not in memory**: about the project → `docs/resources/`;
-about a plan → its folder.
+**Knowledge goes in a file, not in memory**: about a plan or task → its folder; about
+the project → `docs/resources/`. An owner's decision outlives its plan or task only
+when it guides later plans or agents — then it goes where that kind of rule lives
+(`docs/concept.md`, `docs/code/`, `docs/designs/local.md`).
 
 ## Why the setup is this way
 
