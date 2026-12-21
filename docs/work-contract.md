@@ -90,7 +90,8 @@ The full report:
   at work or waiting on the owner (closing you closes them); otherwise it names what is
   still open and what each item waits on — the owner, or another session's release,
   merge or reply — watched for by that session's idle notice, or on `main` or the
-  registry, never asked of it. Work handed to another session stays open until you
+  registry by one `until` loop in a background Bash, never a turn per check and never
+  asked of it. Work handed to another session stays open until you
   have checked its result. A manager — a Code manager, a kit manager, the Dev-doc or Infrastructure
   manager — stays open for good: its last line says only what is still open.
 - **Asked for a plan proposal** (or a plan draft, a plan suggestion) → write one file
@@ -241,7 +242,8 @@ without a recorded approval → name it in your report with file and line; leave
 
 ## Talking to the owner
 
-- Conclusion first, in few words, in English. Name things as the owner sees them, not
+- Conclusion first, in few words, in English; a message that waits on the owner opens
+  with "Waiting on you:" and the one thing. Name things as the owner sees them, not
   as files and functions: a screen element by its English name with its on-screen label
   once in «», e.g. the templates page («Maler»).
 - A decision that is the owner's is asked as a clear choice with your default. Anything

@@ -164,8 +164,9 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   app.
 - **[go-right-abort-left]** A dialog or card ends on its one primary action — the step
   it exists for, never a side step — bottom-right; cancel is neutral, far left. The
-  kit's `usePrimary` / `useCancel` lay this footer out; never build it by hand. No
-  control in it outweighs the primary. Buttons stack only in a Focus card, alone on its
+  kit's `usePrimary` / `useCancel` lay this footer out; never build it by hand. It holds
+  buttons only — a reason or note goes on its field or in the body. No control in it
+  outweighs the primary. Buttons stack only in a Focus card, alone on its
   page, and in a dialog's footer where the kit stacks it because its groups do not
   fit — never by hand
   ([nothing-under-the-primary] in the kit's design base): the primary first, the abort
