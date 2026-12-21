@@ -34,6 +34,8 @@ export const modules = import.meta.glob([
   '!./**/*.d.ts',
   '!./test.helpers.ts',
   '!./test.sourceScan.ts',
+  '!./test.authenticator.ts',
+  '!./passkeys/test.fixtures.ts',
 ])
 
 /** A fresh, empty deployment. One per test: nothing leaks between tests. */

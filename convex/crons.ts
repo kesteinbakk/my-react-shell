@@ -5,7 +5,8 @@
  * Convex picks this file up by name: a default-exported `cronJobs()` in
  * `convex/crons.ts` is the whole registration, there is nothing else to wire.
  * The prune mutations live here too, beside the schedule, so a retention number
- * and the frequency that enforces it cannot be read apart.
+ * and the frequency that enforces it cannot be read apart — bar the passkey
+ * challenge prune (`passkeys/retention.ts`), scheduled below.
  *
  * ────────────────────────────────────────────────────────────────────────────
  * WHAT IS PRUNED, AND ITS RETENTION.
@@ -64,10 +65,9 @@
  *
  * ── Cannot grow, CONTINGENT ON THE PROVIDER LIST — not on the library ───────
  *
- * This backend registers exactly one provider, the `ConvexCredentials`
- * `otp-redeem` (`convex/auth.ts`). A copier who adds `ResendOTP` — and they
- * will, because they need real mail — flips all three of these in one line, and
- * they then need prunes nobody has written:
+ * This backend registers exactly two providers, both `ConvexCredentials`:
+ * `otp-redeem` and `passkey` (`convex/auth.ts`). A copier who adds `ResendOTP`
+ * flips all three of these in one line and then needs prunes nobody has written:
  *
  *   - **`authVerificationCodes`** — two insert sites,
  *     `mutations/createVerificationCode.js:50` (reached only from
@@ -96,7 +96,9 @@
  * ── Grows, does not self-prune, and is DELIBERATELY not swept here ──────────
  *
  *   - **`authSessions`** — one row per successful sign-in by a registered,
- *     active member. It does not self-prune: `createNewAndDeleteExistingSession`
+ *     active member (a code or a passkey; `passkeySessions` links the second
+ *     kind, one small row each, bounded the same way and removed with the
+ *     passkey or the person). It does not self-prune: `createNewAndDeleteExistingSession`
  *     (`sessions.js:19-28`) deletes only THE CALLER'S OWN prior session, so a
  *     person signing in from three devices holds three rows; and an expired row
  *     is deleted only if a client comes back and presents its refresh token
@@ -108,12 +110,11 @@
  *     roughly the number of refreshes over a session's life, per session.
  *
  * Both are bounded PER MEMBER (devices × session life), and membership is
- * closed, so neither is strangers-growable and neither is unbounded. They are
- * not pruned for a concrete reason rather than a judgement: **the field a prune
- * would have to range on is not indexed.** `authSessions` indexes `userId`
- * only and `authRefreshTokens` indexes `sessionId` — neither has an index on
- * `expirationTime`, so a retention sweep over them is a full table scan.
- * Shipping a scan is worse than naming the gap. A copied project that
+ * closed, so neither is strangers-growable. They are not pruned for a concrete
+ * reason: **the field a prune would range on is not indexed.** `authSessions`
+ * indexes `userId` only and `authRefreshTokens` indexes `sessionId` — no
+ * `expirationTime` index, so a sweep is a full table scan. Shipping a scan is
+ * worse than naming the gap. A copied project that
  * accumulates these restates `authSessions` in `schema.ts` the way `users` is
  * restated (verbatim columns plus an `expirationTime` index — and the spread
  * must stay first) and adds the prune here.
@@ -148,19 +149,16 @@ import { ATTEMPT_RETENTION_MS, SIGN_IN_REQUEST_RETENTION_MS, attemptWindowStart 
  * Rows one prune transaction may touch before handing the rest to the next one.
  *
  * It bounds the transaction, not the run: a full page schedules a continuation,
- * so a backlog drains at this many rows per transaction back-to-back rather
- * than this many per hour. That distinction is the whole point — `signInAttempts`,
- * `signInRequests`, `signInIpCounters` and `authRateLimits` are grown by callers
- * nobody authenticated, so a prune capped per *run* would fall permanently behind
- * anyone who cared to fill them.
+ * so a backlog drains back-to-back rather than at this many rows per hour —
+ * `signInAttempts`, `signInRequests`, `signInIpCounters` and `authRateLimits` are
+ * grown by callers nobody authenticated, and a prune capped per *run* would fall
+ * permanently behind anyone who cared to fill them.
  *
  * It is safe as a page size only for tables whose rows are small whatever was
  * typed: `signInChallenges` and `signInAttempts` store an address capped at
- * `authGate.MAX_STORED_EMAIL_LENGTH`, `signInRequests` one character above it
- * (`signInGate.signInRequestEmail`), and `signInIpCounters` an IP key the
- * platform supplied and `signInIpGuard.ipKey` canonicalised — never anything the
- * caller typed. `authRateLimits` is not such a table, and has its own page size
- * below.
+ * `authGate.MAX_STORED_EMAIL_LENGTH`, `signInRequests` one character above it,
+ * and `signInIpCounters` an IP key the platform supplied and `ipKey`
+ * canonicalised. `authRateLimits` is not such a table: its own page size is below.
  */
 export const PRUNE_ROWS_PER_TRANSACTION = 256
 
@@ -266,8 +264,7 @@ export const pruneSignInChallenges = systemMutation({
  * table (`schema.ts`). That is harmless only while retention stays far above
  * `ATTEMPT_WINDOW_MS`: pruning inside the budget's two-bucket memory would hand
  * a throttled address its send budget back. Thirty days against one hour leaves
- * no room for that to happen by accident, and this sentence is why the two
- * numbers may not be brought close together.
+ * no room for that by accident; the two numbers may not be brought close.
  */
 export const pruneSignInAttempts = systemMutation({
   args: {},
@@ -513,6 +510,9 @@ crons.interval(
   internal.crons.pruneSignInChallenges,
   {},
 )
+
+// Like the code challenges: every 15 minutes (a passkey challenge lives two).
+crons.interval('prune passkey challenges', { minutes: 15 }, internal.passkeys.retention.prune, {})
 
 /**
  * Hourly against a thirty-day retention, so each run deletes only what aged out

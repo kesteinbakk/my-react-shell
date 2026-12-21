@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { Button } from '@kesteinbakk/my-kit/components'
 import { useTheme } from '@kesteinbakk/my-kit/theme'
 
@@ -24,6 +24,9 @@ function ThemeSmokeTest() {
         <p className="text-sm" style={{ color: 'var(--color-text-tertiary)' }}>
           Active: <strong>{theme}</strong> · <strong>{mode}</strong>
           {isSystemMode ? ' (following system)' : ''}
+        </p>
+        <p className="text-sm">
+          <Link to="/login">Sign in</Link> · <Link to="/account">Account · passkeys</Link>
         </p>
       </header>
 

@@ -13,6 +13,7 @@
  * THE NAMES:
  *
  *   - {@link memberMutation} — a signed-in, active person, writing.
+ *   - {@link memberQuery} — a signed-in, active person, reading their own data.
  *   - {@link adminQuery} — the operator, reading.
  *   - {@link systemMutation} — no caller at all: crons, prunes, and functions
  *     reached only from other Convex functions.
@@ -24,12 +25,10 @@
  *   - {@link publicQuery} — an unauthenticated READ, with one member: the
  *     build version a stale tab compares itself against. Same discipline.
  *
- * There is no gated QUERY for a member and no gated MUTATION for an admin yet,
- * and that is a gap rather than a decision — `requireMember` and `requireAdmin`
- * are exported, so each is a one-line addition when something needs it. What
- * must not happen is a handler answering the audience question privately
- * instead: one function with its own answer is how a vocabulary stops being one
- * vocabulary.
+ * There is no gated MUTATION for an admin yet: a gap, not a decision —
+ * `requireAdmin` is exported, so it is one line when something needs it. A
+ * handler must never answer the audience question privately instead — that is
+ * how a vocabulary stops being one.
  *
  * ────────────────────────────────────────────────────────────────────────────
  * THE ONE THING THIS FILE EXISTS FOR, because the obvious implementation is
@@ -45,27 +44,21 @@
  * (`dist/server/implementation/mutations/refreshSession.js:8-60`) mints fresh
  * tokens from the **session row alone** — it never consults `users`.
  *
- * So a gate keyed only on the id means deactivating somebody has NO EFFECT AT
- * ALL: their session goes on refreshing itself and every gate goes on passing,
- * indefinitely. Deactivation is the only revocation this backend has, and
- * revocation is the control that has to work on the worst day.
- *
- * Which is why {@link requireMember} loads the caller's `users` row on every
- * single call, and why every gated builder goes through it — so that guarantee
- * cannot be forgotten one function at a time.
+ * So a gate keyed only on the id means deactivating somebody has NO EFFECT: their
+ * session goes on refreshing itself and every gate goes on passing. Deactivation
+ * is the only revocation this backend has, which is why {@link requireMember}
+ * loads the caller's `users` row on every call and every gated builder goes
+ * through it — so the guarantee cannot be forgotten one function at a time.
  * ────────────────────────────────────────────────────────────────────────────
  *
  * WHAT THAT FORECLOSES, deliberately: a deactivated person's browser still
- * holds a valid token, so the app chrome renders while every gated call throws
- * `not_active`. A copied project is expected to sign them out on that code
- * rather than leave somebody staring at a shell where nothing works.
+ * holds a valid token, so the chrome renders while every gated call throws
+ * `not_active`. A copied project signs them out on that code.
  *
  * A BUILDER ANSWERS *WHO*, NEVER *WHICH ROW*. Being active is permission to
- * call a member function; it is not permission to touch a particular row.
- * Per-person data needs owner scoping on top of the builder — `ctx.user._id` in
- * the handler, or a named `requireOwn…` helper per relation called from the
- * handler. Never a builder for it: two mechanisms for one question is how the
- * second one gets forgotten.
+ * call a member function, not to touch a particular row: scope per-person data
+ * on `ctx.user._id` in the handler (or a named `requireOwn…` helper), never in a
+ * second builder — two mechanisms for one question is how one gets forgotten.
  */
 
 import { ConvexError, type PropertyValidators, type Validator } from 'convex/values'
@@ -100,10 +93,9 @@ export type Principal = Doc<'users'>
  * What a gated function throws. The client branches on `error.data.code`.
  *
  * `not_signed_in` covers two situations on purpose — no identity at all, and an
- * identity naming a `users` row that no longer exists. Both mean "there is
- * nobody here to serve", both want the same client response (sign out and show
- * the login form), and the second is what an erased person's still-valid token
- * produces for the rest of its hour.
+ * identity naming a `users` row that no longer exists (an erased person's
+ * still-valid token). Both mean nobody is here to serve, and want the same
+ * client response: sign out and show the login form.
  */
 export type GateErrorCode = 'not_signed_in' | 'not_active' | 'not_admin'
 
@@ -127,27 +119,23 @@ export async function requireMember(ctx: QueryCtx): Promise<Principal> {
   // principal, a memoised lookup, or a check moved to sign-in, revocation
   // stops working and nothing fails to say so.
   //
-  // Why it cannot be checked once at sign-in: the library's own sign-in-time
-  // seam (`callbacks.beforeSessionCreation`) runs before the session row is
-  // written and never again — the refresh path reuses the existing session and
-  // re-enters no callback at all. A token issued to somebody who was active an
-  // hour ago is indistinguishable from one issued to somebody who is active
-  // now, and `ctx.auth` cannot tell them apart, because the token is stateless
-  // and is verified against the JWKS rather than against any row.
+  // Why it cannot be checked once at sign-in: the library's sign-in-time seam
+  // (`callbacks.beforeSessionCreation`) runs before the session row is written
+  // and never again — the refresh path re-enters no callback — and `ctx.auth`
+  // cannot tell a token issued an hour ago from a fresh one: it is stateless,
+  // verified against the JWKS, not against any row.
   //
-  // This read is therefore the whole of revocation's latency: deactivating or
-  // erasing somebody takes effect on their NEXT call, not up to an hour later
-  // when their access token expires.
+  // This read is the whole of revocation's latency: deactivating or erasing
+  // somebody takes effect on their NEXT call, not when their token expires.
   const user = await ctx.db.get(userId)
   if (user === null) {
     throw new ConvexError({ code: 'not_signed_in' satisfies GateErrorCode })
   }
 
-  // A PRESENT, POSITIVE ALLOW-SIGNAL. Not `!== false`, not `!== undefined`:
-  // both of those grant access on the *absence* of a deny signal, which is
-  // what a half-written row, a future migration, or a widened schema produces.
-  // `users.isActive` is a required `v.boolean()` in `schema.ts` precisely so
-  // that this can be `=== true` and every inserter is forced to decide.
+  // A PRESENT, POSITIVE ALLOW-SIGNAL. Not `!== false`, not `!== undefined`: both
+  // grant access on the *absence* of a deny signal, which a half-written row or a
+  // widened schema produces. `users.isActive` is a required `v.boolean()` so this
+  // can be `=== true` and every inserter is forced to decide.
   if (user.isActive !== true) {
     throw new ConvexError({ code: 'not_active' satisfies GateErrorCode })
   }
@@ -186,6 +174,8 @@ export type MemberMutationCtx = MutationCtx & { user: Principal }
 
 /** The context an {@link adminQuery} handler receives. */
 export type AdminQueryCtx = QueryCtx & { user: Principal }
+
+export type MemberQueryCtx = QueryCtx & { user: Principal }
 
 /* -------------------------------------------------------------------------- */
 /* The builders                                                                */
@@ -265,6 +255,16 @@ export const memberMutation: GatedMutationBuilder<MemberMutationCtx> = (
   mutation({
     ...definition,
     handler: async (ctx: MutationCtx, ...args: any[]) =>
+      definition.handler({ ...ctx, user: await requireMember(ctx) }, ...args),
+  })
+
+/** A SIGNED-IN, ACTIVE PERSON, READING their own data (`ctx.user`); scope every read to it. */
+export const memberQuery: GatedQueryBuilder<MemberQueryCtx> = (
+  definition: any,
+): any =>
+  query({
+    ...definition,
+    handler: async (ctx: QueryCtx, ...args: any[]) =>
       definition.handler({ ...ctx, user: await requireMember(ctx) }, ...args),
   })
 

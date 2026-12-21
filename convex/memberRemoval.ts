@@ -32,38 +32,30 @@
  *      **A `users._id` join cannot see any of them.** Not "might miss them":
  *      there is no column to join on.
  *
- * (`signInIpCounters`, the per-IP ceiling's counter, holds NEITHER key — an IP
- * key and a count, linked to no address and no person — so neither walk reaches
- * it and no erasure request could name a row of it. Its one-hour retention is
- * what bounds it; `convex/schema.ts` says so at the table.)
+ * (`signInIpCounters` holds NEITHER key — an IP key and a count, linked to no
+ * address and no person — so no erasure request could name a row of it; its
+ * one-hour retention bounds it. Passkey rows hang off `users._id`: the first
+ * walk reaches them.)
  *
- * So an erase path that walks `users` and "every library row keyed on it" —
- * which is how the contract phrases it, and how anyone would implement it — is
- * an incomplete erasure that looks complete. It leaves the person's address in
+ * So an erase path that walks `users` and "every library row keyed on it" is an
+ * incomplete erasure that looks complete: it leaves the person's address in
  * `signInAttempts` for the full thirty-day retention, plus whatever is live in
  * the other three. So this path names both keys it walks, and every table it
  * reaches through each.
  *
  * **THE ADDRESS KEY IS A DELIBERATE EXCEPTION TO *References are IDs*, NOT AN
- * OVERSIGHT** (`docs/code/readme.md` → *Rules*). That rule says a
- * reference is the target's `_id` and never a mutable value, because joining on
- * a value turns a rename into a migration. It cannot apply here: a challenge is
- * written by an unauthenticated login field, at a moment when **no identity
- * exists yet and may never exist** — the address is a claim, not a person.
- * Keying it on a `users._id` would mean minting the identity to hold the claim,
- * which is the precise defect this whole backend is built against
- * (`docs/specifications/sign-in-identity.md`; `email-otp-door` → *A login field
- * writes a challenge, never an identity*). The exception is legitimate, and it is
- * charged for here: the cost of not having an id is that erasure, retention,
- * and any future "everything about this person" question each need both keys.
- * Said once, in this header, rather than rediscovered per table.
+ * OVERSIGHT** (`docs/code/readme.md` → *Rules*). A challenge is written by an
+ * unauthenticated login field, when **no identity exists yet and may never
+ * exist** — the address is a claim, not a person. Keying it on a `users._id`
+ * would mean minting the identity to hold the claim, the precise defect this
+ * backend is built against (`docs/specifications/sign-in-identity.md`). The cost
+ * of not having an id is that erasure, retention, and any future "everything
+ * about this person" question each need both keys.
  *
  * The two keys agree only because ONE NORMALISER serves every writer
- * (`convex/authGate.ts`). `users.email` is stored in exactly the form the
- * challenge, attempt and lookup paths derive, so the address key can be read off
- * the `users` row rather than asked for separately — and {@link eraseMember}
- * derives it the way the writers derived it rather than by an argument about why
- * the two happen to agree.
+ * (`convex/authGate.ts`): `users.email` is stored in exactly the form the
+ * challenge, attempt and lookup paths derive, so the address key is read off the
+ * `users` row and {@link eraseMember} derives it the way the writers did.
  * ════════════════════════════════════════════════════════════════════════════
  *
  * ════════════════════════════════════════════════════════════════════════════
@@ -136,6 +128,7 @@ import type { Id } from './_generated/dataModel'
 import type { MutationCtx } from './_generated/server'
 import { capStoredEmail, normalizeEmail } from './authGate'
 import { invalidateSessions, systemAction, systemMutation } from './gates'
+import { erasePasskeysOf } from './passkeys/erase'
 import { findMemberByEmail } from './registration'
 import { signInRequestEmail } from './signInGate'
 
@@ -171,6 +164,7 @@ export interface MemberErasureCounts extends AddressErasureCounts {
   refreshTokens: number
   accounts: number
   verificationCodes: number
+  passkeys: number
 }
 
 /* -------------------------------------------------------------------------- */
@@ -357,6 +351,8 @@ async function eraseMemberRows(
     await ctx.db.delete(session._id)
   }
 
+  const passkeys = await erasePasskeysOf(ctx, userId)
+
   // ── Key 2: the address, read off the row that is about to go ──────────────
   const address = await eraseAddressKeyedRows(ctx, user.email)
 
@@ -368,6 +364,7 @@ async function eraseMemberRows(
     refreshTokens,
     accounts: accounts.length,
     verificationCodes,
+    passkeys,
     ...address,
   }
 }
@@ -394,6 +391,7 @@ export const eraseMember = systemMutation({
     refreshTokens: v.number(),
     accounts: v.number(),
     verificationCodes: v.number(),
+    passkeys: v.number(),
     challenges: v.number(),
     attempts: v.number(),
     requests: v.number(),

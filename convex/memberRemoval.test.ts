@@ -82,6 +82,7 @@ describe('eraseMember', () => {
       refreshTokens: 2,
       accounts: 1,
       verificationCodes: 1,
+      passkeys: 0,
       challenges: 1,
       attempts: 2,
       requests: 1,

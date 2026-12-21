@@ -2,8 +2,8 @@
  * THE CONVEX AUTH WIRING. Everything that decides anything lives elsewhere —
  * `convex/signInGate.ts` and `convex/signIn.ts` (the request half),
  * `convex/otpRedeem.ts` (the redemption half), `convex/registration.ts` (the one
- * `users` insert), `convex/gates.ts` (who may call what). This file registers
- * one provider and closes one library default.
+ * `users` insert), `convex/gates.ts` (who may call what), `convex/passkeys/` (the
+ * passkey door). This file registers the two providers and closes one library default.
  *
  * **The module name and these five exports are both load-bearing.** The library
  * addresses them by literal string: the React client calls `"auth:signIn"`
@@ -14,9 +14,12 @@
  * nothing failing to compile.
  *
  * ────────────────────────────────────────────────────────────────────────────
- * ONE PROVIDER, AND WHAT ITS ABSENCE OF SIBLINGS BUYS.
+ * TWO CREDENTIALS PROVIDERS, AND WHAT THE ABSENCE OF ANY OTHER BUYS.
  *
- * `OtpRedeem` is a `ConvexCredentials` provider. **No e-mail, phone or OAuth
+ * `OtpRedeem` (the mailed code) and `PasskeyCredentials` (`passkeys/provider.ts`, the
+ * passkey assertion) are both `ConvexCredentials` providers: each decides everything in
+ * an internal mutation of this app's and hands the library a `userId` — the passkey one
+ * a `sessionId` too, so the session can be linked to the passkey. **No e-mail, phone or OAuth
  * provider is registered**, and four separate properties of this backend rest on
  * that single fact:
  *
@@ -50,6 +53,7 @@
 import { convexAuth } from '@convex-dev/auth/server'
 import { ConvexError } from 'convex/values'
 import { OtpRedeem } from './otpRedeem'
+import { PasskeyCredentials } from './passkeys/provider'
 
 /**
  * What the `createOrUpdateUser` callback throws. It should never be seen; if it is, the
@@ -62,7 +66,7 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
    * Credentials only. See the module header for the four properties that
    * depend on this array staying exactly this long.
    */
-  providers: [OtpRedeem],
+  providers: [OtpRedeem, PasskeyCredentials],
 
   callbacks: {
     /**

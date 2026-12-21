@@ -6,7 +6,8 @@
 // `VITE_CONVEX_URL`.
 //
 // The Convex Auth default provider is NOT exported here — it lives in
-// `src/auth/convex-auth.tsx`, which with `src/auth/sign-in-form.tsx` is the only
+// `src/auth/convex-auth.tsx`, which with the sign-in wiring (`src/routes/login.tsx`,
+// `src/auth/usePasskeyBackends.ts`, `AccountPasskeys.tsx`) is the only
 // client code that imports `@convex-dev/auth`, so a project swapping auth changes
 // nothing here.
 

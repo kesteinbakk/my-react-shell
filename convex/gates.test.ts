@@ -63,6 +63,20 @@ const PINNED_UNAUTHENTICATED = new Map<string, { builder: string; why: string }>
     },
   ],
   [
+    'passkeys/signIn.ts:begin',
+    {
+      builder: 'publicAction',
+      why: 'the passkey sign-in challenge — a person who is not signed in yet is its only caller; it reads no member, takes the origin only from the deployment’s own list, stores only a hash, spends a per-IP mint budget and names a passkey only when the browser already holds its id',
+    },
+  ],
+  [
+    'passkeys/enrol.ts:beginRegistration',
+    {
+      builder: 'publicAction',
+      why: 'an action only because the challenge must be drawn outside a mutation; it refuses a caller with no identity and writes nothing itself — its one effect is an internal mutation that runs requireMember and takes the person and session from the token, never from an argument',
+    },
+  ],
+  [
     'release.ts:getCurrentVersion',
     {
       builder: 'publicQuery',

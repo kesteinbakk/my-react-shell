@@ -20,8 +20,8 @@
  *
  * Both functions are pure string predicates with no ctx and no database
  * access, so the Convex query, mutation and action runtimes can all reach
- * them — and so can the browser: the login form (`src/auth/sign-in-form.tsx`)
- * runs this exact check before it submits.
+ * them — and so can the browser: the login route (`src/routes/login.tsx`)
+ * runs this exact check before it requests a code.
  *
  * **THAT BROWSER IMPORT IS WHY THIS MODULE HAS NO IMPORTS AND DEFINES NO CONVEX
  * FUNCTION, AND IT MUST STAY THAT WAY.** Whatever this file imports ships in the

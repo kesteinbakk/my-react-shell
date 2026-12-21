@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { ConvexProvider } from 'convex/react'
 import type { ConvexReactClient } from 'convex/react'
+import { ToastProvider } from '@kesteinbakk/my-kit/components'
 import { ThemeProvider } from '@kesteinbakk/my-kit/theme'
 import type { ThemeProviderProps } from '@kesteinbakk/my-kit/theme'
 import { I18nProvider } from '@kesteinbakk/my-kit/i18n'
@@ -35,7 +36,7 @@ export interface AppProvidersProps {
 
 /**
  * The single provider wrapper a consumer mounts above its router: theme + Convex
- * client + (optional) auth. Creates the Convex client once from `VITE_CONVEX_URL`
+ * client + (optional) auth, with the toast store the kit's editable fields report to. Creates the Convex client once from `VITE_CONVEX_URL`
  * (throwing if absent — no silent default).
  */
 export function AppProviders({
@@ -55,10 +56,10 @@ export function AppProviders({
     <ThemeProvider {...theme}>
       {i18n ? (
         <I18nProvider {...i18n} messages={withShellCatalog(i18n.messages)}>
-          {convexTree}
+          <ToastProvider>{convexTree}</ToastProvider>
         </I18nProvider>
       ) : (
-        convexTree
+        <ToastProvider>{convexTree}</ToastProvider>
       )}
     </ThemeProvider>
   )

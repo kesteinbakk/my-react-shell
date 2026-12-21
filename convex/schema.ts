@@ -1,6 +1,7 @@
 import { authTables } from '@convex-dev/auth/server'
 import { defineSchema, defineTable } from 'convex/server'
 import { type Infer, v } from 'convex/values'
+import { passkeyTables } from './passkeys/tables'
 
 /**
  * What became of one thing somebody typed into a sign-in field.
@@ -308,6 +309,13 @@ export default defineSchema({
     .index('by_ip_window', ['ipKey', 'windowStart'])
     // The retention prune's range.
     .index('by_window', ['windowStart']),
+
+  /**
+   * Passkeys: the credential store, the answer to the once-only offer, the link from a
+   * session to the passkey that signed it in, and the one-shot ceremony challenges.
+   * See `passkeys/tables.ts`.
+   */
+  ...passkeyTables,
 
   /**
    * The build the deployment is currently serving — one row, rewritten on each

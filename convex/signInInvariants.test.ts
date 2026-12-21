@@ -120,7 +120,7 @@ describe('the scans are not vacuous', () => {
       ]),
     )
     expect(srcModules().map((module) => module.file)).toEqual(
-      expect.arrayContaining(['auth/sign-in-form.tsx', 'components/AppVersionFooter.tsx', 'routes/login.tsx']),
+      expect.arrayContaining(['auth/passkeys.ts', 'components/AppVersionFooter.tsx', 'routes/login.tsx']),
     )
   })
 
@@ -173,7 +173,7 @@ describe('the scans are not vacuous', () => {
 /* -------------------------------------------------------------------------- */
 
 const PROVIDER_LIST_BROKEN = [
-  'convex/auth.ts must register exactly one provider — `OtpRedeem`, the `otp-redeem` ConvexCredentials in convex/otpRedeem.ts — and no module may import another.',
+  'convex/auth.ts must register exactly two providers — `OtpRedeem`, the `otp-redeem` ConvexCredentials in convex/otpRedeem.ts, and `PasskeyCredentials`, the `passkey` ConvexCredentials in convex/passkeys/provider.ts — and no module may import another.',
   'Four properties of this backend rest on that one fact, and registering ResendOTP, or any e-mail, phone or OAuth provider, flips all four in the same line:',
   '  1. authVerificationCodes and authVerifiers get writers — convex/crons.ts must then prune them and convex/memberRemoval.ts must walk them;',
   "  2. the library's bare-`?code=` route (auth:signIn with params.code and no provider) stops being inert;",
@@ -183,7 +183,7 @@ const PROVIDER_LIST_BROKEN = [
 ].join('\n')
 
 describe('pin 1 — the provider list is credentials-only', () => {
-  it('convex/auth.ts registers exactly one provider, the otp-redeem ConvexCredentials', () => {
+  it('convex/auth.ts registers exactly two providers, the otp-redeem and the passkey ConvexCredentials', () => {
     const auth = backendModule('auth.ts')
     const structure = maskNonCode(auth.src)
     const text = maskComments(auth.src)
@@ -192,7 +192,7 @@ describe('pin 1 — the provider list is credentials-only', () => {
     expect(lists, PROVIDER_LIST_BROKEN).toHaveLength(1)
     const span = enclosedSpan(structure, lists[0].index, '[', ']')
     if (span === null) throw new Error(PROVIDER_LIST_BROKEN)
-    expect(topLevelEntries(text, structure, span.start, span.end), PROVIDER_LIST_BROKEN).toEqual(['OtpRedeem'])
+    expect(topLevelEntries(text, structure, span.start, span.end), PROVIDER_LIST_BROKEN).toEqual(['OtpRedeem', 'PasskeyCredentials'])
 
     // The entry is the redemption module's provider, not a local of the same name.
     const imported = moduleReferences(text).some(
@@ -206,6 +206,7 @@ describe('pin 1 — the provider list is credentials-only', () => {
     const provider = declaration(maskNonCode(backendModule('otpRedeem.ts').src), 'OtpRedeem')
     expect(provider, PROVIDER_LIST_BROKEN).toMatch(/^export const OtpRedeem\b[^=]*=\s*ConvexCredentials\s*(?:<[^>]*>)?\s*\(/)
     expect(provider, PROVIDER_LIST_BROKEN).toMatch(/\bid\s*:\s*OTP_REDEEM_PROVIDER_ID\b/)
+
   })
 
   it('convexAuth is called once, in auth.ts', () => {
@@ -349,7 +350,7 @@ describe('pin 5 — one normaliser', () => {
   })
 
   it('no module on the sign-in path lowercases anything itself', () => {
-    const modules = [...SIGN_IN_PATH.map(backendModule), browserModule('auth/sign-in-form.tsx')]
+    const modules = [...SIGN_IN_PATH.map(backendModule), browserModule('routes/login.tsx')]
     const offenders = modules
       .filter((module) => /\.to(?:Locale)?LowerCase\s*\(/.test(maskNonCode(module.src)))
       .map((module) => module.file)
@@ -461,7 +462,7 @@ describe('pin 7 — _generated/api.d.ts lists exactly the modules codegen would'
 const NO_VALIDATE = [
   '`noValidate` makes `type="email"` inert: a pasted `mailto:` link or URL reaches the request endpoint as an address, and the person waits for a code that never comes.',
   'Every project this scaffold was copied into shipped it. Keep native validation, and run authGate.isValidEmail before calling requestSignInCode —',
-  'see the header of src/auth/sign-in-form.tsx for how the form reports the server rule through the browser’s own mechanism.',
+  'see src/routes/login.tsx — the kit’s SignInForm keeps native validation, and onRequestCode runs authGate.isValidEmail before it calls the server.',
 ].join('\n')
 
 describe('pin 8 — the browser keeps native form validation', () => {
@@ -549,7 +550,7 @@ const IP_GUARD_SCOPE = [
 ].join('\n')
 
 const IP_READ_AT_ENTRY_ONLY = [
-  'The caller IP is read by convex/requestIp.ts alone, and requestIp is called by requestSignInCode alone — the public entry point.',
+  'The caller IP is read by convex/requestIp.ts alone, and requestIp is called by the public entry points alone — requestSignInCode, and the passkey sign-in\'s begin and provider, which have no code request to ride.',
   'A function reached through runMutation inherits its parent request metadata and a scheduled one has none, so a read below the entry point is right only by accident. Pass the IP down as an argument.',
 ].join('\n')
 
@@ -758,7 +759,7 @@ describe('pin 10 — the per-IP guard reads only its own table, and only the ent
     }
   })
 
-  it('the request metadata is read in requestIp.ts alone, and requestIp is called by requestSignInCode alone', () => {
+  it('the request metadata is read in requestIp.ts alone, and requestIp is called by the entry points alone', () => {
     const readers: string[] = []
     const callers: string[] = []
     for (const module of convexRuntimeModules()) {
@@ -771,7 +772,7 @@ describe('pin 10 — the per-IP guard reads only its own table, and only the ent
       }
     }
     expect(readers, IP_READ_AT_ENTRY_ONLY).toEqual(['requestIp.ts'])
-    expect(callers, IP_READ_AT_ENTRY_ONLY).toEqual(['signIn.ts:requestSignInCode'])
+    expect(callers, IP_READ_AT_ENTRY_ONLY).toEqual(['passkeys/provider.ts:PasskeyCredentials', 'passkeys/signIn.ts:begin', 'signIn.ts:requestSignInCode'])
   })
 })
 
@@ -814,15 +815,14 @@ describe('pin 11 — no scheduled function can be handed an address', () => {
         const where = `convex/${module.file}:${lineOf(module.src, call.index)}`
         const span = enclosedSpan(code, call.index, '(', ')')
         const entries = span === null ? [] : topLevelEntries(code, code, span.start, span.end)
-        const target = entries.length === 3 ? /^internal\.([\w$]+)\.([\w$]+)$/.exec(entries[1].replace(/\s+/g, '')) : null
+        const target = entries.length === 3 ? /^internal\.([\w$]+(?:\.[\w$]+)*)\.([\w$]+)$/.exec(entries[1].replace(/\s+/g, '')) : null
         if (target === null || !/^\{[\s\S]*\}$/.test(entries[2])) {
           offenders.push(`${where}: not (delay, internal.<module>.<function>, { … })`)
           continue
         }
         const [, moduleName, functionName] = target
         targets.add(`${moduleName}.${functionName}`)
-
-        const home = modules.find((candidate) => candidate.file === `${moduleName}.ts`)
+        const home = modules.find((candidate) => candidate.file === `${moduleName.replaceAll('.', '/')}.ts`)
         if (home === undefined) {
           offenders.push(`${where}: schedules ${moduleName}.${functionName}, and convex/${moduleName}.ts is not a backend module`)
           continue

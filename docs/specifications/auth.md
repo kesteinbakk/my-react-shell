@@ -3,10 +3,12 @@
 Sign-in ships in two halves, both copied source you own outright:
 
 - **the client seam**, in `src/auth/` — the `AuthProvider` contract, the Convex Auth
-  default that satisfies it, and a sign-in form, which the harness hosts at `/login`;
+  default that satisfies it, and the family's sign-in screens (`@kesteinbakk/my-kit/auth`)
+  wired to this backend, which the harness hosts at `/login` and `/account`;
 - **the sign-in backend**, in `convex/` — a live, closed-membership sign-in on
-  `@convex-dev/auth`: a mailed one-time code redeemed through a credentials provider,
-  plus registration, gates, prunes and erasure.
+  `@convex-dev/auth`: a mailed one-time code redeemed through a credentials provider, a
+  passkey through a second one (`convex/passkeys/`), plus registration, gates, prunes and
+  erasure.
 
 The backend implements [`sign-in-identity.md`](sign-in-identity.md).
 The specification is the contract; this guide is what a project copied from here has to
@@ -19,8 +21,11 @@ the code comments of the file each section names.
 |---|---|
 | `src/auth/seam.ts` | `AuthProvider` / `AuthProviderProps` — the client contract ([below](#the-client-seam)) |
 | `src/auth/convex-auth.tsx` | `ConvexAuthDefaultProvider` — the client provider for `@convex-dev/auth` |
-| `src/auth/` · `/login` | the sign-in form, and the harness route that hosts it |
-| `convex/auth.ts` | `convexAuth({ providers: [OtpRedeem] })` and a `createOrUpdateUser` that always throws. The library addresses this module and its five exports (`auth`, `signIn`, `signOut`, `store`, `isAuthenticated`) by string — renaming either breaks sign-in with nothing failing to compile |
+| `src/auth/passkeys.ts` | the passkey hint and «this device» stores, created once; `refusalCode`; `signOutOf` (a shared device also clears the hint) |
+| `src/auth/usePasskeyBackends.ts` | the passkey sign-in's and the enrolment's server calls, in the shape the kit's hooks take |
+| `src/auth/PasskeyOffer.tsx` · `AccountPasskeys.tsx` | the offer after a code sign-in; the passkey list and sign-out of the account's settings |
+| `src/routes/login.tsx` · `src/routes/_app/account.tsx` | the harness routes: the kit's `SignInForm` over this backend, then the offer; the account's sign-in settings |
+| `convex/auth.ts` | `convexAuth({ providers: [OtpRedeem, PasskeyCredentials] })` and a `createOrUpdateUser` that always throws. The library addresses this module and its five exports (`auth`, `signIn`, `signOut`, `store`, `isAuthenticated`) by string — renaming either breaks sign-in with nothing failing to compile |
 | `convex/auth.config.ts` | accepts the tokens this deployment signs: issuer `CONVEX_SITE_URL`, audience `'convex'` |
 | `convex/http.ts` | `auth.addHttpRoutes` — the two public `.well-known` routes and nothing else |
 | `convex/schema.ts` | `...authTables` **first**, then `users` restated with `email`, `isActive` and `isAdmin` required; `signInChallenges`; `signInAttempts`; `signInRequests`; `signInIpCounters` |
@@ -33,8 +38,9 @@ the code comments of the file each section names.
 | `convex/otpRedeem.ts` | the `otp-redeem` credentials provider, and `consumeSignInChallenge`, the whole redemption in one transaction |
 | `convex/registration.ts` | `registerMember` — the only `users` insert — `setMemberActive`, `setMemberAdmin`, and `findMemberByEmail`, the one address-to-person lookup |
 | `convex/gates.ts` | the builder vocabulary every function is defined with |
-| `convex/memberRemoval.ts` | `revokeMemberAccess`, `eraseMember`, `eraseAddress` |
-| `convex/crons.ts` | the five prunes, and the enumeration of every table deliberately left unpruned |
+| `convex/passkeys/` | the passkey door ([below](#passkeys)): `signIn.ts` and `provider.ts` (sign-in), `enrol.ts` (add), `manage.ts` (list, rename, remove, the offer), `challenges.ts`, `ceremonyOrigin.ts`, `limits.ts`, `store.ts`, `erase.ts` (a person's passkey rows, for `eraseMember`), `retention.ts` (the challenge prune), `verify.ts` (the one module that imports `@simplewebauthn/server`), `tables.ts` |
+| `convex/memberRemoval.ts` | `revokeMemberAccess`, `eraseMember` (passkeys included), `eraseAddress` |
+| `convex/crons.ts` | the schedule of the six prunes (the passkey one lives in `passkeys/retention.ts`), and the enumeration of every table deliberately left unpruned |
 
 **`users` is the only people table.** A row is a registered person and nothing else;
 there is no registry beside it, so everything user-keyed keys on `users._id` and erasure
@@ -76,17 +82,17 @@ or `action` — choosing the builder is how a function declares who may call it.
 | Builder | Audience |
 |---|---|
 | `memberMutation` | a signed-in, active person, writing; `ctx.user` is their row, read on this call |
+| `memberQuery` | a signed-in, active person, reading their own data; `ctx.user` as above |
 | `adminQuery` | an active admin, reading |
 | `systemMutation` · `systemAction` | no client at all: crons, scheduled work, the CLI |
-| `publicAction` | unauthenticated — exactly one: `signIn.requestSignInCode` |
+| `publicAction` | unauthenticated — three: `signIn.requestSignInCode`, `passkeys/signIn.begin` (the passkey sign-in's challenge) and `passkeys/enrol.beginRegistration` (an action only to draw randomness; it refuses a caller with no identity and the mutation behind it runs `requireMember`) |
 | `publicQuery` | unauthenticated read — exactly one: `release.getCurrentVersion` |
 
 `getAuthUserId(ctx) !== null` is not a gate: the library refreshes tokens from the
 session row alone for thirty days and never consults `users`, so a check on the id alone
 lets a deactivated person carry on indefinitely. `requireMember` reads the row on every
-call; every gated builder goes through it. A member read (`memberQuery`) and an admin
-write (`adminMutation`) are not defined yet — each is one line over `requireMember` /
-`requireAdmin` when the first function needs it.
+call; every gated builder goes through it. An admin write (`adminMutation`) is not defined
+yet — one line over `requireAdmin` when the first function needs it.
 
 A builder answers *who*, never *which row*: scope per-person data on `ctx.user._id` in
 the handler. No query under any builder returns a `signInChallenges` row — its hash is
@@ -97,8 +103,9 @@ there, with its argument.
 
 ## The provider list is load-bearing
 
-`convex/auth.ts` registers one provider, `OtpRedeem`, a `ConvexCredentials`. No e-mail,
-phone or OAuth provider. Four properties of this backend rest on that one fact:
+`convex/auth.ts` registers two providers, `OtpRedeem` and `PasskeyCredentials` — both
+`ConvexCredentials`, each deciding everything in an internal mutation of this app's. No
+e-mail, phone or OAuth provider. Four properties of this backend rest on that one fact:
 
 1. **`authVerificationCodes` and `authVerifiers` cannot grow.** Every library writer of
    either sits behind an e-mail, phone or OAuth provider — `crons.ts` enumerates the
@@ -136,6 +143,81 @@ in the same change:
 
 `convex/signInInvariants.test.ts` pins the list, and its failure message names the
 changes above. A copier who registers a provider edits that test in the same change.
+
+## Passkeys
+
+Sign-in is the family's standard ([`my-kit` `auth.md`](../../../my-kit/docs/specifications/auth.md)):
+a mailed code first, then a passkey on the person's own device, and from then on the passkey
+prompt opens by itself. The screens are the kit's (`SignInForm`, `PasskeyOfferDialog`,
+`PasskeyList`) and the browser half is the kit's (`usePasskeySignIn`, `usePasskeyEnrol`,
+`createPasskeyHint`); this section is the backend and the wiring to it.
+
+**The door.** `signIn('passkey', { challengeId, response })` goes through the `passkey`
+credentials provider (`convex/passkeys/provider.ts`), thin glue that calls ONE internal
+mutation, `passkeys/signIn.verifySignIn`:
+
+1. the caller's key and its failure budget (`passkeys/limits.ts`) — 30 failures an hour from
+   one key and nothing verifies until the hour turns; 300 challenges an hour. They refuse,
+   never ban, and count on `signInIpCounters` under a prefix so the existing per-IP prune
+   covers them;
+2. the challenge is **burnt before anything is verified** — single use, two minutes, stored
+   only as its SHA-256 — and must be a live `sign_in` row of that id whose origin the
+   deployment still admits;
+3. the passkey is found by credential id (none → the one distinguishable refusal,
+   `passkey_unknown`, which lets the browser forget a stale credential); the returned user
+   handle must be the stored one, or absent when the challenge named exactly this passkey;
+4. the assertion is verified for real by `@simplewebauthn/server`: user verification required,
+   ES256 and RS256 only, challenge, origin and rpID as stored, and a counter that does not
+   advance is refused (a synced passkey that always reports 0 passes);
+5. the membership gate `signInGateVerdict` — the same one the code door runs;
+6. only then the `authSessions` row is inserted, linked to the passkey in `passkeySessions`.
+
+A refusal is a **returned** verdict, never a throw, so the burn and the failure count commit;
+the provider turns every one into `passkey_refused`. No second step: user verification is the
+second factor.
+
+**Enrolment** (`passkeys/enrol.ts`): `beginRegistration` (an action, because the challenge is
+drawn outside a mutation) and `startRegistration` (`requireMember`, the session from the
+token) mint creation options excluding the person's passkeys; `finishRegistration` burns,
+checks the row against the person and session, verifies (attestation `none` only, decided
+before the library sees the response) and stores. **A sign-in older than 15 minutes** (a
+session row's `_creationTime`; `FRESH_SIGN_IN_MS`) must sign in again before adding or
+removing a passkey — the kit's `failure.error` carries `passkey_fresh_sign_in_required` and
+`src/auth/passkeyText.tsx` says what to do. At most ten passkeys a person.
+
+**Management** (`passkeys/manage.ts`): `myPasskeys` (and which one the current session signed
+in with, for «This device»), `myPasskeyOffer`, `renamePasskey`, `removePasskey` (ends the
+sessions that passkey signed in, sparing the caller's own), `answerPasskeyOffer` («Not now»,
+stored on the server so it follows the person). Every row touched is the caller's own. Erasing
+a member deletes their passkeys and links (`memberRemoval.eraseMember`).
+
+**Origins.** No Convex function sees an `Origin` header, so the browser names its origin and
+`ceremonyOrigin.ts` admits it only from `PASSKEY_ORIGINS` (exact strings), answering the rpID
+from `PASSKEY_RP_ID`. Unset, nothing is admitted. A passkey is bound to its rpID for good.
+
+**Wiring in the app.**
+
+- `/login` (`src/routes/login.tsx`) is the kit's `SignInForm` with
+  `usePasskeySignIn({ backend, hint: passkeyHint, rpId })` as its `passkey` prop,
+  `requestSignInCode` as `onRequestCode` and `signIn('otp-redeem', …)` as `onRedeemCode`.
+- After a **code** sign-in `PasskeyOffer` shows `PasskeyOfferDialog` once per person — only on
+  a browser that does passkeys and for a person with no answer on the server — then moves on.
+  A passkey sign-in goes straight on.
+- `/account` (`AccountPasskeys`) holds `PasskeyList` (rename, remove, «Add passkey») and
+  sign-out. **Sign-out on a shared device** calls `passkeyHint.clear()` (`signOutOf`).
+- `ToastProvider` is mounted in `AppProviders` and the harness root: the list edits names in
+  place and reports them with a toast.
+- A copied project renames the hint's storage keys in `src/auth/passkeys.ts`, gives the hint a
+  `domain` when its hosts share a parent domain, sets `PASSKEY_ORIGINS` / `PASSKEY_RP_ID` per
+  deployment, and moves the screens' English literals into its message catalog.
+
+**Pins.** `convex/passkeys/importGraph.test.ts` keeps `@simplewebauthn/server` out of
+`auth.ts`'s import graph (`auth.ts` runs on every refresh) and `verify.ts` its only importer;
+`signInInvariants.test.ts` pins the provider list to exactly the two credentials providers.
+The tests follow OffAnsk's `convex/identity/passkeys/`: `verify.test.ts` (the wrappers
+against the real library), `signIn.test.ts` (every refusal of the door), `enrol.test.ts`
+(enrolment, the person's own passkeys, retention). `convex/test.authenticator.ts` is a
+software authenticator that answers in the browser's JSON, so the real verify accepts it.
 
 ## Closed membership, and switching to open
 
@@ -398,6 +480,9 @@ environment, set per deployment.
 | `JWT_PRIVATE_KEY` | you | yes | the RS256 signing key. Absent, no sign-in completes |
 | `JWKS` | you | yes | the public half, served at `/.well-known/jwks.json`. Absent, no token validates |
 | `SIGN_IN_CODE_LOG_ENABLED` | you, on dev only | **never on production** | exactly `true` makes the shipped `sendCode` write each code to the Convex log instead of mailing it. Absent or any other value, `sendCode` throws, every code that would have gone out is recorded as `send-failed`, and nobody signs in |
+| `PASSKEY_ORIGINS` | you | for passkeys | comma-separated EXACT origins the app is served from, e.g. `https://app.example.com`. `http://localhost` (no port) admits any port of it, for dev. Unset or empty, no passkey ceremony runs |
+| `PASSKEY_RP_ID` | you | for passkeys, off localhost | the relying-party id: the host of the origin, or a parent domain of it that sister hosts share. A localhost origin uses its own hostname. A passkey is bound to it for good — choose it once |
+| `VITE_PASSKEY_RP_ID` | you, in the build | optional | the same id, read by the browser only to tell it to forget a passkey the server no longer knows |
 | `SITE_URL` | the setup CLI ([First deploy](#first-deploy), step 1) | not in this shape | read only on the e-mail and phone code path and the OAuth callback route; a credentials sign-in never reaches it |
 
 `JWT_PRIVATE_KEY` and `JWKS` are a matched pair: generate them together, per deployment,
@@ -594,9 +679,9 @@ function MyAuth({ client, children }: AuthProviderProps) {
 ```
 
 The backend is Convex Auth too, so replacing auth replaces both halves:
-`src/auth/convex-auth.tsx` and `src/auth/sign-in-form.tsx` (with the `/login` route that
-hosts it), and every `convex/` module built on `@convex-dev/auth` — `auth.ts`,
-`auth.config.ts`, `http.ts`, `otpRedeem.ts`, the `authTables` spread in `schema.ts`,
+`src/auth/convex-auth.tsx` and the sign-in screens' wiring (`src/auth/usePasskeyBackends.ts`,
+`PasskeyOffer.tsx`, `AccountPasskeys.tsx`, and the `/login` route that hosts them), and every `convex/` module built on `@convex-dev/auth` — `auth.ts`,
+`auth.config.ts`, `http.ts`, `otpRedeem.ts`, `passkeys/provider.ts`, the `authTables` spread in `schema.ts`,
 `getAuthUserId` and `invalidateSessions` in `gates.ts`, the library tables
 `memberRemoval.ts` walks, and the `authRateLimits` prune in `crons.ts`. The
 specification's invariants still bind whatever takes their place.

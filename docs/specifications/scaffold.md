@@ -96,10 +96,10 @@ Each is one capability an app can opt into:
   — this is scaffold source a project copies and owns, not an imported module.
 - **auth** — two halves, both copied source rather than a dependency. The **client
   seam**, in `src/auth/`: a pluggable `AuthProvider` contract, the Convex Auth default
-  implementation, and a sign-in form. And the **backend**, in `convex/`: a live sign-in
+  implementation, and the kit's sign-in screens (`SignInForm`, the passkey offer and list) wired to the backend. And the **backend**, in `convex/`: a live sign-in
   on `@convex-dev/auth` built to
   [`sign-in-identity.md`](sign-in-identity.md) — a mailed one-time code
-  redeemed through a credentials provider, closed membership by default, registration as
+  redeemed through a credentials provider, a passkey through a second one, closed membership by default, registration as
   the only `users` insert, the gate builders every function is defined with, the
   retention prunes, and the erase path. The one piece a copy must fill in is the mail
   transport behind the `sendCode` seam. Guide: [`specifications/auth.md`](auth.md).
@@ -191,7 +191,7 @@ kit's demo.
 
 The scaffold's own `src/routes/**` harness is for development and behavior verification
 only — a theme smoke-test inside the base frame that catches what typecheck can't, and
-the `/login` route that hosts the sign-in form. It is not where anything is shown off.
+the `/login` and `/account` routes that host the sign-in screens. It is not where anything is shown off.
 
 ## Distribution — there isn't one
 

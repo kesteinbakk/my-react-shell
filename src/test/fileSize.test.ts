@@ -18,7 +18,7 @@ const TEST = /\.(test|spec)\.[tj]sx?$/;
 const ALLOWED: Record<string, number> = {
   "convex/crons.ts": 567,
   "convex/gates.ts": 440,
-  "convex/memberRemoval.ts": 494,
+  "convex/memberRemoval.ts": 492,
   "convex/otpRedeem.ts": 422,
   "convex/registration.ts": 449,
   "convex/signIn.ts": 607,
