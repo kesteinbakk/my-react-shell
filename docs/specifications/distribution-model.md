@@ -28,7 +28,7 @@ same role any app copied from it has.
 
 Consequently:
 
-- **Its committed kit spec is the registry range** (`"@kesteinbakk/my-kit": "^68.5.0"`)
+- **Its committed kit spec is the registry range** (`"@kesteinbakk/my-kit": "^68.32.0"`)
   — deliberately the same spec a project copied from this scaffold starts with.
   `link:../my-kit` is only ever a temporary local dev redirect.
 - **Its only distribution wiring is the committed-`link:` pre-commit guard**
