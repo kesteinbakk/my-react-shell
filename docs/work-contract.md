@@ -247,8 +247,10 @@ without a recorded approval → name it in your report with file and line; leave
 - A decision that is the owner's is asked as a clear choice with your default. Anything
   else you either do or leave — no "worth noting".
 - A question about a screen — its approval included, and one you pass on for another
-  agent — is asked with that screen or mockup open in the preview, checked by you first
-  (`browser-tools` → *Showing the user*). Naming a file or frame is not showing it.
+  agent — is asked in the same turn you put the exact thing asked about on screen in the
+  preview and confirmed it there by screenshot (`browser-tools` → *Showing the user*). A
+  URL, a click path, a file or frame name or an earlier screenshot is not showing it.
+  Can't show it → say so in the question; never ask for an approval.
 
 ## Always
 
