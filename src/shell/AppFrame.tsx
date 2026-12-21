@@ -12,7 +12,9 @@ import { shellConfig } from './shellConfig'
  * - a page is bare content (no root `p-*`/`py-*`, no `h-screen`/`100dvh`, no scroller of
  *   its own); a card, a panel or a `max-w-*` column inside the page is fine;
  * - panes that scroll on their own → `useFitViewport()`; a full-width table →
- *   `usePageHeader({ bleed: true })`; a chat beside the page → the `aside` prop;
+ *   `usePageHeader({ bleed: true })`; a chat beside the page → the `aside` prop (the frame passes
+ *   `asideSide="menu"`: the app's required choice of the chat's default side, here the menu's
+ *   side from the first render; a reader's own choice still wins);
  * - no `contentPadding="none"`, no `html`/`body` overflow rules, no override of the
  *   chrome's look in the shell config.
  * Rules and the why: `@kesteinbakk/my-kit` docs/specifications/app-shell.md.
@@ -31,8 +33,9 @@ export function AppFrame({
   footer?: () => ReactNode
   aside?: ReactNode
 }) {
+  const asideProps = aside ? { aside, asideSide: 'menu' as const } : {}
   return (
-    <AppShell config={shellConfig} layout="header" actions={actions} footer={footer} aside={aside}>
+    <AppShell config={shellConfig} layout="header" actions={actions} footer={footer} {...asideProps}>
       {children}
     </AppShell>
   )

@@ -142,7 +142,9 @@ Each is one capability an app can opt into:
   `src/routes/_app/`, with the kit's defaults, and that frame is **the base every copied
   app keeps**: the default view, the same in every app and in `my-kit-demo`. An app adds
   inside it — cards, panels, a `max-w-*` column, `useFitViewport()` for pane pages,
-  `bleed` for a full-width table, `aside` for a chat beside the page — and never replaces
+  `bleed` for a full-width table, `aside` for a chat beside the page (the frame passes `asideSide="menu"`; `asideSide` is
+  the app's required choice of the chat's default side, which is what a reader's «App default»
+  means) — and never replaces
   it: no `contentPadding="none"`, no page-level scroller or `h-screen` pane, no root
   padding on a route, no `html`/`body` overflow rules, no override of the chrome's look.
   Full-page screens outside the frame (sign-in) are routes outside `_app/`.
