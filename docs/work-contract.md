@@ -133,7 +133,9 @@ The full report:
   change the My-kit manager hands it, and a kit release the owner approved in another
   session's chat, passed on with the owner's words quoted and the commits they cover.
 - **Adding, removing or changing a dependency** — except upgrading a
-  `@kesteinbakk/my-kit*` package to a newer release.
+  `@kesteinbakk/my-kit*` package to a newer release. A yes to a package covers the feature
+  it was given for everywhere: all three kits, and every app that uses that feature from
+  the kit. Never ask again per kit or per app.
 - **A `.env*` value that points at production.** Dev values are yours to change; name
   file and key in the report, never the value.
 - **Editing another project** than the one you were started in, unless the owner or
@@ -257,6 +259,11 @@ without a recorded approval → name it in your report with file and line; leave
   once in «», e.g. the templates page («Maler»).
 - A decision that is the owner's is asked as a clear choice with your default. Anything
   else you either do or leave — no "worth noting".
+- **One question, one asker, one chat.** A question that touches several sessions is asked
+  by one of them: the manager, Planner or Orchestrator over the work. The others send it
+  there and do not ask or repeat it to the owner. The asker keeps it as one line in later
+  reports until it is answered, then tells every session that waits. An answer given in
+  another chat counts once you have read it there (`list_events`) — never for production.
 - A question about a screen — its approval included, and one you pass on for another
   agent — is asked in the same turn you put the exact thing asked about on screen in the
   preview and confirmed it there by screenshot (`browser-tools` → *Showing the user*). A
