@@ -41,7 +41,8 @@ docs/designs/
 
 One list for the Builder (the screens it built or changed) and for a
 screens review (every screen in its area). First load the skills the rules below name
-for the kit and framework. In the preview at phone, tablet and laptop width:
+for the kit and framework. In the preview at phone, tablet and laptop width, in
+each theme the app has:
 
 1. **Compare it with its design**, frame by frame and every settled ruling, and read it
    as its user would: a text that reads wrong, space poorly used or a broken design
@@ -78,8 +79,8 @@ for the kit and framework. In the preview at phone, tablet and laptop width:
 The report lists every difference from the design, the walks and where each stopped,
 every crumb, «up» and sibling with the address it landed on, every action button with
 its kit component and rendered colour, and every dialog and card button with its label
-and word count per locale — without them the check has not been done — and the screens, widths
-and states covered and not covered.
+and word count per locale — without them the check has not been done — and the screens, widths,
+themes and states covered and not covered.
 
 ## Design rules
 
