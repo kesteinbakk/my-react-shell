@@ -44,13 +44,15 @@ screens review (every screen in its area). First load the skills the rules below
 for the kit and framework. In the preview at phone, tablet and laptop width, in
 each theme the app has:
 
-1. **Compare it with its design**, frame by frame and every settled ruling, and read it
+1. **Compare it with its design**, frame by frame and every settled ruling, text sizes
+   read from the rendered style and not by eye, and read it
    as its user would: a text that reads wrong, space poorly used or a broken design
    rule below is a finding even where the design has it; a screen that breaks
    [one-section-kind] goes to the owner, never passes. No design →
    judge by the rules alone and say it lacks one.
 2. **Press every control** and stage each state its content can be in — draft,
-   published, past a deadline, empty, many. A control disabled in a state says why
+   published, past a deadline, empty, many, waiting for an answer ([one-spinner]). A
+   control disabled in a state says why
    there ([disabled-says-why]).
 3. **Walk each role's main task** end to end at phone width with the sidebar closed,
    from the app's front page to the task's last step (a vendor to a filed offer), once
@@ -122,6 +124,9 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   crumb, the open tab or the selected segment already says: a section that is a tab is
   named by its tab alone. A heading stays only when it adds something: an item's own
   title under a generic crumb, an error message.
+- **[one-spinner]** One action in progress shows one moving indicator on the screen,
+  where its result will appear — never a second in a header, a button or beside a text,
+  also when the kit draws one of them (a kit fault: report it).
 - **[own-is-editable]** What a user wrote, that user can edit and delete.
 
 **Layout**
