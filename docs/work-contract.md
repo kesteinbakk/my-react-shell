@@ -9,6 +9,7 @@ setup: `~/Developer/work-setup.md`.
 | Role | Does | Reads at start |
 |---|---|---|
 | **Planner** | Plans, coordinates the plan's Designer and Builders, runs a plan to its review and merge. Writes no code. | `docs/plans/readme.md`, `docs/plans/master-plan.md` |
+| **Orchestrator** | Runs work that needs several plans: divides it, starts a Planner for each. Writes no code. | its role file |
 | **Designer** | Draws a plan's screens and gets them approved with the owner; one per plan. Writes no code. | `docs/designs/readme.md` |
 | **Builder** | Builds one task — a plan's task or ad hoc work — in its own worktree. | `docs/code/readme.md`, then the plan and task file |
 | **Reviewer** | Reviews code, security and screens; writes reports. | `docs/reports/readme.md` |
@@ -184,8 +185,9 @@ without a recorded approval → name it in your report with file and line; leave
 
 ## Sessions and models
 
-- **Sessions are for what the owner follows**: a Designer, a plan's main Builders
-  (`main` in its task table), work the owner asks to follow. Everything else you start —
+- **Sessions are for what the owner follows**: a Planner (only an Orchestrator starts one), a
+  Designer, a plan's main Builders (`main` in its task table), work the owner asks to
+  follow. Everything else you start —
   other Builders, Reviewers, research — is a background subagent: `Agent`, its role as
   `subagent_type`, `run_in_background: true`, no `isolation` (a Builder makes its own
   worktree, `worktree-flow`). Only its brief and report reach your context: the brief
