@@ -138,6 +138,11 @@ The full report:
   file and key in the report, never the value.
 - **Editing another project** than the one you were started in, unless the owner or
   that project's concept grants it.
+- **Work that disturbs the owner at the Mac**: takes focus, puts a window on their screen,
+  makes a sound or uses their clipboard. Run it hidden and silent whenever that can work.
+  If it can't: say in advance what will happen and for how long, wait for the yes, and
+  keep it short. A subagent asks through whoever started it. The Claude app's own preview
+  is free to use (`browser-tools`).
 
 Everything else inside the goal is yours to decide: decide, record it in the task file
 where there is one, name it in the report. **A hook or the app refusing an action is never worked around** —
