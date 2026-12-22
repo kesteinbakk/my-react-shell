@@ -92,6 +92,11 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   hand-rolled component, or a prop or style that changes how a kit component looks,
   needs the owner's yes, recorded as a `.settled` ruling in the design. A mockup that
   differs from the kit marks it as a `.q` for the owner, never draws it as settled.
+- **[one-drag-and-drop]** Drag and drop is the kit's: `SortableList` orders a flat list,
+  `Tree` moves nested items, `EditableFile` takes one file, the kit's file-drop helper
+  (`useFileDrop` / `createFileDrop`) any other drop area. Never a library or hand-made drag
+  handlers. Dragging is never the only way: the row's ⋯, the keyboard or a file-picker
+  button does the same.
 
 **What goes on a screen**
 
