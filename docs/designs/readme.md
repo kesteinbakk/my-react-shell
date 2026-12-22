@@ -44,8 +44,11 @@ screens review (every screen in its area). First load the skills the rules below
 for the kit and framework. In the preview at phone, tablet and laptop width, in
 each theme the app has:
 
-1. **Compare it with its design**, frame by frame and every settled ruling, text sizes
-   read from the rendered style and not by eye, and read it
+1. **Compare it with the owner's words** (`plan.md`, or the request), then with its
+   design. A control or step the owner neither asked for nor was asked about is a finding,
+   even where the design has it: a drawing approved as a whole does not settle it. Then
+   frame by frame and every settled ruling, text sizes read from the rendered style and not
+   by eye, and read it
    as its user would: a text that reads wrong, space poorly used or a broken design
    rule below is a finding even where the design has it; a screen that breaks
    [one-section-kind] goes to the owner, never passes. No design →
