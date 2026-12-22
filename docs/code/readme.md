@@ -52,7 +52,9 @@ moves to this layout only as a plan of its own.
   Missing or unexpected data (undefined, a wrong type, an unknown deployment) resolves
   to the refusal.
 - **Reuse before you build.** Look in the project's UI library and the component's
-  neighbours first; a second use means one shared piece.
+  neighbours first; a second use means one shared piece. **Drag and drop is the kit's
+  too** — reordering, moving between levels, dropping files: `[one-drag-and-drop]` in
+  `docs/designs/readme.md` names the component for each.
 - **One UI framework per project** — React, Solid or Svelte, with its kit; never a
   second one, not even for an island or a widget.
 - **Screens follow `docs/designs/readme.md`** and the component's own designs.
