@@ -207,7 +207,7 @@ without a recorded approval → name it in your report with file and line; leave
   archiving them is the owner's standing yes: never ask. One that waits on the owner
   stays open. A finished one never gets new work; new work gets a new one.
 - **Every session and worker you start names its model** — a hook refuses one that
-  does not. Sonnet at medium effort is the default; a Planner and a Designer run on Opus; anything
+  does not — by level (`"opus"`, `"sonnet"`), never a version: a level gives the newest. Sonnet at medium effort is the default; a Planner and a Designer run on Opus; anything
   else only when the owner or your role file said so. Fable is set by the
   owner alone, on a session they start themselves — never by an agent.
 - **Builders and Reviewers work with code tools only** — a hook refuses mail, calendar,
