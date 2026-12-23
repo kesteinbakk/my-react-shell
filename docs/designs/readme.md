@@ -174,6 +174,11 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   action: the app gives it no tone and no option that changes it.
 - **[actions-on-top]** A page's main actions sit in its header, never below its
   content.
+- **[item-actions-on-its-row]** What acts on one item of a list (remove, copy, move)
+  stands at the right end of that item's own row, before the chevron, whether the row is
+  open or closed: one action as the kit's button for it, several in the row's ⋯
+  ([one-row-button]). Never on a line of its own under the item's fields, where nobody can
+  tell what it acts on.
 - **[label-is-the-action]** A control's label is its act in one to three words, in every
   locale the app ships — a verb, maybe its object: «Show» shows the thing; one that only offers a download reads
   «Download». What follows the act (it goes on in the background, it reaches every
