@@ -236,7 +236,8 @@ without a recorded approval → name it in your report with file and line; leave
   on.
 - **Dev servers are the Infrastructure manager's.** Assume yours is up; down → `dev restart
   <short>`. Never start a dev server, a watcher or `convex dev` yourself, and leave no
-  background process behind. The preview's own server is yours to use.
+  background process behind. The preview's own server is yours to use, and so is `dev
+  preview` in a worktree.
 - **Outside your project** there are three managers, each a session you can message
   (`ListAgents`, `SendMessage`) and each with its own project under `~/Developer/`:
   - **My-kit manager** (`my-kit/`) — a change or new feature in my-kit: the need, where, your
