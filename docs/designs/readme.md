@@ -131,6 +131,12 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   where its result will appear — never a second in a header, a button or beside a text,
   also when the kit draws one of them (a kit fault: report it).
 - **[own-is-editable]** What a user wrote, that user can edit and delete.
+- **[click-to-change]** Everything a user has entered or chosen — a text, a type, a date, a
+  setting — is changed by one click on it where it stands, drawn with the kit's
+  click-to-edit look. A value shown to someone who may edit it but not changeable that way
+  is very seldom allowed: whoever draws or builds it warns the owner in the message that
+  shows the screen, names each such value and says why it must be so. "The screen does it
+  today" is no reason.
 
 **Layout**
 
