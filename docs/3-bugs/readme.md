@@ -10,7 +10,4 @@ disagree, the file's owner settles it and updates the file.
 
 | Item | Status (file) | Last index status |
 |---|---|---|
-| [B001-breadcrumb-dropdown-shadow](B001-breadcrumb-dropdown-shadow/bug.md) | open | open |
-| [B002-pageheader-unstable-thunk-loop](B002-pageheader-unstable-thunk-loop/bug.md) | resolved | resolved |
-| [B003-nested-popper-dismisses-dialog](B003-nested-popper-dismisses-dialog/bug.md) | awaiting-user-confirmation | awaiting-user-confirmation |
-| [B004-card-watermark-img-not-scaling](B004-card-watermark-img-not-scaling/bug.md) | awaiting-user-confirmation | awaiting-user-confirmation |
+| — | none open | — |
