@@ -79,7 +79,8 @@ each theme the app has:
    **Every dialog**, per [modal-commits-on-primary]: edit, close and check that nothing
    was stored; reopen and see it kept or fresh as its kind requires; close with more
    than 60 changed characters asks, with fewer it does not; its primary's label is the
-   act; a list filled past its height scrolls inside it.
+   act; a list filled past its height scrolls inside it. In a workspace (same rule):
+   edit, close, reopen and see it kept.
 
 The report lists every difference from the design, the walks and where each stopped,
 every crumb, «up» and sibling with the address it landed on, every action button with
@@ -242,7 +243,9 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   each time keeps what was typed; one that creates an item, or opens for a different
   row each time, starts fresh; a secret (PIN, code) always resets. A close asks before
   discarding only when the main text has changed and holds more than 60 characters
-  (one shared constant).
+  (one shared constant). One exception: a workspace — a window the owner has approved as
+  a place to work, such as a document with notes beside it — has no primary; its fields
+  save as on a page ([no-save-button]), and closing it loses nothing.
 - **The screen changes on the action, never on the reply.** Every write is optimistic;
   a failed write rolls back and says so. A control disabled or spinning until the
   server answers is a defect.
