@@ -206,7 +206,8 @@ without a recorded approval → name it in your report with file and line; leave
   worktree, `worktree-flow`). Only its brief and report reach your context: the brief
   asks for a short report. The app starts a session only in a turn where the owner
   asked for it in words, so your question asks for the start; refused or shown as a
-  card → that work runs as a subagent, never waits.
+  card → that work runs as a subagent, never waits (a Designer's talk with the owner
+  does: `docs/plans/readme.md` → *Sessions and subagents*).
 - **One Builder per task.** Its brief opens with the role (`builder:`) and names the
   plan, the task file and the path of the plan's worktree. The Builder keeps the task to
   its end — a fix goes back to it by `SendMessage`, a subagent included — and may use
