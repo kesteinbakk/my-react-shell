@@ -121,6 +121,11 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   state is not shown — not drawn disabled, not hinted at.
 - **[option-is-its-name]** A choice shows each option by name only. An explanation the
   owner asked for covers the active choice and changes with it.
+- **[states-tell-apart]** The state names of one list tell themselves apart when read in
+  a row with no note: each names what separates it from its neighbours (Draft, Shared,
+  Active, Ended), never an activity that fits two of them («In progress» fits a draft
+  too). Everyday words, not legal or formal ones, in one word form; the kit's labels and
+  the domain terms in `docs/concept.md` stand as they are.
 - **[every-action-reachable]** Everything the feature does has a live control at every
   width; every view you can enter you can leave.
 - **[every-level-is-a-page]** Every crumb and every «up» lands on that level's own page,
