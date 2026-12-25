@@ -154,7 +154,8 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   768 px the table takes its stacked form.
 - **[click-keeps-row-height]** Nothing the user clicks or acts on in a table changes a
   row's height by itself: what it opens stands in a popover or similar. What the user then
-  enters may make the row taller.
+  enters may make the row taller. A click that opens a row's details in a row of their own
+  below it is allowed: the clicked row keeps its height.
 - **[one-row-button]** A table row has at most one button. A row with more than one
   action shows none as buttons: a ⋯ menu on the row lists each.
 - **[sized-to-content]** A dialog or card is sized to what it holds: a form, a detail
