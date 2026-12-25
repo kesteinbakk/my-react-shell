@@ -100,6 +100,8 @@ Every test belongs to one of three groups, by file name (one exception below):
   belongs to none of the groups: a plain script with no `.test.` or `.spec.` in its name,
   outside `__tests__/`, and in no `check:*` script, gate or runbook.
 - Tests assert behaviour and data, never wording.
+- **A command that can refuse** is also tested where it succeeds, in each state the task
+  lets it run in: tests of refusals alone pass on a command that never works.
 - **A field that can hold a new value** — null, an optional id, a new kind — gets, in
   the same task, a test of each reader of that field with that value; search for the
   readers, client and server.
