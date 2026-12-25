@@ -182,6 +182,9 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   action: the app gives it no tone and no option that changes it.
 - **[actions-on-top]** A page's main actions sit in its header, never below its
   content.
+- **[page-footer-navigates]** The way to the previous and next page stands in the page's
+  own footer — the kit's `PageFooter` with `StepNav`, above the app's footer — never in the
+  app's footer, never a row made by hand. A list's paging stays the list's own.
 - **[item-actions-on-its-row]** What acts on one item of a list (remove, copy, move)
   stands at the right end of that item's own row, before the chevron, whether the row is
   open or closed: one action as the kit's button for it, several in the row's ⋯
