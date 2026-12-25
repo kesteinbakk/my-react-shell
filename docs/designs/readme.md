@@ -65,8 +65,9 @@ each theme the app has:
 4. **Follow every crumb, «up» and sibling**: each lands on its own level's page, and no
    heading there repeats the last crumb or the open tab ([no-title-echo]).
 5. **Every table at tablet and laptop width**, with the longest data it can hold: no
-   sideways scroll ([table-fits]), and no row with two or more buttons
-   ([one-row-button]).
+   sideways scroll ([table-fits]), no row with two or more buttons
+   ([one-row-button]), and no click that changes a row's height
+   ([click-keeps-row-height]).
 6. **Action buttons** (create, add, edit, delete, upload): each is the kit's action
    button ([kit-action]), whatever the design draws, in the colour of the same action
    on other screens.
@@ -135,7 +136,8 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
 - **[own-is-editable]** What a user wrote, that user can edit and delete.
 - **[click-to-change]** Everything a user has entered or chosen — a text, a type, a date, a
   setting — is changed by one click on it where it stands, with the kit's
-  click-to-edit look (a mockup marks it light green, `.ed`). A value shown to someone who may edit it but not changeable that way
+  click-to-edit look (a mockup marks it light green, `.ed`); in a table,
+  [click-keeps-row-height] holds. A value shown to someone who may edit it but not changeable that way
   is very seldom allowed: whoever draws or builds it warns the owner in the message that
   shows the screen, names each such value and says why it must be so. "The screen does it
   today" is no reason.
@@ -150,6 +152,9 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
 - **[table-fits]** No table scrolls sideways at tablet, laptop or wider. Every column
   with free text has a bounded width; long text wraps or truncates inside it. Under
   768 px the table takes its stacked form.
+- **[click-keeps-row-height]** Nothing the user clicks or acts on in a table changes a
+  row's height by itself: what it opens stands in a popover or similar. What the user then
+  enters may make the row taller.
 - **[one-row-button]** A table row has at most one button. A row with more than one
   action shows none as buttons: a ⋯ menu on the row lists each.
 - **[sized-to-content]** A dialog or card is sized to what it holds: a form, a detail
