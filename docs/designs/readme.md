@@ -55,7 +55,8 @@ each theme the app has:
    judge by the rules alone and say it lacks one.
 2. **Press every control** through to its result, send, publish and delete too, and
    stage each state its content can be in — draft, published, past a deadline, empty,
-   many, waiting for an answer ([one-spinner]). A control disabled in a state says why
+   the most the product allows (an action on many at once too: two or three rows prove
+   nothing), waiting for an answer ([one-spinner]). A control disabled in a state says why
    there ([disabled-says-why]).
 3. **Walk each role's main task** end to end at phone width with the sidebar closed,
    from the app's front page to the task's last step (a vendor to a filed offer), once
