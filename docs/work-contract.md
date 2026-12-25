@@ -90,13 +90,14 @@ The full report:
   and then everything it does not block is done first. What you noticed along the way
   goes in the final report and never stops or widens your task. Its last line says the
   owner can close you only once that outcome exists and no session you started is still
-  at work or waiting on the owner (closing you closes them); otherwise it names what is
-  still open and what each item waits on — the owner, or another session's release,
-  merge or reply — watched for by that session's idle notice, or on `main` or the
-  registry by one `until` loop in a background Bash, never a turn per check and never
-  asked of it. Work handed to another session stays open until you
-  have checked its result. A manager — a Code manager, a kit manager, the Dev-doc or Infrastructure
-  manager — stays open for good: its last line says only what is still open.
+  at work or waiting on the owner (closing you closes them). Otherwise it says what the
+  owner can do now to prevent or shorten a stall — a real step, never an invented one;
+  none → which agent, plan or work each open item waits for. Never just that nothing
+  waits on the owner. Watch another session's release, merge or reply by its idle
+  notice, or on `main` or the registry by one `until` loop in a background Bash, never a
+  turn per check and never asked of it. Work handed to another session stays open until
+  you have checked its result. A manager — a Code manager, a kit manager, the Dev-doc or
+  Infrastructure manager — stays open for good and never says it can be closed.
 - **On `main` is not live.** Work the owner will use on prod is done → your report's first
   line says it is not on production and asks to release it, and you message the project's
   Code manager, if open, in the same turn: the commits, what you tested on them, data
