@@ -76,7 +76,7 @@ moves to this layout only as a plan of its own.
 
 ## Tests
 
-Every test belongs to one of three groups, by file name:
+Every test belongs to one of three groups, by file name (one exception below):
 
 | File | Runs |
 |---|---|
@@ -88,6 +88,11 @@ Every test belongs to one of three groups, by file name:
   or hard-to-trace bug that TypeScript does not catch.
 - **Never write a test** that has a timeout, runs long, or passes only sometimes. A test
   that touches a database leaves no data behind and gives the same result every run.
+- **A test that disturbs work at the Mac** — downloads files, makes a sound, takes
+  focus or control — and cannot run hidden and silent is run only by whoever builds the
+  thing it tests, while building it (work contract → *Needs the owner's yes*). It
+  belongs to none of the groups: a plain script with no `.test.` or `.spec.` in its name,
+  outside `__tests__/`, and in no `check:*` script, gate or runbook.
 - Tests assert behaviour and data, never wording.
 - **A field that can hold a new value** — null, an optional id, a new kind — gets, in
   the same task, a test of each reader of that field with that value; search for the
