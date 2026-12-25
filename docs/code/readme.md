@@ -51,6 +51,12 @@ moves to this layout only as a plan of its own.
   — names the one safe case and refuses the rest: an allowlist, never a denylist.
   Missing or unexpected data (undefined, a wrong type, an unknown deployment) resolves
   to the refusal.
+- **Agent parity ships with the feature.** Where an API, MCP server or assistant acts for
+  a signed-in person, whatever that person can read or do on a screen gets its tool in
+  the same task, behind the same access checks — a new argument on an existing function
+  too. What gets none stands on the project's exceptions list under a fixed reason; "no
+  tool yet" is not one. An `always` test holds this (`convex-gates` → *Agent parity*); a
+  project without that test gets it with its next new module.
 - **Reuse before you build.** Look in the project's UI library and the component's
   neighbours first; a second use means one shared piece. **Drag and drop is the kit's
   too** — reordering, moving between levels, dropping files: `[one-drag-and-drop]` in
