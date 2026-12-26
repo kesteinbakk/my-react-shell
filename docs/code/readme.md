@@ -105,15 +105,18 @@ Every test belongs to one of three groups, by file name (one exception below):
 - **A field that can hold a new value** — null, an optional id, a new kind — gets, in
   the same task, a test of each reader of that field with that value; search for the
   readers, client and server.
-- **Before your merge:** `dev check` once, from your worktree — it runs the `always`
-  tests covering your change, a typecheck and lint. A plan's task runs `dev check --base
+- **Before your merge:** `dev check` once, when the task is done, from your worktree — it
+  runs the `always` tests covering your change, a typecheck and lint. A plan's task runs `dev check --base
   plan/<nr>-<name> --all-tests` instead: the covering tests of every cadence for your
   task's files alone, and the guard tests your change wakes, so a test or guard your
   merge breaks shows up before the next task does. Then the merge gate this folder
-  names, if it names one: `dev check` does not run it. Not while working. Heavy commands
-  (tests, typecheck, build) run as `dev heavy -- <cmd>`; an install never does.
-- **A test fails** → fix it and rerun only the failing files until they pass; never the
-  whole suite, the whole check or a release again to confirm a fix.
+  names, if it names one: `dev check` does not run it. While working, run only the test
+  files you touch. Heavy commands (tests, typecheck, build) run as `dev heavy -- <cmd>`; an install never does.
+- **A test fails** → fix it and rerun only the failing files until they pass.
+- **Changed since that run** — a fix, or the target moved and you brought it in → before the
+  merge, `dev check --base <target>` without `--all-tests`, plus the tests of any code file
+  whose conflict you resolved. Never the `--all-tests` run, the whole suite or a release
+  again to confirm it. Only a run that ended `INCOMPLETE` is made again, the same command.
 
 ## Your task is yours
 
