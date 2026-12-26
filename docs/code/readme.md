@@ -112,13 +112,11 @@ Every test belongs to one of three groups, by file name (one exception below):
   merge breaks shows up before the next task does. Then the merge gate this folder
   names, if it names one: `dev check` does not run it. While working, run only the test
   files you touch. Heavy commands (tests, typecheck, build) run as `dev heavy -- <cmd>`; an install never does.
-- **That check fails, or you change something after it** → rerun only what failed and the
-  test files you touched, and with source changed `dev check --base <target> --only types`.
-  No new `dev check`, whole suite or release to confirm it. Only a run that ended
-  `INCOMPLETE` is made again, the same command.
-- **The target moved and you brought it in** → once, right before the merge, `dev check
-  --base <target>` without `--all-tests`, plus the tests of any code file whose conflict
-  you resolved.
+- **It fails, you change something after it, or the target moved and you brought it in** →
+  the same command again, once, right before the merge: `dev check` itself runs only what
+  is left to check, and its `PASS` counts for the whole change. While you fix, run the
+  failing test files. Never force a full repeat (`--again`), the whole suite or a release
+  to be safe. `INCOMPLETE` → the same command again.
 
 ## Your task is yours
 
