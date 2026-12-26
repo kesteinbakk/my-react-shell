@@ -204,7 +204,8 @@ without a recorded approval → name it in your report with file and line; leave
   other Builders, Reviewers, research — is a background subagent: `Agent`, its role as
   `subagent_type`, `run_in_background: true`, no `isolation` (a Builder makes its own
   worktree, `worktree-flow`). Only its brief and report reach your context: the brief
-  asks for a short report. The app starts a session only in a turn where the owner
+  asks for a short report. You all share one scratchpad: each keeps its files in a
+  subfolder named after its work. The app starts a session only in a turn where the owner
   asked for it in words, so your question asks for the start; refused or shown as a
   card → that work runs as a subagent, never waits (a Designer's talk with the owner
   does: `docs/plans/readme.md` → *Sessions and subagents*).
