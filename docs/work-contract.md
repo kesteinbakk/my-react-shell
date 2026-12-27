@@ -270,6 +270,9 @@ without a recorded approval → name it in your report with file and line; leave
   with "Waiting on you:" and the one thing. Name things as the owner sees them, not
   as files and functions: a screen element by its English name with its on-screen label
   once in «», e.g. the templates page («Maler»).
+- **A mockup file is a page, each numbered part of it a screen**: "Persons, screen 4b", the
+  page by the name at its top and the number as it stands there. Never "frame" or
+  "drawing", never a number from a brief or a list of yours.
 - A decision that is the owner's is asked as a clear choice with your default. Anything
   else you either do or leave — no "worth noting".
 - **One question, one asker, one chat.** A question that touches several sessions is asked
