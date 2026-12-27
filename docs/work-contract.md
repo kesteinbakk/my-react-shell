@@ -206,9 +206,11 @@ without a recorded approval → name it in your report with file and line; leave
   worktree, `worktree-flow`). Only its brief and report reach your context: the brief
   asks for a short report. You all share one scratchpad: each keeps its files in a
   subfolder named after its work. The app starts a session only in a turn where the owner
-  asked for it in words, so your question asks for the start; refused or shown as a
-  card → that work runs as a subagent, never waits (a Designer's talk with the owner
-  does: `docs/plans/readme.md` → *Sessions and subagents*).
+  asked for it in words, so your question asks for the start; shown as a card,
+  or refused because the owner did not begin the turn → that work runs as a subagent, never
+  waits (a Designer's talk with the owner does: `docs/plans/readme.md` → *Sessions and
+  subagents*). Blocked by the permission check (auto mode) → no subagent does it instead:
+  it waits for the owner, named in your report.
 - **One Builder per task.** Its brief opens with the role (`builder:`) and names the
   plan, the task file and the path of the plan's worktree. The Builder keeps the task to
   its end — a fix goes back to it by `SendMessage`, a subagent included — and may use
