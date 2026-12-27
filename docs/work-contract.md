@@ -98,10 +98,11 @@ The full report:
   turn per check and never asked of it. Work handed to another session stays open until
   you have checked its result. A manager — a Code manager, a kit manager, the Dev-doc or
   Infrastructure manager — stays open for good and never says it can be closed.
-- **On `main` is not live.** Work the owner will use on prod is done → your report's first
+- **On `main` is not live.** Ad hoc work the owner will use on prod is done → your report's first
   line says it is not on production and asks to release it, and you message the project's
   Code manager, if open, in the same turn: the commits, what you tested on them, data
-  steps. The owner's yes to you → you release it.
+  steps. The owner's yes to you → you release it. **A plan's release is the Code manager's:**
+  a Planner never runs, asks for or offers one (`docs/plans/readme.md` → phase 4).
 - **Asked for a plan proposal** (or a plan draft, a plan suggestion) → write one file
   (`docs/plans/readme.md` → *Plan proposals*), commit it and go back to your own work.
   Never take the Planner role or start a session for it.
@@ -133,8 +134,8 @@ The full report:
 - **A release to production** (a push to `prod`, a package publish, `convex deploy`)
   and **any change to production data** — always, from the owner directly, in your own
   chat. A yes given to another session is not yours. The yes to a release covers its
-  own data steps and runs it to its end. Every agent that works with code runs a release
-  the owner asks it for — normal, feature or emergency (`release-flow`). The kit family's releases are the
+  own data steps and runs it to its end. Every agent that works with code, so never a
+  Planner, runs a release the owner asks it for — normal, feature or emergency (`release-flow`). The kit family's releases are the
   exception: its Code manager — the My-kit manager when none is open — releases a kit
   change the My-kit manager hands it, and a kit release the owner approved in another
   session's chat, passed on with the owner's words quoted and the commits they cover.
@@ -184,7 +185,8 @@ without a recorded approval → name it in your report with file and line; leave
   when the owner has approved the plan; its code only when its tests and its
   reviews — code, screens, security — have passed and the owner has approved.
 - **Builders work in a worktree** (`worktree-flow`) and merge themselves once their
-  checks are green: a plan's task to the plan's branch, ad hoc work to `main`. Doc work is
+  checks are green: a plan's task to the plan's branch, ad hoc work to `main`. Only a small
+  fix a Planner sends after its plan's merge is made directly on `main`. Doc work is
   committed with no tests: a plan's docs on the plan's branch, everything else
   straight to `main`; started in a worktree, it merges at once.
 - **Commit your own work at every finish point**, in every repo you edited. Stage your
