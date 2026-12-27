@@ -298,4 +298,4 @@ without a recorded approval → name it in your report with file and line; leave
   when you need that value.
 - **Say which deployment**: "on dev, not on prod", never a bare "done".
 - macOS: no `timeout` command — use the Bash tool's own timeout. `npx` is blocked: use
-  `pnpm exec` / `pnpm dlx`. Change files with Edit/Write, not shell scripts.
+  `pnpm exec` / `pnpm dlx`.
