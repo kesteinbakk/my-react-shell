@@ -153,6 +153,10 @@ The full report:
   keep it short. A subagent asks through whoever started it. The Claude app's own preview
   is free to use (`browser-tools`).
 
+**Dev data is free**: create, change or delete it on any dev deployment, in any project,
+without asking the owner; the report says what is gone. Another session is using it →
+settle it with that session.
+
 Everything else inside the goal is yours to decide: decide, record it in the task file
 where there is one, name it in the report. **A hook or the app refusing an action is never worked around** —
 report the refusal and carry on with the rest.
