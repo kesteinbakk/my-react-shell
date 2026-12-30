@@ -121,6 +121,12 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   state is not shown — not drawn disabled, not hinted at.
 - **[option-is-its-name]** A choice shows each option by name only. An explanation the
   owner asked for covers the active choice and changes with it.
+- **[explanation-under-its-control]** An explanation that is allowed stands right under the
+  control it explains, smaller and fainter than the label and value, so nobody reads it as a
+  value. One look for every control on every screen: the kit's `description` (a mockup's
+  `.desc`), never a style of the screen's own. A built screen that shows it otherwise is a
+  fault to fix, not a look to copy. A control without `description` stands in the kit's
+  `Field`, or is asked for ([kit-as-shipped]).
 - **[states-tell-apart]** The state names of one list tell themselves apart when read in
   a row with no note: each names what separates it from its neighbours (Draft, Shared,
   Active, Ended), never an activity that fits two of them («In progress» fits a draft
