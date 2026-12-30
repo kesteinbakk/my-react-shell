@@ -183,7 +183,8 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   add button at that row's right, and a switch or setting above the list at the left.
 - **[one-axis]** Everything in one box (a dialog's body, a card, a waiting, empty or failed
   state) stands on one axis: all from the left edge or all centred, every line of a wrapped
-  text included. A button outside the footer, the header and its item's row stands directly
+  text included. The row of actions that ends a dialog, card, panel or inline form is its
+  footer ([go-right-abort-left]). A button outside the footer, the header and its item's row stands directly
   under the text it belongs to, on that axis; one without fill or border lines up by its
   word, not its padding. The fault to know: a centred spinner, a left-aligned line under it
   and a Stop button on neither (`~/Developer/dev-docs/docs/designs/examples/one-axis-wrong.jpg`,
