@@ -128,7 +128,9 @@ The full report:
 ## Needs the owner's yes
 
 - **Merging a plan to `main`**, and **the design of a screen** before it is built: every
-  screen a plan adds or changes, and a new screen in ad hoc work. Owner away → a Planner
+  screen a plan adds or changes, and a new screen in ad hoc work — only for what is new in
+  it: what is approved in one place is approved everywhere (`docs/designs/readme.md` →
+  [approved-once]). Owner away → a Planner
   builds to its Designer's drawing and lists the screen first in its report — never a screen
   that mixes tables, details and logs (`docs/designs/readme.md` → [one-section-kind]).
 - **A release to production** (a push to `prod`, a package publish, `convex deploy`)

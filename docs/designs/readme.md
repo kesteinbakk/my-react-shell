@@ -18,7 +18,7 @@ docs/designs/
   module and feature as `docs/code/structure.md` names them. The extension is whatever the design was made in.
 - **In a plan, the Designer designs first** (`docs/roles/designer.md`). It draws or
   updates the `main` design of every screen the plan adds or changes (`design-mockup`)
-  and gets the owner's approval in the preview; the Planner starts the task that builds
+  and gets the owner's approval of what is new in it ([approved-once]) in the preview; the Planner starts the task that builds
   it. The Builder builds to it and draws the other states itself, without asking; the
   owner sees them when the plan is approved. Adding to or removing from an approved
   screen goes back to the Designer.
@@ -100,6 +100,10 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   hand-rolled component, or a prop or style that changes how a kit component looks,
   needs the owner's yes, recorded as a `.settled` ruling in the design. A mockup that
   differs from the kit marks it as a `.q` for the owner, never draws it as settled.
+- **[approved-once]** What the owner has approved in one place — a layout, a control, a
+  wording, a logic — is approved everywhere the app uses the same: other screens, modules
+  and plans. Draw and build it there exactly as approved, and never ask again. Only what a
+  screen adds, or must do otherwise, is new and needs a yes; a screen with nothing new needs none.
 - **[one-drag-and-drop]** Drag and drop is the kit's: `SortableList` orders a flat list,
   `Tree` moves nested items, `EditableFile` takes one file, the kit's file-drop helper
   (`useFileDrop` / `createFileDrop`) any other drop area. Never a library or hand-made drag
