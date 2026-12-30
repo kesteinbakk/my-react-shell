@@ -78,6 +78,9 @@ each theme the app has:
    most three; a translation over it is a finding) and check, in the locale with the
    longest labels, the footer is one row at phone, tablet and laptop width outside the
    kit's stacking.
+   **Every dialog, card and waiting, empty or failed state** is looked at as a picture, a
+   screenshot of each: name the edge or centre line each element stands on. One that stands
+   on none, or two axes in one box, is a finding ([one-axis]).
    **Every dialog**, per [modal-commits-on-primary]: edit, close and check that nothing
    was stored; reopen and see it kept or fresh as its kind requires; close with more
    than 60 changed characters asks, with fewer it does not; its primary's label is the
@@ -178,6 +181,13 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   the narrow default. A list in a dialog that can grow scrolls inside it, never
   stretches the dialog; a list dialog has its search right below the title, the list's
   add button at that row's right, and a switch or setting above the list at the left.
+- **[one-axis]** Everything in one box (a dialog's body, a card, a waiting, empty or failed
+  state) stands on one axis: all from the left edge or all centred, every line of a wrapped
+  text included. A button outside the footer, the header and its item's row stands directly
+  under the text it belongs to, on that axis; one without fill or border lines up by its
+  word, not its padding. The fault to know: a centred spinner, a left-aligned line under it
+  and a Stop button on neither (`~/Developer/dev-docs/docs/designs/examples/one-axis-wrong.jpg`,
+  put right in `one-axis-right.jpg`). A fault even where the design has it.
 - **[pane-fills-parent]** A list, thread or editor with its own scroller fills the
   height its parent has left. One scrollbar per axis.
 - **[mobile-is-a-phone]** "Mobile" means under 768 px; tablets keep the desktop answer
@@ -227,7 +237,8 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   outside the screen never sits where the hand goes to finish or close.
 - **[work-goes-on]** A dialog that waits on work that goes on without it (an export, a
   PDF, an upload) ends on «Close» with a line saying the work goes on; stopping the
-  work, if offered, sits off its footer ([severe-off-the-routine-path]).
+  work, if offered, sits off its footer ([severe-off-the-routine-path]), directly under
+  the waiting text ([one-axis]).
 - **[confirm-only-irreversible]** A confirm dialog guards only what cannot be undone.
   Everything else acts at once. Never both.
 - **[undo-when-out-of-reach]** An undo notice follows a step whose result leaves the
