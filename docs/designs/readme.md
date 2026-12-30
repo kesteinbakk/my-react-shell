@@ -45,8 +45,8 @@ for the kit and framework. In the preview at phone, tablet and laptop width, in
 each theme the app has:
 
 1. **Compare it with the owner's words** (`plan.md`, or the request), then with its
-   design. A control or step the owner neither asked for nor was asked about is a finding,
-   even where the design has it: a drawing approved as a whole does not settle it. Then
+   design. A control, step or badge the owner neither asked for nor was asked about is a
+   finding, even where the design has it: a drawing approved as a whole does not settle it. Then
    frame by frame and every settled ruling, text sizes read from the rendered style and not
    by eye, and read it
    as its user would: a text that reads wrong, space poorly used or a broken design
@@ -268,8 +268,8 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   changed.
 - **Never lose typed input** on reload or navigation; a dialog's close follows
   [modal-commits-on-primary].
-- **What is sent is what the user approved.** Nothing is added, removed or reworded at
-  or after Send, Publish or a sign-off.
+- **What is sent is what the user approved.** All its readers will see is shown before
+  Send, Publish or a sign-off; nothing is added, removed or reworded at it or after.
 - **Saving is silent**; a failure always speaks.
 - **[no-blind-retry]** A failure message says what happened and, if there is one, what
   the user can do instead. It offers "try again" only when the app has changed something
