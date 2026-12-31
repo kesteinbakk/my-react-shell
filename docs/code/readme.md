@@ -108,9 +108,10 @@ Every test belongs to one of three groups, by file name (one exception below):
   readers, client and server.
 - **Before your merge:** `dev check` once, when the task is done, from your worktree — it
   runs the `always` tests covering your change, a typecheck and lint. A plan's task runs `dev check --base
-  plan/<nr>-<name> --all-tests` instead: the covering tests of every cadence for your
-  task's files alone, and the guard tests your change wakes, so a test or guard your
-  merge breaks shows up before the next task does. Then the merge gate this folder
+  plan/<nr>-<name>` instead: the covering tests of every cadence for your task's files
+  alone, and the guard tests your change wakes, so a test or guard your merge breaks shows
+  up before the next task does. Only the first check in the worktree runs them all; what
+  changes after it gets the `always` tests, so a check run early leaves the rest untested. Then the merge gate this folder
   names, if it names one: `dev check` does not run it. While working, run only the test
   files you touch. Heavy commands (tests, typecheck, build) run as `dev heavy -- <cmd>`; an install never does.
 - **It fails, you change something after it, or the target moved and you brought it in** →
