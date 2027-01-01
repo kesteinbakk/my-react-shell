@@ -187,8 +187,8 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   footer ([go-right-abort-left]). A button outside the footer, the header and its item's row stands directly
   under the text it belongs to, on that axis; one without fill or border lines up by its
   word, not its padding. The fault to know: a centred spinner, a left-aligned line under it
-  and a Stop button on neither (`~/Developer/dev-docs/docs/designs/examples/one-axis-wrong.jpg`,
-  put right in `one-axis-right.jpg`). A fault even where the design has it.
+  and a Stop button on neither (`~/Developer/dev-docs/docs/designs/examples/one-axis-wrong.jpg`;
+  put right by [work-goes-on]). A fault even where the design has it.
 - **[pane-fills-parent]** A list, thread or editor with its own scroller fills the
   height its parent has left. One scrollbar per axis.
 - **[mobile-is-a-phone]** "Mobile" means under 768 px; tablets keep the desktop answer
@@ -236,10 +236,11 @@ components in the spec its framework skill names (`svelte-framework`, `my-kit`).
   own where the kit draws the pair.
 - **[severe-off-the-routine-path]** An action that is hard to undo or reaches someone
   outside the screen never sits where the hand goes to finish or close.
-- **[work-goes-on]** A dialog that waits on work that goes on without it (an export, a
-  PDF, an upload) ends on «Close» with a line saying the work goes on; stopping the
-  work, if offered, sits off its footer ([severe-off-the-routine-path]), directly under
-  the waiting text ([one-axis]).
+- **[work-goes-on]** A dialog that waits on work is the kit's `WaitDialog`; a kit that has
+  none yet → the same layout in its `Dialog`. Work that goes on without it (an export, a
+  PDF, an upload) ends on «Close» at the right, with a line in the body saying the work
+  goes on. Stopping the work, where it can be, is «Cancel» at the footer's left and nowhere
+  else: the same place with or without a «Close», on a phone too.
 - **[confirm-only-irreversible]** A confirm dialog guards only what cannot be undone.
   Everything else acts at once. Never both.
 - **[undo-when-out-of-reach]** An undo notice follows a step whose result leaves the
