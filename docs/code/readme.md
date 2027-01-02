@@ -103,9 +103,9 @@ Every test belongs to one of three groups, by file name (one exception below):
 - **A command that can refuse** is also tested where it succeeds, in each state the task
   lets it run in and by each role the task opens it to: tests of refusals alone pass on a
   command that never works.
-- **A field that can hold a new value** — null, an optional id, a new kind — gets, in
-  the same task, a test of each reader of that field with that value; search for the
-  readers, client and server.
+- **A field that can hold a new value** — null, an optional id, a new kind — **or stored
+  data that moves** gets, in the same task, a test of each reader of it in its new state;
+  search for the readers, client and server, on every side that sees it.
 - **Before your merge:** `dev check` once, when the task is done, from your worktree — it
   runs the `always` tests covering your change, a typecheck and lint. A plan's task runs `dev check --base
   plan/<nr>-<name>` instead: the covering tests of every cadence for your task's files
